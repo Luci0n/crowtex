@@ -97,7 +97,7 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
 #meshPane{display:none;min-width:0;min-height:0}.previews[data-view=three] #meshPane{display:flex;flex-direction:column}.mesh-stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#282929 0%,#141515 53%,#090909 85%);border:1px solid #222;border-radius:6px}
 .mesh-stage #meshCanvas,.mesh-stage #meshSoftCanvas{width:100%;height:100%;display:block;background:none;touch-action:none;cursor:grab}.mesh-stage #meshCanvas:active,.mesh-stage #meshSoftCanvas:active{cursor:grabbing}
 .mesh-hint{position:absolute;left:10px;bottom:10px;color:#a0a0a0;font:11px var(--mono);pointer-events:none}.mesh-fallback{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#181818;border:1px solid #444;padding:15px;border-radius:5px;text-align:center;font-size:13px;width:min(90%,300px)}
-.map-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.map-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:6px 0 9px}.map-actions button,.map-bundle{border:1px solid #414141;background:#171717;border-radius:5px;min-height:42px;font-size:12px;padding:8px 12px}.map-actions button{flex:1}.map-check{display:flex;align-items:center;gap:7px;color:#bcbcbc;font-size:13px;white-space:nowrap;min-height:42px}.map-check input{width:18px;height:18px;accent-color:white}.map-bundle{width:100%;margin-top:9px;text-align:left;justify-content:flex-start;font-weight:600}.map-bundle .icon{width:18px;height:18px}.map-bundle small{margin-left:auto;font-weight:400;font-size:11px;color:#aaa}.map-bundle:disabled{opacity:.45}
+.id-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:11px;color:#bbb}.id-legend span{display:flex;align-items:center;gap:5px;min-height:22px}.id-legend i{width:14px;height:14px;border:1px solid #666;border-radius:2px;flex:none}.map-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.map-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:6px 0 9px}.map-actions button,.map-bundle{border:1px solid #414141;background:#171717;border-radius:5px;min-height:42px;font-size:12px;padding:8px 12px}.map-actions button{flex:1}.map-check{display:flex;align-items:center;gap:7px;color:#bcbcbc;font-size:13px;white-space:nowrap;min-height:42px}.map-check input{width:18px;height:18px;accent-color:white}.map-bundle{width:100%;margin-top:9px;text-align:left;justify-content:flex-start;font-weight:600}.map-bundle .icon{width:18px;height:18px}.map-bundle small{margin-left:auto;font-weight:400;font-size:11px;color:#aaa}.map-bundle:disabled{opacity:.45}
 .export-material{margin-top:12px}.export-material button{margin-top:6px}
 @media(max-width:900px) and (orientation:portrait),(max-width:600px){.dock{gap:1px}.dock button{font-size:9px;padding:6px 0;min-height:54px;gap:3px}.dock button .icon{width:21px;height:21px}.tabs{gap:10px}.tabs button{font-size:12px}.maps-open .stage{height:min(31dvh,calc(100vw - 28px));min-height:104px}.map-tabs{margin:5px 0 8px}.map-tabs button{min-height:39px}.map-bundle{margin-top:4px}.map-actions{margin:4px 0}.map-actions button,.map-bundle{min-height:42px}.mesh-hint{font-size:10px;bottom:6px;left:7px}}
 @media(max-width:360px){.tabs{gap:7px}.tabs button{font-size:11px}.dock button{font-size:8px}.dock button .icon{width:19px;height:19px}}
@@ -260,7 +260,7 @@ body.walk-active .mesh-expand{display:none}
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">3.2.3</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">3.3.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -279,7 +279,7 @@ body.walk-active .mesh-expand{display:none}
  <div class="field"><label for="roadLayout">Marking</label><select id="roadLayout"></select></div><div class="field" id="roadSpanField" hidden><label for="roadSpan">Span</label><select id="roadSpan"></select></div>
  <div class="road-tabs" aria-label="Road pattern controls"><button type="button" data-road-page="shape" aria-pressed="true">Shape</button><button type="button" data-road-page="placement" aria-pressed="false">Placement</button><button type="button" data-road-page="paint" aria-pressed="false">Paint</button></div>
  <div data-road-pane="shape"><div id="roadShape"></div><div id="roadShapePager" class="compact-pager" hidden></div></div><div id="roadPlacement" data-road-pane="placement" hidden></div><div id="roadPaint" data-road-pane="paint" hidden></div>
- <p class="hinttext" id="roadHint"></p></div><div id="genPatternRows"><div class="field window-field" hidden><label for="windowHead">Head shape</label><select id="windowHead"><option value="auto">Style default</option><option value="flat">Flat lintel</option><option value="round">Round arch</option><option value="segmental">Segmental arch</option><option value="pointed">Pointed arch</option><option value="circle">Circular</option></select></div><div class="field window-field" hidden><label for="windowFrame">Frame style</label><select id="windowFrame"><option value="auto">Style default</option><option value="plain">Plain inset</option><option value="timber">Timber sash</option><option value="molded">Molded casing</option><option value="stone">Stone surround</option><option value="brick">Brick voussoirs</option><option value="steel">Steel frame</option><option value="metal">Aluminum</option><option value="upvc">uPVC</option></select></div><div class="field window-field" hidden><label for="windowGlass">Glazing</label><select id="windowGlass"><option value="auto">Style default</option><option value="daylight">Daylight reflection</option><option value="dark">Dark interior</option><option value="warm">Warm-lit interior</option><option value="frosted">Frosted glass</option><option value="stained">Stained glass</option><option value="boarded">Boarded up</option></select></div><div class="field"><label for="gencols">Columns</label><div class="range-set"><input id="gencols" type="range" min="1" max="16" step="1"><output id="gencolsOut"></output></div></div><div class="field"><label for="genrows">Rows</label><div class="range-set"><input id="genrows" type="range" min="1" max="16" step="1"><output id="genrowsOut"></output></div></div><div class="field"><label for="gengap">Joint width</label><div class="range-set"><input id="gengap" type="range" min="0" max="30" step="1"><output id="gengapOut"></output></div></div><div class="field"><label for="genwear">Weathering</label><div class="range-set"><input id="genwear" type="range" min="0" max="100"><output id="genwearOut"></output></div></div><div class="field"><label for="gengrain">Surface grain</label><div class="range-set"><input id="gengrain" type="range" min="0" max="100"><output id="gengrainOut"></output></div></div></div><div id="genPatternPager" class="compact-pager" hidden></div><p class="hinttext" id="genPatternHint"></p></div>
+ <p class="hinttext" id="roadHint"></p></div><div id="genPatternRows"><div class="field window-field" hidden><label for="windowHead">Head shape</label><select id="windowHead"><option value="auto">Style default</option><option value="flat">Flat lintel</option><option value="round">Round arch</option><option value="segmental">Segmental arch</option><option value="pointed">Pointed arch</option><option value="circle">Circular</option></select></div><div class="field window-field" hidden><label for="windowFrame">Frame style</label><select id="windowFrame"><option value="auto">Style default</option><option value="plain">Plain inset</option><option value="timber">Timber sash</option><option value="molded">Molded casing</option><option value="stone">Stone surround</option><option value="brick">Brick voussoirs</option><option value="steel">Steel frame</option><option value="metal">Aluminum</option><option value="upvc">uPVC</option></select></div><div class="field window-field" hidden><label for="windowGlass">Glazing</label><select id="windowGlass"><option value="auto">Style default</option><option value="daylight">Daylight reflection</option><option value="dark">Dark interior</option><option value="warm">Warm-lit interior</option><option value="frosted">Frosted glass</option><option value="stained">Stained glass</option><option value="stainedLit">Illuminated stained glass</option><option value="boarded">Boarded up</option></select></div><div class="field"><label for="gencols">Columns</label><div class="range-set"><input id="gencols" type="range" min="1" max="16" step="1"><output id="gencolsOut"></output></div></div><div class="field"><label for="genrows">Rows</label><div class="range-set"><input id="genrows" type="range" min="1" max="16" step="1"><output id="genrowsOut"></output></div></div><div class="field"><label for="gengap">Joint width</label><div class="range-set"><input id="gengap" type="range" min="0" max="30" step="1"><output id="gengapOut"></output></div></div><div class="field"><label for="genwear">Weathering</label><div class="range-set"><input id="genwear" type="range" min="0" max="100"><output id="genwearOut"></output></div></div><div class="field"><label for="gengrain">Surface grain</label><div class="range-set"><input id="gengrain" type="range" min="0" max="100"><output id="gengrainOut"></output></div></div></div><div id="genPatternPager" class="compact-pager" hidden></div><p class="hinttext" id="genPatternHint"></p></div>
  <div data-gen-pane="detail" hidden><div id="materialDetailHeading" class="material-detail-title"></div><div id="materialDetailControls"></div><div id="materialDetailPager" class="compact-pager" hidden></div></div>
  <div data-gen-pane="layers" hidden>
   <div id="layerStack"><div class="layer-stack-head"><span>Surface stack <span class="layer-count" id="layerCount">0/8</span></span><small>Top layer first</small></div>
@@ -299,6 +299,10 @@ body.walk-active .mesh-expand{display:none}
    <div data-layer-pane="mask" hidden>
     <div class="field"><label for="layerCoverage">Coverage</label><div class="range-set"><input id="layerCoverage" type="range" min="0" max="100"><output id="layerCoverageOut"></output></div></div>
     <div class="field"><label for="layerSoftness">Softness</label><div class="range-set"><input id="layerSoftness" type="range" min="0" max="100"><output id="layerSoftnessOut"></output></div></div>
+    <div class="field"><label for="layerMaskMode">Geometry mask</label><select id="layerMaskMode"><option value="none">None</option><option value="height">High areas</option><option value="low">Low areas</option><option value="convex">Convex curvature</option><option value="cavity">Cavities</option></select></div>
+    <div id="layerGeometrySettings" hidden><div class="field"><label for="layerMaskThreshold">Threshold</label><div class="range-set"><input id="layerMaskThreshold" type="range" min="0" max="100" value="50"><output id="layerMaskThresholdOut">50%</output></div></div>
+    <div class="field"><label for="layerMaskFalloff">Falloff</label><div class="range-set"><input id="layerMaskFalloff" type="range" min="0" max="100" value="25"><output id="layerMaskFalloffOut">25%</output></div></div>
+    <div class="field" id="layerMaskRadiusField"><label for="layerMaskRadius">Radius</label><div class="range-set"><input id="layerMaskRadius" type="range" min="1" max="16" value="5"><output id="layerMaskRadiusOut">5</output></div></div><label class="map-check"><input id="layerMaskInvert" type="checkbox"> Invert geometry mask</label><p class="hinttext">Multiplies the layer mask using base material height, not surface color or noise.</p></div>
     <p id="edgeWearHint" class="hinttext" hidden>Wear follows exposed edges and raised geometry. Flat seamless surfaces without edges remain unchanged.</p><div class="field" id="layerAngleField"><label for="layerAngle">Direction</label><div class="range-set"><input id="layerAngle" type="range" min="0" max="180" step="15"><output id="layerAngleOut"></output></div></div>
     <div class="field" id="gradientModeField"><label for="layerGradientMode">Gradient</label><select id="layerGradientMode"><option value="repeat">Repeatable</option><option value="linear">Linear (non-tiling)</option></select></div>
    </div>
@@ -322,12 +326,8 @@ body.walk-active .mesh-expand{display:none}
 <section class="section" id="panel-fx" data-inspector hidden><h2>Texture effects</h2><p class="fx-caption">Baked into the exported texture.</p><div class="field"><label for="fxGrain">Grain</label><div class="range-set"><input id="fxGrain" type="range" min="0" max="100" value="0"><output id="fxGrainOut">0%</output></div></div><div class="field"><label for="fxSharp">Sharpen</label><div class="range-set"><input id="fxSharp" type="range" min="0" max="100" value="0"><output id="fxSharpOut">0%</output></div></div><div class="field"><label for="fxScan">Scanlines</label><div class="range-set"><input id="fxScan" type="range" min="0" max="100" value="0"><output id="fxScanOut">0%</output></div></div><div class="field"><label for="fxVignette">Vignette</label><div class="range-set"><input id="fxVignette" type="range" min="0" max="100" value="0"><output id="fxVignetteOut">0%</output></div></div></section><section class="section" id="panel-texture" data-inspector hidden><h2>Texture treatment</h2><div class="field"><label for="seam">Edge blend</label><div class="range-set"><input id="seam" type="range" min="0" max="25" value="0"><output id="seamOut">0%</output></div></div><p class="hinttext">Blends opposing borders. Use tile preview to check the result; it does not remove every visible seam.</p><div class="field" style="margin-top:10px"><label for="alpha">Alpha cutoff</label><div class="range-set"><input id="alpha" type="range" min="0" max="255" value="0"><output id="alphaOut">Off</output></div></div><p class="hinttext">At zero, retain the original transparency. Higher values create a cutout.</p></section>
 <section class="section" id="panel-maps" data-inspector hidden>
  <div class="gen-top compact-head"><h2 id="mapPanelTitle">Maps</h2><div class="inspector-actions"><button class="action-icon" id="mapsReset" type="button" title="Reset map settings" aria-label="Reset map settings"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button><button class="action-icon" id="exportMapBundle" type="button" title="Choose maps for ZIP export" aria-label="Export material ZIP"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span class="zip-label">ZIP</span></button></div></div>
- <div class="gen-tabs map-tabs" aria-label="Material map controls">
-  <button data-map-tab="height" aria-pressed="true" type="button">Height</button>
-  <button data-map-tab="normal" aria-pressed="false" type="button">Normal</button>
-  <button data-map-tab="roughness" aria-pressed="false" type="button">Rough</button>
-  <button data-map-tab="preview" aria-pressed="false" type="button">3D</button>
- </div>
+ <div class="gen-tabs map-tabs" style="grid-template-columns:1fr 1fr" aria-label="Material map controls"><button data-map-tab="height" aria-pressed="true" type="button">Maps</button><button data-map-tab="preview" aria-pressed="false" type="button">3D</button></div>
+ <div class="field" id="mapSelectorField"><label for="mapSelector">Map</label><select id="mapSelector"><option value="height">Height</option><option value="normal">Normal</option><option value="roughness">Roughness</option><option value="occlusion">Ambient occlusion</option><option value="metallic">Metallic</option><option value="emission">Emission</option><option value="opacity">Opacity</option><option value="thickness">Thickness</option><option value="materialId">Material ID</option><option value="packed">Channel packing</option></select></div>
  <div data-map-panel="height">
   <div class="field"><label for="heightSource">Source</label><select id="heightSource"><option value="auto">Material geometry / image</option><option value="luma">Image luminance</option></select></div>
   <div class="field"><label for="heightStrength">Relief</label><div class="range-set"><input id="heightStrength" type="range" min="0" max="200" value="100"><output id="heightStrengthOut">100%</output></div></div>
@@ -347,7 +347,7 @@ body.walk-active .mesh-expand{display:none}
   <div class="map-actions"><label class="map-check"><input type="checkbox" id="roughnessInvert"> Invert</label><button type="button" data-export-map="roughness">Export roughness PNG</button></div>
   <p class="hinttext">White is rough, black is smooth. Material and weathering affect the default roughness.</p>
  </div>
- <div data-map-panel="preview" hidden>
+<div data-map-panel="occlusion" hidden><div class="field"><label for="mapAOStrength">Strength</label><div class="range-set"><input id="mapAOStrength" type="range" min="0" max="200" value="100"><output id="mapAOStrengthOut">100</output></div></div><div class="field"><label for="mapAORadius">Radius</label><div class="range-set"><input id="mapAORadius" type="range" min="1" max="32" value="8"><output id="mapAORadiusOut">8</output></div></div><div class="map-actions"><button type="button" data-export-map="occlusion">Export Ambient occlusion PNG</button></div><p class="hinttext">Height-derived local occlusion. White is unoccluded.</p></div><div data-map-panel="metallic" hidden><div class="field"><label for="metallicMode">Source</label><select id="metallicMode"><option value="auto">Material regions</option><option value="uniform">Uniform</option><option value="bright">Image luminance</option></select></div><div class="field"><label for="metallicAmount">Amount</label><div class="range-set"><input id="metallicAmount" type="range" min="0" max="100" value="100"><output id="metallicAmountOut">100</output></div></div><div class="map-actions"><button type="button" data-export-map="metallic">Export Metallic PNG</button></div><p class="hinttext">Bare metal is white; rust, dirt and dielectric surfaces are black. Imported images default to non-metal.</p></div><div data-map-panel="emission" hidden><div class="field"><label for="emissionMode">Source</label><select id="emissionMode"><option value="auto">Material light regions</option><option value="bright">Bright image regions</option><option value="uniform">Whole material</option><option value="off">Off</option></select></div><div class="field"><label for="emissionThreshold">Brightness threshold</label><div class="range-set"><input id="emissionThreshold" type="range" min="0" max="100" value="70"><output id="emissionThresholdOut">70</output></div></div><div class="field"><label for="emissionAmount">Intensity</label><div class="range-set"><input id="emissionAmount" type="range" min="0" max="200" value="100"><output id="emissionAmountOut">100</output></div></div><div class="map-actions"><button type="button" data-export-map="emission">Export Emission PNG</button></div><p class="hinttext">Automatic emission uses illuminated glazing, lava and ceiling light regions. Brightness mode is an estimate.</p></div><div data-map-panel="opacity" hidden><div class="map-actions"><button type="button" data-export-map="opacity">Export Opacity PNG</button></div><p class="hinttext">White is opaque; black is transparent. Uses the final output alpha.</p></div><div data-map-panel="thickness" hidden><div class="field"><label for="thicknessMode">Source</label><select id="thicknessMode"><option value="auto">Material estimate</option><option value="height">Height estimate</option><option value="uniform">Uniform</option></select></div><div class="field"><label for="thicknessAmount">Thickness</label><div class="range-set"><input id="thicknessAmount" type="range" min="0" max="100" value="100"><output id="thicknessAmountOut">100</output></div></div><div class="map-actions"><button type="button" data-export-map="thickness">Export Thickness PNG</button></div><p class="hinttext">Approximate thickness mask, not measured 3D thickness. Thin cutouts and glass default to lower values.</p></div><div data-map-panel="materialId" hidden><div class="id-legend" id="idLegend"></div><div class="map-actions"><button type="button" data-export-map="materialId">Export Material ID PNG</button></div><p class="hinttext">Discrete material region colors. Imported images have one material region, not inferred semantic IDs.</p></div><div data-map-panel="packed" hidden><div class="field"><label for="packPreset">Preset</label><select id="packPreset"><option value="urp">Unity URP</option><option value="hdrp">Unity HDRP</option><option value="terrain">Unity Terrain</option><option value="orm">Unreal ORM</option><option value="custom">Custom</option></select></div><div class="preview-pair"><div class="field"><label for="packR">R</label><select id="packR"><option value="metallic">Metallic</option><option value="occlusion">Ambient occlusion</option><option value="roughness">Roughness</option><option value="smoothness">Smoothness</option><option value="height">Height</option><option value="opacity">Opacity</option><option value="thickness">Thickness</option><option value="emission">Emission intensity</option><option value="luminance">Luminance</option><option value="one">White (1)</option><option value="zero">Black (0)</option></select></div><div class="field"><label for="packG">G</label><select id="packG"><option value="metallic">Metallic</option><option value="occlusion">Ambient occlusion</option><option value="roughness">Roughness</option><option value="smoothness">Smoothness</option><option value="height">Height</option><option value="opacity">Opacity</option><option value="thickness">Thickness</option><option value="emission">Emission intensity</option><option value="luminance">Luminance</option><option value="one">White (1)</option><option value="zero">Black (0)</option></select></div><div class="field"><label for="packB">B</label><select id="packB"><option value="metallic">Metallic</option><option value="occlusion">Ambient occlusion</option><option value="roughness">Roughness</option><option value="smoothness">Smoothness</option><option value="height">Height</option><option value="opacity">Opacity</option><option value="thickness">Thickness</option><option value="emission">Emission intensity</option><option value="luminance">Luminance</option><option value="one">White (1)</option><option value="zero">Black (0)</option></select></div><div class="field"><label for="packA">A</label><select id="packA"><option value="metallic">Metallic</option><option value="occlusion">Ambient occlusion</option><option value="roughness">Roughness</option><option value="smoothness">Smoothness</option><option value="height">Height</option><option value="opacity">Opacity</option><option value="thickness">Thickness</option><option value="emission">Emission intensity</option><option value="luminance">Luminance</option><option value="one">White (1)</option><option value="zero">Black (0)</option></select></div></div><div class="field"><label for="packView">Preview</label><select id="packView"><option value="rgb">RGB channels</option><option value="alpha">Alpha channel</option></select></div><div class="map-actions"><button type="button" data-export-map="packed">Export Channel packing PNG</button></div><p class="hinttext">Packed masks are linear data. RGB preview ignores alpha so the channel values stay visible; export preserves all four channels.</p></div> <div data-map-panel="preview" hidden>
   <div class="preview-subtabs" aria-label="3D controls"><button type="button" data-preview-tab="scene" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg><span>View</span></button><button type="button" data-preview-tab="surface" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-wall"/></svg><span>Surface</span></button><button type="button" data-preview-tab="relief" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-relief"/></svg><span>Relief</span></button><button type="button" data-preview-tab="light" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-light"/></svg><span>Light</span></button></div>
   <div data-preview-pane="scene">
    <div class="preview-pair"><div class="field"><label for="meshSelect">Geometry</label><select id="meshSelect"><optgroup label="Meshes"><option value="cube">Cube</option><option value="sphere">Sphere</option><option value="plane">Plane</option><option value="crossed">Crossed foliage cards</option><option value="cylinder">Cylinder</option><option value="torus">Torus</option></optgroup><optgroup label="Scenes"><option value="room">Room corner</option><option value="corridor">Corridor</option><option value="hall">Industrial hall</option><option value="gallery">Column gallery</option><option value="courtyard">Courtyard</option></optgroup></select></div><div class="field"><label for="previewMode">Shading</label><select id="previewMode"><option value="lit">Material</option><option value="unlit">Unlit color</option><option value="normal">Normal map</option><option value="roughness">Roughness</option><option value="height">Height</option><option value="geometry">Geometry only</option></select></div></div>
@@ -355,7 +355,7 @@ body.walk-active .mesh-expand{display:none}
    <div class="viewport-actions"><label class="compact-toggle" title="Auto rotate"><input type="checkbox" id="meshSpin"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg><span>Rotate</span></label><button type="button" id="meshReset" title="Reset camera view"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Reset view</button></div>
   </div>
   <div data-preview-pane="surface" hidden>
-   <div class="map-usage"><div class="map-usage-heading"><span>Active maps</span><button type="button" id="resetPreviewMaps" title="Enable all preview maps" aria-label="Enable all preview maps"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button></div><div class="map-usage-grid"><label class="map-chip"><input type="checkbox" id="previewUse_albedo" checked><span>Color</span></label><label class="map-chip"><input type="checkbox" id="previewUse_normal" checked><span>Normal</span></label><label class="map-chip"><input type="checkbox" id="previewUse_height" checked><span>Height</span></label><label class="map-chip"><input type="checkbox" id="previewUse_roughness" checked><span>Roughness</span></label></div><p class="hinttext">Preview only. Inactive maps use neutral values.</p></div>
+   <div class="map-usage"><div class="map-usage-heading"><span>Active maps</span><button type="button" id="resetPreviewMaps" title="Enable all preview maps" aria-label="Enable all preview maps"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button></div><div class="map-usage-grid"><label class="map-chip"><input type="checkbox" id="previewUse_albedo" checked><span>Color</span></label><label class="map-chip"><input type="checkbox" id="previewUse_normal" checked><span>Normal</span></label><label class="map-chip"><input type="checkbox" id="previewUse_height" checked><span>Height</span></label><label class="map-chip"><input type="checkbox" id="previewUse_roughness" checked><span>Roughness</span></label><label class="map-chip"><input type="checkbox" id="previewUse_occlusion" checked><span>AO</span></label><label class="map-chip"><input type="checkbox" id="previewUse_metallic" checked><span>Metallic</span></label><label class="map-chip"><input type="checkbox" id="previewUse_emission" checked><span>Emission</span></label><label class="map-chip"><input type="checkbox" id="previewUse_opacity" checked><span>Opacity</span></label></div><p class="hinttext">Preview only. Inactive maps use neutral values.</p></div>
    <div class="field"><label for="meshRepeat">UV repeats</label><div class="range-set"><input id="meshRepeat" type="range" min="1" max="6" step="1" value="1"><output id="meshRepeatOut">1×</output></div></div>
    <div id="sceneSurfaces" hidden><div class="field"><label for="sceneTarget">Live material</label><select id="sceneTarget"><option value="both">Walls and floor</option><option value="wall">Walls only</option><option value="floor">Floor only</option></select></div>
    <div class="pin-row"><button type="button" id="pinWalls" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Pin walls</span></button><button type="button" id="pinFloor" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Pin floor</span></button></div><p class="hinttext scene-pin-hint" id="scenePinHint">Pin a surface to keep its current material while you edit another.</p></div>
@@ -369,7 +369,7 @@ body.walk-active .mesh-expand{display:none}
   </div>
   <div data-preview-pane="light" hidden>
    <div class="light-switch"><label for="lightPreset">Lighting preset</label><select id="lightPreset"><option value="studio">Studio</option><option value="day">Daylight</option><option value="overcast">Overcast</option><option value="warm">Warm lamp</option><option value="cold">Cold night</option><option value="flashlight">Low point light</option><option value="custom">Custom</option></select></div>
-   <div class="light-tabs"><button type="button" data-light-tab="key" aria-pressed="true">Key light</button><button type="button" data-light-tab="position" aria-pressed="false">Position</button><button type="button" data-light-tab="shadow" aria-pressed="false">Shadows</button><button type="button" data-light-tab="atmosphere" aria-pressed="false">Atmos.</button></div>
+   <div class="light-tabs"><button type="button" data-light-tab="key" aria-pressed="true">Key light</button><button type="button" data-light-tab="position" aria-pressed="false">Position</button><button type="button" data-light-tab="shadow" aria-pressed="false">Shadows</button><button type="button" data-light-tab="atmosphere" aria-pressed="false" hidden>Atmos.</button></div>
    <div data-light-pane="key">
     <div class="field"><label for="lightType">Type & color</label><div class="layer-color"><input type="color" id="lightColor" value="#fff0da" aria-label="Light color"><select id="lightType"><option value="directional">Directional</option><option value="point">Point</option></select></div></div>
     <div class="field"><label for="lightPower">Intensity</label><div class="range-set"><input id="lightPower" type="range" min="0" max="250" value="100"><output id="lightPowerOut">100%</output></div></div>
@@ -404,7 +404,7 @@ body.walk-active .mesh-expand{display:none}
 </div>
 <footer class="desktop-footer"><span>CrowTex by CrowBite. Images are processed locally.</span><span>PSX-inspired processing. <a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">CrowPSX on Fab</a></span></footer>
 </main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog class="export-dialog" id="exportDialog" aria-labelledby="exportTitle"><div class="export-head"><h2 id="exportTitle">Export PNG</h2><button type="button" id="exportClose" aria-label="Close export"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="export-intro">Choose a crisp image for viewing or the original texture for your game.</p><section class="export-card crisp"><h3>Pixel-perfect image</h3><p>Enlarges the texture using exact pixel replication, with no smoothing.</p><div class="export-size"><label for="exportTarget">Longest edge</label><select id="exportTarget"><option value="1024">1024 px</option><option value="2048" selected>2048 px</option></select></div><div class="export-dimensions" id="crispDimensions"></div><button type="button" id="exportCrisp" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Export crisp PNG</button></section><section class="export-card"><h3>Native texture</h3><p>Original resolution. Best for Unity, Blender and other game engines.</p><div class="export-dimensions" id="nativeDimensions"></div><button type="button" id="exportNative" class="export-secondary">Export native PNG</button></section><section class="export-card export-material"><h3>Material maps</h3><p>Choose which native-resolution maps to include in a ZIP.</p><button id="exportDialogBundle" type="button" class="export-secondary">Choose maps &amp; export ZIP</button></section><p class="export-note">Image viewers may smooth small textures when zooming. Pixel-perfect export preserves the hard pixel edges seen in the editor. Tile preview and editor zoom do not change the export.</p></dialog>
-<dialog id="mapExportDialog" class="precision-dialog" aria-labelledby="mapExportTitle"><div class="precision-dialog-head"><h2 id="mapExportTitle">Export material maps</h2><button type="button" data-close-dialog="mapExportDialog" aria-label="Close map export">×</button></div><p class="hinttext">Select PNG files for the native-resolution ZIP. Preview settings do not affect exported maps.</p><div class="map-export-grid"><label class="map-chip"><input type="checkbox" id="exportUse_albedo" checked><span>Color</span></label><label class="map-chip"><input type="checkbox" id="exportUse_normal" checked><span>Normal</span></label><label class="map-chip"><input type="checkbox" id="exportUse_height" checked><span>Height</span></label><label class="map-chip"><input type="checkbox" id="exportUse_roughness" checked><span>Roughness</span></label></div><div class="map-export-actions"><button type="button" id="exportSelectAll">Select all</button><button type="button" id="exportSelectNone">Clear</button></div><p id="mapExportStatus" class="hinttext" aria-live="polite"></p><button type="button" id="downloadMapZip" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export ZIP</span></button></dialog>
+<dialog id="mapExportDialog" class="precision-dialog" aria-labelledby="mapExportTitle"><div class="precision-dialog-head"><h2 id="mapExportTitle">Export material maps</h2><button type="button" data-close-dialog="mapExportDialog" aria-label="Close map export">×</button></div><p class="hinttext">Select PNG files for the native-resolution ZIP. Preview settings do not affect exported maps.</p><div class="map-export-grid"><label class="map-chip"><input type="checkbox" id="exportUse_albedo" checked><span>Color</span></label><label class="map-chip"><input type="checkbox" id="exportUse_normal" checked><span>Normal</span></label><label class="map-chip"><input type="checkbox" id="exportUse_height" checked><span>Height</span></label><label class="map-chip"><input type="checkbox" id="exportUse_roughness" checked><span>Roughness</span></label><label class="map-chip"><input type="checkbox" id="exportUse_occlusion"><span>AO</span></label><label class="map-chip"><input type="checkbox" id="exportUse_metallic"><span>Metallic</span></label><label class="map-chip"><input type="checkbox" id="exportUse_emission"><span>Emission</span></label><label class="map-chip"><input type="checkbox" id="exportUse_opacity"><span>Opacity</span></label><label class="map-chip"><input type="checkbox" id="exportUse_thickness"><span>Thickness</span></label><label class="map-chip"><input type="checkbox" id="exportUse_materialId"><span>Material ID</span></label><label class="map-chip"><input type="checkbox" id="exportUse_packed"><span>Packed RGBA</span></label></div><div class="map-export-actions"><button type="button" id="exportSelectAll">Select all</button><button type="button" id="exportSelectNone">Clear</button></div><p id="mapExportStatus" class="hinttext" aria-live="polite"></p><button type="button" id="downloadMapZip" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export ZIP</span></button></dialog>
 <dialog class="precision-dialog surface-dialog" id="surfaceDialog" aria-labelledby="surfaceDialogTitle"><div class="precision-dialog-head"><h2 id="surfaceDialogTitle">Choose surface</h2><button type="button" data-close-dialog="surfaceDialog" aria-label="Close surfaces">×</button></div><div class="surface-filter"><select id="surfaceFamilyFilter" aria-label="Surface family"><option value="all">All surfaces</option><option value="building">Architecture</option><option value="industrial">Industrial &amp; roads</option><option value="nature">Nature &amp; terrain</option><option value="other">Other materials</option><option value="decals">Decals</option></select><input id="surfaceSearch" type="search" placeholder="Search surfaces" aria-label="Search surfaces"><span id="surfaceCount"></span></div><div class="builtin-preset-grid surface-grid" id="surfaceGrid" aria-label="Procedural surfaces"></div></dialog><dialog id="materialPresetDialog" class="precision-dialog preset-dialog" aria-labelledby="presetDialogTitle"><div class="precision-dialog-head"><h2 id="presetDialogTitle">Material presets</h2><button type="button" data-close-dialog="materialPresetDialog" aria-label="Close presets">×</button></div><div class="preset-tabs" aria-label="Preset library"><button type="button" data-preset-library="builtin" aria-pressed="true">Built-in</button><button type="button" data-preset-library="saved" aria-pressed="false">My presets</button></div><section id="builtinPresetPane"><div class="preset-filter"><label for="builtinMaterialType">Material</label><select id="builtinMaterialType" aria-label="Filter built-in material presets"></select><span id="builtinPresetCount"></span></div><div id="builtinPresetGrid" class="builtin-preset-grid" aria-label="Built-in material presets"></div><p class="hinttext">Select a preset to replace the generator settings and layers. Your resolution, palette, processing and map settings stay unchanged.</p></section><section id="savedPresetPane" hidden><p class="hinttext">Save the material, layers, seed, palette, texture processing, map settings and 3D preview settings. Saved presets stay in this browser; JSON files can be moved between devices.</p><label for="materialPresetName">Preset name</label><div class="preset-save"><input id="materialPresetName" type="text" maxlength="48" placeholder="e.g. Worn concrete"><button id="saveMaterialPreset" type="button">Save current</button></div><label for="materialPresetList">Saved presets</label><select id="materialPresetList" size="5" aria-label="Saved material presets"></select><p class="hinttext" id="presetInfo">No saved presets</p><div class="preset-actions"><button id="loadMaterialPreset" type="button">Load</button><button id="exportMaterialPreset" type="button">Export JSON</button><button id="deleteMaterialPreset" type="button">Remove</button><button id="importMaterialPreset" type="button">Import JSON</button><input id="presetFile" type="file" accept=".json,application/json" hidden></div><p id="presetError" role="alert" class="hinttext"></p></section></dialog>
 <dialog id="valueActions" class="precision-dialog" aria-labelledby="valueActionTitle"><div class="precision-dialog-head"><h2 id="valueActionTitle">Value</h2><button type="button" data-close-dialog="valueActions" aria-label="Close value actions">×</button></div><div class="precision-step"><button id="valueMinus" type="button" aria-label="Decrease value">−</button><output id="valueCurrent"></output><button id="valuePlus" type="button" aria-label="Increase value">+</button></div><button id="valueReset" type="button">↺ Reset this value</button><button id="valueRandom" type="button">⤨ Randomize this value</button><p class="hinttext">You can also tap the number beside any slider and enter it directly.</p></dialog>
 <dialog id="generatorActionDialog" class="precision-dialog variation-dialog" aria-labelledby="generatorActionTitle">
@@ -503,6 +503,7 @@ function queueMapUpdate(){
 }
 function targetDimensions(){const size=+e.resolution.value,sw=source.width||1,sh=source.height||1,ratio=size/Math.max(sw,sh);return e.sizing.value==="fit"?[Math.max(1,Math.round(sw*ratio)),Math.max(1,Math.round(sh*ratio))]:[size,size];}
 function syncResolution(){const size=+e.resolution.value;if(document.activeElement!==$("resolutionNumber"))$("resolutionNumber").value=size;document.querySelectorAll("button[data-resolution]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.resolution===size)));$("highResNote").hidden=size<=PREVIEW_MAX;$("renderFull").textContent=fullRendering?"Rendering full resolution…":renderedFull&&renderedTarget===size?"Full resolution rendered":"Render full resolution";$("renderFull").disabled=fullRendering||(renderedFull&&renderedTarget===size);}
+function makeSurfaceBuffers(W){return {size:W,height:new Float32Array(W*W),roughness:new Float32Array(W*W),metallic:new Uint8Array(W*W),emission:new Uint8Array(W*W),thickness:new Uint8Array(W*W),materialId:new Uint8Array(W*W)};}
 function generateInWorker(g,W){
  return new Promise((resolve,reject)=>{
   let worker,url;
@@ -511,8 +512,8 @@ function generateInWorker(g,W){
    const script='"use strict";\nconst document={createElement:()=>new OffscreenCanvas(1,1)};\n'+
     'const materials='+JSON.stringify(materials)+',materialDetails='+JSON.stringify(materialDetails)+',roadLayouts='+JSON.stringify(roadLayouts)+';\n'+
     'const clamp='+clamp.toString()+',frac='+frac.toString()+',mod='+mod.toString()+',mix='+mix.toString()+',smooth='+smooth.toString()+',smoothstep='+smoothstep.toString()+',hexRGB='+hexRGB.toString()+';\n'+
-    [hash2,periodicField,detailDefaults,blendChannel,roadValue,roadPaintMask,fieldBlade,leafProfile,makeTerrainStamps,makeFoliageCard,patternCell,advancedPixel,windowConfig,windowPixel,paintBloodDecal,paintGraffitiDecal,alphaEdgeDistance,makeDecal,structuralEdgeSampler,makeProcedural].map(fn=>fn.toString()).join('\n')+
-    '\nself.onmessage=({data:{g,W}})=>{try{const surface={size:W,height:new Float32Array(W*W),roughness:new Float32Array(W*W)},rgba=makeProcedural(g,W,surface);self.postMessage({rgba,surface},[rgba.buffer,surface.height.buffer,surface.roughness.buffer]);}catch(e){self.postMessage({error:String(e)});}};';
+    [hash2,periodicField,detailDefaults,blendChannel,roadValue,roadPaintMask,fieldBlade,leafProfile,makeTerrainStamps,makeFoliageCard,patternCell,advancedPixel,windowConfig,windowPixel,paintBloodDecal,paintGraffitiDecal,alphaEdgeDistance,makeDecal,blurField,geometryBase,geometryLayerSampler,structuralEdgeSampler,makeSurfaceBuffers,makeProcedural].map(fn=>fn.toString()).join('\n')+
+    '\nself.onmessage=({data:{g,W}})=>{try{const surface=makeSurfaceBuffers(W),rgba=makeProcedural(g,W,surface);self.postMessage({rgba,surface},[rgba.buffer,...Object.values(surface).filter(v=>ArrayBuffer.isView(v)).map(v=>v.buffer)]);}catch(e){self.postMessage({error:String(e)});}};';
    url=URL.createObjectURL(new Blob([script],{type:"text/javascript"}));worker=new Worker(url);worker.onmessage=ev=>ev.data.error?finish(new Error(ev.data.error)):finish(null,ev.data);worker.onerror=ev=>finish(new Error(ev.message||"Worker error"));worker.postMessage({g,W});
   }catch(err){finish(err);}
  });
@@ -1280,7 +1281,7 @@ function advancedPixel(g,u,v,n,m,a,f,q,wx,wy,tex,fb,vertical,horizontal,aggregat
   cols=Math.max(1,g.cols),rows=Math.max(1,g.rows),fx=frac(u*cols),fy=frac(v*rows),ix=mod(Math.floor(u*cols),cols),iy=mod(Math.floor(v*rows),rows),
   cell=hash2(ix,iy,seed+541),dist=x=>Math.min(frac(x),1-frac(x)),wave=x=>.5-.5*Math.cos(x*Math.PI*2),
   grid=Math.min(dist(u*cols),dist(v*rows)),noise=n*.42+m*.34+a*.24,rough=materials[T].rough;
- let t=.24+fb*.35,mask=0,shade=tex*32,h=.5+tex*.075,alpha=1,rgh=rough;
+ let t=.24+fb*.35,mask=0,shade=tex*32,h=.5+tex*.075,alpha=1,rgh=rough,emission=0;
  const poly=(nx,ny,jitter=.025)=>patternCell(T,"random",u+wx*jitter,v+wy*jitter,Math.max(2,nx),Math.max(2,ny),seed,0);
  const fract=poly=>1-smoothstep(.012,.052,poly.ex);
  const ridge=(val,th)=>1-smoothstep(th*.65,th,val);
@@ -1370,7 +1371,7 @@ function advancedPixel(g,u,v,n,m,a,f,q,wx,wy,tex,fb,vertical,horizontal,aggregat
   const c=poly(Math.round(3+p1*7),Math.round(3+p1*7),.04),glow=1-smoothstep(.009+p2*.035,.043+p2*.065,c.ex+(f-.5)*.018+(m-.5)*.025),
    flow=wave(v*5+cloud(u,v)*2.8),hot=P==="flow"?Math.max(glow,flow*.8):P==="pahoehoe"?flow*.42:glow;
   mask=1-hot; t=clamp(.06+(1-hot)*.42+fb*.32,0,1);shade+=hot*p4*38+(q-.5)*p3*35+(1-hot)*(n-.5)*42;h=.31+(1-hot)*.34+tex*.08;
-  if(P==="cooled"){mask=.85+glow*.1;shade-=glow*16;}if(P==="pahoehoe")h=.35+flow*.35;break;}
+  if(P==="cooled"){mask=.85+glow*.1;shade-=glow*16;}if(P==="pahoehoe")h=.35+flow*.35;emission=P==="cooled"?0:hot*p4;break;}
  case "water":{
   const k=Math.round(3+p1*11),w1=wave(u*k+v*2+cloud(u,v)*p3*2),w2=wave(v*Math.max(2,k-1)-u*3+mid(u,v)*p3),crest=(w1*.56+w2*.44);
   const caustic=1-smoothstep(.01,.10,Math.abs(w1-w2));h=.5+(crest-.5)*p2*.30;shade+=(crest-.5)*p2*74;t=clamp(.15+(1-crest)*.61+fb*.16,0,1);
@@ -1427,9 +1428,9 @@ function advancedPixel(g,u,v,n,m,a,f,q,wx,wy,tex,fb,vertical,horizontal,aggregat
   mask=seam*.98;shade-=pore*p3*52;h=.48+seam*p2*.22-pore*.065;
   if(P==="suspended"){shade-=seam*24;h=.39+seam*.26;}
   if(P==="woodslats"){const slat=wave(u*cols*3);mask=1-slat;h=.3+slat*.43;shade+=(vertical(u,v)-.5)*32;}
-  if(lamp){shade+=48*(1-seam);h=.44+seam*.20;rgh=.37;}break;}
+  if(lamp){shade+=48*(1-seam);h=.44+seam*.20;rgh=.37;emission=(1-seam)*.92;}break;}
  }
- return {t:clamp(t,0,1),mask:clamp(mask,0,1),shade,h:clamp(h,0,1),alpha:clamp(alpha,0,1),rough:clamp(rgh,0,1)};
+ return {t:clamp(t,0,1),mask:clamp(mask,0,1),shade,h:clamp(h,0,1),alpha:clamp(alpha,0,1),rough:clamp(rgh,0,1),emission};
 }
 
 // Front-elevation architecture: an opening, reveal, trim, perimeter frame,
@@ -1547,7 +1548,7 @@ function windowPixel(g,c,u,v,W,n,m,a,f,q,tex,fb){
    bars=Math.max(bars,line(segmentDist(px,py,ex*hub,ey*hub,ex,ey),strokeHalf));
   }
  }
- if(glass==="stained"){
+ if(glass==="stained"||glass==="stainedLit"){
   // Diamond lead cames share a single lattice with the glass color cells.
   // Each colored cell is actually separated by a continuous lead joint.
   const scale=Math.max(3,Math.min(9,nx+1)),du=(sxn+syn)*scale,dv=(sxn-syn)*scale,
@@ -1563,7 +1564,7 @@ function windowPixel(g,c,u,v,W,n,m,a,f,q,tex,fb){
  if(glass==="dark"){glassRGB=mixcol(glassRGB,[18,23,25],.65);gloss*=.5;}
  if(glass==="warm"){glassRGB=mixcol(glassRGB,[222,177,99],.75);gloss*=.55;}
  if(glass==="frosted"){glassRGB=mixcol(glassRGB,[183,195,191],.53);gloss+=(q-.5)*20;}
- if(glass==="stained"){const colors=[[143,49,42],[54,82,124],[203,163,64],[53,106,79],[108,76,122]];glassRGB=mixcol(glassRGB,colors[Math.floor(pane*colors.length)%colors.length],.77);}
+ if(glass==="stained"||glass==="stainedLit"){const colors=[[143,49,42],[54,82,124],[203,163,64],[53,106,79],[108,76,122]];glassRGB=mixcol(glassRGB,colors[Math.floor(pane*colors.length)%colors.length],.77);}
  if(glass==="boarded"){glassRGB=mixcol(glassRGB,[103,76,47],.85);gloss+=(Math.sin(syn*38)*.5+.5)*24;}
  glassRGB=glassRGB.map(v=>v+gloss-(1-smoothstep(frame,frame+.055,d))*inset*35);
  let frameRGB=frameCol.map(v=>v+(bevel*.6+.4)*(line(d-frame*.20,aa*.8)*24-line(d-frame*.77,aa*.8)*23));
@@ -1581,7 +1582,7 @@ function windowPixel(g,c,u,v,W,n,m,a,f,q,tex,fb){
  const alpha=g.surfaceCutout?clamp(surroundMask+frameMask+sillMask+glassMask*(glass==="boarded"?1:glassOpacity),0,1):1,
   h=clamp(.49+surroundMask*(.10+surround*.10)+frameMask*(.07+bevel*.13)-glassMask*inset*.24+sillMask*.20,0,1),
   rough=clamp(.78*(1-inside)+.62*surroundMask+.46*frameMask+(glass==="frosted"?.55:glass==="boarded"?.78:.14)*glassMask,0,1);
- return {rgb,h,alpha,rough};
+ return {rgb,h,alpha,rough,metallic:["metal","steel"].includes(kind)?frameMask:0,emission:glass==="warm"?glassMask*.95:glass==="stainedLit"?glassMask*.82:0,id:glassMask>.5?4:frameMask>.5?5:surroundMask>.5||sillMask>.5?5:1,thickness:glassMask>.5?.18:.9};
 }
 
 // Stylized liquid deposition: correlated smooth contours, separate satellite
@@ -1934,8 +1935,16 @@ function makeDecal(g,W){
  return data;
 }
 
-function structuralEdgeSampler(g,W){
- const N=Math.min(W,256),sf={height:new Float32Array(N*N),roughness:new Float32Array(N*N)},rgba=makeProcedural({...g,layers:[]},N,sf),raw=sf.height,h=new Float32Array(N*N),alphaDist=alphaEdgeDistance(rgba,N);
+function geometryBase(g,W){
+ const N=Math.min(W,256),sf={height:new Float32Array(N*N),roughness:new Float32Array(N*N)},rgba=makeProcedural({...g,layers:[]},N,sf);return {N,raw:sf.height,rgba};
+}
+function geometryLayerSampler(base,l){
+ const {N,raw}=base,mode=l.maskMode,r=Math.max(1,Math.round((l.maskRadius??5)*N/256)),f=mode==="height"||mode==="low"?raw:blurField(raw,N,N,1,true),out=new Float32Array(N*N),at=(x,y)=>f[mod(y,N)*N+mod(x,N)],cut=(l.maskThreshold??50)/100,fall=Math.max(.005,(l.maskFalloff??25)/100*.32);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,h=f[i];let v=h;if(mode==="low")v=1-h;if(mode==="convex"||mode==="cavity"){const ring=(at(x+r,y)+at(x-r,y)+at(x,y+r)+at(x,y-r)+at(x+r,y+r)+at(x-r,y+r)+at(x+r,y-r)+at(x-r,y-r))/8;v=clamp((mode==="convex"?h-ring:ring-h)*5,0,1);}let m=smoothstep(cut-fall,cut+fall,v);if((mode==="convex"||mode==="cavity")&&v<.0001)m=0;out[i]=l.maskInvert?1-m:m;}
+ return (u,v)=>{const x=frac(u)*N-.5,y=frac(v)*N-.5,ix=Math.floor(x),iy=Math.floor(y),a=x-ix,b=y-iy,read=(x,y)=>out[mod(y,N)*N+mod(x,N)];return mix(mix(read(ix,iy),read(ix+1,iy),a),mix(read(ix,iy+1),read(ix+1,iy+1),a),b);};
+}
+function structuralEdgeSampler(g,W,base){
+ const {N,raw,rgba}=base||geometryBase(g,W),h=new Float32Array(N*N),alphaDist=alphaEdgeDistance(rgba,N);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let total=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)total+=raw[mod(y+dy,N)*N+mod(x+dx,N)]*(dx===0&&dy===0?4:1);h[y*N+x]=total/12;}
  const sample=(x,y)=>h[mod(y,N)*N+mod(x,N)];
  return (u,v,width,soft,alpha)=>{
@@ -1958,22 +1967,22 @@ function makeProcedural(g,W=512,surface=null){
  const aggregateSize=Math.max(12,Math.round(88-58*p1)),aggregate=field(12,aggregateSize),aggregateDetail=field(13,Math.min(160,aggregateSize*2)),crackField=field(14,13),knots=field(15,cols*2,rows*3),flatCloud=field(16,Math.max(2,Math.round(2+p1*22)));
  const roughBase={brick:.83,wood:.68,panel:.48,metal:.34,concrete:.87,asphalt:.92,road:.90,cobble:.80,tile:.29,stone:.78,dirt:.92,grass:.82,leaves:.84,foliage:.78,roof:.76,checker:.41,flat:.55}[T]??materials[T].rough??.72;
  const needsEdge=g.layers.some(l=>l.enabled&&l.type==="edge"),complexEdges=needsEdge&&((advanced&&["window","fence","mechanical","ceiling","bark","crystal","rubber","plastic","plaster","glass","decal"].includes(T))||(T==="metal"&&["corrugated","ribbed","tread"].includes(P))||(T==="panel"&&P==="ribbed")||T==="foliage"||cutout);
- const edgeSample=complexEdges?structuralEdgeSampler(g,W):null;
+ const geometryMasks=g.layers.some(l=>l.enabled&&l.maskMode&&l.maskMode!=="none"),baseGeometry=complexEdges||geometryMasks?geometryBase(g,W):null,edgeSample=complexEdges?structuralEdgeSampler(g,W,baseGeometry):null;
  const layerFns=g.layers.filter(l=>l.enabled).map(l=>{const s=Math.max(1,l.scale),freq=l.type==="edge"?Math.max(8,Math.min(48,Math.max(cols,rows)*3)):s,salt=seed+137+(l.maskSeed??l.id)*31,n=periodicField(salt,freq),n2=periodicField(salt+1,Math.min(144,freq*3)),wide=periodicField(salt+2,Math.max(1,Math.round(freq/3))),angle=l.angle*Math.PI/180,color=hexRGB(l.color),op=l.opacity/100,coverage=(l.coverage??55)/100,soft=(l.softness??45)/100;
  let dx=Math.round(Math.cos(angle)*3),dy=Math.round(Math.sin(angle)*3);if(!dx&&!dy)dx=1;
- return {l,n,n2,wide,dx,dy,color,op,s,coverage,soft};
+ return {l,n,n2,wide,dx,dy,color,op,s,coverage,soft,geometryMask:baseGeometry&&l.maskMode&&l.maskMode!=="none"?geometryLayerSampler(baseGeometry,l):null};
  });
  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
   const u=(x+.5)/W,v=(y+.5)/W,n=broad(u,v),m=cloud(u,v),wx=warpX(u,v)-.5,wy=warpY(u,v)-.5,uu=u+wx*.021,vv=v+wy*.021,a=mid(uu,vv),f=fine(uu,vv),q=micro(u,v),pix=hash2(x,y,seed+8);
   const fb=(n-.5)*.55+(m-.5)*.48+(a-.5)*.31,tex=(f-.5)*.48+(q-.5)*.37+(pix-.5)*.15;
   const pit=smoothstep(.76,.91,q*.64+f*.36),flake=smoothstep(.62,.82,a*.5+f*.5),stain=smoothstep(.54,.78,m*.64+a*.36),crack=Math.abs(crackField(uu+wx*.016,vv+wy*.016)-.5);
   let t=clamp(.24+fb*wear,0,1),shade=0,mask=0,relief=0,detail=0,accent=0,accentR=0,accentG=0,accentB=0,roadPrimary=0,roadSecondary=0;
-  let roofHeight=null,shapeHeight=null,advancedAlpha=1,advancedRough=null,windowRGB=null,edgeDist=Infinity,edgeFace=0,edgeScale=Math.max(1,cols);
+  let roofHeight=null,shapeHeight=null,advancedAlpha=1,advancedRough=null,windowRGB=null,edgeDist=Infinity,edgeFace=0,edgeScale=Math.max(1,cols),semantic=null,emission=0;
   if(windowCfg){
-   const z=windowPixel(g,windowCfg,u,v,W,n,m,a,f,q,tex,fb);windowRGB=z.rgb;shapeHeight=z.h;advancedAlpha=z.alpha;advancedRough=z.rough;
+   const z=windowPixel(g,windowCfg,u,v,W,n,m,a,f,q,tex,fb);windowRGB=z.rgb;shapeHeight=z.h;advancedAlpha=z.alpha;advancedRough=z.rough;semantic=z;emission=z.emission||0;
   }else if(advanced&&T!=="decal"){
    const z=advancedPixel(g,u,v,n,m,a,f,q,wx,wy,tex,fb,vertical,horizontal,aggregate,mid,cloud,p1,p2,p3,p4);
-   t=z.t;mask=z.mask;shade=z.shade;shapeHeight=z.h;advancedAlpha=z.alpha;advancedRough=z.rough;
+   t=z.t;mask=z.mask;shade=z.shade;shapeHeight=z.h;advancedAlpha=z.alpha;advancedRough=z.rough;emission=z.emission||0;
   }else if(T==="roof"){
    // Each course is a separate overlapping sheet. Its lower edge covers part
    // of the course below, rather than leaving a mortar joint on all four sides.
@@ -2146,6 +2155,10 @@ function makeProcedural(g,W=512,surface=null){
   let height=patterned?mix(.68,.12,mask)+detail*.004+fb*.055: .47+detail*.0045+fb*.12;
   if(roofHeight!==null)height=roofHeight;if(shapeHeight!==null)height=shapeHeight;if(T==="flat")height=.5+detail*.005;if(T==="road")height=cutout?(.49+.04*(roadPrimary+roadSecondary)+tex*.018):.42+detail*.003+(roadPrimary+roadSecondary)*.018;
   if(terrain)height=mix(.32+tex*.065,terrain.relief[y*W+x]/255,terrainCover);if(foliageInk)height=mix(.5,.54+tex*.065,opacity);
+  let materialID=semantic?.id??(mask>.55?2:accent>.36?3:1),metallic=semantic?.metallic??((T==="metal"||T==="fence"||T==="mechanical"||T==="decal"&&P==="metalSign")?(1-mask)*(1-accent):0),thickness=semantic?.thickness??(["foliage","grass","leaves"].includes(T)?.12+opacity*.33:T==="glass"?.18:T==="decal"?.06:1);
+  if(T==="road"&&roadPrimary+roadSecondary>.5)materialID=6;
+  if(terrain&&terrainCover>.5)materialID=7;if(foliageInk)materialID=7;
+  if(metallic>.55)materialID=8;if(emission>.18)materialID=9;
   let rough=clamp((advancedRough??roughBase)+tex*.20+fb*.12+mask*.14+accent*.12-(roadPrimary+roadSecondary)*.16,0,1);
   for(const z of layerFns){
    const {l,n,n2,wide,dx,dy,color,op,s,coverage,soft}=z,A=n(uu,vv),Q=n2(uu,vv),H=wide(u,v),threshold=.84-coverage*.64,softness=.025+soft*.25;let alpha=0,shift=0;const natural=A*.56+Q*.28+H*.16;
@@ -2171,20 +2184,23 @@ function makeProcedural(g,W=512,surface=null){
     case "water":{let streak=vertical(u+wx*.009,v)*.7+A*.30;alpha=cov(streak)*op;shift=(Q-.5)*20;break;}
     case "gravel":alpha=cov(Q*.65+A*.35)*op;shift=(Q-.5)*70;break;
    }
+   if(z.geometryMask)alpha*=z.geometryMask(u,v);
+   if(surface?.materialId&&alpha>.5&&["rust","moss","dust","gravel","peel","stains"].includes(l.type))materialID=16+Math.min(7,g.layers.indexOf(l));
+   if(["rust","moss","dust","peel","stains"].includes(l.type)){metallic*=1-alpha;emission*=1-alpha*.8;}
    if(surface){if(["cracks","scratches","peel"].includes(l.type))height-=alpha*.14;else if(["moss","rust","gravel","dust"].includes(l.type))height+=alpha*(.06+Q*.065);
    else if(l.type==="noise")height+=alpha*(A-.5)*.11;
    if(l.type==="water")rough-=alpha*.24;else if(["rust","moss","dust","gravel","peel"].includes(l.type))rough+=alpha*.19;else if(l.type==="edge"){height-=alpha*.045;rough-=alpha*.16;}
    }
    r=blendChannel(r,color[0]+shift,l.blend,alpha);gg=blendChannel(gg,color[1]+shift,l.blend,alpha);b=blendChannel(b,color[2]+shift,l.blend,alpha);
   }
-  if(surface){const k=y*W+x;surface.height[k]=clamp(height,0,1);surface.roughness[k]=clamp(rough,0,1);}
+  if(surface){const k=y*W+x;surface.height[k]=clamp(height,0,1);surface.roughness[k]=clamp(rough,0,1);if(surface.materialId){surface.materialId[k]=opacity>.02?materialID:0;surface.metallic[k]=Math.round(clamp(metallic,0,1)*255);surface.emission[k]=Math.round(clamp(emission,0,1)*255);surface.thickness[k]=Math.round(clamp(thickness,0,1)*255);}}
   const i=(y*W+x)*4;rgba[i]=r;rgba[i+1]=gg;rgba[i+2]=b;rgba[i+3]=Math.round(opacity*255);
  }
  return rgba;
 }
 function fieldBlade(u,v,blade,q,cols,seed){return Math.sin(6.283*(u*124+v*17+blade*.9))*(.35+.65*q);}
 let layerSerial=0;
-function regenerate(size=+e.resolution.value){if(!genActive||!genDirty)return;const W=Math.max(256,size);source.width=source.height=W;generatedSurface={size:W,height:new Float32Array(W*W),roughness:new Float32Array(W*W)};source.getContext("2d").putImageData(new ImageData(makeProcedural(gen,W,generatedSurface),W,W),0,0);originalW=originalH=W;filename=gen.type+"-"+gen.seed;$("fileinfo").textContent=filename+".png";genDirty=false;}
+function regenerate(size=+e.resolution.value){if(!genActive||!genDirty)return;const W=Math.max(256,size);source.width=source.height=W;generatedSurface=makeSurfaceBuffers(W);source.getContext("2d").putImageData(new ImageData(makeProcedural(gen,W,generatedSurface),W,W),0,0);originalW=originalH=W;filename=gen.type+"-"+gen.seed;$("fileinfo").textContent=filename+".png";genDirty=false;}
 function genChange(){const wasImported=!genActive;genActive=true;genDirty=true;job++;$("genResume").hidden=true;$("error").textContent="";schedule();if(wasImported)resetMaterialHistory();}
 let layerPage="look",editingLayer=false;
 /* Inline exact input for every range control. Reset and random actions use the
@@ -2192,7 +2208,7 @@ let layerPage="look",editingLayer=false;
 let activeValueInput=null;
 const preciseScales={gamma:100,lightDistance:10};
 function roadDefault(key){if(key==="roadCount")return ({crosswalk:6,crossStop:6,ladder:6,yield:5,parking:4,angleParking:4,chevron:5,hatch:5})[gen.roadLayout]??3;if(key==="roadSize")return gen.roadLayout==="crosswalk"?100:72;if(key==="roadSpeed")return 30;return materials.road[key];}
-function sliderDefault(input){const id=input.id;if(id.startsWith("materialDetail"))return detailDefaults(gen.type)[+id.slice(14)];if(id.startsWith("roadControl-"))return roadDefault(roadControlDefs[id.slice(12)].key);if(id.startsWith("gen"))return materials[gen.type][id.slice(3)];if(id.startsWith("layer")){const l=gen.layers[selectedLayer],key=id.slice(5).toLowerCase();return key==="coverage"?55:key==="softness"?45:layerDefaults[l?.type]?.[key];}return defaults[id]??mapDefaults[id]??input.defaultValue??input.min;}
+function sliderDefault(input){const id=input.id;if(id.startsWith("materialDetail"))return detailDefaults(gen.type)[+id.slice(14)];if(id.startsWith("roadControl-"))return roadDefault(roadControlDefs[id.slice(12)].key);if(id.startsWith("gen"))return materials[gen.type][id.slice(3)];if(id.startsWith("layerMask"))return {layerMaskThreshold:50,layerMaskFalloff:25,layerMaskRadius:5}[id];if(id.startsWith("layer")){const l=gen.layers[selectedLayer],key=id.slice(5).toLowerCase();return key==="coverage"?55:key==="softness"?45:layerDefaults[l?.type]?.[key];}return defaults[id]??mapDefaults[id]??input.defaultValue??input.min;}
 function sliderBounds(input){const min=Number(input.min||0),max=Number(input.max||100),step=Number(input.step)||1;return {min,max,step};}
 function setSlider(input,value){if(!input||input.disabled)return;const {min,max,step}=sliderBounds(input);if(!Number.isFinite(value))value=+input.value;input.value=String(clamp(Math.round((value-min)/step)*step+min,min,max));input.dispatchEvent(new Event("input",{bubbles:true}));syncPrecise();}
 function randomSlider(input){const {min,max,step}=sliderBounds(input);setSlider(input,min+Math.floor(Math.random()*(Math.round((max-min)/step)+1))*step);}
@@ -2279,6 +2295,7 @@ function moveLayer(i,delta){const next=i+delta;if(next<0||next>=gen.layers.lengt
 function openLayer(index,page="look"){selectedLayer=index;editingLayer=true;setLayerPage(page);refreshLayers();document.querySelector(".settings-grid").scrollTop=0;}
 function closeLayer(){editingLayer=false;refreshLayers();document.querySelector(".settings-grid").scrollTop=0;}
 function setLayerPage(name){layerPage=name;document.querySelectorAll("[data-layer-page]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.layerPage===name)));document.querySelectorAll("[data-layer-pane]").forEach(b=>b.hidden=b.dataset.layerPane!==name);document.querySelector(".settings-grid").scrollTop=0;}
+function refreshGeometryMaskUI(){const mode=$("layerMaskMode").value;$("layerGeometrySettings").hidden=mode==="none";$("layerMaskRadiusField").hidden=!["convex","cavity"].includes(mode);for(const k of ["Threshold","Falloff","Radius"])$("layerMask"+k+"Out").textContent=$("layerMask"+k).value+(k==="Radius"?"":"%");}
 function refreshLayers(){
  $("layerCount").textContent=gen.layers.length+"/8";$("layerAdd").disabled=gen.layers.length>=8;$("layerEmpty").hidden=gen.layers.length>0;$("baseMaterialName").textContent=materials[gen.type].label;$("baseSwatch").style.background=gen.base;
  const list=gen.layers.map((l,i)=>{
@@ -2294,7 +2311,7 @@ function refreshLayers(){
  if(!l||!editingLayer)return;
  document.querySelector('label[for="layerScale"]').textContent=l.type==="edge"?"Edge width":"Frequency";document.querySelector('label[for="layerCoverage"]').textContent=l.type==="edge"?"Edge coverage":"Coverage";document.querySelector('label[for="layerSoftness"]').textContent=l.type==="edge"?"Edge softness":"Softness";$("edgeWearHint").hidden=l.type!=="edge";
  $("layerEditingTitle").textContent=l.name;$("layerEditingPosition").textContent=(gen.layers.length-selectedLayer)+"/"+gen.layers.length;
- $("layerName").value=l.name;$("layerColor").value=l.color;$("layerBlend").value=l.blend;$("layerOpacity").value=l.opacity;$("layerScale").value=l.scale;$("layerAngle").value=l.angle;$("layerEnabled").checked=l.enabled;$("layerCoverage").value=l.coverage??55;$("layerSoftness").value=l.softness??45;$("layerGradientMode").value=l.gradientMode||"repeat";
+ $("layerName").value=l.name;$("layerColor").value=l.color;$("layerBlend").value=l.blend;$("layerOpacity").value=l.opacity;$("layerScale").value=l.scale;$("layerAngle").value=l.angle;$("layerEnabled").checked=l.enabled;$("layerCoverage").value=l.coverage??55;$("layerSoftness").value=l.softness??45;$("layerGradientMode").value=l.gradientMode||"repeat";$("layerMaskMode").value=l.maskMode||"none";$("layerMaskThreshold").value=l.maskThreshold??50;$("layerMaskFalloff").value=l.maskFalloff??25;$("layerMaskRadius").value=l.maskRadius??5;$("layerMaskInvert").checked=!!l.maskInvert;refreshGeometryMaskUI();
  for(const key of ["Opacity","Coverage","Softness","Scale","Angle"])$("layer"+key+"Out").textContent=$("layer"+key).value+(key==="Angle"?"°":key==="Scale"?"":"%");
  $("layerAngleField").hidden=!["gradient","scratches"].includes(l.type);$("gradientModeField").hidden=l.type!=="gradient";
  $("layerUp").disabled=selectedLayer===0;$("layerDown").disabled=selectedLayer===gen.layers.length-1;$("layerDuplicate").disabled=gen.layers.length>=8;syncPrecise();
@@ -2333,13 +2350,14 @@ function initGenerator(){
  $("layerUp").addEventListener("click",()=>moveLayer(selectedLayer,-1));$("layerDown").addEventListener("click",()=>moveLayer(selectedLayer,1));
  $("layerName").addEventListener("change",()=>{const l=gen.layers[selectedLayer];if(!l)return;l.name=$("layerName").value.trim().slice(0,36)||layerDefaults[l.type].name;refreshLayers();});
  for(const key of ["Color","Blend","Opacity","Scale","Angle","Coverage","Softness","Enabled","GradientMode"]){const el=$("layer"+key);el.addEventListener("input",()=>{const l=gen.layers[selectedLayer];if(!l)return;const k=key==="GradientMode"?"gradientMode":key.toLowerCase();l[k]=key==="Enabled"?el.checked:["Opacity","Scale","Angle","Coverage","Softness"].includes(key)?+el.value:el.value;const out=$("layer"+key+"Out");if(out)out.textContent=el.value+(key==="Angle"?"°":key==="Scale"?"":"%");genChange();});}
+ for(const key of ["Mode","Threshold","Falloff","Radius","Invert"]){const el=$("layerMask"+key);el.addEventListener("input",()=>{const l=gen.layers[selectedLayer];if(!l)return;l["mask"+key]=key==="Mode"?el.value:key==="Invert"?el.checked:+el.value;refreshGeometryMaskUI();genChange();});}
  updateGenControls();setGenPage("material");e.resolution.value="128";selectPanel("generate");selectView("converted");render();
 }
 
 /* Material maps use the pre-quantization source. Procedural materials carry their
    own geometry and roughness buffers; imported images use a luminance estimate. */
 let generatedSurface=null,mapSource=null,mapCache=null,mapTab="height";
-const mapDefaults={heightSource:"auto",heightStrength:"100",heightSmooth:"1",heightInvert:false,normalStrength:"100",normalFormat:"gl",roughnessBase:"0",roughnessVariation:"100",roughnessInvert:false};
+const mapDefaults={mapAOStrength:"100",mapAORadius:"8",metallicMode:"auto",metallicAmount:"100",emissionMode:"auto",emissionThreshold:"70",emissionAmount:"100",thicknessMode:"auto",thicknessAmount:"100",packR:"metallic",packG:"occlusion",packB:"zero",packA:"smoothness",heightSource:"auto",heightStrength:"100",heightSmooth:"1",heightInvert:false,normalStrength:"100",normalFormat:"gl",roughnessBase:"0",roughnessVariation:"100",roughnessInvert:false};
 function resizeField(data,sw,sh,w,h){
  if(sw===w&&sh===h)return data;
  if(sw===w&&sh===h)return new Float32Array(data);
@@ -2353,8 +2371,8 @@ function resizeField(data,sw,sh,w,h){
 }
 function blurField(data,w,h,r,wrap=true){
  if(!r)return new Float32Array(data);const tmp=new Float32Array(w*h),out=new Float32Array(w*h),ix=n=>wrap?mod(n,w):clamp(n,0,w-1),iy=n=>wrap?mod(n,h):clamp(n,0,h-1),den=2*r+1;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let sum=0;for(let d=-r;d<=r;d++)sum+=data[y*w+ix(x+d)];tmp[y*w+x]=sum/den;}
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let sum=0;for(let d=-r;d<=r;d++)sum+=tmp[iy(y+d)*w+x];out[y*w+x]=sum/den;}
+ for(let y=0;y<h;y++){let sum=0;for(let d=-r;d<=r;d++)sum+=data[y*w+ix(d)];for(let x=0;x<w;x++){tmp[y*w+x]=sum/den;sum+=data[y*w+ix(x+r+1)]-data[y*w+ix(x-r)];}}
+ for(let x=0;x<w;x++){let sum=0;for(let d=-r;d<=r;d++)sum+=tmp[iy(d)*w+x];for(let y=0;y<h;y++){out[y*w+x]=sum/den;sum+=tmp[iy(y+r+1)*w+x]-tmp[iy(y-r)*w+x];}}
  return out;
 }
 function createMaps({w,h,luminance,geometry,roughness,alpha,wrap},cfg){
@@ -2372,34 +2390,61 @@ function createMaps({w,h,luminance,geometry,roughness,alpha,wrap},cfg){
   heightPNG[k]=heightPNG[k+1]=heightPNG[k+2]=Math.round(hv*255);heightPNG[k+3]=alpha[i];
   roughPNG[k]=roughPNG[k+1]=roughPNG[k+2]=Math.round(rv*255);roughPNG[k+3]=alpha[i];
  }
- return {height:heightPNG,normal,roughness:roughPNG,w,h};
+ return {height:heightPNG,normal,roughness:roughPNG,heightField:height,w,h};
 }
 function captureMapSource(data,w,h){
  const luminance=new Float32Array(w*h),alpha=new Uint8Array(w*h);for(let j=0;j<w*h;j++){const i=j*4;luminance[j]=luma(data[i],data[i+1],data[i+2])/255;alpha[j]=+e.alpha.value>0?(data[i+3]>=+e.alpha.value?255:0):data[i+3];}
  const geo=genActive&&generatedSurface?generatedSurface:null;
- mapSource={w,h,luminance,alpha,geometry:geo?resizeField(geo.height,geo.size,geo.size,w,h):null,roughness:geo?resizeField(geo.roughness,geo.size,geo.size,w,h):null,wrap:!!geo||e.tile.checked};mapCache=null;
+ const ids=geo?.materialId?new Uint8Array(w*h):null;if(ids)for(let y=0;y<h;y++)for(let x=0;x<w;x++)ids[y*w+x]=geo.materialId[Math.min(geo.size-1,Math.floor((y+.5)*geo.size/h))*geo.size+Math.min(geo.size-1,Math.floor((x+.5)*geo.size/w))];
+ const rgb=new Uint8Array(w*h*3);for(let i=0;i<w*h;i++){rgb[i*3]=data[i*4];rgb[i*3+1]=data[i*4+1];rgb[i*3+2]=data[i*4+2];}
+ mapSource={w,h,luminance,alpha,rgb,ids,metallic:geo?.metallic?resizeField(geo.metallic,geo.size,geo.size,w,h):null,emission:geo?.emission?resizeField(geo.emission,geo.size,geo.size,w,h):null,thickness:geo?.thickness?resizeField(geo.thickness,geo.size,geo.size,w,h):null,geometry:geo?resizeField(geo.height,geo.size,geo.size,w,h):null,roughness:geo?resizeField(geo.roughness,geo.size,geo.size,w,h):null,wrap:!!geo||e.tile.checked};mapCache=null;
 }
 function getMapConfig(){let cfg={};for(const [id,def] of Object.entries(mapDefaults))cfg[id]=typeof def==="boolean"?$(id).checked:$(id).value;return cfg;}
-function getMaps(){
- if(!mapSource)return null;if(mapCache)return mapCache;
- const data=createMaps(mapSource,getMapConfig());const canvases={};for(const kind of ["height","normal","roughness"]){let c=document.createElement("canvas");c.width=data.w;c.height=data.h;c.getContext("2d").putImageData(new ImageData(data[kind],data.w,data.h),0,0);canvases[kind]=c;}
- mapCache={...data,canvases};return mapCache;
+const mapNames={height:"Height",normal:"Normal",roughness:"Roughness",occlusion:"Ambient occlusion",metallic:"Metallic",emission:"Emission",opacity:"Opacity",thickness:"Thickness",materialId:"Material ID",packed:"Packed RGBA"};
+const idPalette=[[0,0,0],[197,88,59],[86,135,192],[211,178,76],[72,194,199],[171,119,211],[236,198,63],[93,163,84],[139,163,182],[247,116,91]];
+function idColor(id){return id<idPalette.length?idPalette[id]:[60+(id*73)%190,60+(id*113)%190,60+(id*151)%190];}
+function sampleScalar(m,kind){
+ if(m.scalars[kind])return m.scalars[kind];const {w,h}=m,src=m.source,cfg=m.cfg,N=w*h,out=new Uint8Array(N);
+ if(kind==="occlusion"){const r=Math.max(1,Math.round(+cfg.mapAORadius*Math.max(w,h)/512)),near=blurField(m.heightField,w,h,Math.max(1,r>>1),src.wrap),far=blurField(m.heightField,w,h,r,src.wrap);for(let i=0;i<N;i++){const cavity=Math.max(0,near[i]-m.heightField[i])*.65+Math.max(0,far[i]-m.heightField[i])*.95;out[i]=src.alpha[i]===0?255:Math.round(255*(1-clamp(cavity*2.9*+cfg.mapAOStrength/100,0,.96)));}}
+ else for(let i=0;i<N;i++){let v=0;switch(kind){
+ case "metallic":v=(cfg.metallicMode==="uniform"?1:cfg.metallicMode==="bright"?src.luminance[i]:(src.metallic?.[i]??0)/255)*+cfg.metallicAmount/100;break;
+ case "emission":v=(cfg.emissionMode==="off"?0:cfg.emissionMode==="uniform"?1:cfg.emissionMode==="bright"?smoothstep(+cfg.emissionThreshold/100,Math.min(1,+cfg.emissionThreshold/100+.16)+.00001,src.luminance[i]):(src.emission?.[i]??0)/255)*+cfg.emissionAmount/100;break;
+ case "opacity":v=src.alpha[i]/255;break;
+ case "thickness":v=(cfg.thicknessMode==="uniform"?1:cfg.thicknessMode==="height"?m.heightField[i]:(src.thickness?.[i]??255)/255)*+cfg.thicknessAmount/100;break;
+ case "roughness":v=m.roughness[i*4]/255;break;case "smoothness":v=1-m.roughness[i*4]/255;break;
+ case "height":v=m.heightField[i];break;case "luminance":v=src.luminance[i];break;case "one":v=1;break;
+ }if(src.alpha[i]===0&&["metallic","emission","thickness"].includes(kind))v=0;out[i]=Math.round(clamp(v,0,1)*255);}
+ m.scalars[kind]=out;return out;
 }
+function getMapPixels(m,kind){
+ if(m[kind])return m[kind];const {w,h,source,cfg}=m,N=w*h,out=new Uint8ClampedArray(N*4);
+ if(kind==="packed"){const channels="RGBA".split("").map(k=>sampleScalar(m,cfg["pack"+k]));for(let i=0;i<N;i++)for(let k=0;k<4;k++)out[i*4+k]=channels[k][i];}
+ else if(kind==="materialId"){for(let i=0;i<N;i++){const id=source.alpha[i]===0?0:source.ids?.[i]||1;out.set(idColor(id),i*4);out[i*4+3]=255;}}
+ else {const values=sampleScalar(m,kind);for(let i=0;i<N;i++){const k=i*4,v=values[i];if(kind==="emission"){const rgb=source.rgb;for(let c=0;c<3;c++)out[k+c]=Math.round(rgb[i*3+c]*v/255);}else out[k]=out[k+1]=out[k+2]=v;out[k+3]=255;}}
+ m[kind]=out;return out;
+}
+function updateIdLegend(source){const labels=["Background","Base","Joints","Accents","Glass","Trim & frame","Paint","Vegetation","Metal","Emission"],ids=new Set();for(let i=0;i<source.alpha.length;i++)ids.add(source.alpha[i]===0?0:source.ids?.[i]||1);$("idLegend").replaceChildren(...Array.from(ids).sort((a,b)=>a-b).map(id=>{const item=document.createElement("span"),sw=document.createElement("i");sw.style.backgroundColor="rgb("+idColor(id).join(",")+")";item.append(sw,labels[id]||"Layer "+(id-15));return item;}));}
+function getMapCanvas(m,kind,display=false){if(kind==="materialId"&&display)updateIdLegend(m.source);
+ const key=kind==="packed"&&display?"packed-"+$("packView").value:kind;if(m.canvases[key])return m.canvases[key];let pixels=getMapPixels(m,kind);
+ if(kind==="packed"&&display){pixels=new Uint8ClampedArray(pixels);for(let i=0;i<pixels.length;i+=4){if($("packView").value==="alpha")pixels[i]=pixels[i+1]=pixels[i+2]=pixels[i+3];pixels[i+3]=255;}}
+ const c=document.createElement("canvas");c.width=m.w;c.height=m.h;c.getContext("2d").putImageData(new ImageData(pixels,m.w,m.h),0,0);return m.canvases[key]=c;
+}
+function getMaps(){if(!mapSource)return null;if(mapCache)return mapCache;const cfg=getMapConfig(),data=createMaps(mapSource,cfg);return mapCache={...data,source:mapSource,cfg,canvases:{},scalars:{}};}
 function drawOutput(){
- const view=$("previews").dataset.view,m=view==="map"?getMaps():null,canvas=m?.canvases[mapTab]||result,w=canvas.width,h=canvas.height;if(!w||!h)return;
+ const view=$("previews").dataset.view,m=view==="map"?getMaps():null,canvas=m?getMapCanvas(m,mapTab,true):result,w=canvas.width,h=canvas.height;if(!w||!h)return;
  const n=e.tile.checked?3:1,scale=Math.min(1,1024/Math.max(w,h)),pw=Math.max(1,Math.round(w*scale)),ph=Math.max(1,Math.round(h*scale));e.after.width=pw*n;e.after.height=ph*n;const ac=e.after.getContext("2d");ac.imageSmoothingEnabled=false;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)ac.drawImage(canvas,x*pw,y*ph,pw,ph);
  e.after.setAttribute("aria-label",view==="map"?mapTab+" map":"Converted texture");
 }
 function setMapTabUI(tab){
- mapTab=tab;$("mapPanelTitle").textContent=tab==="preview"?"3D preview":"Material maps";document.querySelectorAll("[data-map-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mapTab===tab)));document.querySelectorAll("[data-map-panel]").forEach(p=>p.hidden=p.dataset.mapPanel!==tab);
+ mapTab=tab;$("mapPanelTitle").textContent=tab==="preview"?"3D preview":"Material maps";$("mapSelectorField").hidden=tab==="preview";if(tab!=="preview")$("mapSelector").value=tab;document.querySelectorAll("[data-map-tab]").forEach(b=>b.setAttribute("aria-pressed",String(tab==="preview"?b.dataset.mapTab==="preview":b.dataset.mapTab!=="preview")));document.querySelectorAll("[data-map-panel]").forEach(p=>p.hidden=p.dataset.mapPanel!==tab);
 }
 function activateMapTab(tab){setMapTabUI(tab);selectView(tab==="preview"?"three":"map");document.querySelector(".settings-grid").scrollTop=0;}
 function updateMaterialView(){
  if(historyRestoring)return;
  const view=$("previews").dataset.view;
  if(view==="map"){
-  const names={height:"Height",normal:"Normal · "+($("normalFormat").value==="dx"?"DirectX":"OpenGL"),roughness:"Roughness"};
+  const names={...mapNames,normal:"Normal · "+($("normalFormat").value==="dx"?"DirectX":"OpenGL")};
   $("summary").textContent=result.width+" × "+result.height+" · "+names[mapTab];
  }else if(view==="three"){
   $("summary").textContent=result.width+" × "+result.height+" · "+$("meshSelect").selectedOptions[0].textContent+" preview";$("previewStatus").textContent="3D";queueMeshUpdate(true);
@@ -2409,8 +2454,8 @@ function updateMaterialView(){
 }
 function updateMapSetting(){
  mapCache=null;
- for(const id of ["heightStrength","normalStrength","roughnessBase","roughnessVariation"])$(id+"Out").textContent=$(id).value+"%";
- $("heightSmoothOut").textContent=$("heightSmooth").value+" px";
+ for(const id of ["heightStrength","normalStrength","roughnessBase","roughnessVariation","mapAOStrength","metallicAmount","emissionThreshold","emissionAmount","thicknessAmount"])$(id+"Out").textContent=$(id).value+"%";
+ $("heightSmoothOut").textContent=$("heightSmooth").value+" px";$("mapAORadiusOut").textContent=$("mapAORadius").value;syncPackingUI();
  if($("previews").dataset.view==="map"){drawOutput();updateZoom();}updateMaterialView();
 }
 function pngBytes(canvas){return new Promise((resolve,reject)=>canvas.toBlob(async b=>{if(!b){reject(new Error("PNG encoding failed"));return;}try{resolve(new Uint8Array(await b.arrayBuffer()));}catch(e){reject(e);}},"image/png"));}
@@ -2426,11 +2471,26 @@ function makeMaterialZip(files){
  }
  const end=new Uint8Array(22),dv=new DataView(end.buffer);dv.setUint32(0,0x06054b50,true);dv.setUint16(8,files.length,true);dv.setUint16(10,files.length,true);dv.setUint32(12,centralSize,true);dv.setUint32(16,offset,true);return new Blob([...chunks,...directory,end],{type:"application/zip"});
 }
-function mapFileName(kind){return filename+"-"+kind+(kind==="normal"?"-"+$("normalFormat").value:"")+"-"+result.width+"x"+result.height+".png";}
-async function exportMap(kind){
- if(!await ensureFullRender())return;const maps=getMaps();if(!maps)return;maps.canvases[kind].toBlob(b=>download(b,mapFileName(kind)),"image/png");
+async function rawRGBApng(pixels,w,h){
+ const raw=new Uint8Array(h*(1+w*4));for(let y=0;y<h;y++)raw.set(pixels.subarray(y*w*4,(y+1)*w*4),y*(1+w*4)+1);
+ let compressed;
+ if(typeof CompressionStream!=="undefined")compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+ else {const pieces=[new Uint8Array([0x78,0x01])];let a=1,b=0;for(let off=0;off<raw.length;off+=65535){const n=Math.min(65535,raw.length-off),head=new Uint8Array([off+n===raw.length?1:0,n&255,n>>>8,(~n)&255,((~n)>>>8)&255]);const part=raw.subarray(off,off+n);pieces.push(head,part);for(const v of part){a=(a+v)%65521;b=(b+a)%65521;}}pieces.push(new Uint8Array([b>>>8,b&255,a>>>8,a&255]));compressed=new Uint8Array(await new Blob(pieces).arrayBuffer());}
+ const chunk=(type,bytes)=>{const out=new Uint8Array(bytes.length+12),dv=new DataView(out.buffer);dv.setUint32(0,bytes.length);out.set(new TextEncoder().encode(type),4);out.set(bytes,8);dv.setUint32(out.length-4,crc32(out.subarray(4,out.length-4)));return out;};
+ const ihdr=new Uint8Array(13),dv=new DataView(ihdr.buffer);dv.setUint32(0,w);dv.setUint32(4,h);ihdr[8]=8;ihdr[9]=6;
+ return new Uint8Array(await new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),chunk("IDAT",compressed),chunk("IEND",new Uint8Array(0))]).arrayBuffer());
 }
-const mapKinds=["albedo","normal","height","roughness"],previewMapIds=mapKinds.map(kind=>"previewUse_"+kind);
+async function mapPNGBytes(m,kind){
+ if(kind==="packed")return rawRGBApng(getMapPixels(m,kind),m.w,m.h);
+ const canvas=getMapCanvas(m,kind),bytes=await pngBytes(canvas);
+ if(m.w*m.h>512*512&&mapTab!==kind){delete m.canvases[kind];canvas.width=canvas.height=1;if(!["height","normal","roughness"].includes(kind))delete m[kind];}
+ return bytes;
+}
+function mapFileName(kind){return filename+"-"+kind+(kind==="normal"?"-"+$("normalFormat").value:kind==="packed"?"-"+$("packPreset").value:"")+"-"+result.width+"x"+result.height+".png";}
+async function exportMap(kind){
+ if(!await ensureFullRender())return;const maps=getMaps();if(!maps)return;try{download(new Blob([await mapPNGBytes(maps,kind)],{type:"image/png"}),mapFileName(kind));}catch(err){console.error(err);notify("Map export failed");}
+}
+const mapKinds=["albedo","normal","height","roughness","occlusion","metallic","emission","opacity","thickness","materialId","packed"],previewKinds=["albedo","normal","height","roughness","occlusion","metallic","emission","opacity"],previewMapIds=previewKinds.map(kind=>"previewUse_"+kind);
 let mapExportBusy=false;
 function selectedExportMaps(){return mapKinds.filter(kind=>$("exportUse_"+kind).checked);}
 function syncMapExport(save=false){
@@ -2452,31 +2512,38 @@ async function exportBundle(){
   const maps=kinds.some(k=>k!=="albedo")?getMaps():null;
   if(kinds.some(k=>k!=="albedo")&&!maps)throw Error("Maps unavailable");
   const name=filename+"-material-"+result.width+"x"+result.height+".zip",
-   entries=kinds.map(kind=>[mapFileName(kind),kind==="albedo"?result:maps.canvases[kind]]),
-   files=await Promise.all(entries.map(async ([n,c])=>[n,await pngBytes(c)]));
+   files=[];for(const kind of kinds)files.push([mapFileName(kind),kind==="albedo"?await pngBytes(result):await mapPNGBytes(maps,kind)]);
   download(makeMaterialZip(files),name);$("mapExportDialog").close();notify("Material ZIP export started");
  }catch(err){failure="Material export failed. Try a smaller resolution.";console.error(err);}
  finally{mapExportBusy=false;syncMapExport();if(failure)$("mapExportStatus").textContent=failure;}
 }
-function previewMapUsage(){return Object.fromEntries(mapKinds.map(kind=>[kind,$("previewUse_"+kind).checked]));}
-const allPreviewMaps={albedo:true,normal:true,height:true,roughness:true};
+function previewMapUsage(){return Object.fromEntries(previewKinds.map(kind=>[kind,$("previewUse_"+kind).checked]));}
+const allPreviewMaps=Object.fromEntries(previewKinds.map(k=>[k,true]));
 function previewMaskFor(surface,mask){return ["main","wall","floor"].includes(surface)?mask:allPreviewMaps;}
 function previewMapsChanged(){if(!historyRestoring)queueMeshUpdate(true);}
 function initMapUsage(){
  try{const saved=JSON.parse(localStorage.getItem("crowtex.exportMaps"));if(Array.isArray(saved))for(const kind of mapKinds)$("exportUse_"+kind).checked=saved.includes(kind);}catch{}
  for(const kind of mapKinds){
   $("exportUse_"+kind).addEventListener("change",()=>syncMapExport(true));
-  $("previewUse_"+kind).addEventListener("input",previewMapsChanged);
+  if(previewKinds.includes(kind))$("previewUse_"+kind).addEventListener("input",previewMapsChanged);
  }
  $("exportSelectAll").addEventListener("click",()=>{for(const kind of mapKinds)$("exportUse_"+kind).checked=true;syncMapExport(true);});
  $("exportSelectNone").addEventListener("click",()=>{for(const kind of mapKinds)$("exportUse_"+kind).checked=false;syncMapExport(true);});
  $("resetPreviewMaps").addEventListener("click",()=>{for(const id of previewMapIds)$(id).checked=true;previewMapsChanged();});
  $("downloadMapZip").addEventListener("click",exportBundle);syncMapExport();
 }
+const packingPresets={urp:["metallic","occlusion","zero","smoothness"],hdrp:["metallic","occlusion","one","smoothness"],terrain:["metallic","occlusion","height","smoothness"],orm:["occlusion","roughness","metallic","one"]};
+function syncPackingUI(){const values="RGBA".split("").map(k=>$("pack"+k).value);$("packPreset").value=Object.keys(packingPresets).find(k=>packingPresets[k].every((v,i)=>v===values[i]))||"custom";$("emissionThreshold").closest(".field").hidden=$("emissionMode").value!=="bright";}
 function initMaps(){
+ $("mapSelector").addEventListener("change",()=>activateMapTab($("mapSelector").value));
+ $("packPreset").addEventListener("change",()=>{const p=packingPresets[$("packPreset").value];if(!p)return;"RGBA".split("").forEach((k,i)=>$("pack"+k).value=p[i]);queueMapUpdate();});
+ $("packView").addEventListener("change",()=>{if(mapTab==="packed"){drawOutput();updateZoom();}});
+ $("idLegend").replaceChildren(...["Background","Base","Joints","Accents","Glass","Trim & frame","Paint","Vegetation","Metal","Emission",...Array.from({length:8},(_,i)=>"Layer "+(i+1))].map((name,i)=>{const item=document.createElement("span"),sw=document.createElement("i");sw.style.backgroundColor="rgb("+idColor(i<10?i:i+6).join(",")+")";item.append(sw,name);return item;}));
+ for(const [i,k] of "RGBA".split("").entries())$("pack"+k).value=packingPresets.urp[i];syncPackingUI();
+
  for(const id of Object.keys(mapDefaults))$(id).addEventListener("input",queueMapUpdate);
  $("mapsReset").addEventListener("click",()=>{for(const [id,val] of Object.entries(mapDefaults)){if(typeof val==="boolean")$(id).checked=val;else $(id).value=val;}updateMapSetting();});
- document.querySelectorAll("[data-map-tab]").forEach(b=>b.addEventListener("click",()=>activateMapTab(b.dataset.mapTab)));
+ document.querySelectorAll("[data-map-tab]").forEach(b=>b.addEventListener("click",()=>activateMapTab(b.dataset.mapTab==="preview"?"preview":$("mapSelector").value)));
  document.querySelectorAll("[data-export-map]").forEach(b=>b.addEventListener("click",()=>exportMap(b.dataset.exportMap)));
  $("exportMapBundle").addEventListener("click",showMapExport);$("exportDialogBundle").addEventListener("click",showMapExport);initMapUsage();
  initMeshControls();
@@ -2649,9 +2716,10 @@ function decorMaterial(rgb,rough,kind="solid",emissive=false){
  }return {w,h,albedo,height,normal,roughness,flip:1,emissive,name:kind};
 }
 const decorMaterials={trim:decorMaterial([47,48,47],182,"metal"),doorPanel:decorMaterial([68,72,70],165,"metal"),worktop:decorMaterial([106,91,66],200,"wood"),neutralPanel:decorMaterial([125,121,107],220),soil:decorMaterial([57,44,30],235),foliage:decorMaterial([43,65,38],223),ceiling:decorMaterial([82,86,83],216,"ceiling"),woodProp:decorMaterial([102,70,42],190,"wood"),metalProp:decorMaterial([61,70,72],112,"metal"),lampWarm:decorMaterial([255,204,130],160,"warm lamp",true),lampCool:decorMaterial([158,213,255],160,"cool lamp",true),lampRed:decorMaterial([255,62,34],160,"red lamp",true)};
+function previewAux(m){if(m.aux)return m.aux;const a=["occlusion","metallic","emission","opacity"].map(k=>sampleScalar(m,k)),out=new Uint8Array(m.w*m.h*4);for(let i=0;i<m.w*m.h;i++)for(let c=0;c<4;c++)out[i*4+c]=a[c][i];return m.aux=out;}
 function getPreviewMaterial(){
  const maps=getMaps();if(!maps)return null;
- if(materialPreviewCache?.maps!==maps){materialPreviewCache={maps,w:maps.w,h:maps.h,albedo:result.getContext("2d").getImageData(0,0,result.width,result.height).data,normal:maps.normal,roughness:maps.roughness,height:maps.height,flip:$("normalFormat").value==="dx"?-1:1,name:filename};}
+ if(materialPreviewCache?.maps!==maps){materialPreviewCache={maps,w:maps.w,h:maps.h,albedo:result.getContext("2d").getImageData(0,0,result.width,result.height).data,normal:maps.normal,roughness:maps.roughness,height:maps.height,aux:previewAux(maps),flip:$("normalFormat").value==="dx"?-1:1,name:filename};}
  return materialPreviewCache;
 }
 function sceneMaterials(live){
@@ -2813,21 +2881,21 @@ void main(){vPos=aPos;vN=aNormal;vT=aTangent;vUV=aUV;vVisibility=aVisibility;vLa
 `;
 const meshFS=`
 precision mediump float;
-uniform sampler2D uColor;uniform sampler2D uNormal;uniform sampler2D uRough;uniform sampler2D uHeight;uniform vec4 uMapMask;
+uniform sampler2D uColor;uniform sampler2D uNormal;uniform sampler2D uRough;uniform sampler2D uHeight;uniform sampler2D uAux;uniform vec4 uMapMask;uniform vec4 uAuxMask;
 uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uLightColor;uniform float uPower;uniform float uAmbient;uniform float uFill;uniform float uPoint;uniform float uDistance;uniform float uNormalInfluence;uniform float uShadowStrength;uniform float uAOStrength;uniform vec3 uLampPos[3];uniform vec3 uLampColor[3];uniform float uLampPower[3];uniform float uFogDensity;uniform vec3 uFogColor;uniform float uEmissive;uniform float uRepeat;uniform float uClampUV;uniform float uFlipY;uniform int uMode;uniform int uWire;
 varying vec3 vPos;varying vec3 vN;varying vec3 vT;varying vec2 vUV;varying vec2 vVisibility;varying vec3 vLampVisibility;
 void main(){
- if(uWire==1){gl_FragColor=vec4(.72,.79,.81,1.0);return;}vec2 uv=uClampUV>0.5?clamp(vUV,vec2(0.0),vec2(1.0)):fract(vUV*uRepeat);vec4 albedo=mix(vec4(.64,.64,.64,1.0),texture2D(uColor,uv),uMapMask.x);if(albedo.a<0.02&&uMode!=5)discard;
+ if(uWire==1){gl_FragColor=vec4(.72,.79,.81,1.0);return;}vec2 uv=uClampUV>0.5?clamp(vUV,vec2(0.0),vec2(1.0)):fract(vUV*uRepeat);vec4 albedo=mix(vec4(.64,.64,.64,1.0),texture2D(uColor,uv),uMapMask.x);vec4 aux=texture2D(uAux,uv);albedo.a=mix(1.0,aux.a,uAuxMask.w);if(albedo.a<0.02&&uMode!=5)discard;
  vec3 ntex=mix(vec3(.5,.5,1.0),texture2D(uNormal,uv).xyz,uMapMask.y);float rough=mix(.65,texture2D(uRough,uv).r,uMapMask.z);float height=mix(.5,texture2D(uHeight,uv).r,uMapMask.w);if(uMode==5)rough=.65;
  if(uMode==1){gl_FragColor=vec4(albedo.rgb,albedo.a);return;}if(uMode==2){gl_FragColor=vec4(ntex,albedo.a);return;}if(uMode==3){gl_FragColor=vec4(vec3(rough),albedo.a);return;}if(uMode==4){gl_FragColor=vec4(vec3(height),albedo.a);return;}
  vec3 N=normalize(vN),T=normalize(vT-N*dot(vT,N)),B=normalize(cross(N,T));vec3 local=ntex*2.0-1.0;local.y*=uFlipY;local.xy*=uMode==5?0.0:uNormalInfluence;N=normalize(T*local.x+B*local.y+N*local.z);
  vec3 delta=uLight*uDistance-vPos;float atten=mix(1.0,1.0/(1.0+.19*dot(delta,delta)),uPoint);vec3 L=normalize(mix(uLight,delta,uPoint)),V=normalize(uEye-vPos),H=normalize(L+V);
  float vis=mix(1.0,vVisibility.x,uShadowStrength),occ=mix(1.0,vVisibility.y,uAOStrength);float diffuse=max(dot(N,L),0.0)*uPower*atten*vis,fill=max(dot(N,normalize(vec3(-L.x,.35,-L.z))),0.0)*uFill,spec=pow(max(dot(N,H),0.0),mix(92.0,5.0,rough))*(1.0-rough)*.44*uPower*atten*vis;
- float ao=uMode==5?1.0:mix(1.0,mix(.77,1.0,height),uMapMask.w);vec3 base=uMode==5?vec3(.64):albedo.rgb;
+ float ao=uMode==5?1.0:mix(1.0,aux.r,uAuxMask.x);float metal=uMode==5?0.0:aux.g*uAuxMask.y;vec3 base=uMode==5?vec3(.64):albedo.rgb;
  vec3 lampDiffuse=vec3(0.0),lampSpec=vec3(0.0);
  for(int i=0;i<3;i++){vec3 d=uLampPos[i]-vPos;float d2=dot(d,d),falloff=uLampPower[i]/(1.0+.85*d2),lv=mix(1.0,vLampVisibility[i],uShadowStrength);vec3 LL=normalize(d),HH=normalize(LL+V);lampDiffuse+=uLampColor[i]*max(dot(N,LL),0.0)*falloff*lv;lampSpec+=uLampColor[i]*pow(max(dot(N,HH),0.0),mix(92.0,5.0,rough))*(1.0-rough)*falloff*lv*.15;}
- vec3 lin=pow(max(base,vec3(.001)),vec3(2.2));vec3 lit=lin*(vec3(uAmbient*occ)+uLightColor*diffuse*.9+vec3(fill*.6,fill*.8,fill)*occ+lampDiffuse)*ao+uLightColor*spec*.37+lampSpec;
- vec3 rgb=pow(clamp(lit,0.0,1.0),vec3(1.0/2.2));if(uMode!=5)rgb=mix(rgb,albedo.rgb,uEmissive);
+ vec3 lin=pow(max(base,vec3(.001)),vec3(2.2));vec3 lit=lin*(vec3(uAmbient*occ)+uLightColor*diffuse*.9+vec3(fill*.6,fill*.8,fill)*occ+lampDiffuse)*ao*(1.0-metal*.72)+(uLightColor*spec*.37+lampSpec)*mix(vec3(1.0),lin*3.0,metal);
+ vec3 rgb=pow(clamp(lit,0.0,1.0),vec3(1.0/2.2));if(uMode!=5)rgb=mix(rgb,albedo.rgb,max(uEmissive,aux.b*uAuxMask.z));
  float fog=1.0-exp(-uFogDensity*max(0.0,length(uEye-vPos)-.8));rgb=mix(rgb,uFogColor,fog);
  gl_FragColor=vec4(rgb,uMode==5?1.0:albedo.a);
 }
@@ -2838,19 +2906,20 @@ function initRenderer(){
  try{gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error("WebGL unavailable");
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  const prog=gl.createProgram(),vs=shader(gl.VERTEX_SHADER,meshVS),fs=shader(gl.FRAGMENT_SHADER,meshFS);gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.deleteShader(vs);gl.deleteShader(fs);
- const attrs={},uniforms={};for(const key of ["aPos","aNormal","aTangent","aUV","aVisibility","aLampVisibility"])attrs[key]=gl.getAttribLocation(prog,key);for(const key of ["uMVP","uColor","uNormal","uRough","uHeight","uMapMask","uEye","uLight","uLightColor","uPower","uAmbient","uFill","uPoint","uDistance","uNormalInfluence","uShadowStrength","uAOStrength","uLampPos[0]","uLampColor[0]","uLampPower[0]","uFogDensity","uFogColor","uEmissive","uRepeat","uClampUV","uFlipY","uMode","uWire"])uniforms[key]=gl.getUniformLocation(prog,key);
+ const attrs={},uniforms={};for(const key of ["aPos","aNormal","aTangent","aUV","aVisibility","aLampVisibility"])attrs[key]=gl.getAttribLocation(prog,key);for(const key of ["uMVP","uColor","uNormal","uRough","uHeight","uAux","uMapMask","uAuxMask","uEye","uLight","uLightColor","uPower","uAmbient","uFill","uPoint","uDistance","uNormalInfluence","uShadowStrength","uAOStrength","uLampPos[0]","uLampColor[0]","uLampPower[0]","uFogDensity","uFogColor","uEmissive","uRepeat","uClampUV","uFlipY","uMode","uWire"])uniforms[key]=gl.getUniformLocation(prog,key);
  renderer={gl,prog,attrs,uniforms,textureSets:{},vbo:gl.createBuffer(),ibo:gl.createBuffer(),linebo:gl.createBuffer(),visbo:gl.createBuffer()};
  gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.disable(gl.CULL_FACE);gl.useProgram(prog);
- for(let i=0;i<4;i++)gl.uniform1i(uniforms[["uColor","uNormal","uRough","uHeight"][i]],i);
+ for(let i=0;i<5;i++)gl.uniform1i(uniforms[["uColor","uNormal","uRough","uHeight","uAux"][i]],i);
  $("meshFallback").hidden=true;return renderer;
  }catch(err){console.warn("3D preview unavailable",err);meshUnsupported=true;$("meshFallback").hidden=false;return null;}
 }
 function refreshMeshTextures(){if($("previews").dataset.view==="three"){initRenderer();getPreviewMaterial();}}
 function gpuTextures(r,material,slot){
  const gl=r.gl,cache=r.textureSets[slot];if(cache?.material===material)return cache.textures;
- const textures=cache?.textures||Array.from({length:4},()=>gl.createTexture());
- const fields=[material.albedo,material.normal,material.roughness,material.height],row=material.w*4;
- for(let i=0;i<4;i++){
+ const textures=cache?.textures||Array.from({length:5},()=>gl.createTexture());
+ const aux=material.aux||new Uint8Array(material.w*material.h*4);if(!material.aux)for(let j=0;j<aux.length;j+=4){aux[j]=255;aux[j+3]=material.albedo[j+3];}
+ const fields=[material.albedo,material.normal,material.roughness,material.height,aux],row=material.w*4;
+ for(let i=0;i<5;i++){
   const flipped=new Uint8Array(fields[i].length);for(let y=0;y<material.h;y++)flipped.set(fields[i].subarray(y*row,(y+1)*row),(material.h-1-y)*row);
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,material.w,material.h,0,gl.RGBA,gl.UNSIGNED_BYTE,flipped);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -2879,9 +2948,9 @@ function drawMesh(){
  for(const group of mesh.groups){
   if(!sceneGroupVisible(group,eye))continue;
   const material=mats[group.surface]||live,textures=gpuTextures(r,material,group.surface),mask=previewMaskFor(group.surface,mapMask);
-  gl.uniform4f(u.uMapMask,+mask.albedo,+mask.normal,+mask.roughness,+mask.height);
+  gl.uniform4f(u.uMapMask,+mask.albedo,+mask.normal,+mask.roughness,+mask.height);gl.uniform4f(u.uAuxMask,+mask.occlusion,+mask.metallic,+mask.emission,+mask.opacity);
   gl.uniform1f(u.uFlipY,material.flip);gl.uniform1f(u.uEmissive,material.emissive?1:0);
-  for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);}
+  for(let i=0;i<5;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);}
   gl.drawElements(gl.TRIANGLES,group.count,gl.UNSIGNED_SHORT,group.start*2);
  }
  if(meshState.wire){gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.linebo);gl.uniform1i(u.uWire,1);gl.drawElements(gl.LINES,r.lineCount,gl.UNSIGNED_SHORT,0);gl.uniform1i(u.uWire,0);}
@@ -2909,12 +2978,16 @@ function syncLight(){
 function applyLighting(name){
  const p=lightingPresets[name];if(!p)return;$("lightType").value=p.type;$("lightColor").value=p.color;$("lightPower").value=p.power;$("lightAmbient").value=p.ambient;$("lightFill").value=p.fill;$("meshLight").value=p.azimuth;$("lightElevation").value=p.elevation;$("lightDistance").value=p.distance;syncLight();
 }
-function syncScenePins(){
+function syncAtmosphereTab(){
+ const b=document.querySelector('[data-light-tab="atmosphere"]'),scene=isScene(meshState.type);b.hidden=!scene;b.parentElement.style.gridTemplateColumns="repeat("+(scene?4:3)+",minmax(0,1fr))";
+ if(!scene&&b.getAttribute("aria-pressed")==="true"){document.querySelectorAll("[data-light-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.lightTab==="key")));document.querySelectorAll("[data-light-pane]").forEach(x=>x.hidden=x.dataset.lightPane!=="key");}
+}
+function syncScenePins(){syncAtmosphereTab();
  $("meshRepeat").disabled=meshState.type==="crossed";$("meshRepeat").title=meshState.type==="crossed"?"Foliage cards use clamped UVs":"";syncPrecise();
  $("sceneSurfaces").hidden=!isScene(meshState.type);$("sceneCamera").hidden=!isScene(meshState.type);for(const [surface,id] of [["wall","pinWalls"],["floor","pinFloor"]]){const pinned=scenePins[surface],label=surface==="wall"?"walls":"floor";$(id).querySelector("span").textContent=pinned?"Unpin "+label:"Pin "+label;$(id).setAttribute("aria-pressed",String(!!pinned));$(id).title=pinned?pinned.name:"Pin current material on "+label;}
  const text=[];if(scenePins.wall)text.push("Walls: "+scenePins.wall.name);if(scenePins.floor)text.push("Floor: "+scenePins.floor.name);$("scenePinHint").textContent=text.length?text.join(" · "):"Pin a surface to keep its current material while you edit another.";
 }
-function initMeshControls(){
+function initMeshControls(){syncAtmosphereTab();
  const c=$("meshCanvas").parentElement;let lastPinch=0;
  for(const b of document.querySelectorAll("[data-preview-tab]"))b.addEventListener("click",()=>{const name=b.dataset.previewTab;document.querySelectorAll("[data-preview-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.querySelectorAll("[data-preview-pane]").forEach(x=>x.hidden=x.dataset.previewPane!==name);document.querySelector(".settings-grid").scrollTop=0;});
  for(const b of document.querySelectorAll("[data-light-tab]"))b.addEventListener("click",()=>{const name=b.dataset.lightTab;document.querySelectorAll("[data-light-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.querySelectorAll("[data-light-pane]").forEach(x=>x.hidden=x.dataset.lightPane!==name);});
@@ -2981,7 +3054,7 @@ function rasterizeMaterial(mesh,view,eye,light,repeat,mode,materials,w,h,wire=fa
    let k0=a0*trans[a+3],k1=b0*trans[b+3],k2=c0*trans[c+3],den=k0+k1+k2;k0/=den;k1/=den;k2/=den;
    const interpolate=k=>verts[va+k]*k0+verts[vb+k]*k1+verts[vc+k]*k2;const vis=visibility?mix(1,visibility[ia*5]*k0+visibility[ib*5]*k1+visibility[ic*5]*k2,light.shadowStrength??0):1,occ=visibility?mix(1,visibility[ia*5+1]*k0+visibility[ib*5+1]*k1+visibility[ic*5+1]*k2,light.aoStrength??0):1;
    const card=meshState.type==="crossed",u=card?clamp(interpolate(9),0,1):frac(interpolate(9)*repeat),v=card?clamp(interpolate(10),0,1):frac(interpolate(10)*repeat),sx=Math.min(tw-1,Math.floor(u*tw)),sy=Math.min(th-1,Math.floor((1-v)*th)),q=(sy*tw+sx)*4;
-   if(mask.albedo&&color[q+3]<6&&mode!=="geometry")continue;depth[p]=z;const out=p*4;
+   if(mask.opacity&&(tex.aux?.[q+3]??color[q+3])<6&&mode!=="geometry")continue;depth[p]=z;const out=p*4;
    if(mode==="unlit"||mode==="normal"){const normal=mode==="normal",data=normal?norm:color,enabled=normal?mask.normal:mask.albedo;rgba[out]=enabled?data[q]:normal?128:163;rgba[out+1]=enabled?data[q+1]:normal?128:163;rgba[out+2]=enabled?data[q+2]:normal?255:163;}
    else if(mode==="roughness"||mode==="height"){const isRough=mode==="roughness",data=isRough?rough:height;rgba[out]=rgba[out+1]=rgba[out+2]=(isRough?mask.roughness:mask.height)?data[q]:isRough?166:128;}
    else{
@@ -2992,14 +3065,14 @@ function rasterizeMaterial(mesh,view,eye,light,repeat,mode,materials,w,h,wire=fa
     let vx=eye[0]-interpolate(0),vy=eye[1]-interpolate(1),vz=eye[2]-interpolate(2),vl=Math.hypot(vx,vy,vz)||1;vx/=vl;vy/=vl;vz/=vl;
     const pos=[interpolate(0),interpolate(1),interpolate(2)],delta=light.dir.map((d,i)=>d*light.distance-pos[i]),atten=light.point?1/(1+.19*dot(delta,delta)):1,L=light.point?unit(delta):light.dir,F=unit([-L[0],.35,-L[2]]);
     let hx=L[0]+vx,hy=L[1]+vy,hz=L[2]+vz,hl=Math.hypot(hx,hy,hz)||1;hx/=hl;hy/=hl;hz/=hl;
-    const diff=Math.max(0,X*L[0]+Y*L[1]+Z*L[2])*light.power*atten*vis,fill=Math.max(0,X*F[0]+Y*F[1]+Z*F[2])*light.fill,r=mode==="geometry"||!mask.roughness?.65:rough[q]*inv255,sp=Math.pow(Math.max(0,X*hx+Y*hy+Z*hz),mix(92,5,r))*(1-r)*.44*.37*light.power*atten*vis,ao=mode==="geometry"||!mask.height?1:mix(.77,1,height[q]*inv255);
+    const diff=Math.max(0,X*L[0]+Y*L[1]+Z*L[2])*light.power*atten*vis,fill=Math.max(0,X*F[0]+Y*F[1]+Z*F[2])*light.fill,r=mode==="geometry"||!mask.roughness?.65:rough[q]*inv255,sp=Math.pow(Math.max(0,X*hx+Y*hy+Z*hz),mix(92,5,r))*(1-r)*.44*.37*light.power*atten*vis,ao=mode==="geometry"||!mask.occlusion?1:(tex.aux?.[q]??255)*inv255,metal=mode==="geometry"||!mask.metallic?0:(tex.aux?.[q+1]??0)*inv255,emission=mode==="geometry"||!mask.emission?0:(tex.aux?.[q+2]??0)*inv255;
     let dr=0,dg=0,db=0,sr=0,sg=0,sb=0;
     for(let j=0;j<(light.lamps?.length||0);j++){const lamp=light.lamps[j],dx=lamp.pos[0]-pos[0],dy=lamp.pos[1]-pos[1],dz=lamp.pos[2]-pos[2],d2=dx*dx+dy*dy+dz*dz,dl=Math.sqrt(d2)||1,ux=dx/dl,uy=dy/dl,uz=dz/dl,lv=visibility?mix(1,visibility[ia*5+2+j]*k0+visibility[ib*5+2+j]*k1+visibility[ic*5+2+j]*k2,light.shadowStrength??0):1,fall=lamp.power/(1+.85*d2)*lv,df=Math.max(0,X*ux+Y*uy+Z*uz)*fall;let qx=ux+vx,qy=uy+vy,qz=uz+vz,ql=Math.hypot(qx,qy,qz)||1;const sf=Math.pow(Math.max(0,(X*qx+Y*qy+Z*qz)/ql),mix(92,5,r))*(1-r)*fall*.15;dr+=lamp.color[0]*df;dg+=lamp.color[1]*df;db+=lamp.color[2]*df;sr+=lamp.color[0]*sf;sg+=lamp.color[1]*sf;sb+=lamp.color[2]*sf;}
     const fog=1-Math.exp(-(light.fogDensity||0)*Math.max(0,vl-.8));
-    for(let channel=0;channel<3;channel++){const base=mode==="geometry"||!mask.albedo?.64:color[q+channel]*inv255,key=light.color[channel],ld=channel===0?dr:channel===1?dg:db,ls=channel===0?sr:channel===1?sg:sb;let val=Math.pow(clamp(Math.pow(base,2.2)*(light.ambient*occ+key*diff*.9+fill*[.6,.8,1][channel]*occ+ld)*ao+key*sp+ls,0,1),1/2.2);if(tex.emissive&&mode!=="geometry"&&mask.albedo)val=color[q+channel]*inv255;rgba[out+channel]=mix(val,light.fogColor?.[channel]??0,fog)*255;}
+    for(let channel=0;channel<3;channel++){const base=mode==="geometry"||!mask.albedo?.64:color[q+channel]*inv255,key=light.color[channel],ld=channel===0?dr:channel===1?dg:db,ls=channel===0?sr:channel===1?sg:sb;let val=Math.pow(clamp(Math.pow(base,2.2)*(light.ambient*occ+key*diff*.9+fill*[.6,.8,1][channel]*occ+ld)*ao*(1-metal*.72)+(key*sp+ls)*mix(1,Math.pow(base,2.2)*3,metal),0,1),1/2.2);if(mode!=="geometry")val=mix(val,color[q+channel]*inv255,tex.emissive?1:emission);rgba[out+channel]=mix(val,light.fogColor?.[channel]??0,fog)*255;}
    }
    if(wire){const edgePx=Math.min(a0*Math.abs(area)/(Math.hypot(cx-bx,cy-by)||1),b0*Math.abs(area)/(Math.hypot(ax-cx,ay-cy)||1),c0*Math.abs(area)/(Math.hypot(bx-ax,by-ay)||1));if(edgePx<.38){rgba[out]=mix(rgba[out],188,.75);rgba[out+1]=mix(rgba[out+1],200,.75);rgba[out+2]=mix(rgba[out+2],205,.75);}}
-   rgba[out+3]=mode==="geometry"||!mask.albedo?255:color[q+3];
+   rgba[out+3]=mode==="geometry"||!mask.opacity?255:(tex.aux?.[q+3]??color[q+3]);
   }
  }}
  return rgba;
@@ -3031,7 +3104,7 @@ function validateGenerator(raw){
  for(const [k,a,b] of [["cols",1,16],["rows",1,16],["gap",0,30],["wear",0,100],["grain",0,100]])g[k]=Math.round(safeNum(raw[k],g[k],a,b));
  if(["fence","glass","window","plastic","decal"].includes(type))g.surfaceCutout=type==="decal"|| (typeof raw.surfaceCutout==="boolean"?raw.surfaceCutout:!!materials[type].surfaceCutout);
  if(type==="decal"){g.decalText=typeof raw.decalText==="string"?raw.decalText.slice(0,32):"";g.decalSubtext=typeof raw.decalSubtext==="string"?raw.decalSubtext.slice(0,40):"";}
- if(type==="window"){g.windowWall=safeHex(raw.windowWall,g.windowWall);g.windowTrim=safeHex(raw.windowTrim,g.windowTrim);for(const [k,values] of Object.entries({windowHead:["auto","flat","round","segmental","pointed","circle"],windowFrame:["auto","plain","timber","stone","brick","molded","steel","metal","upvc"],windowGlass:["auto","daylight","dark","warm","frosted","stained","boarded"]}))g[k]=values.includes(raw[k])?raw[k]:"auto";}
+ if(type==="window"){g.windowWall=safeHex(raw.windowWall,g.windowWall);g.windowTrim=safeHex(raw.windowTrim,g.windowTrim);for(const [k,values] of Object.entries({windowHead:["auto","flat","round","segmental","pointed","circle"],windowFrame:["auto","plain","timber","stone","brick","molded","steel","metal","upvc"],windowGlass:["auto","daylight","dark","warm","frosted","stained","stainedLit","boarded"]}))g[k]=values.includes(raw[k])?raw[k]:"auto";}
  g.surfacePattern=surfacePatterns[type]&&Object.hasOwn(surfacePatterns[type],raw.surfacePattern)?raw.surfacePattern:"classic";
  g.detail=detailDefaults(type).map((v,i)=>Math.round(safeNum(raw.detail?.[i],v,0,100)));
  if(type==="road"){g.roadLayout=Object.hasOwn(roadLayouts,raw.roadLayout)?raw.roadLayout:"dashed";for(const d of Object.values(roadControlDefs)){if(d.key==="wear"||d.key==="grain")continue;if(d.options){const vals=d.options.map(x=>Array.isArray(x)?x[0]:x);g[d.key]=vals.includes(+raw[d.key])?+raw[d.key]:(g[d.key]??(d.key==="roadSpeed"?30:vals[0]));}else if(d.toggle)g[d.key]=typeof raw[d.key]==="boolean"?raw[d.key]:g[d.key];else g[d.key]=safeNum(raw[d.key],g[d.key],d.min,d.max);}g.roadColorMode=raw.roadColorMode==="custom"?"custom":"auto";g.roadCutout=raw.roadCutout===true;g.roadFullSpan=raw.roadFullSpan===true;}
@@ -3039,7 +3112,7 @@ function validateGenerator(raw){
  if(type==="leaves")g.leafShape=["mixed","oval","lance","birch","oak","maple","ginkgo","heart","needle"].includes(raw.leafShape)?raw.leafShape:raw.leafShape===undefined?"oval":"mixed";
  if(type==="foliage")g.foliageType=["grass","reeds","fern","broadleaf","clover","wildflower","ivy","bush","branches","vines","mushrooms"].includes(raw.foliageType)?raw.foliageType:"grass";
  if(Array.isArray(raw.layers))for(const [i,l] of raw.layers.slice(0,8).entries()){if(!l||!Object.hasOwn(layerDefaults,l.type))continue;const d=layerDefaults[l.type],n={...d,type:l.type,id:i+1,maskSeed:Math.round(safeNum(l.maskSeed??l.id,i+1,0,999999999)),name:typeof l.name==="string"?l.name.trim().slice(0,36)||d.name:d.name,enabled:l.enabled!==false,color:safeHex(l.color,d.color),blend:["normal","multiply","screen","overlay","softlight","add","subtract"].includes(l.blend)?l.blend:d.blend,gradientMode:l.gradientMode==="linear"?"linear":"repeat"};
-  for(const [k,a,b,def] of [["opacity",0,100,d.opacity],["scale",1,48,d.scale],["angle",0,180,d.angle],["coverage",0,100,55],["softness",0,100,45]])n[k]=Math.round(safeNum(l[k],def,a,b));g.layers.push(n);}
+  for(const [k,a,b,def] of [["opacity",0,100,d.opacity],["scale",1,48,d.scale],["angle",0,180,d.angle],["coverage",0,100,55],["softness",0,100,45]])n[k]=Math.round(safeNum(l[k],def,a,b));n.maskMode=["none","height","low","convex","cavity"].includes(l.maskMode)?l.maskMode:"none";n.maskThreshold=Math.round(safeNum(l.maskThreshold,50,0,100));n.maskFalloff=Math.round(safeNum(l.maskFalloff,25,0,100));n.maskRadius=Math.round(safeNum(l.maskRadius,5,1,16));n.maskInvert=l.maskInvert===true;g.layers.push(n);}
  return g;
 }
 function assignControl(node,value){if(value===undefined||!node)return;if(node.type==="checkbox"){if(typeof value==="boolean")node.checked=value;return;}if(node.type==="color"){node.value=safeHex(value,node.value);return;}if(node.type==="range"){const {min,max}=sliderBounds(node);node.value=String(safeNum(value,+node.value,min,max));return;}if(node.tagName==="SELECT"&&[...node.options].some(o=>o.value===String(value)))node.value=String(value);}
@@ -3048,11 +3121,11 @@ function restoreMaterialState(state,asPreset=false){
  try{job++;if(asPreset||state.generated){gen=validateGenerator(state.generator);genActive=true;genDirty=true;layerSerial=Math.max(0,...gen.layers.flatMap(l=>[l.id,l.maskSeed]));selectedLayer=-1;editingLayer=false;roadPage="shape";updateGenControls();}else{genActive=false;genDirty=false;$("genResume").hidden=false;}
   for(const id of paramIds){if(id==="resolution")setResolution(safeNum(state.processing?.[id],128,16,MAX_RESOLUTION));else assignControl(e[id],state.processing?.[id]);}
   if(Array.isArray(state.palette)){const colors=state.palette.filter(v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)).slice(0,64);if(colors.length>=2)customColors=colors;selectedColor=0;refreshCustomUI();}
-  for(const id of Object.keys(mapDefaults))assignControl($(id),state.maps?.[id]);mapCache=null;
+  for(const id of Object.keys(mapDefaults))assignControl($(id),state.maps?.[id]??mapDefaults[id]);mapCache=null;
   for(const id of presetPreviewIds)assignControl($(id),state.preview?.[id]??(previewMapIds.includes(id)?true:undefined));
   // Apply preview values through the existing handlers, without drawing intermediate states.
   for(const id of presetPreviewIds){if(id==="lightPreset")continue;const el=$(id);if(id==="meshSelect"||id==="sceneTarget"||id==="previewMode")el.dispatchEvent(new Event("change",{bubbles:true}));else el.dispatchEvent(new Event("input",{bubbles:true}));}
-  assignControl($("lightPreset"),state.preview?.lightPreset);for(const id of ["heightStrength","normalStrength","roughnessBase","roughnessVariation"])$(id+"Out").textContent=$(id).value+"%";$("heightSmoothOut").textContent=$("heightSmooth").value+" px";syncPrecise();clearPreset();schedule();
+  assignControl($("lightPreset"),state.preview?.lightPreset);for(const id of ["heightStrength","normalStrength","roughnessBase","roughnessVariation","mapAOStrength","metallicAmount","emissionThreshold","emissionAmount","thicknessAmount"])$(id+"Out").textContent=$(id).value+"%";$("heightSmoothOut").textContent=$("heightSmooth").value+" px";$("mapAORadiusOut").textContent=$("mapAORadius").value;syncPackingUI();syncPrecise();clearPreset();schedule();
  }finally{historyRestoring=false;}
 }
 function historyTravel(delta){historyCommit();const next=historyIndex+delta;if(next<0||next>=materialHistory.length)return;historyIndex=next;restoreMaterialState(materialHistory[next]);syncHistoryButtons();notify(delta<0?"Undo":"Redo");}
@@ -3200,6 +3273,7 @@ for(const card of builtinMaterials.window){
   card.settings.detail[7]=49;
  }
 }
+for(const [key,name,glass] of [["residential","Warm-lit sash window","warm"],["industrial","Illuminated industrial window","warm"],["stained","Illuminated stained glass","stainedLit"]]){const original=builtinMaterials.window.find(p=>p.settings.surfacePattern===key);builtinMaterials.window.push({name,settings:{...original.settings,detail:original.settings.detail.slice(),windowGlass:glass}});}
 surfacePatterns.decal.hazardTile="Seamless hazard band";
 const hazard=builtinMaterials.decal.find(p=>p.settings.surfacePattern==="hazard");
 hazard.settings.detail[1]=42;hazard.settings.detail[4]=50;hazard.settings.detail[7]=50;hazard.settings.detail[8]=56;hazard.settings.detail[2]=12;
