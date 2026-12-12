@@ -145,7 +145,7 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.6.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.6.1</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -400,7 +400,7 @@ const materials={
  metal:{label:"Metal plates",base:"#848e98",alt:"#515960",joint:"#303438",cols:4,rows:4,gap:4,wear:30,grain:34},
  concrete:{label:"Concrete",base:"#96928a",alt:"#68675e",joint:"#56534b",cols:2,rows:2,gap:0,wear:38,grain:44},
  asphalt:{label:"Asphalt",base:"#515557",alt:"#313337",joint:"#252729",cols:4,rows:4,gap:0,wear:55,grain:76},
- road:{label:"Road markings",base:"#45484a",alt:"#e4e1d5",joint:"#ddc264",cols:2,rows:4,gap:0,wear:24,grain:42,roadLayout:"dashed",roadWidth:2.8,roadCount:3,roadDash:58,roadSpacing:8,roadLanes:4,roadSize:72,roadRotation:0,roadX:0,roadY:0,roadEdges:false,roadColorMode:"auto"},
+ road:{label:"Road markings",base:"#45484a",alt:"#e4e1d5",joint:"#ddc264",cols:2,rows:4,gap:0,wear:24,grain:42,roadLayout:"dashed",roadWidth:2.8,roadCount:3,roadDash:58,roadSpacing:8,roadLanes:4,roadSize:72,roadRotation:0,roadX:0,roadY:0,roadEdges:false,roadRepeat:true,roadStripeWidth:48,roadColorMode:"auto"},
  cobble:{label:"Cobblestone",base:"#847d70",alt:"#56534e",joint:"#3c3934",cols:6,rows:8,gap:13,wear:55,grain:50},
  tile:{label:"Ceramic tiles",base:"#a2a895",alt:"#626f68",joint:"#403f38",cols:4,rows:4,gap:5,wear:10,grain:18},
  stone:{label:"Stone blocks",base:"#8c8879",alt:"#5d6055",joint:"#4b4840",cols:3,rows:4,gap:7,wear:66,grain:49},
@@ -462,15 +462,15 @@ const roadLayouts={
  multiLane:{label:"Multi-lane road",group:"Road layouts",controls:["width","lanes","count","dash","spacing"],hint:"Lane dividers and edge lines; adjust lane count."},
  junction:{label:"Four-way intersection",group:"Road layouts",controls:["width","size","spacing"],hint:"Interrupted approach lines and stop bars."},
  tJunction:{label:"T-junction",group:"Road layouts",controls:["width","size","spacing"]},
- crosswalk:{label:"Zebra crossing",group:"Crossings and priority",controls:["width","count","size"],hint:"Parallel crosswalk stripes; adjust stripe count and length."},
- crossStop:{label:"Crossing + stop line",group:"Crossings and priority",controls:["width","count","size","spacing"]},
+ crosswalk:{label:"Zebra crossing",group:"Crossings and priority",controls:["stripe","count","size"],repeat:true,hint:"Even stripe spacing across tile edges. Set stripe length to 100% for continuous stripes."},
+ crossStop:{label:"Crossing + stop line",group:"Crossings and priority",controls:["stripe","count","size","spacing","width"],repeat:true,hint:"The crossing and stop bar span the tile horizontally when seamless span is enabled."},
  stopLine:{label:"Stop line",group:"Crossings and priority",controls:["width","size"]},
- yield:{label:"Yield triangles",group:"Crossings and priority",controls:["width","count","size"]},
- ladder:{label:"Ladder crosswalk",group:"Crossings and priority",controls:["width","count","size","spacing"]},
+ yield:{label:"Yield triangles",group:"Crossings and priority",controls:["width","count","size"],repeat:true},
+ ladder:{label:"Ladder crosswalk",group:"Crossings and priority",controls:["stripe","count","size","width"],repeat:true},
  chevron:{label:"Chevron island",group:"Islands and parking",controls:["width","count","size"]},
  hatch:{label:"Diagonal hatched island",group:"Islands and parking",controls:["width","count","size"]},
- parking:{label:"Perpendicular parking bays",group:"Islands and parking",controls:["width","count","size"]},
- angleParking:{label:"Angled parking bays",group:"Islands and parking",controls:["width","count","size"]},
+ parking:{label:"Perpendicular parking bays",group:"Islands and parking",controls:["width","count","size"],repeat:true},
+ angleParking:{label:"Angled parking bays",group:"Islands and parking",controls:["width","count","size"],repeat:true},
  bike:{label:"Bicycle lane symbol",group:"Arrows and symbols",controls:["width","size"]},
  straight:{label:"Straight arrow",group:"Arrows and symbols",controls:["width","size"]},
  left:{label:"Left turn arrow",group:"Arrows and symbols",controls:["width","size"]},
@@ -489,7 +489,9 @@ const roadControlDefs={
  dash:{key:"roadDash",label:"Dash length",min:15,max:90,step:1,suffix:"%"},
  spacing:{key:"roadSpacing",label:"Line spacing",min:3,max:25,step:1,suffix:"%"},
  lanes:{key:"roadLanes",label:"Lanes",min:2,max:6,step:1},
- size:{key:"roadSize",label:"Marking size",min:24,max:96,step:1,suffix:"%"},
+ size:{key:"roadSize",label:"Marking size",min:10,max:100,step:1,suffix:"%"},
+ stripe:{key:"roadStripeWidth",label:"Stripe coverage",min:10,max:90,step:1,suffix:"%"},
+ repeat:{key:"roadRepeat",label:"Seamless span",toggle:true},
  wear:{key:"wear",label:"Weathering",min:0,max:100,step:1,suffix:"%"},
  grain:{key:"grain",label:"Surface grain",min:0,max:100,step:1,suffix:"%"},
  speed:{key:"roadSpeed",label:"Speed number",options:[20,25,30,35,40,45,50,60,70,80,90,100,110,120]},
@@ -504,8 +506,7 @@ function roadPaintMask(g,W){
  const cv=document.createElement("canvas");cv.width=cv.height=W;const ctx=cv.getContext("2d",{willReadFrequently:true});
  ctx.fillStyle="#000";ctx.fillRect(0,0,W,W);ctx.scale(W,W);
  const mode=roadLayouts[g.roadLayout]?g.roadLayout:"dashed",w=roadValue(g,"roadWidth")/100,spacing=Math.max(w*1.3,roadValue(g,"roadSpacing")/100),count=Math.round(roadValue(g,"roadCount")),dash=roadValue(g,"roadDash")/100,size=roadValue(g,"roadSize")/100,lanes=Math.round(roadValue(g,"roadLanes"));
- const primary="#ff0000",secondary="#00ff00";
- ctx.translate(.5+roadValue(g,"roadX")/100,.5+roadValue(g,"roadY")/100);ctx.rotate(roadValue(g,"roadRotation")*Math.PI/180);ctx.translate(-.5,-.5);
+ const primary="#ff0000",secondary="#00ff00",repeat=roadValue(g,"roadRepeat");
  ctx.lineCap="butt";ctx.lineJoin="miter";
  const rect=(x,y,a,b,col=primary)=>{ctx.fillStyle=col;ctx.fillRect(x,y,a,b);};
  const line=(x1,y1,x2,y2,th=w,col=primary)=>{ctx.strokeStyle=col;ctx.lineWidth=th;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
@@ -529,7 +530,7 @@ function roadPaintMask(g,W){
   }
   ctx.restore();
  };
- const cross=(at=.5,extent=size)=>{const n=Math.max(2,count),step=.82/n,sw=Math.min(step*.76,Math.max(w*2.5,step*.46));for(let i=0;i<n;i++)rect(.09+i*step+(step-sw)/2,at-extent/2,sw,extent);};
+ const cross=(at=.5,extent=size)=>{const n=Math.max(1,count),span=repeat?1:.82,start=(1-span)/2,step=span/n,sw=step*roadValue(g,"roadStripeWidth")/100;for(let i=0;i<n;i++)rect(start+i*step+(step-sw)/2,at-extent/2,sw,extent);};
  switch(mode){
   case "dashed":broken(.5);break;
   case "solid":solid(.5);break;
@@ -545,20 +546,21 @@ function roadPaintMask(g,W){
    line(-1,.5,b-w*2-setback,.5,w,secondary);line(c+w*2+setback,.5,2,.5,w,secondary);
    line(b,b-w-setback,.5,b-w-setback);if(mode==="junction")line(.5,c+w+setback,c,c+w+setback);
    line(b-w-setback,.5,b-w-setback,c);line(c+w+setback,b,c+w+setback,.5);break;}
-  case "crosswalk":cross(.5,size*.55);break;
-  case "crossStop":cross(.42,size*.43);rect(.05,.42+size*.215+spacing,.9,w*1.25);break;
+  case "crosswalk":cross(.5,size);break;
+  case "crossStop":{const length=size*.60,top=.10,end=top+length,bar=Math.min(.96-w*1.25,end+spacing);cross(top+length/2,length);rect(repeat?0:.05,bar,repeat?1:.9,w*1.25);break;}
   case "stopLine":rect((1-size)/2,.5-w/2,size,w*1.5);break;
-  case "yield":{const n=Math.max(2,count),step=size/n;for(let i=0;i<n;i++){const x=(1-size)/2+(i+.5)*step,hw=Math.min(step*.42,Math.max(w*1.7,step*.32));poly([[x-hw,.5+hw],[x+hw,.5+hw],[x,.5-hw*1.35]]);}break;}
-  case "ladder":{const a=.5-size*.30,b=.5+size*.30;cross(.5,size*.60);line(.07,a,.93,a,w);line(.07,b,.93,b,w);break;}
+  case "yield":{const n=Math.max(1,count),span=repeat?1:size,step=span/n;for(let i=0;i<n;i++){const x=(1-span)/2+(i+.5)*step,hw=Math.min(step*.46,Math.max(w*1.7,step*.30)),hh=Math.min(.46,hw*1.35*size/.72);poly([[x-hw,.5+hh],[x+hw,.5+hh],[x,.5-hh]]);}break;}
+  case "ladder":{const a=Math.max(w/2,.5-size/2),b=Math.min(1-w/2,.5+size/2);cross(.5,b-a);line(repeat?0:.07,a,repeat?1:.93,a,w);line(repeat?0:.07,b,repeat?1:.93,b,w);break;}
   case "chevron":case "hatch":{
    const left=.5-size*.40,right=.5+size*.40,top=.5-size*.46,bottom=.5+size*.46;
    ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
    const n=Math.max(2,count),step=(bottom-top)/n;for(let i=-1;i<=n+1;i++){const y=top+i*step;if(mode==="chevron")stroke([[left,y+step*.6],[.5,y],[right,y+step*.6]],w);else line(left,y+step,right,y-step*.15);}
    ctx.restore();line(left,top,left,bottom);line(right,top,right,bottom);break;}
   case "parking":case "angleParking":{
-   const n=Math.max(2,count),depth=size*.72,top=.5-depth/2,bottom=.5+depth/2,slant=mode==="angleParking"?Math.min(.84/n*.65,.16):0,step=(.84-slant)/n;
-   for(let i=0;i<=n;i++){const x=.08+i*step;line(x,top,x+slant,bottom);}
-   line(.08,top,.92-slant,top);break;}
+   const n=Math.max(1,count),depth=repeat?size:size*.72,top=.5-depth/2,bottom=.5+depth/2,slant=mode==="angleParking"?Math.min((repeat?1:.84)/n*.65,.16):0,step=repeat?1/n:(.84-slant)/n;
+   if(repeat){for(let i=-1;i<=n+1;i++){const x=i*step;line(x,top,x+slant,bottom);}line(0,top,1,top);}
+   else{for(let i=0;i<=n;i++){const x=.08+i*step;line(x,top,x+slant,bottom);}line(.08,top,.92-slant,top);}
+   break;}
   case "bike":{
    ctx.save();ctx.translate(.5,.5);ctx.scale(size,size);ctx.translate(-.5,-.5);
    const circle=(x,y,r)=>{ctx.strokeStyle=primary;ctx.lineWidth=Math.max(.024,w);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();};
@@ -596,13 +598,24 @@ function roadPaintMask(g,W){
    break;}
  }
  if(g.roadEdges&&!["twoLane","multiLane"].includes(mode))edgeLines(.08,secondary);
- return ctx.getImageData(0,0,W,W).data;
+ // Rotate and translate the entire canonical mask as a periodic tile, never crop
+ // geometry at the border. Integer pixel offsets avoid resampling artifacts.
+ const data=ctx.getImageData(0,0,W,W).data,dx=Math.round(roadValue(g,"roadX")*W/100),dy=Math.round(roadValue(g,"roadY")*W/100),turn=mod(Math.round(roadValue(g,"roadRotation")/90),4);
+ if(!dx&&!dy&&!turn)return data;
+ const out=new Uint8ClampedArray(data.length);
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+  const tx=mod(x-dx,W),ty=mod(y-dy,W);
+  const sx=turn===1?ty:turn===2?W-1-tx:turn===3?W-1-ty:tx;
+  const sy=turn===1?W-1-tx:turn===2?W-1-ty:turn===3?tx:ty;
+  const i=(y*W+x)*4,j=(sy*W+sx)*4;out[i]=data[j];out[i+1]=data[j+1];out[i+2]=data[j+2];out[i+3]=data[j+3];
+ }
+ return out;
 }
 let roadPage="shape";
 function roadSetPage(page){roadPage=page;document.querySelectorAll("[data-road-page]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.roadPage===page)));document.querySelectorAll("[data-road-pane]").forEach(el=>el.hidden=el.dataset.roadPane!==page);}
 function roadControl(id){
  const d=roadControlDefs[id],row=document.createElement("div"),label=document.createElement("label"),group=document.createElement("div"),input=document.createElement(d.options?"select":"input"),out=document.createElement("output");
- row.className="field";label.textContent=d.label;label.htmlFor="roadControl-"+id;input.id=label.htmlFor;input.setAttribute("aria-label",d.label);
+ row.className="field";label.textContent=id==="size"&&gen.roadLayout==="crosswalk"?"Stripe length":d.label;label.htmlFor="roadControl-"+id;input.id=label.htmlFor;input.setAttribute("aria-label",label.textContent);
  const show=()=>{const val=roadValue(gen,d.key);if(d.toggle)input.checked=!!val;else input.value=String(val);out.textContent=(d.decimal?Number(val).toFixed(d.decimal):val)+(d.suffix||"");};
  if(d.options){for(const opt of d.options){const [val,txt]=Array.isArray(opt)?opt:[opt,String(opt)];input.add(new Option(txt,val));}group.append(input);}
  else if(d.toggle){input.type="checkbox";group.className="road-toggle";group.append(input);}
@@ -614,17 +627,17 @@ function updateRoadUI(){
  if(!active)return;const layout=roadLayouts[gen.roadLayout]||roadLayouts.dashed;
  $("roadLayout").value=gen.roadLayout||"dashed";
  $("roadShape").replaceChildren(...layout.controls.map(roadControl));
- $("roadPlacement").replaceChildren(...["rotation","x","y"].map(roadControl));
+ $("roadPlacement").replaceChildren(...["rotation","x","y",...(layout.repeat?["repeat"]:[])].map(roadControl));
  const paint=$("roadPaint");paint.replaceChildren();
  if(!["twoLane","multiLane"].includes(gen.roadLayout))paint.append(roadControl("edges"));
  const hint=document.createElement("p");hint.className="hinttext";hint.textContent="Primary and secondary paint colors are in Material. Paint wear and aggregate are in Detail.";paint.append(hint);
- $("roadHint").textContent=layout.hint||"Set the shape, orientation and paint to match your road segment.";
+ $("roadHint").textContent=layout.hint||(layout.repeat?"Even repetition across tile edges. Disable Seamless span in Placement for a standalone marking.":"Placement wraps across texture boundaries. Individual symbols remain discrete.");
  roadSetPage(roadPage);
 }
 function initRoadControls(){
  const select=$("roadLayout"),groups=new Map();
  for(const [value,layout] of Object.entries(roadLayouts)){if(!groups.has(layout.group)){const group=document.createElement("optgroup");group.label=layout.group;groups.set(layout.group,group);select.append(group);}groups.get(layout.group).append(new Option(layout.label,value));}
- select.addEventListener("change",()=>{gen.roadLayout=select.value;const yellow=roadLayouts[select.value].yellow;gen.roadCount=({crosswalk:6,crossStop:6,ladder:6,yield:5,parking:4,angleParking:4,chevron:5,hatch:5})[select.value]??3;
+ select.addEventListener("change",()=>{gen.roadLayout=select.value;const yellow=roadLayouts[select.value].yellow;gen.roadCount=({crosswalk:6,crossStop:6,ladder:6,yield:5,parking:4,angleParking:4,chevron:5,hatch:5})[select.value]??3;gen.roadSize=select.value==="crosswalk"?100:72;gen.roadRepeat=true;
   if(gen.roadColorMode!=="custom"){gen.alt=yellow?roadYellow:roadWhite;gen.joint=yellow||["junction","tJunction","multiLane"].includes(select.value)?roadWhite:roadYellow;$("genalt").value=gen.alt;$("genjoint").value=gen.joint;}
   roadPage="shape";updateRoadUI();genChange();});
  $("roadEditPattern").addEventListener("click",()=>setGenPage("pattern"));
