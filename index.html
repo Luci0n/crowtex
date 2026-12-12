@@ -231,17 +231,25 @@ body.walk-active .mesh-expand{display:none}
  .inspector .settings-grid{min-height:0;overflow:auto}.dock{flex:none}.desktop-footer{flex:none;margin-top:8px;padding-top:7px}
  .status{padding:8px 0 3px}
 }
+
+/* Quiet, non-blocking render indicator. The last image remains visible. */
+.render-hint{position:absolute;top:10px;left:10px;z-index:7;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);padding:6px 10px;border:1px solid #3b3b3b;border-radius:5px;background:#141414ed;box-shadow:0 3px 12px #0005;color:#d8d8d8;font:11px var(--mono);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.render-hint[data-busy=true]{opacity:1;visibility:visible;transform:translateY(0)}
+.render-hint-dot{width:8px;height:8px;border:1.5px solid #555;border-top-color:#dedede;border-radius:50%;animation:render-hint-spin .8s linear infinite;flex:none}
+@keyframes render-hint-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.render-hint{transition:none}.render-hint-dot{animation:none;background:#ddd}}
+@media(max-width:900px) and (orientation:portrait),(max-width:600px){.render-hint{top:6px;left:6px;padding:5px 7px;font-size:10px}}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.12.1</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.13.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
 <section class="workspace" aria-label="Texture workspace" id="workspace">
 <div class="viewbar"><div class="tabs" aria-label="Preview mode"><button type="button" data-view="compare" aria-pressed="true">Compare</button><button type="button" data-view="source" aria-pressed="false">Source</button><button type="button" data-view="converted" aria-pressed="false">Output</button><button type="button" data-view="three" aria-pressed="false">3D</button></div><span class="file-name" id="fileinfo">brick.png</span><button type="button" id="compactPreview" aria-pressed="false" aria-label="Shrink preview to make room for controls" title="Change preview size"><svg class="icon" aria-hidden="true"><use href="#i-preview"/></svg><span>Shrink</span></button><label class="tile-control"><input type="checkbox" id="tile" aria-label="Tile preview">Tile</label></div>
-<div class="previews" id="previews" data-view="compare"><div class="pick-status" id="pickStatus" aria-live="polite"></div><div class="preview" id="sourcePane"><div class="previewhead"><strong>Source</strong><span id="sourceSize"></span></div><div class="stage fit"><canvas id="before" aria-label="Original texture"></canvas></div></div><div class="preview" id="resultPane"><div class="previewhead"><strong class="active">Output</strong><span id="resultSize"></span></div><div class="stage fit"><canvas id="after" class="pixel" aria-label="Converted texture"></canvas></div></div><div id="meshPane"><div class="stage mesh-stage"><canvas id="meshCanvas" aria-label="Interactive 3D material preview"></canvas><canvas id="meshSoftCanvas" aria-label="Interactive 3D material preview" hidden></canvas><button id="meshFullscreen" class="mesh-expand" type="button" aria-label="Fullscreen 3D preview" title="Fullscreen 3D preview"><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg><span>Fullscreen</span></button><span class="mesh-hint" id="meshHint">Drag to orbit · pinch or wheel to zoom</span><div id="walkHUD" hidden><div class="walk-top"><span>WALK</span><button id="walkExit" type="button">Exit</button></div><div class="walk-crosshair">+</div><div id="walkStick" class="walk-stick" role="group" aria-label="Movement joystick"><span class="stick-ring"></span><span class="stick-thumb" id="stickThumb"></span></div><div class="walk-tip">Drag right to look · WASD or arrows</div></div><div id="meshFallback" class="mesh-fallback" hidden>Loading the standard 3D renderer…</div></div></div></div>
+<div class="previews" id="previews" data-view="compare"><div id="renderHint" class="render-hint" role="status" aria-live="polite" aria-atomic="true"><span class="render-hint-dot" aria-hidden="true"></span><span id="renderHintText"></span></div><div class="pick-status" id="pickStatus" aria-live="polite"></div><div class="preview" id="sourcePane"><div class="previewhead"><strong>Source</strong><span id="sourceSize"></span></div><div class="stage fit"><canvas id="before" aria-label="Original texture"></canvas></div></div><div class="preview" id="resultPane"><div class="previewhead"><strong class="active">Output</strong><span id="resultSize"></span></div><div class="stage fit"><canvas id="after" class="pixel" aria-label="Converted texture"></canvas></div></div><div id="meshPane"><div class="stage mesh-stage"><canvas id="meshCanvas" aria-label="Interactive 3D material preview"></canvas><canvas id="meshSoftCanvas" aria-label="Interactive 3D material preview" hidden></canvas><button id="meshFullscreen" class="mesh-expand" type="button" aria-label="Fullscreen 3D preview" title="Fullscreen 3D preview"><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg><span>Fullscreen</span></button><span class="mesh-hint" id="meshHint">Drag to orbit · pinch or wheel to zoom</span><div id="walkHUD" hidden><div class="walk-top"><span>WALK</span><button id="walkExit" type="button">Exit</button></div><div class="walk-crosshair">+</div><div id="walkStick" class="walk-stick" role="group" aria-label="Movement joystick"><span class="stick-ring"></span><span class="stick-thumb" id="stickThumb"></span></div><div class="walk-tip">Drag right to look · WASD or arrows</div></div><div id="meshFallback" class="mesh-fallback" hidden>Loading the standard 3D renderer…</div></div></div></div>
 <div class="status"><span class="preview-info" id="summary" aria-live="polite"></span><span class="status-right"><span id="previewStatus">Fit</span><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener" aria-label="CrowPSX on Unity Asset Store">CrowPSX <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></span></div><div id="previewDivider" role="separator" tabindex="0" aria-label="Resize preview and controls" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44" title="Drag up or down to resize. Double-click to reset."></div></section>
 <aside class="inspector" aria-label="Texture controls"><div class="settings-grid">
 
@@ -452,6 +460,30 @@ function updatePalette(data){const map=new Map();for(let i=0;i<data.length;i+=4)
 function updateZoom(){for(const canvas of [e.before,e.after]){const parent=canvas.parentElement,fit=e.zoom.value==="fit";parent.classList.toggle("fit",fit);parent.classList.toggle("zoom",!fit);if(!parent.clientWidth||!parent.clientHeight||!canvas.width||!canvas.height)continue;const scale=fit?Math.min(parent.clientWidth/canvas.width,parent.clientHeight/canvas.height):+e.zoom.value;canvas.style.width=Math.max(1,Math.floor(canvas.width*scale))+"px";canvas.style.height=Math.max(1,Math.floor(canvas.height*scale))+"px";}$("previewStatus").textContent=(e.zoom.value==="fit"?"Fit":+e.zoom.value*100+"%")+(e.tile.checked?" · tiled":"");}
 const PREVIEW_MAX=512,MAX_RESOLUTION=2048;
 let renderedTarget=0,renderedFull=false,fullRendering=false;
+let cueHideTimer=0,lastRenderMs=0,lastMeshMs=0,meshUpdateQueued=false,mapUpdateQueued=false,previewWorkerBusy=false,renderSequence=0;
+function showRenderHint(label){
+ clearTimeout(cueHideTimer);const el=$("renderHint"),text=$("renderHintText");
+ if(text.textContent!==label)text.textContent=label;el.dataset.busy="true";
+}
+function finishRenderHint(){
+ if(queued||fullRendering||meshUpdateQueued||mapUpdateQueued||previewWorkerBusy)return;
+ clearTimeout(cueHideTimer);cueHideTimer=setTimeout(()=>{if(!queued&&!fullRendering&&!meshUpdateQueued&&!mapUpdateQueued&&!previewWorkerBusy)$("renderHint").dataset.busy="false";},160);
+}
+function afterPaint(fn){requestAnimationFrame(()=>requestAnimationFrame(fn));}
+function queueMeshUpdate(heavy=false){
+ if(historyRestoring||$("previews").dataset.view!=="three"||meshUpdateQueued||(queued&&genDirty))return;
+ meshUpdateQueued=true;const slow=heavy||lastMeshMs>85;
+ if(slow&&!fullRendering)showRenderHint("Updating 3D");
+ const run=()=>{meshUpdateQueued=false;const now=performance.now();try{if($("previews").dataset.view==="three"){refreshMeshTextures();drawMesh();startMeshSpin();}}finally{lastMeshMs=performance.now()-now;finishRenderHint();}};
+ if(slow)afterPaint(run);else requestAnimationFrame(run);
+}
+function queueMapUpdate(){
+ mapCache=null;if(mapUpdateQueued)return;mapUpdateQueued=true;
+ const slow=+e.resolution.value>=512||$("previews").dataset.view==="three";
+ if(slow&&!fullRendering)showRenderHint("Updating maps");
+ const run=()=>{mapUpdateQueued=false;try{updateMapSetting();}finally{finishRenderHint();}};
+ if(slow)afterPaint(run);else requestAnimationFrame(run);
+}
 function targetDimensions(){const size=+e.resolution.value,sw=source.width||1,sh=source.height||1,ratio=size/Math.max(sw,sh);return e.sizing.value==="fit"?[Math.max(1,Math.round(sw*ratio)),Math.max(1,Math.round(sh*ratio))]:[size,size];}
 function syncResolution(){const size=+e.resolution.value;if(document.activeElement!==$("resolutionNumber"))$("resolutionNumber").value=size;document.querySelectorAll("button[data-resolution]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.resolution===size)));$("highResNote").hidden=size<=PREVIEW_MAX;$("renderFull").textContent=fullRendering?"Rendering full resolution…":renderedFull&&renderedTarget===size?"Full resolution rendered":"Render full resolution";$("renderFull").disabled=fullRendering||(renderedFull&&renderedTarget===size);}
 function generateInWorker(g,W){
@@ -471,7 +503,7 @@ function generateInWorker(g,W){
 async function ensureFullRender(){
  if(fullRendering){notify("Full resolution is already rendering");return false;}
  if(!queued&&renderedFull&&renderedTarget===+e.resolution.value)return true;
- fullRendering=true;syncResolution();notify("Rendering full resolution…");await new Promise(r=>setTimeout(r,32));
+ fullRendering=true;syncResolution();showRenderHint("Rendering full resolution");await new Promise(r=>afterPaint(r));
  try{
   const desired=+e.resolution.value,revision=job;
   if(genActive&&desired>PREVIEW_MAX&&typeof Worker!=="undefined"&&typeof OffscreenCanvas!=="undefined"&&(genDirty||source.width!==desired)){
@@ -479,11 +511,11 @@ async function ensureFullRender(){
   }
   queued=false;render(true);return true;
  }catch(err){$("error").textContent="Full-resolution render failed. Try a smaller resolution.";console.error(err);return false;}
- finally{fullRendering=false;syncResolution();if(queued)schedule();}
+ finally{fullRendering=false;syncResolution();if(queued)schedule();else finishRenderHint();}
 }
  
 function render(full=false){
- const requested=+e.resolution.value,size=full?requested:Math.min(requested,PREVIEW_MAX);
+ const start=performance.now();try{const requested=+e.resolution.value,size=full?requested:Math.min(requested,PREVIEW_MAX);
  if(genActive&&source.width!==Math.max(256,size))genDirty=true;regenerate(size);
  if(!source.width||!source.height)return;const sw=source.width,sh=source.height,ratio=size/Math.max(sw,sh),fit=e.sizing.value==="fit",w=fit?Math.max(1,Math.round(sw*ratio)):size,h=fit?Math.max(1,Math.round(sh*ratio)):size;
  renderedTarget=requested;renderedFull=size===requested;
@@ -494,8 +526,35 @@ function render(full=false){
  $("sourceSize").textContent=originalW+" × "+originalH;$("resultSize").textContent=w+" × "+h;$("summary").textContent=w+" × "+h+" · "+(e.mode.value==="palette"?"Fixed palette":e.mode.value==="mono"?"Greyscale":"RGB"+e.bits.value);
  for(const k of ["brightness","contrast","saturation","dither","seam","fxGrain","fxSharp","fxScan","fxVignette"])$(k+"Out").textContent=e[k].value+"%";$("ditherScaleOut").textContent=e.ditherScale.value+"×";$("bitsOut").textContent=e.bits.value;$("gammaOut").textContent=(+e.gamma.value/100).toFixed(2);$("alphaOut").textContent=+e.alpha.value===0?"Off":e.alpha.value;
  setVisibility();syncResolution();updatePalette(image.data);updateZoom();updateMaterialView();syncPrecise();if(!renderedFull){const [tw,th]=targetDimensions();$("summary").textContent=tw+" × "+th+" · "+size+" px preview";}
+ }finally{lastRenderMs=performance.now()-start;finishRenderHint();}
 }
-let renderTimer;function schedule(){historySchedule();renderedFull=false;queued=true;clearTimeout(renderTimer);renderTimer=setTimeout(()=>{if(!queued||fullRendering)return;queued=false;render();},+e.resolution.value>=512?110:35);}
+function applyGeneratedPreview(data,W){
+ source.width=source.height=W;generatedSurface=data.surface;source.getContext("2d").putImageData(new ImageData(data.rgba,W,W),0,0);originalW=originalH=W;
+ filename=gen.type+"-"+gen.seed;$("fileinfo").textContent=filename+".png";genDirty=false;
+}
+async function renderScheduled(seq,slow){
+ if(!queued||fullRendering||seq!==renderSequence||previewWorkerBusy)return;
+ const W=Math.max(256,Math.min(+e.resolution.value,PREVIEW_MAX)),revision=job;
+ if(slow&&genActive&&(genDirty||source.width!==W)&&typeof Worker!=="undefined"&&typeof OffscreenCanvas!=="undefined"){
+  previewWorkerBusy=true;showRenderHint("Updating texture");
+  try{
+   const data=await generateInWorker(gen,W);
+   if(!queued||fullRendering||seq!==renderSequence||revision!==job||!genActive)return;
+   applyGeneratedPreview(data,W);
+  }catch(err){console.warn("Background preview unavailable; rendering locally.",err);}
+  finally{previewWorkerBusy=false;if(queued&&!fullRendering&&(seq!==renderSequence||revision!==job))schedule();else finishRenderHint();}
+ }
+ if(!queued||fullRendering||seq!==renderSequence)return;
+ queued=false;render();
+}
+let renderTimer;function schedule(){
+ historySchedule();renderedFull=false;queued=true;clearTimeout(renderTimer);const seq=++renderSequence;
+ const slow=lastRenderMs>85||+e.resolution.value>=512||$("previews").dataset.view==="three"||(genDirty&&(gen.type==="foliage"||gen.type==="leaves"));
+ renderTimer=setTimeout(()=>{
+  if(!queued||fullRendering||seq!==renderSequence||previewWorkerBusy)return;
+  if(slow){showRenderHint("Updating texture");afterPaint(()=>renderScheduled(seq,slow));}else renderScheduled(seq,false);
+ },+e.resolution.value>=512?110:35);
+}
 function setPreset(name){if(!Object.hasOwn(presets,name))return;$("presetSelect").value=name;for(const [id,value] of Object.entries({...defaults,...presets[name]}))e[id].value=value;lastPreset=name;document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.preset===name)));schedule();}
 function clearPreset(){$("presetSelect").value="";lastPreset="";document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed","false"));}
 function loadFile(f){if(!f)return;const myJob=++job;$("error").textContent="";if(f.size>40*1024*1024){$("error").textContent="Choose an image smaller than 40 MB.";return;}const u=URL.createObjectURL(f),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);if(myJob!==job)return;genActive=false;$("genResume").hidden=false;originalW=img.naturalWidth;originalH=img.naturalHeight;if(!originalW||!originalH){$("error").textContent="Could not read image.";return;}const sc=Math.min(1,2048/Math.max(originalW,originalH));source.width=Math.max(1,Math.round(originalW*sc));source.height=Math.max(1,Math.round(originalH*sc));source.getContext("2d").drawImage(img,0,0,source.width,source.height);filename=f.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"-")||"texture";$("fileinfo").textContent=f.name;render();resetMaterialHistory();};img.onerror=()=>{URL.revokeObjectURL(u);if(myJob===job)$("error").textContent="Unsupported image. Try PNG, JPEG or WebP.";};img.src=u;}
@@ -583,7 +642,7 @@ const materialDetails={
  dirt:[["Gravel size",42],["Stone coverage",34],["Soil clumps",66],["Damp patches",45]],
  grass:[["Blade density",76],["Blade length",44],["Bare earth",25],["Color variation",66],["Blade width",38],["Bend",55]],
  leaves:[["Leaf density",68],["Leaf size",48],["Vein detail",77],["Color variation",75],["Leaf width",58],["Curl & edge wear",48]],
- foliage:[["Plant density",62],["Height",72],["Spread",70],["Blade / leaf width",55],["Bend",60],["Color variation",70]],
+ foliage:[["Plant density",67],["Height",72],["Spread",78],["Blade / leaf width",60],["Bend",71],["Color variation",75],["Clump count",28],["Height variation",77],["Dry foliage",18],["Veins & texture",70],["Edge irregularity",42],["Stem thickness",48],["Leaf spacing",44],["Tip droop",32]],
  roof:[["Overlap",55],["Edge damage",36],["Surface grit",66],["Weathered tiles",54]],
  checker:[["Tile variation",32],["Bevel",45],["Edge chips",30],["Dirt",44]],
  flat:[["Cloud scale",40],["Cloud contrast",0],["Micro detail",0],["Mottling",0]]
@@ -875,66 +934,100 @@ function makeTerrainStamps(g,W){
 
 function makeFoliageCard(g,W){
  const cv=document.createElement("canvas");cv.width=cv.height=W;const c=cv.getContext("2d",{willReadFrequently:true});c.scale(W,W);
- const [density,height,spread,width,bend,variation]=(g.detail||detailDefaults("foliage")).map(v=>v/100),kind=g.foliageType||"grass",
+ const [density,height,spread,width,bend,variation,clumps,heightVar,dry,detail,edge,stemWidth,spacing,droop]=detailDefaults("foliage").map((v,i)=>(g.detail?.[i]??v)/100),kind=g.foliageType||"grass",
   base=hexRGB(g.base),alt=hexRGB(g.alt),accent=hexRGB(g.joint),seed=g.seed;
  const rnd=(i,k)=>hash2(i,k,seed+509),css=(col,d=0)=>"rgb("+col.map(v=>Math.round(clamp(v+d,0,255))).join(",")+")",
-  palette=i=>base.map((v,j)=>mix(v,alt[j],clamp(.22+rnd(i,19)*variation,0,1))),
+  palette=i=>{const tone=clamp(.12+rnd(i,19)*variation,0,1),wilt=rnd(i,23)<dry*.8?mix(.38,.88,rnd(i,24)):0;return base.map((v,j)=>mix(mix(v,alt[j],tone),accent[j],wilt));},
   H=.38+height*.58,S=.18+spread*.75,rootY=1.035,limit=x=>clamp(x,.025,.975);
  function stem(a,b,col,th=.008,curve=0){
   const x0=a[0],y0=a[1],x1=b[0],y1=b[1];c.strokeStyle=css(col,-18);c.lineWidth=th;c.lineCap="round";c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(limit((x0+x1)/2+curve),(y0+y1)/2,x1,y1);c.stroke();
  }
+ let bladeSerial=0;
  function blade(a,b,bw,col,curve=0,shape="blade",vein=false){
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.008)return;
-  const nx=-dy/len,ny=dx/len,isLeaf=shape!=="blade",th=bw*(isLeaf?1:.65),grad=c.createLinearGradient(a[0],a[1],b[0],b[1]);
-  grad.addColorStop(0,css(col,isLeaf?-16:-34));grad.addColorStop(.45,css(col,4));grad.addColorStop(1,css(col,shape==="round"?17:24));c.fillStyle=grad;
-  const P=(t,side=0)=>[limit(a[0]+dx*t+nx*(side+curve*Math.sin(Math.PI*t))),clamp(a[1]+dy*t+ny*(side+curve*Math.sin(Math.PI*t)),.025,1.06)];
-  const A=P(0),B=P(1),l1=P(isLeaf?.16:.26,th*(isLeaf?.9:1)),l2=P(isLeaf?.67:.76,th*(isLeaf?1.18:.42)),r1=P(isLeaf?.67:.76,-th*(isLeaf?1.18:.42)),r2=P(isLeaf?.16:.26,-th*(isLeaf?.9:1));
-  c.beginPath();c.moveTo(...A);c.bezierCurveTo(...l1,...l2,...B);c.bezierCurveTo(...r1,...r2,...A);c.closePath();c.fill();
-  if(vein&&len*W>5){const mid=P(.5);c.strokeStyle=css(col,24);c.lineWidth=Math.max(.0018,.38/W);c.globalAlpha=.62;c.beginPath();c.moveTo(...A);c.quadraticCurveTo(...mid,...B);c.stroke();c.globalAlpha=1;}
+  const serial=++bladeSerial,nx=-dy/len,ny=dx/len,isLeaf=shape!=="blade",th=bw*(isLeaf?1:.80),
+   twist=(rnd(serial,70)-.5)*bend*.45,edgePhase=rnd(serial,71)*6.283,tipDry=(!isLeaf&&rnd(serial,72)<dry*.7)?dry:0,
+   tipCol=col.map((v,j)=>mix(v,accent[j],tipDry*.82)),grad=c.createLinearGradient(a[0],a[1],b[0],b[1]);
+  grad.addColorStop(0,css(col,isLeaf?-27:-49));grad.addColorStop(.27,css(col,-8));grad.addColorStop(.58,css(col,13));grad.addColorStop(1,css(tipCol,24));
+  const P=(t,side=0)=>[limit(a[0]+dx*t+nx*(side+curve*Math.sin(Math.PI*t)*(1+.35*t))),clamp(a[1]+dy*t+ny*(side+curve*Math.sin(Math.PI*t))+(!isLeaf?droop*len*.16*t*t*t:0),.025,1.06)];
+  const profile=t=>{let w=isLeaf?(shape==="round"?Math.pow(Math.sin(Math.PI*t),.48):Math.pow(Math.sin(Math.PI*t),.86)):(.28+.72*Math.sin(Math.PI*Math.pow(t,.72)))*Math.pow(1-t,.48)*mix(.50+stemWidth,1,Math.min(1,t*4));
+   if(t<=0||t>=1)return 0;
+   if(isLeaf)w*=1-edge*.23*(.5+.5*Math.cos(t*Math.PI*(shape==="fernleaf"?16:10)+edgePhase));
+   else w*=1+edge*.12*Math.sin(t*17+edgePhase);
+   return th*w;
+  };
+  const segments=isLeaf?22:18;
+  c.beginPath();c.moveTo(...P(0));
+  for(let j=1;j<=segments;j++){const t=j/segments;c.lineTo(...P(t,profile(t)*(1+twist)));}
+  for(let j=segments-1;j>=0;j--){const t=j/segments;c.lineTo(...P(t,-profile(t)*(1-twist)));}
+  c.closePath();c.fillStyle=grad;c.fill();
+  if(detail>.01&&len*W>4){
+   c.save();c.clip();
+   // One darker folded half and a pale longitudinal spine give the foliage depth.
+   const darker=rnd(serial,73)<.5?-1:1;c.globalAlpha=.24+detail*.22;c.fillStyle=css(col,-27);
+   c.beginPath();c.moveTo(...P(0));for(let j=1;j<=segments;j++){const t=j/segments;c.lineTo(...P(t,profile(t)*darker*(darker>0?1+twist:1-twist)));}for(let j=segments;j>=0;j--)c.lineTo(...P(j/segments));c.closePath();c.fill();
+   c.globalAlpha=.26+detail*.43;c.strokeStyle=css(col,35);c.lineCap="round";c.lineWidth=Math.max(.0011,.34/W)*(.65+detail*.5);
+   c.beginPath();c.moveTo(...P(.10));for(let j=3;j<=16;j++)c.lineTo(...P(j/18));c.stroke();
+   if(isLeaf&&vein){
+    c.globalAlpha=detail*.58;c.lineWidth=Math.max(.001,.35/W);
+    for(let j=1;j<=5;j++){const t=.18+j*.115,from=P(t);for(const sign of [-1,1]){const end=P(Math.min(.94,t+.11),profile(t)*sign*.83);c.beginPath();c.moveTo(...from);c.lineTo(...end);c.stroke();}}
+    if(shape==="round"){c.strokeStyle=css(col,56);c.lineWidth=Math.max(.002,.7/W);c.globalAlpha=.38*detail;c.beginPath();c.moveTo(...P(.43,-profile(.43)*.74));c.lineTo(...P(.57));c.lineTo(...P(.43,profile(.43)*.74));c.stroke();}
+   }
+   // Small natural spots, especially on older leaf surfaces.
+   if(isLeaf&&detail>.25&&len*W>12){c.globalAlpha=.25*detail;c.fillStyle=css(col,-38);for(let j=0;j<3;j++){const t=.2+rnd(serial,80+j)*.6,p=P(t,(rnd(serial,90+j)-.5)*profile(t));c.beginPath();c.ellipse(p[0],p[1],Math.max(.0014,.4/W),Math.max(.001,.3/W),0,0,Math.PI*2);c.fill();}}
+   c.restore();
+  }
  }
- const root=i=>[.5+(rnd(i,1)-.5)*S*.30,rootY-rnd(i,2)*.006];
+ const clusters=Math.round(1+clumps*3);
+ const root=i=>{const cluster=i%clusters,center=clusters===1?.5:.5+((cluster+.5)/clusters-.5)*S*.62;
+  return [limit(center+(rnd(i,1)-.5)*S*(.17+.12/clusters)),rootY-rnd(i,2)*.006];};
+ const heightFactor=(i,min=.35)=>mix(1-heightVar*.27,min+(1-min)*rnd(i,3),heightVar);
+ const stemScale=.35+stemWidth*1.35;
  if(kind==="grass"||kind==="reeds"){
-  const n=Math.round(5+44*density);
+  const n=Math.round(8+62*density);
   // Back-to-front: different lengths, lean, thickness and seed color.
   for(let i=0;i<n;i++){
-   const a=root(i),h=H*(.26+.74*rnd(i,3)),x=limit(a[0]+(rnd(i,4)-.5)*S*(.35+bend*.8)),b=[x,Math.max(.035,a[1]-h)],col=palette(i);
-   const bw=(.004+.022*width)*(.55+rnd(i,5)*.9),cur=(rnd(i,6)-.5)*bend*.14;
+   const a=root(i),h=H*heightFactor(i,.23),lean=(rnd(i,4)-.5)*S*(.40+bend*1.05)*(.65+spacing*.70),x=limit(a[0]+lean),b=[x,Math.max(.035,a[1]-h)],col=palette(i);
+   const bw=(.004+.026*width)*(.5+rnd(i,5)*1.05),cur=((rnd(i,6)-.5)*.10-Math.sign(lean)*Math.abs(lean)*.27)*bend;
    blade(a,b,bw,col,cur,"blade",false);
    if(kind==="reeds"&&i%3===0){
     const tip=[limit(.5+(rnd(i,13)-.5)*S*.60),Math.max(.04,a[1]-H*(.72+rnd(i,14)*.28))];
-    stem(a,tip,col,.006,cur*.25);
-    c.fillStyle=css(accent,(rnd(i,15)-.5)*24);c.beginPath();c.ellipse(tip[0],tip[1]+.029,.010+.007*width,.035+.023*width,(rnd(i,16)-.5)*.45,0,Math.PI*2);c.fill();
+    stem(a,tip,col,.006*stemScale,cur*.25);
+    const rx=.009+.009*width,ry=.033+.027*width;c.fillStyle=css(accent,-17);c.beginPath();c.ellipse(tip[0],tip[1]+.029,rx,ry,(rnd(i,16)-.5)*.45,0,Math.PI*2);c.fill();
+    for(let j=0;j<7;j++){const t=(j+.5)/7,y=tip[1]+.029+(t-.5)*ry*1.65;for(const sign of [-1,1]){c.fillStyle=css(accent,(rnd(i,100+j+sign)-.25)*36);c.beginPath();c.ellipse(tip[0]+sign*rx*.22,y,rx*.60,ry*.18,sign*.43,0,Math.PI*2);c.fill();}}
    }
   }
  }else if(kind==="fern"){
-  const n=Math.round(4+11*density),leaflets=Math.round(5+7*density);
+  const n=Math.round(3+10*density),leaflets=Math.round(7+(1-spacing)*11);
   for(let i=0;i<n;i++){
-   const a=root(i),side=i%2?1:-1,fan=(i+.5)/n,tip=[limit(.5+side*S*(.13+.36*rnd(i,4))),Math.max(.045,a[1]-H*(.50+.5*rnd(i,3)))],ctrl=[limit(a[0]+side*S*bend*.24),a[1]-H*.67],col=palette(i);
-   c.strokeStyle=css(col,-12);c.lineWidth=.007;c.lineCap="round";c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...ctrl,...tip);c.stroke();
+   const a=root(i),side=i%2?1:-1,fan=(i+.5)/n,tip=[limit(a[0]+side*S*(.17+.41*rnd(i,4))),Math.max(.045,a[1]-H*heightFactor(i,.48)+droop*.17)],ctrl=[limit(a[0]+side*S*bend*.27),a[1]-H*.94],col=palette(i);
+   c.strokeStyle=css(col,-12);c.lineWidth=.006*stemScale;c.lineCap="round";c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...ctrl,...tip);c.stroke();stem(a,[mix(a[0],ctrl[0],.13),.92],col,.014*Math.max(.8,stemScale),0);
    for(let j=1;j<=leaflets;j++){
-    const t=j/(leaflets+1),x=(1-t)*(1-t)*a[0]+2*(1-t)*t*ctrl[0]+t*t*tip[0],y=(1-t)*(1-t)*a[1]+2*(1-t)*t*ctrl[1]+t*t*tip[1],dx=2*(1-t)*(ctrl[0]-a[0])+2*t*(tip[0]-ctrl[0]),dy=2*(1-t)*(ctrl[1]-a[1])+2*t*(tip[1]-ctrl[1]),len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,l=(.05+.105*width)*Math.sin(Math.PI*(t*.87+.06))*(.75+.25*rnd(i,j+30));
-    for(const sign of [-1,1])blade([x,y],[limit(x+nx*l*sign+dx/len*l*.35),clamp(y+ny*l*sign+dy/len*l*.35,.025,.97)],l*.20,col,sign*l*.13,"leaf",true);
+    const t=j/(leaflets+1),x=(1-t)*(1-t)*a[0]+2*(1-t)*t*ctrl[0]+t*t*tip[0],y=(1-t)*(1-t)*a[1]+2*(1-t)*t*ctrl[1]+t*t*tip[1],dx=2*(1-t)*(ctrl[0]-a[0])+2*t*(tip[0]-ctrl[0]),dy=2*(1-t)*(ctrl[1]-a[1])+2*t*(tip[1]-ctrl[1]),len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,l=(.044+.115*width)*Math.sin(Math.PI*(t*.93+.035))*(.68+.32*rnd(i,j+30));
+    for(const sign of [-1,1])blade([x,y],[limit(x+nx*l*sign+dx/len*l*.35),clamp(y+ny*l*sign+dy/len*l*.35,.025,.97)],l*.16,col,sign*l*.19,"fernleaf",true);
    }
    blade([tip[0]-(tip[0]-ctrl[0])*.09,tip[1]-(tip[1]-ctrl[1])*.09],tip,.013,col,0,"leaf",false);
   }
  }else{
   const n=Math.round(4+13*density);
   for(let i=0;i<n;i++){
-   const a=root(i),tip=[limit(.5+(rnd(i,4)-.5)*S),Math.max(.055,a[1]-H*(.45+.55*rnd(i,3)))],col=palette(i),cur=(rnd(i,6)-.5)*bend*.10;
-   stem(a,tip,col,.008+.004*width,cur);stem(a,[a[0]+(tip[0]-a[0])*.09,.92],col,.014+.006*width,cur*.12);
+   const a=root(i),tip=[limit(a[0]+(rnd(i,4)-.5)*S*.90),Math.max(.055,a[1]-H*heightFactor(i,.40)+droop*.065)],col=palette(i),cur=(rnd(i,6)-.5)*bend*.10;
+   stem(a,tip,col,(.008+.004*width)*stemScale,cur);stem(a,[a[0]+(tip[0]-a[0])*.09,.92],col,(.014+.006*width)*Math.max(.75,stemScale),cur*.12);
    if(kind==="clover"){
-    const R=.048+.059*width;
-    for(let j=0;j<3;j++){const ang=-Math.PI/2+(j-1)*1.02;blade(tip,[limit(tip[0]+Math.cos(ang)*R),clamp(tip[1]+Math.sin(ang)*R,.025,.97)],R*.53,col,0,"round",true);}
+    const R=(.052+.065*width)*(.82+.35*rnd(i,61));
+    for(let j=0;j<3;j++){const ang=-Math.PI/2+(j-1)*(.78+spacing*.55);blade(tip,[limit(tip[0]+Math.cos(ang)*R),clamp(tip[1]+Math.sin(ang)*R,.025,.97)],R*.53,col,0,"round",true);}
    }else{
-    const count=kind==="wildflower"?3:4+Math.round(density*3);
+    const count=kind==="wildflower"?2+Math.round((1-spacing)*3):3+Math.round((1-spacing)*6);
     for(let j=1;j<=count;j++){
-     const t=j/(count+1),x=mix(a[0],tip[0],t)+cur*2*t*(1-t),y=mix(a[1],tip[1],t),dir=(j+i)%2?1:-1,l=(.052+.10*width)*(1-.34*t)*(.75+.4*rnd(i,j+40));
-     blade([x,y],[limit(x+dir*l*S),Math.max(.025,y-l*.54)],l*.37,col,dir*bend*.021,"leaf",true);
+     const t=j/(count+1),x=mix(a[0],tip[0],t)+cur*2*t*(1-t),y=mix(a[1],tip[1],t),dir=(j+i)%2?1:-1,l=(.067+.125*width)*(1-.34*t)*(.70+.50*rnd(i,j+40));
+     blade([x,y],[limit(x+dir*l*S),Math.max(.025,y-l*.54)],l*.37,col,dir*bend*.037,"leaf",true);
     }
     if(kind==="wildflower"){
-     const r=.021+.029*width;
-     for(let j=0;j<5;j++){const ang=j*2*Math.PI/5;c.fillStyle=css(accent,18);c.beginPath();c.ellipse(tip[0]+Math.cos(ang)*r*.65,tip[1]+Math.sin(ang)*r*.65,r*.64,r*.31,ang,0,Math.PI*2);c.fill();}
-     c.fillStyle=css(accent,-38);c.beginPath();c.arc(tip[0],tip[1],r*.36,0,Math.PI*2);c.fill();
+     const r=(.022+.033*width)*(.72+rnd(i,77)*.50),petals=5+Math.floor(rnd(i,78)*4),phase=rnd(i,79)*Math.PI*2;
+     for(let j=0;j<petals;j++){const ang=phase+j*2*Math.PI/petals,xx=tip[0]+Math.cos(ang)*r*.62,yy=tip[1]+Math.sin(ang)*r*.62;
+      const gradient=c.createLinearGradient(tip[0],tip[1],xx,yy);gradient.addColorStop(0,css(accent,-18));gradient.addColorStop(1,css(accent,25+rnd(i,j+100)*12));c.fillStyle=gradient;c.beginPath();c.ellipse(xx,yy,r*.66,r*.30,ang,0,Math.PI*2);c.fill();}
+     c.fillStyle=css(accent,-44);c.beginPath();c.arc(tip[0],tip[1],r*.34,0,Math.PI*2);c.fill();
+     for(let j=0;j<6;j++){const a=j*Math.PI/3;c.fillStyle=css(accent,12);c.beginPath();c.arc(tip[0]+Math.cos(a)*r*.19,tip[1]+Math.sin(a)*r*.19,r*.065,0,Math.PI*2);c.fill();}
     }else blade([tip[0],tip[1]+.026],[tip[0],Math.max(.025,tip[1]-.070-.055*width)],.024+.028*width,col,cur*.18,"leaf",true);
    }
   }
@@ -1126,7 +1219,7 @@ function initPrecision(){
  syncPrecise();
 }
 function materialDetailsUI(){
- const ds=materialDetails[gen.type];if(!Array.isArray(gen.detail))gen.detail=detailDefaults(gen.type);
+ const ds=materialDetails[gen.type].map(row=>row.slice());if(gen.type==="foliage"){const k=gen.foliageType;ds[3][0]=k==="grass"||k==="reeds"?"Blade width":"Leaf width";ds[11][0]=k==="grass"?"Base thickness":"Stem thickness";ds[12][0]=k==="grass"||k==="reeds"?"Fanning":"Leaf spacing";}if(!Array.isArray(gen.detail))gen.detail=detailDefaults(gen.type);
  $("materialDetailHeading").textContent=materials[gen.type].label+" · surface detail";
  $("materialDetailControls").replaceChildren(...ds.map(([label,def],i)=>{
   const row=document.createElement("div"),lab=document.createElement("label"),group=document.createElement("div"),input=document.createElement("input"),out=document.createElement("output");
@@ -1182,7 +1275,7 @@ function initGenerator(){
  $("layerType").replaceChildren(...Object.entries(layerDefaults).map(([value,p])=>new Option(p.name,value)));
  $("materialType").addEventListener("change",ev=>selectMaterial(ev.target.value));$("genSeed").addEventListener("change",ev=>{gen.seed=clamp(Math.floor(Number(ev.target.value)||0),0,999999999);ev.target.value=gen.seed;genChange();});
  $("leafShape").addEventListener("change",()=>{if(gen.type!=="leaves")return;gen.leafShape=$("leafShape").value;genChange();});
- $("foliageType").addEventListener("change",()=>{if(gen.type!=="foliage")return;gen.foliageType=$("foliageType").value;genChange();});
+ $("foliageType").addEventListener("change",()=>{if(gen.type!=="foliage")return;gen.foliageType=$("foliageType").value;materialDetailsUI();syncPrecise();genChange();});
  $("genCutout").addEventListener("change",()=>{if(gen.type==="road")gen.roadCutout=$("genCutout").checked;else if(["grass","leaves"].includes(gen.type))gen.terrainCutout=$("genCutout").checked;else return;updateGenControls();genChange();});
  $("randomSeed").addEventListener("click",()=>{gen.seed=Math.floor(Math.random()*999999999);$("genSeed").value=gen.seed;genChange();});
  $("genResume").addEventListener("click",()=>{genChange();selectView("converted");});
@@ -1266,7 +1359,7 @@ function updateMaterialView(){
   const names={height:"Height",normal:"Normal · "+($("normalFormat").value==="dx"?"DirectX":"OpenGL"),roughness:"Roughness"};
   $("summary").textContent=result.width+" × "+result.height+" · "+names[mapTab];
  }else if(view==="three"){
-  $("summary").textContent=result.width+" × "+result.height+" · "+$("meshSelect").selectedOptions[0].textContent+" preview";$("previewStatus").textContent="3D";refreshMeshTextures();drawMesh();startMeshSpin();
+  $("summary").textContent=result.width+" × "+result.height+" · "+$("meshSelect").selectedOptions[0].textContent+" preview";$("previewStatus").textContent="3D";queueMeshUpdate(true);
  }else {
   $("summary").textContent=result.width+" × "+result.height+" · "+(e.mode.value==="palette"?"Fixed palette":e.mode.value==="mono"?"Greyscale":"RGB"+e.bits.value);
  }
@@ -1325,7 +1418,7 @@ async function exportBundle(){
 function previewMapUsage(){return Object.fromEntries(mapKinds.map(kind=>[kind,$("previewUse_"+kind).checked]));}
 const allPreviewMaps={albedo:true,normal:true,height:true,roughness:true};
 function previewMaskFor(surface,mask){return ["main","wall","floor"].includes(surface)?mask:allPreviewMaps;}
-function previewMapsChanged(){if(!historyRestoring)drawMesh();}
+function previewMapsChanged(){if(!historyRestoring)queueMeshUpdate(true);}
 function initMapUsage(){
  try{const saved=JSON.parse(localStorage.getItem("crowtex.exportMaps"));if(Array.isArray(saved))for(const kind of mapKinds)$("exportUse_"+kind).checked=saved.includes(kind);}catch{}
  for(const kind of mapKinds){
@@ -1338,7 +1431,7 @@ function initMapUsage(){
  $("downloadMapZip").addEventListener("click",exportBundle);syncMapExport();
 }
 function initMaps(){
- for(const id of Object.keys(mapDefaults))$(id).addEventListener("input",updateMapSetting);
+ for(const id of Object.keys(mapDefaults))$(id).addEventListener("input",queueMapUpdate);
  $("mapsReset").addEventListener("click",()=>{for(const [id,val] of Object.entries(mapDefaults)){if(typeof val==="boolean")$(id).checked=val;else $(id).value=val;}updateMapSetting();});
  document.querySelectorAll("[data-map-tab]").forEach(b=>b.addEventListener("click",()=>activateMapTab(b.dataset.mapTab)));
  document.querySelectorAll("[data-export-map]").forEach(b=>b.addEventListener("click",()=>exportMap(b.dataset.exportMap)));
@@ -1764,7 +1857,7 @@ const lightingPresets={
  cold:{type:"directional",color:"#8caaff",power:75,ambient:12,fill:20,azimuth:135,elevation:30,distance:35},
  flashlight:{type:"point",color:"#fff6e2",power:240,ambient:8,fill:3,azimuth:20,elevation:17,distance:24}
 };
-function resetCamera(){if(meshState.cameraMode==="walk"){resetWalk();return;}const room=isScene(meshState.type);meshState.yaw=meshState.type==="corridor"?.22:.65;meshState.pitch=room?.48:.32;meshState.distance=room?sceneDefinitions[meshState.type].distance:4.1;drawMesh();}
+function resetCamera(redraw=true){if(meshState.cameraMode==="walk"){resetWalk();return;}const room=isScene(meshState.type);meshState.yaw=meshState.type==="corridor"?.22:.65;meshState.pitch=room?.48:.32;meshState.distance=room?sceneDefinitions[meshState.type].distance:4.1;if(redraw)drawMesh();}
 function syncLight(){
  meshState.light=+$("meshLight").value;meshState.elevation=+$("lightElevation").value;meshState.lightColor=$("lightColor").value;meshState.lightType=$("lightType").value;meshState.lightPower=+$("lightPower").value/100;meshState.ambient=+$("lightAmbient").value/100;meshState.fill=+$("lightFill").value/100;meshState.lightDistance=+$("lightDistance").value/10;
  for(const id of ["lightPower","lightAmbient","lightFill"])$(id+"Out").textContent=$(id).value+"%";
@@ -1781,14 +1874,14 @@ function initMeshControls(){
  const c=$("meshCanvas").parentElement;let lastPinch=0;
  for(const b of document.querySelectorAll("[data-preview-tab]"))b.addEventListener("click",()=>{const name=b.dataset.previewTab;document.querySelectorAll("[data-preview-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.querySelectorAll("[data-preview-pane]").forEach(x=>x.hidden=x.dataset.previewPane!==name);document.querySelector(".settings-grid").scrollTop=0;});
  for(const b of document.querySelectorAll("[data-light-tab]"))b.addEventListener("click",()=>{const name=b.dataset.lightTab;document.querySelectorAll("[data-light-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.querySelectorAll("[data-light-pane]").forEach(x=>x.hidden=x.dataset.lightPane!==name);});
- $("meshSelect").addEventListener("change",()=>{meshState.type=$("meshSelect").value;if(!isScene(meshState.type)&&meshState.cameraMode==="walk")setCameraMode("orbit");syncScenePins();resetCamera();updateMaterialView();});
+ $("meshSelect").addEventListener("change",()=>{meshState.type=$("meshSelect").value;if(!isScene(meshState.type)&&meshState.cameraMode==="walk")setCameraMode("orbit");syncScenePins();resetCamera(false);updateMaterialView();});
  $("sceneTarget").addEventListener("change",()=>{meshState.sceneTarget=$("sceneTarget").value;drawMesh();});
  for(const [surface,id] of [["wall","pinWalls"],["floor","pinFloor"]])$(id).addEventListener("click",()=>{if(queued){queued=false;render();}scenePins[surface]=scenePins[surface]?null:getPreviewMaterial();syncScenePins();drawMesh();});
  $("previewMode").addEventListener("change",()=>{meshState.mode=$("previewMode").value;drawMesh();});
- $("meshRepeat").addEventListener("input",()=>{meshState.repeat=+$("meshRepeat").value;$("meshRepeatOut").textContent=meshState.repeat+"×";drawMesh();});
+ $("meshRepeat").addEventListener("input",()=>{meshState.repeat=+$("meshRepeat").value;$("meshRepeatOut").textContent=meshState.repeat+"×";queueMeshUpdate(true);});
  const syncAtmosphere=()=>{meshState.sceneLights=$("sceneLights").checked;meshState.sceneFog=$("sceneFog").checked;meshState.lampPower=+$("lampPower").value/100;meshState.fogDensity=+$("fogDensity").value/100;meshState.fogColor=$("fogColor").value;$("lampPowerOut").textContent=$("lampPower").value+"%";$("fogDensityOut").textContent=$("fogDensity").value+"%";document.body.style.setProperty("--walk-fog",meshState.sceneFog?meshState.fogColor:"#121416");drawMesh();};for(const id of ["sceneLights","sceneFog","lampPower","fogDensity","fogColor"])$(id).addEventListener("input",syncAtmosphere);
- const syncShadow=()=>{meshState.shadowEnabled=$("castShadows").checked;meshState.aoEnabled=$("enableAO").checked;meshState.shadowStrength=+$("shadowStrength").value/100;meshState.shadowSoftness=+$("shadowSoftness").value/100;meshState.aoStrength=+$("aoStrength").value/100;for(const id of ["shadowStrength","shadowSoftness","aoStrength"])$(id+"Out").textContent=$(id).value+"%";drawMesh();};for(const id of ["castShadows","enableAO","shadowStrength","shadowSoftness","aoStrength"])$(id).addEventListener("input",syncShadow);
- const relief=()=>{meshState.displacement=+$("meshDisplacement").value/100;meshState.quality=+$("meshDetail").value;meshState.normalInfluence=+$("previewNormal").value/100;meshState.wire=$("meshWire").checked;$("meshDisplacementOut").textContent=$("meshDisplacement").value+"%";$("previewNormalOut").textContent=$("previewNormal").value+"%";drawMesh();};
+ const syncShadow=()=>{meshState.shadowEnabled=$("castShadows").checked;meshState.aoEnabled=$("enableAO").checked;meshState.shadowStrength=+$("shadowStrength").value/100;meshState.shadowSoftness=+$("shadowSoftness").value/100;meshState.aoStrength=+$("aoStrength").value/100;for(const id of ["shadowStrength","shadowSoftness","aoStrength"])$(id+"Out").textContent=$(id).value+"%";queueMeshUpdate(true);};for(const id of ["castShadows","enableAO","shadowStrength","shadowSoftness","aoStrength"])$(id).addEventListener("input",syncShadow);
+ const relief=()=>{meshState.displacement=+$("meshDisplacement").value/100;meshState.quality=+$("meshDetail").value;meshState.normalInfluence=+$("previewNormal").value/100;meshState.wire=$("meshWire").checked;$("meshDisplacementOut").textContent=$("meshDisplacement").value+"%";$("previewNormalOut").textContent=$("previewNormal").value+"%";queueMeshUpdate(true);};
  for(const id of ["meshDisplacement","meshDetail","previewNormal","meshWire"])$(id).addEventListener("input",relief);
  $("reliefReset").addEventListener("click",()=>{$("meshDisplacement").value=16;$("meshDetail").value=32;$("previewNormal").value=100;$("meshWire").checked=false;relief();});
  $("lightPreset").addEventListener("change",()=>applyLighting($("lightPreset").value));
