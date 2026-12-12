@@ -166,6 +166,13 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
 #materialPresets{width:auto;display:flex;align-items:center;gap:5px;padding-inline:8px}.preset-open-label{font-size:11px;white-space:nowrap}
 @media(max-width:600px){.builtin-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.preset-dialog .preset-filter select{font-size:16px}.preset-open-label{display:none}#materialPresets{width:42px;padding-inline:0;justify-content:center}.builtin-preset-card span{font-size:12px;padding:9px}.preset-dialog{max-height:88dvh}}
 
+
+.surface-picker{display:flex;align-items:center;gap:9px;min-width:0;width:100%;min-height:44px;padding:3px 9px 3px 3px;border:1px solid #3b3b3b;background:#191919;color:#eee;border-radius:5px;text-align:left}
+.surface-picker canvas{width:37px;height:37px;flex:none;border-radius:3px;image-rendering:pixelated;background:repeating-conic-gradient(#333 0% 25%,#242424 0% 50%) 0 0/10px 10px}
+.surface-picker #surfacePickerName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.surface-picker>span:last-child{color:#aaa}
+.surface-dialog{width:min(760px,calc(100vw - 24px))}.surface-dialog .surface-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.surface-grid .builtin-preset-card[aria-current=true]{border-color:#ddd;box-shadow:0 0 0 1px #ddd}.surface-grid .builtin-preset-card span{min-height:34px;padding:6px 8px;font-size:12px}
+@media(max-width:600px){.surface-dialog .surface-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.surface-grid .builtin-preset-card span{font-size:11px;min-height:37px}.surface-picker{min-height:42px}.surface-picker canvas{width:35px;height:35px}}
+
 /* Move the fullscreen viewport to the document root so mobile clipping and
    animated parent stacking contexts cannot trap it inside the editor. */
 .mesh-expand{position:absolute;top:9px;right:9px;z-index:5;min-height:40px;padding:7px 10px;display:flex;align-items:center;gap:6px;border:1px solid #7778;background:#151515d9;color:#eee;border-radius:5px;font-size:12px;touch-action:manipulation}.mesh-expand .icon{width:18px;height:18px}.mesh-expand[hidden]{display:none!important}
@@ -253,7 +260,7 @@ body.walk-active .mesh-expand{display:none}
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.16.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.18.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -266,9 +273,9 @@ body.walk-active .mesh-expand{display:none}
 <section class="section generator" id="panel-generate" data-inspector hidden>
  <div class="gen-top compact-head"><h2>Material</h2><div class="inspector-actions"><button class="action-icon" id="undoMaterial" type="button" title="Undo (Ctrl+Z)" aria-label="Undo material edit" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button><button class="action-icon" id="redoMaterial" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo material edit" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button><span class="action-separator"></span><button class="action-icon" id="materialPresets" type="button" title="Browse material presets" aria-label="Browse material presets"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg><span class="preset-open-label">Presets</span></button><button class="action-icon action-prominent" id="generatorActions" type="button" title="Randomize or reset texture settings" aria-label="Randomize or reset texture settings"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg></button></div><button id="genResume" type="button" hidden>Use generator</button></div>
  <div class="gen-tabs" aria-label="Generator controls"><button data-gen-page="material" aria-pressed="true" type="button">Material</button><button data-gen-page="pattern" aria-pressed="false" type="button">Pattern</button><button data-gen-page="detail" aria-pressed="false" type="button">Detail</button><button data-gen-page="layers" aria-pressed="false" type="button">Layers</button></div>
- <div data-gen-pane="material"><div class="field"><label for="materialType">Surface</label><select id="materialType"></select></div><div class="field"><label for="genSeed">Seed</label><div class="seed-row"><input type="number" id="genSeed" min="0" max="999999999" step="1" inputmode="numeric"><button id="randomSeed" title="Random seed" aria-label="Random seed" type="button">↻</button></div></div>
+ <div data-gen-pane="material"><div class="field"><label for="surfacePicker">Surface</label><select id="materialType" hidden aria-hidden="true" tabindex="-1"></select><button type="button" id="surfacePicker" class="surface-picker" aria-haspopup="dialog"><canvas id="surfaceThumb" width="48" height="48" aria-hidden="true"></canvas><span id="surfacePickerName">Brick wall</span><span aria-hidden="true">⌄</span></button></div><div class="field"><label for="genSeed">Seed</label><div class="seed-row"><input type="number" id="genSeed" min="0" max="999999999" step="1" inputmode="numeric"><button id="randomSeed" title="Random seed" aria-label="Random seed" type="button">↻</button></div></div>
  <div id="leafShapeField" class="field" hidden><label for="leafShape">Leaf shape</label><select id="leafShape"><option value="mixed">Mixed forest leaves</option><option value="oval">Oval / beech</option><option value="lance">Lance / willow</option><option value="birch">Serrated birch</option><option value="oak">Lobed oak</option><option value="maple">Maple</option><option value="ginkgo">Ginkgo</option><option value="heart">Heart-shaped</option><option value="needle">Pine needles</option></select></div><div id="foliageTypeField" class="field" hidden><label for="foliageType">Plant</label><select id="foliageType"><option value="grass">Grass clump</option><option value="reeds">Reeds / seed heads</option><option value="fern">Fern</option><option value="broadleaf">Broadleaf weeds</option><option value="clover">Clover</option><option value="wildflower">Wildflowers</option></select></div><div class="gen-colors"><label>Base<input id="genbase" type="color" aria-label="Base color"></label><label><span id="genAltLabel">Variation</span><input id="genalt" type="color" aria-label="Variation color"></label><label><span id="genJointLabel">Joints</span><input id="genjoint" type="color" aria-label="Joint color"></label></div><div id="cutoutModeField" class="field" hidden><label for="genCutout" id="cutoutModeLabel">Transparent background</label><label class="cutout-control"><input type="checkbox" id="genCutout"><span id="cutoutModeText">Markings only</span></label></div><button id="roadEditPattern" class="road-edit-button" type="button" hidden>Choose road marking <span aria-hidden="true">›</span></button></div>
- <div data-gen-pane="pattern" hidden><div id="roadPattern" hidden>
+ <div data-gen-pane="pattern" hidden><div class="field" id="surfacePatternField" hidden><label for="surfacePattern">Layout</label><select id="surfacePattern"></select></div><div id="roadPattern" hidden>
  <div class="field"><label for="roadLayout">Marking</label><select id="roadLayout"></select></div><div class="field" id="roadSpanField" hidden><label for="roadSpan">Span</label><select id="roadSpan"></select></div>
  <div class="road-tabs" aria-label="Road pattern controls"><button type="button" data-road-page="shape" aria-pressed="true">Shape</button><button type="button" data-road-page="placement" aria-pressed="false">Placement</button><button type="button" data-road-page="paint" aria-pressed="false">Paint</button></div>
  <div data-road-pane="shape"><div id="roadShape"></div><div id="roadShapePager" class="compact-pager" hidden></div></div><div id="roadPlacement" data-road-pane="placement" hidden></div><div id="roadPaint" data-road-pane="paint" hidden></div>
@@ -398,7 +405,7 @@ body.walk-active .mesh-expand{display:none}
 <footer class="desktop-footer"><span>CrowTex by CrowBite. Images are processed locally.</span><span>PSX-inspired processing. <a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">CrowPSX on Fab</a></span></footer>
 </main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog class="export-dialog" id="exportDialog" aria-labelledby="exportTitle"><div class="export-head"><h2 id="exportTitle">Export PNG</h2><button type="button" id="exportClose" aria-label="Close export"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="export-intro">Choose a crisp image for viewing or the original texture for your game.</p><section class="export-card crisp"><h3>Pixel-perfect image</h3><p>Enlarges the texture using exact pixel replication, with no smoothing.</p><div class="export-size"><label for="exportTarget">Longest edge</label><select id="exportTarget"><option value="1024">1024 px</option><option value="2048" selected>2048 px</option></select></div><div class="export-dimensions" id="crispDimensions"></div><button type="button" id="exportCrisp" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Export crisp PNG</button></section><section class="export-card"><h3>Native texture</h3><p>Original resolution. Best for Unity, Blender and other game engines.</p><div class="export-dimensions" id="nativeDimensions"></div><button type="button" id="exportNative" class="export-secondary">Export native PNG</button></section><section class="export-card export-material"><h3>Material maps</h3><p>Choose which native-resolution maps to include in a ZIP.</p><button id="exportDialogBundle" type="button" class="export-secondary">Choose maps &amp; export ZIP</button></section><p class="export-note">Image viewers may smooth small textures when zooming. Pixel-perfect export preserves the hard pixel edges seen in the editor. Tile preview and editor zoom do not change the export.</p></dialog>
 <dialog id="mapExportDialog" class="precision-dialog" aria-labelledby="mapExportTitle"><div class="precision-dialog-head"><h2 id="mapExportTitle">Export material maps</h2><button type="button" data-close-dialog="mapExportDialog" aria-label="Close map export">×</button></div><p class="hinttext">Select PNG files for the native-resolution ZIP. Preview settings do not affect exported maps.</p><div class="map-export-grid"><label class="map-chip"><input type="checkbox" id="exportUse_albedo" checked><span>Color</span></label><label class="map-chip"><input type="checkbox" id="exportUse_normal" checked><span>Normal</span></label><label class="map-chip"><input type="checkbox" id="exportUse_height" checked><span>Height</span></label><label class="map-chip"><input type="checkbox" id="exportUse_roughness" checked><span>Roughness</span></label></div><div class="map-export-actions"><button type="button" id="exportSelectAll">Select all</button><button type="button" id="exportSelectNone">Clear</button></div><p id="mapExportStatus" class="hinttext" aria-live="polite"></p><button type="button" id="downloadMapZip" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export ZIP</span></button></dialog>
-<dialog id="materialPresetDialog" class="precision-dialog preset-dialog" aria-labelledby="presetDialogTitle"><div class="precision-dialog-head"><h2 id="presetDialogTitle">Material presets</h2><button type="button" data-close-dialog="materialPresetDialog" aria-label="Close presets">×</button></div><div class="preset-tabs" aria-label="Preset library"><button type="button" data-preset-library="builtin" aria-pressed="true">Built-in</button><button type="button" data-preset-library="saved" aria-pressed="false">My presets</button></div><section id="builtinPresetPane"><div class="preset-filter"><label for="builtinMaterialType">Material</label><select id="builtinMaterialType" aria-label="Filter built-in material presets"></select><span id="builtinPresetCount"></span></div><div id="builtinPresetGrid" class="builtin-preset-grid" aria-label="Built-in material presets"></div><p class="hinttext">Select a preset to replace the generator settings and layers. Your resolution, palette, processing and map settings stay unchanged.</p></section><section id="savedPresetPane" hidden><p class="hinttext">Save the material, layers, seed, palette, texture processing, map settings and 3D preview settings. Saved presets stay in this browser; JSON files can be moved between devices.</p><label for="materialPresetName">Preset name</label><div class="preset-save"><input id="materialPresetName" type="text" maxlength="48" placeholder="e.g. Worn concrete"><button id="saveMaterialPreset" type="button">Save current</button></div><label for="materialPresetList">Saved presets</label><select id="materialPresetList" size="5" aria-label="Saved material presets"></select><p class="hinttext" id="presetInfo">No saved presets</p><div class="preset-actions"><button id="loadMaterialPreset" type="button">Load</button><button id="exportMaterialPreset" type="button">Export JSON</button><button id="deleteMaterialPreset" type="button">Remove</button><button id="importMaterialPreset" type="button">Import JSON</button><input id="presetFile" type="file" accept=".json,application/json" hidden></div><p id="presetError" role="alert" class="hinttext"></p></section></dialog>
+<dialog class="precision-dialog surface-dialog" id="surfaceDialog" aria-labelledby="surfaceDialogTitle"><div class="precision-dialog-head"><h2 id="surfaceDialogTitle">Choose surface</h2><button type="button" data-close-dialog="surfaceDialog" aria-label="Close surfaces">×</button></div><div class="builtin-preset-grid surface-grid" id="surfaceGrid" aria-label="Procedural surfaces"></div></dialog><dialog id="materialPresetDialog" class="precision-dialog preset-dialog" aria-labelledby="presetDialogTitle"><div class="precision-dialog-head"><h2 id="presetDialogTitle">Material presets</h2><button type="button" data-close-dialog="materialPresetDialog" aria-label="Close presets">×</button></div><div class="preset-tabs" aria-label="Preset library"><button type="button" data-preset-library="builtin" aria-pressed="true">Built-in</button><button type="button" data-preset-library="saved" aria-pressed="false">My presets</button></div><section id="builtinPresetPane"><div class="preset-filter"><label for="builtinMaterialType">Material</label><select id="builtinMaterialType" aria-label="Filter built-in material presets"></select><span id="builtinPresetCount"></span></div><div id="builtinPresetGrid" class="builtin-preset-grid" aria-label="Built-in material presets"></div><p class="hinttext">Select a preset to replace the generator settings and layers. Your resolution, palette, processing and map settings stay unchanged.</p></section><section id="savedPresetPane" hidden><p class="hinttext">Save the material, layers, seed, palette, texture processing, map settings and 3D preview settings. Saved presets stay in this browser; JSON files can be moved between devices.</p><label for="materialPresetName">Preset name</label><div class="preset-save"><input id="materialPresetName" type="text" maxlength="48" placeholder="e.g. Worn concrete"><button id="saveMaterialPreset" type="button">Save current</button></div><label for="materialPresetList">Saved presets</label><select id="materialPresetList" size="5" aria-label="Saved material presets"></select><p class="hinttext" id="presetInfo">No saved presets</p><div class="preset-actions"><button id="loadMaterialPreset" type="button">Load</button><button id="exportMaterialPreset" type="button">Export JSON</button><button id="deleteMaterialPreset" type="button">Remove</button><button id="importMaterialPreset" type="button">Import JSON</button><input id="presetFile" type="file" accept=".json,application/json" hidden></div><p id="presetError" role="alert" class="hinttext"></p></section></dialog>
 <dialog id="valueActions" class="precision-dialog" aria-labelledby="valueActionTitle"><div class="precision-dialog-head"><h2 id="valueActionTitle">Value</h2><button type="button" data-close-dialog="valueActions" aria-label="Close value actions">×</button></div><div class="precision-step"><button id="valueMinus" type="button" aria-label="Decrease value">−</button><output id="valueCurrent"></output><button id="valuePlus" type="button" aria-label="Increase value">+</button></div><button id="valueReset" type="button">↺ Reset this value</button><button id="valueRandom" type="button">⤨ Randomize this value</button><p class="hinttext">You can also tap the number beside any slider and enter it directly.</p></dialog>
 <dialog id="generatorActionDialog" class="precision-dialog variation-dialog" aria-labelledby="generatorActionTitle">
 <div class="precision-dialog-head"><h2 id="generatorActionTitle">Variations</h2><button type="button" data-close-dialog="generatorActionDialog" aria-label="Close texture actions">×</button></div>
@@ -504,7 +511,7 @@ function generateInWorker(g,W){
    const script='"use strict";\nconst document={createElement:()=>new OffscreenCanvas(1,1)};\n'+
     'const materials='+JSON.stringify(materials)+',materialDetails='+JSON.stringify(materialDetails)+',roadLayouts='+JSON.stringify(roadLayouts)+';\n'+
     'const clamp='+clamp.toString()+',frac='+frac.toString()+',mod='+mod.toString()+',mix='+mix.toString()+',smooth='+smooth.toString()+',smoothstep='+smoothstep.toString()+',hexRGB='+hexRGB.toString()+';\n'+
-    [hash2,periodicField,detailDefaults,blendChannel,roadValue,roadPaintMask,fieldBlade,leafProfile,makeTerrainStamps,makeFoliageCard,makeProcedural].map(fn=>fn.toString()).join('\n')+
+    [hash2,periodicField,detailDefaults,blendChannel,roadValue,roadPaintMask,fieldBlade,leafProfile,makeTerrainStamps,makeFoliageCard,patternCell,makeProcedural].map(fn=>fn.toString()).join('\n')+
     '\nself.onmessage=({data:{g,W}})=>{try{const surface={size:W,height:new Float32Array(W*W),roughness:new Float32Array(W*W)},rgba=makeProcedural(g,W,surface);self.postMessage({rgba,surface},[rgba.buffer,surface.height.buffer,surface.roughness.buffer]);}catch(e){self.postMessage({error:String(e)});}};';
    url=URL.createObjectURL(new Blob([script],{type:"text/javascript"}));worker=new Worker(url);worker.onmessage=ev=>ev.data.error?finish(new Error(ev.data.error)):finish(null,ev.data);worker.onerror=ev=>finish(new Error(ev.message||"Worker error"));worker.postMessage({g,W});
   }catch(err){finish(err);}
@@ -619,6 +626,83 @@ const materials={
  checker:{label:"Checker floor",base:"#b4b2a2",alt:"#353a3b",joint:"#232625",cols:4,rows:4,gap:2,wear:16,grain:13},
  flat:{label:"Blank surface",base:"#8b8b8b",alt:"#646464",joint:"#353535",cols:1,rows:1,gap:0,wear:0,grain:0}
 };
+const surfacePatterns={
+ brick:{classic:"Running bond",stack:"Stack bond",flemish:"Flemish bond",vertical:"Vertical bond",basket:"Basket weave"},
+ wood:{classic:"Long planks",horizontal:"Horizontal boards",aligned:"Aligned floorboards",staggered:"Staggered floorboards",basket:"Parquet basket",herringbone:"Herringbone parquet",diagonal:"Diagonal boards",chevron:"Chevron parquet",lap:"Overlapping siding",endgrain:"End-grain blocks"},
+ panel:{classic:"Square panels",slats:"Vertical slats",horizontal:"Horizontal panels",stagger:"Staggered panels",ribbed:"Fluted panels"},
+ metal:{classic:"Riveted plates",corrugated:"Corrugated sheet",tread:"Diamond tread",ribbed:"Standing seam",stagger:"Offset plates"},
+ concrete:{classic:"Poured concrete",slabs:"Concrete slabs",boardform:"Board-formed concrete",aggregate:"Exposed aggregate"},
+ asphalt:{classic:"Uniform asphalt",patches:"Repaired patches",coarse:"Coarse aggregate",cracked:"Cracked asphalt"},
+ cobble:{classic:"Rounded setts",stack:"Rectangular setts",diagonal:"Diagonal setts",random:"Irregular paving",hex:"Hexagonal pavers"},
+ tile:{classic:"Square grid",stagger:"Offset subway",diagonal:"Diamond layout",hex:"Hexagon tiles",basket:"Basket mosaic"},
+ stone:{classic:"Ashlar blocks",random:"Irregular fieldstone",ledge:"Layered ledgestone",stack:"Stacked blocks",vertical:"Vertical masonry"},
+ dirt:{classic:"Natural earth",cracked:"Dried mud",furrows:"Plowed soil",gravel:"Gravel bed"},
+ grass:{classic:"Mixed grass",tufts:"Clustered tufts",wind:"Wind-swept blades",patchy:"Sparse patches"},
+ leaves:{classic:"Scattered litter",tufts:"Leaf piles",wind:"Windblown litter",patchy:"Sparse litter"},
+ roof:{classic:"Overlapping shingles",scalloped:"Fish-scale tails",square:"Square tails",barrel:"Barrel tiles"},
+ checker:{classic:"Square checker",diagonal:"Diagonal checker",stagger:"Offset checker",basket:"Basket mosaic"},
+ flat:{classic:"Plain surface",gradient:"Periodic gradient",bands:"Striped surface",marbled:"Marbled surface"}
+};
+function patternCell(T,P,u,v,cols,rows,seed,stagger,widthVar=0,lengthVar=0){
+ let x=u,y=v,cn=cols,rn=rows,flip=false,offset=0;
+ if(P==="vertical"||P==="horizontal"||P==="lap"){x=v;y=u;flip=true;}
+ if(P==="diagonal"){x=u+v;y=v-u;flip=true;}
+ if(P==="chevron"){const n=Math.max(1,Math.round(rows/2)),z=frac(v*n),zig=1-Math.abs(z*2-1);x=u+zig/n*.42;y=v;}
+ if(P==="herringbone"){
+  const k=3,n=Math.max(6,6*Math.round(cols/3)),px=u*n,py=v*n,ix=Math.floor(px),iy=Math.floor(py),part=mod(ix+iy,2*k),turn=part<k,
+   sx=turn?ix-part:ix,sy=turn?iy:iy-(part-k),fx=turn?frac(py):frac(px),fy=turn?(px-sx)/k:(py-sy)/k;
+  return {ix:mod(sx,n),row:mod(sy,n),fx,fy,ex:Math.min(fx,1-fx),ey:Math.min(fy,1-fy)*k,flip:turn,x:turn?v:u,y:turn?u:v,parity:mod(sx+sy,2)};
+ }
+ if(P==="basket"){
+  const n=Math.max(2,2*Math.round(cols/2)),bx=Math.floor(u*n),by=Math.floor(v*n),a=frac(u*n),b=frac(v*n),turn=mod(bx+by,2)===1;
+  const cross=turn?b:a,along=turn?a:b,j=Math.floor(cross*2),fx=frac(cross*2),fy=along;
+  return {ix:mod(bx,n)*2+j,row:mod(by,n),fx,fy,ex:Math.min(fx,1-fx)*.5,ey:Math.min(fy,1-fy),flip:turn,x:turn?v:u,y:turn?u:v,parity:mod(bx+by+j,2)};
+ }
+ if(P==="hex"||P==="random"){
+  // Toroidal nearest-center polygons. The runner-up gives a joint-distance
+  // estimate, so polygon silhouettes have actual recessed seams and relief.
+  if(P==="hex")rn=Math.max(2,2*Math.round(rows/2));
+  const px=u*cn,py=v*rn,bx=Math.floor(px),by=Math.floor(py),jitter=P==="random"?.68:0;
+  let d1=1e9,d2=1e9,ix=0,row=0,fx=.5,fy=.5;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+   const cx=bx+i,cy=by+j,wx=mod(cx,cn),wy=mod(cy,rn),off=P==="hex"?mod(cy,2)*.5:0,
+    dx=px-(cx+.5+off+(hash2(wx,wy,seed+31)-.5)*jitter),dy=py-(cy+.5+(hash2(wx,wy,seed+32)-.5)*jitter),d=dx*dx+dy*dy;
+   if(d<d1){d2=d1;d1=d;ix=wx;row=wy;fx=clamp(.5+dx,0,1);fy=clamp(.5+dy,0,1);}else if(d<d2)d2=d;
+  }
+  const edge=clamp((Math.sqrt(d2)-Math.sqrt(d1))*.47,0,.5);
+  return {ix,row,fx,fy,ex:edge,ey:edge,flip:false,x:u,y:v,parity:mod(ix+row,2)};
+ }
+ if(P==="endgrain")rn=Math.max(2,rows===1?cols:rows);
+ if(P==="slats"){cn=Math.min(48,cols*3);rn=1;}
+ if(P==="ledge"){rn=Math.min(32,rows*2);cn=Math.max(2,Math.round(cols*.75));}
+ if(P==="stagger")rn=Math.max(2,2*Math.round(rn/2));
+ const wood=T==="wood";
+ let woodCol=mod(Math.floor(x*cn),cn);
+ if(wood&&rn>1&&P!=="endgrain")offset=P==="aligned"?0:P==="staggered"?mod(woodCol,2)*.5:hash2(woodCol,0,seed+38);
+ if(wood&&!["endgrain","chevron"].includes(P)){
+  const shift=i=>(hash2(mod(i,cn),0,seed+442)-.5)*widthVar*.85,
+   px=x*cn,raw=Math.floor(px);
+  let col=raw;if(px<raw+shift(raw))col--;else if(px>=raw+1+shift(raw+1))col++;
+  woodCol=mod(col,cn);const left=col+shift(col),right=col+1+shift(col+1),fw=clamp((px-left)/(right-left),0,1);
+  if(P==="lap")rn=1;
+  offset=rn>1?(P==="aligned"?0:P==="staggered"?mod(woodCol,2)*.5:hash2(woodCol,0,seed+38)):0;
+  const sy=y*rn+offset,j=Math.floor(sy),jitter=i=>rn>1?(hash2(woodCol,mod(i,rn),seed+443)-.5)*lengthVar*.75:0;
+  let rr=j;if(sy<j+jitter(j))rr--;else if(sy>=j+1+jitter(j+1))rr++;
+  const top=rr+jitter(rr),bottom=rr+1+jitter(rr+1),fy=clamp((sy-top)/(bottom-top),0,1);
+  return {ix:woodCol,row:mod(rr,rn),fx:fw,fy,ex:Math.min(px-left,right-px),ey:rn===1?1:Math.min(sy-top,bottom-sy),flip,x,y,parity:mod(woodCol+rr,2)};
+ }
+ const py=y*rn+offset,row=mod(Math.floor(py),rn),fy=frac(py);
+ let shift=P==="stack"?0:P==="stagger"?.5:stagger;
+ if(P==="flemish"){
+  const groups=Math.max(1,Math.round(cn/2)),p=x*groups+mod(row,2)*.5,j=frac(p)*3,short=j>=2,
+   ix=mod(Math.floor(p),groups)*2+(short?1:0),fx=short?j-2:j/2;
+  return {ix,row,fx,fy,ex:Math.min(fx,1-fx)*(short?.66:1.32),ey:Math.min(fy,1-fy),flip,x,y,parity:mod(ix+row,2)};
+ }
+ if(P==="chevron"){shift=0;offset=0;}
+ const px=x*cn+mod(row,2)*shift,ix=mod(Math.floor(px),cn),fx=frac(px);
+ return {ix,row,fx,fy,ex:Math.min(fx,1-fx),ey:rn===1&&P==="slats"?1:Math.min(fy,1-fy),flip,x,y,parity:mod(ix+row,2)};
+}
+
 const layerDefaults={
  gradient:{name:"Gradient",color:"#d2b893",blend:"normal",opacity:45,scale:1,angle:90},
  noise:{name:"Noise",color:"#808080",blend:"overlay",opacity:45,scale:16,angle:0},
@@ -640,7 +724,7 @@ const hexRGB=s=>{let n=parseInt(s.slice(1),16);return [n>>16&255,n>>8&255,n&255]
 let gen={type:"brick",seed:8241,...materials.brick,layers:[]},genActive=true,genDirty=true,genPage="material",selectedLayer=-1;
 const materialDetails={
  brick:[["Bond offset",50],["Chipped edges",48],["Clay pores",64],["Kiln variation",62]],
- wood:[["Grain density",53],["Knots",58],["Splits",38],["Growth rings",64]],
+ wood:[["Grain density",53],["Knots",58],["Splits",38],["Growth rings",64],["Width variation",24],["Length variation",30],["Edge bevel",24],["Board color variation",62],["Cupping",18],["Nail heads",0],["Saw marks",12],["End wear",28]],
  panel:[["Inset depth",45],["Edge profile",36],["Paint wear",52],["Fasteners",25]],
  metal:[["Brush texture",58],["Rivets",70],["Corrosion",40],["Dents",42]],
  concrete:[["Aggregate",66],["Pitting",52],["Hairline cracks",31],["Water stains",49]],
@@ -910,15 +994,16 @@ function leafProfile(kind,t){
 function makeTerrainStamps(g,W){
  const leaf=g.type==="leaves",p=(g.detail||detailDefaults(g.type)).map(v=>v/100),[density,size,detail,variation,width,bend]=p;
  const coverage=new Uint8Array(W*W),tone=new Uint8Array(W*W),shade=new Uint8Array(W*W),relief=new Uint8Array(W*W);
- const grid=Math.round(leaf?12+22*density:15+35*density),passes=leaf?1:2,seed=g.seed;
+ const grid=Math.round(leaf?12+22*density:15+35*density),passes=leaf?1:2,seed=g.seed,pattern=g.surfacePattern||"classic",patches=periodicField(seed+381,5,5);
  for(let pass=0;pass<passes;pass++)for(let iy=0;iy<grid;iy++)for(let ix=0;ix<grid;ix++){
   const rand=k=>hash2(ix,iy,seed+41+pass*97+k*13);
-  if(rand(0)>density)continue;
+  const cluster=patches((ix+.5)/grid,(iy+.5)/grid),coverageFactor=pattern==="tufts"?smoothstep(.25,.67,cluster):pattern==="patchy"?smoothstep(.43,.78,cluster):1;
+  if(rand(0)>density*coverageFactor)continue;
   const cx=(ix+rand(1))*W/grid,cy=(iy+rand(2))*W/grid;
   const types=["oval","lance","birch","oak","maple","ginkgo","heart","needle"],kind=g.leafShape==="mixed"||!g.leafShape?types[Math.min(types.length-1,Math.floor(rand(10)*types.length))]:g.leafShape;
   const L=W*(leaf?.024+.051*size:.017+.038*size)*(.64+rand(3)*.72)*(leaf&&kind==="needle"?1.15:1);
   const shapeWidth=leaf?({lance:.58,needle:.22,maple:1.28,ginkgo:1.13,heart:1.12}[kind]||1):1;
-  const B=L*(leaf?.19+.33*width:.070+.20*width)*shapeWidth*(.75+rand(4)*.50),angle=rand(5)*Math.PI*2,cs=Math.cos(angle),sn=Math.sin(angle),curve=(rand(6)-.5)*bend*(leaf?.40:1.1),color=clamp(.5+(rand(7)-.5)*variation,0,1),fold=rand(8)-.5;
+  const B=L*(leaf?.19+.33*width:.070+.20*width)*shapeWidth*(.75+rand(4)*.50),angle=pattern==="wind"?(rand(5)-.5)*1.1+Math.PI*.28:rand(5)*Math.PI*2,cs=Math.cos(angle),sn=Math.sin(angle),curve=(rand(6)-.5)*bend*(leaf?.40:1.1),color=clamp(.5+(rand(7)-.5)*variation,0,1),fold=rand(8)-.5;
   const ex=Math.ceil(Math.abs(cs)*L*.58+Math.abs(sn)*B*1.5+1),ey=Math.ceil(Math.abs(sn)*L*.58+Math.abs(cs)*B*1.5+1),aa=Math.min(.7,.6/Math.max(.7,B)),phase=rand(9)*6.283;
   for(let y=Math.floor(cy)-ey;y<=Math.floor(cy)+ey;y++)for(let x=Math.floor(cx)-ex;x<=Math.floor(cx)+ex;x++){
    const dx=x+.5-cx,dy=y+.5-cy,along=(dx*cs+dy*sn)/Math.max(.5,L*.5),side=(-dx*sn+dy*cs)/Math.max(.35,B);
@@ -1149,7 +1234,7 @@ function makeFoliageCard(g,W){
 }
 
 function makeProcedural(g,W=512,surface=null){
- const rgba=new Uint8ClampedArray(W*W*4),base=hexRGB(g.base),alt=hexRGB(g.alt),joint=hexRGB(g.joint),seed=g.seed,wear=g.wear/100,grain=g.grain/100,T=g.type,params=g.detail||detailDefaults(T),[p1,p2,p3,p4]=params.map(v=>v/100);
+ const rgba=new Uint8ClampedArray(W*W*4),base=hexRGB(g.base),alt=hexRGB(g.alt),joint=hexRGB(g.joint),seed=g.seed,wear=g.wear/100,grain=g.grain/100,T=g.type,P=g.surfacePattern||"classic",params=g.detail||detailDefaults(T),[p1,p2,p3,p4]=params.map(v=>v/100);
  const rows=(["brick","cobble","roof","checker","stone"].includes(T))?Math.max(2,2*Math.round(g.rows/2)):g.rows,cols=T==="checker"?Math.max(2,2*Math.round(g.cols/2)):g.cols;
  const patterned=!["concrete","asphalt","road","dirt","grass","leaves","foliage","flat"].includes(T),gap=g.gap/200,roadInk=T==="road"?roadPaintMask(g,W):null,terrain=T==="grass"||T==="leaves"?makeTerrainStamps(g,W):null,cutout=T==="road"?!!g.roadCutout:!!terrain&&!!g.terrainCutout,foliageInk=T==="foliage"?makeFoliageCard(g,W):null;
  const field=(k,nx,ny=nx)=>periodicField(seed+k,nx,ny);
@@ -1165,7 +1250,7 @@ function makeProcedural(g,W=512,surface=null){
   const fb=(n-.5)*.55+(m-.5)*.48+(a-.5)*.31,tex=(f-.5)*.48+(q-.5)*.37+(pix-.5)*.15;
   const pit=smoothstep(.76,.91,q*.64+f*.36),flake=smoothstep(.62,.82,a*.5+f*.5),stain=smoothstep(.54,.78,m*.64+a*.36),crack=Math.abs(crackField(uu+wx*.016,vv+wy*.016)-.5);
   let t=clamp(.24+fb*wear,0,1),shade=0,mask=0,relief=0,detail=0,accent=0,accentR=0,accentG=0,accentB=0,roadPrimary=0,roadSecondary=0;
-  let roofHeight=null;
+  let roofHeight=null,shapeHeight=null;
   if(T==="roof"){
    // Each course is a separate overlapping sheet. Its lower edge covers part
    // of the course below, rather than leaving a mortar joint on all four sides.
@@ -1174,7 +1259,7 @@ function makeProcedural(g,W=512,surface=null){
    const courseTile=row=>{
     const cy=mod(row,rows),px=(u+wx*p2*.006)*cols+(cy%2)*stagger,ix=mod(Math.floor(px),cols),fx=frac(px),
      variation=hash2(ix,cy,seed+9),end=hash2(ix,cy,seed+10),arch=Math.pow(Math.max(0,Math.sin(Math.PI*fx)),.72),
-     chip=Math.max(0,f-.64)*p2*.10,tail=.025+p1*.13+rounding*.23*arch+(end-.5)*p2*.045-chip;
+     chip=Math.max(0,f-.64)*p2*.10,tail=.025+p1*.13+(P==="square"?rounding*.035:P==="scalloped"?(.18+rounding*.22):rounding*.23)*arch+(end-.5)*p2*.045-chip;
     return {fx,variation,tail,cy,ix};
    };
    const upper=courseTile(course-1),covered=localY<upper.tail,shingle=covered?upper:courseTile(course),
@@ -1182,21 +1267,32 @@ function makeProcedural(g,W=512,surface=null){
     endDistance=Math.max(0,1+tail-fy),underDistance=covered?1:localY-upper.tail,
     side=Math.min(fx,1-fx),slit=.003+gap*.28,
     sideShade=1-smoothstep(slit,slit+.028,side),
-    ridge=Math.pow(Math.sin(Math.PI*fx),.82),rise=clamp((fy-.04)/(1+tail-.04),0,1),
+    ridge=P==="barrel"?Math.pow(Math.sin(Math.PI*fx),.45):Math.pow(Math.sin(Math.PI*fx),.82),rise=clamp((fy-.04)/(1+tail-.04),0,1),
     shadow=(1-smoothstep(0,.16+p1*.18,Math.max(0,underDistance))),
     lip=(1-smoothstep(.015,.063,endDistance)),
     rim=smoothstep(.004,.018,endDistance)*(1-smoothstep(.028,.065,endDistance));
    // Thin joints are gaps between individual shingles, not horizontal grout.
    mask=sideShade*.82;
-   relief=(ridge-.50)*crown*47+rise*p1*17-shadow*(24+p1*34)-lip*23+rim*23;
+   relief=(ridge-.50)*Math.max(P==="barrel"?.75:0,crown)*47+rise*p1*17-shadow*(24+p1*34)-lip*23+rim*23;
    t=clamp(.13+shingle.variation*(.20+p4*.43)+fb*.48,0,1);
    const flow=vertical(u,v),runoff=smoothstep(.52,.80,flow*.65+a*.35)*p4;
    detail=tex*(20+p3*39)-pit*p3*30+flake*p3*13-(flow-.5)*p4*12;
    shade-=runoff*(14+shadow*12)+stain*p4*17;
    // The height profile ramps towards the exposed lower lip, then drops
    // abruptly to the next course. Crown gives curved tiles their relief.
-   roofHeight=clamp(.24+rise*(.23+p1*.27)+ridge*crown*.29-lip*.035+detail*.0018,0,1);
+   roofHeight=clamp(.24+rise*(.23+p1*.27)+ridge*Math.max(P==="barrel"?.75:0,crown)*.29-lip*.035+detail*.0018,0,1);
    roofHeight=mix(roofHeight,.17,mask*.8);
+  }else if(T==="metal"&&["corrugated","ribbed","tread"].includes(P)||T==="panel"&&P==="ribbed"){
+   const wave=frac(u*Math.max(2,cols*3)),ridge=P==="ribbed"?smoothstep(.34,.46,wave)*(1-smoothstep(.54,.66,wave)):.5-.5*Math.cos(wave*Math.PI*2);
+   let h=ridge;
+   if(P==="tread"){
+    const nx=Math.max(4,2*Math.round(cols*1.5)),ny=Math.max(4,2*Math.round(rows*1.5)),px=u*nx,py=v*ny,ix=Math.floor(px),iy=Math.floor(py),x=frac(px)-.5,y=frac(py)-.5,sign=mod(ix+iy,2)?1:-1,
+     along=(x+sign*y)*.7071,cross=(x-sign*y)*.7071;
+    h=(1-smoothstep(.10,.17,Math.abs(cross)))*(1-smoothstep(.27,.39,Math.abs(along)));
+   }
+   t=clamp(.22+fb*.35,0,1);detail=tex*(18+grain*33)+(brush(u,v)-.5)*p1*32;
+   relief=(h-.38)*62;shapeHeight=.28+h*.48+detail*.002;
+   if(T==="metal"){accent=smoothstep(.52,.80,m*.5+a*.35+f*.15)*p3*.48;accentR=137;accentG=80;accentB=43;}
   }else if(patterned){
    const irregular=T==="stone"?p1:T==="cobble"?p2:T==="brick"?p2:T==="roof"?p2:T==="tile"||T==="checker"?p3:T==="wood"?p3:.1;
    // Warp the seam coordinates before looking up a cell. Periodic fields and wrapped
@@ -1205,18 +1301,18 @@ function makeProcedural(g,W=512,surface=null){
    const pu=u+wx*edgeWarp+(f-.5)*edgeWarp*.13,pv=v+wy*edgeWarp+(f-.5)*edgeWarp*.11;
    // Wood uses fixed long columns. End joints are independently staggered per board,
    // rather than offsetting whole rows like brick. One segment means no end seams.
-   const woodCol=mod(Math.floor(pu*cols),cols),woodOffset=T==="wood"&&rows>1?hash2(woodCol,0,seed+38):0;
-   const py=pv*rows+woodOffset,rawRow=Math.floor(py),row=mod(rawRow,rows),stagger=T==="brick"?p1:["cobble","stone","roof"].includes(T)?.5:0,px=pu*cols+(row%2)*stagger,ix=mod(Math.floor(px),cols),fx=frac(px),fy=frac(py),cell=hash2(ix,row,seed+9),cell2=hash2(ix,row,seed+10);
-   let ex=Math.min(fx,1-fx),ey=Math.min(fy,1-fy),edge=Math.min(ex,ey);
+   const stagger=T==="brick"?p1:["cobble","stone"].includes(T)?.5:0,
+    tile=patternCell(T,P,pu,pv,cols,rows,seed,stagger,T==="wood"?(params[4]??24)/100:0,T==="wood"?(params[5]??30)/100:0),{ix,row,fx,fy}=tile,cell=hash2(ix,row,seed+9),cell2=hash2(ix,row,seed+10);
+   let ex=tile.ex,ey=tile.ey,edge=Math.min(ex,ey);
    let chip=(f-.5)*.042*irregular+Math.max(0,a-.62)*.18*irregular;
-   if(T==="cobble"||T==="stone"){const radius=T==="cobble"?.04+p1*.29:.025+p1*.11;if(ex<radius&&ey<radius)edge=Math.min(edge,radius-Math.hypot(radius-ex,radius-ey));}
-   if(T==="wood"){ey=rows===1?1:ey*cols/rows;edge=Math.min(ex,ey);chip=(f-.5)*.008*p3+Math.max(0,a-.78)*.021*p3;}
+   if((T==="cobble"||T==="stone")&&!["hex","random"].includes(P)){const radius=T==="cobble"?(P==="stack"?.012:.04+p1*.29):.025+p1*.11;if(ex<radius&&ey<radius)edge=Math.min(edge,radius-Math.hypot(radius-ex,radius-ey));}
+   if(T==="wood"){ey=rows===1&&!["basket","herringbone","endgrain"].includes(P)?1:["basket","herringbone","endgrain"].includes(P)?ey:ey*cols/rows;edge=Math.min(ex,ey);chip=(f-.5)*.008*p3+Math.max(0,a-.78)*.021*p3;}
    edge-=chip;
-   const bevel=T==="wood"?.008+gap*.23:T==="tile"||T==="checker"?mix(.012,.10,p2):T==="panel"?mix(.01,.09,p2):T==="stone"?mix(.025,.13,p3):T==="cobble"?mix(.02,.12,p3):Math.max(.018,gap*.65);
+   const bevel=T==="wood"?.005+gap*.23+(params[6]??24)/100*.04:T==="tile"||T==="checker"?mix(.012,.10,p2):T==="panel"?mix(.01,.09,p2):T==="stone"?mix(.025,.13,p3):T==="cobble"?mix(.02,.12,p3):Math.max(.018,gap*.65);
    mask=gap>0?1-smoothstep(Math.max(0,gap*.60),gap+(T==="wood"?.006:.013)+bevel*.28,edge):0;
    const near=1-smoothstep(gap*.8,gap+bevel*1.65,edge),normal=ex<ey?(fx<.5?1:-1):(fy<.5?1:-1);
    relief=near*(normal>0?15:-26)*(1-mask)*(T==="wood"?.3:T==="stone"||T==="cobble"?1.0:.8);
-   const tone=T==="checker"?(ix+row)%2:clamp(.16+(cell-.28)*.52+fb*.34*wear,0,1);
+   const tone=T==="checker"?tile.parity:clamp(.16+(cell-.28)*.52+fb*.34*wear,0,1);
    t=tone;
    switch(T){
     case "brick":
@@ -1227,13 +1323,31 @@ function makeProcedural(g,W=512,surface=null){
      const knotX=.19+.62*hash2(ix,row,seed+33),knotY=.18+.64*hash2(ix,row,seed+34),hasKnot=hash2(ix,row,seed+35)<p2*.92;
      const dy0=fy-knotY,dy=(rows===1?mod(dy0+.5,1)-.5:dy0)*cols/rows,dx=fx-knotX,knotRadius=Math.hypot(dx*1.2,dy*.44);
      const knotBend=hasKnot?Math.sign(dx)*.19*Math.exp(-knotRadius*knotRadius*19):0;
-     const flow=fx+(vertical(u,v)-.5)*.12+(grainField(u,v)-.5)*.018+knotBend;
+     const gu=tile.x,gv=tile.y,flow=fx+(vertical(gu,gv)-.5)*.12+(grainField(gu,gv)-.5)*.018+knotBend;
      const frequency=3+p1*9,phase=flow*frequency*2*Math.PI+cell2*6.283;
-     const rings=Math.sin(phase+Math.sin(phase*.43+(vertical(u,v)-.5)*2)*.65),fineLines=grainField(u+Math.sin(2*Math.PI*v+cell2*6.283)*.0025,v);
+     const rings=Math.sin(phase+Math.sin(phase*.43+(vertical(u,v)-.5)*2)*.65),fineLines=grainField(gu+Math.sin(2*Math.PI*gv+cell2*6.283)*.0025,gv);
      const ringDark=Math.pow((rings+1)*.5,5),fiber=smoothstep(.60,.88,fineLines),split=smoothstep(.80,.97,fineLines)*smoothstep(.48,.73,knots(u,v));
      detail=(fineLines-.5)*(26+grain*28)-ringDark*(5+p4*19)-fiber*grain*14+tex*9-split*p3*34;
      if(hasKnot)detail-=Math.exp(-knotRadius*knotRadius*75)*p2*58+Math.pow((Math.sin(knotRadius*43)+1)*.5,6)*Math.exp(-knotRadius*knotRadius*13)*p2*15;
-     t=clamp(.13+cell*.62+(vertical(u,v)-.5)*.15+fb*.17+ringDark*.12*p4,0,1);break;}
+     const boardTone=(params[7]??62)/100,cup=(params[8]??18)/100,nails=(params[9]??0)/100,saw=(params[10]??12)/100,endWear=(params[11]??28)/100;
+     const cupShape=Math.pow(Math.abs(fx*2-1),2),edgeEnd=rows===1&&!["basket","herringbone","endgrain"].includes(P)?0:1-smoothstep(.025,.16,Math.min(fy,1-fy)),grainDir=frac(fy*(22+Math.round(p1*30))+(f-.5)*.16),
+      sawMark=(1-smoothstep(.02,.13,Math.min(grainDir,1-grainDir)))*saw*(.6+.4*cell2);
+     detail-=sawMark*26+edgeEnd*endWear*18;relief+=(cupShape-.45)*cup*42;
+     let nail=0;
+     if(nails>.005&&P!=="endgrain"){
+      const nx=Math.min(Math.abs(fx-.18),Math.abs(fx-.82)),ny=Math.min(Math.abs(fy-.10),Math.abs(fy-.90)),rr=Math.hypot(nx,ny*Math.max(1,cols/Math.max(1,rows)));
+      nail=(1-smoothstep(.015,.048,rr))*nails;detail-=nail*76;detail+=nail*22*(fx<.5?1:0);
+     }
+     t=clamp(.12+cell*boardTone*.86+(vertical(gu,gv)-.5)*.15+fb*.17+ringDark*.12*p4,0,1);
+     shapeHeight=mix(.60+(cupShape-.45)*cup*.28+detail*.002-sawMark*.045-nail*.07,.12,mask);
+     if(P==="lap"){
+      const rise=fx,lip=1-smoothstep(.015,.08,fx);relief+=rise*31-lip*50;shapeHeight=mix(.25+rise*.47+detail*.0015,.14,mask*.55);
+     }
+     if(P==="endgrain"){
+      const dx=(fx-.35-cell2*.25),dy=(fy-.35-cell*.25),rad=Math.hypot(dx,dy),rings2=Math.sin(rad*(27+p1*76)+(a-.5)*3);
+      detail=tex*27-Math.pow((rings2+1)*.5,5)*(16+p4*32);t=clamp(.18+cell*boardTone*.55+fb*.25,0,1);shapeHeight=mix(.62+detail*.002,.14,mask);
+     }
+     break;}
     case "metal":{
      detail=(brush(u,v)-.5)*p1*42+tex*17+(a-.5)*p4*28;
      const rx=Math.min(Math.abs(fx-.105),Math.abs(fx-.895)),ry=Math.min(Math.abs(fy-.105),Math.abs(fy-.895)),rr=Math.hypot(rx,ry),rivet=.012+p2*.038;
@@ -1269,6 +1383,28 @@ function makeProcedural(g,W=512,surface=null){
     case "flat":t=clamp(.15+(flatCloud(u,v)-.5)*p2*1.8,0,1);detail=tex*p3*48+fb*p4*42;break;
    }
   }
+  if(T==="concrete"&&["slabs","boardform"].includes(P)){
+   const board=P==="boardform",nx=board?1:Math.max(2,cols),ny=board?Math.max(4,rows*3):Math.max(2,rows),fx=frac(u*nx),fy=frac(v*ny),
+    edge=board?Math.min(fy,1-fy):Math.min(fx,1-fx,fy,1-fy),jointWidth=.009+gap*.5,
+    seam=1-smoothstep(jointWidth,jointWidth+.022,edge),cell=hash2(mod(Math.floor(u*nx),nx),mod(Math.floor(v*ny),ny),seed+802);
+   mask=seam*.87;t=clamp(.14+cell*.22+fb*.56,0,1);detail+=board?(horizontal(u,v)-.5)*26:0;shapeHeight=mix(.54+detail*.002,.18,seam);
+  }
+  if(T==="concrete"&&P==="aggregate"){const exposed=smoothstep(.48,.74,aggregate(u,v));detail+=exposed*49-15;shapeHeight=.38+exposed*.28+tex*.065;}
+  if(T==="asphalt"&&P==="patches"){
+   const patch=cloud(u,v),border=1-smoothstep(.014,.055,Math.abs(patch-.54)),patchMask=smoothstep(.51,.56,patch);t=clamp(.16+patchMask*.58+fb*.36,0,1);detail-=border*37;shapeHeight=.44+patchMask*.10-border*.10+tex*.05;
+  }
+  if(T==="asphalt"&&P==="coarse"){const aggregateGrain=smoothstep(.42,.70,aggregate(u,v));detail+=aggregateGrain*48-20;shapeHeight=.38+aggregateGrain*.25+tex*.06;}
+  if((T==="asphalt"||T==="dirt")&&P==="cracked"){
+   const poly=patternCell(T,"random",u+(wx*.016),v+(wy*.016),10,10,seed,0),cr=1-smoothstep(.012,.048,poly.ex);
+   detail-=cr*78;shapeHeight=.50-cr*.32+tex*.09;
+  }
+  if(T==="dirt"&&P==="furrows"){
+   const wave=.5+.5*Math.cos((v*10+wx*.32)*Math.PI*2);detail+=(wave-.5)*75;shapeHeight=.24+wave*.42+tex*.08;
+  }
+  if(T==="dirt"&&P==="gravel"){const rock=smoothstep(.42,.7,aggregate(u,v));detail+=(rock-.3)*78;shapeHeight=.3+rock*.40+tex*.09;}
+  if(T==="flat"&&P!=="classic"){
+   t=P==="gradient"?.5-.5*Math.cos(2*Math.PI*u):P==="bands"?smoothstep(.35,.65,frac(u*6)):clamp(.5+.47*Math.sin(2*Math.PI*(u+v)*3+cloud(u,v)*7),0,1);
+  }
   shade+=detail+relief+fb*wear*44+tex*grain*25;
   let r=mix(mix(base[0],alt[0],t)+shade,joint[0]+detail*.38+tex*18,mask),gg=mix(mix(base[1],alt[1],t)+shade,joint[1]+detail*.38+tex*18,mask),b=mix(mix(base[2],alt[2],t)+shade,joint[2]+detail*.38+tex*18,mask);
   if(accent){r=mix(r,accentR,accent);gg=mix(gg,accentG,accent);b=mix(b,accentB,accent);}
@@ -1282,7 +1418,7 @@ function makeProcedural(g,W=512,surface=null){
   }
   if(foliageInk){const j=(y*W+x)*4;opacity=foliageInk[j+3]/255;const tint=tex*grain*24+fb*wear*20;r=foliageInk[j]+tint;gg=foliageInk[j+1]+tint;b=foliageInk[j+2]+tint;}
   let height=patterned?mix(.68,.12,mask)+detail*.004+fb*.055: .47+detail*.0045+fb*.12;
-  if(roofHeight!==null)height=roofHeight;if(T==="flat")height=.5+detail*.005;if(T==="road")height=cutout?(.49+.04*(roadPrimary+roadSecondary)+tex*.018):.42+detail*.003+(roadPrimary+roadSecondary)*.018;
+  if(roofHeight!==null)height=roofHeight;if(shapeHeight!==null)height=shapeHeight;if(T==="flat")height=.5+detail*.005;if(T==="road")height=cutout?(.49+.04*(roadPrimary+roadSecondary)+tex*.018):.42+detail*.003+(roadPrimary+roadSecondary)*.018;
   if(terrain)height=mix(.32+tex*.065,terrain.relief[y*W+x]/255,terrainCover);if(foliageInk)height=mix(.5,.54+tex*.065,opacity);
   let rough=clamp(roughBase+tex*.20+fb*.12+mask*.14+accent*.12-(roadPrimary+roadSecondary)*.16,0,1);
   for(const z of layerFns){
@@ -1336,18 +1472,19 @@ function augmentSlider(input){const group=input.parentElement;if(group.classList
  const num=document.createElement("input");num.type="number";num.className="precise-number";num.inputMode="decimal";num.min=min/factor;num.max=max/factor;num.step=step/factor;num.value=inputDisplay(input);num.setAttribute("aria-label",label+" exact value");num.title="Enter "+label+" directly";num.addEventListener("change",()=>{const val=num.value.trim();setSlider(input,val===""?+input.value:Number(val)*factor);num.value=inputDisplay(input);});num.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();num.blur();}if(ev.key==="Escape"){num.value=inputDisplay(input);num.blur();}});
  const menu=document.createElement("button");menu.type="button";menu.className="value-menu";menu.textContent="⋯";menu.title=label+": reset, randomize or step";menu.setAttribute("aria-label",label+" value actions");menu.addEventListener("click",()=>{activeValueInput=input;$("valueActionTitle").textContent=label;$("valueCurrent").textContent=inputDisplay(input);$("valueActions").showModal();});group.append(num,menu);
 }
-function resetGeneratorMaterial(){const type=gen.type;gen={...gen,...materials[type],type,seed:8241,detail:detailDefaults(type)};if(type==="road")roadPage="shape";updateGenControls();genChange();}
+function resetGeneratorMaterial(){const type=gen.type;gen={...gen,...materials[type],type,seed:8241,surfacePattern:"classic",detail:detailDefaults(type)};if(type==="road")roadPage="shape";updateGenControls();genChange();}
 function varyColor(hex,amount=15){return rgbHex(hexRGB(hex).map(v=>clamp(v+(Math.random()-.5)*amount*2,0,255)));}
 function varyValue(v,min,max,spread=.32){return clamp(Math.round(v+(Math.random()-.5)*(max-min)*spread),min,max);}
-function varyMaterialValues(randomType=false){if(randomType){const types=Object.keys(materials).filter(t=>t!==gen.type);const type=types[Math.floor(Math.random()*types.length)];gen={...gen,...materials[type],type,detail:detailDefaults(type)};}const m=materials[gen.type];gen.seed=Math.floor(Math.random()*999999999);
+function varyMaterialValues(randomType=false){if(randomType){const types=Object.keys(materials).filter(t=>t!==gen.type);const type=types[Math.floor(Math.random()*types.length)];gen={...gen,...materials[type],type,surfacePattern:"classic",detail:detailDefaults(type)};}const m=materials[gen.type];gen.seed=Math.floor(Math.random()*999999999);
  for(const key of ["base","alt","joint"])gen[key]=varyColor(m[key],gen.type==="road"&&key!=="base"?6:24);
  for(const [key,min,max] of [["cols",1,16],["rows",1,16],["gap",0,30],["wear",0,100],["grain",0,100]])gen[key]=varyValue(m[key],min,max,.45);
- gen.detail=detailDefaults(gen.type).map(v=>varyValue(v,0,100,.70));
+ gen.detail=detailDefaults(gen.type).map(v=>varyValue(v,0,100,.70));if(surfacePatterns[gen.type]){const keys=Object.keys(surfacePatterns[gen.type]);gen.surfacePattern=keys[Math.floor(Math.random()*keys.length)];}
  if(gen.type==="road"){const choices=Object.keys(roadLayouts);gen.roadLayout=choices[Math.floor(Math.random()*choices.length)];gen.roadCount=roadDefault("roadCount");gen.roadSize=roadDefault("roadSize");gen.roadWidth=2+Math.round(Math.random()*15)/10;gen.roadRotation=[0,90,180,270][Math.floor(Math.random()*4)];gen.roadRepeat=gen.roadLayout!=="tJunction";gen.roadFullSpan=false;gen.roadColorMode="auto";gen.alt=roadLayouts[gen.roadLayout].yellow?roadYellow:roadWhite;gen.joint=roadWhite;}
  updateGenControls();genChange();notify("New "+materials[gen.type].label.toLowerCase()+" variation");}
 function varyCurrentTab(reset=false){const pane=document.querySelector('[data-gen-pane="'+genPage+'"]');if(!pane)return;
  if(genPage==="material"){if(reset){for(const k of ["base","alt","joint"])gen[k]=materials[gen.type][k];gen.seed=8241;if(gen.type==="road")gen.roadCutout=false;if(["grass","leaves"].includes(gen.type))gen.terrainCutout=false;if(gen.type==="leaves")gen.leafShape="mixed";if(gen.type==="foliage")gen.foliageType="grass";}else{gen.seed=Math.floor(Math.random()*999999999);for(const k of ["base","alt","joint"])gen[k]=varyColor(gen[k],30);}updateGenControls();genChange();return;}
  if(genPage==="layers"&&!editingLayer){notify("Select a layer to edit its values");return;}
+ if(genPage==="pattern"&&surfacePatterns[gen.type]){const keys=Object.keys(surfacePatterns[gen.type]);gen.surfacePattern=reset?"classic":keys[Math.floor(Math.random()*keys.length)];updateGenControls();genChange();}
  const inputs=[...pane.querySelectorAll("input[type=range]")].filter(el=>!el.closest("[hidden]")&&!el.disabled);
  if(!inputs.length){notify("No adjustable sliders in this view");return;}for(const input of inputs){if(reset)setSlider(input,+sliderDefault(input));else randomSlider(input);}
  notify(reset?"Current controls reset":"Current controls randomized");}
@@ -1374,13 +1511,17 @@ function materialDetailsUI(){
 }
 function updateGenControls(){
  $("materialType").value=gen.type;$("genSeed").value=gen.seed;
+ const layouts=surfacePatterns[gen.type];$("surfacePatternField").hidden=!layouts;
+ $("surfacePattern").replaceChildren(...Object.entries(layouts||{}).map(([k,label])=>new Option(label,k)));
+ $("surfacePattern").value=gen.surfacePattern||"classic";
+ $("surfacePickerName").textContent=materials[gen.type].label;updateSurfaceThumb(gen.type);
  for(const key of ["base","alt","joint","cols","rows","gap","wear","grain"]){const el=$("gen"+key);el.value=gen[key];const out=$("gen"+key+"Out");if(out)out.textContent=gen[key]+(["cols","rows"].includes(key)?"":"%");}
- const flat=["concrete","asphalt","road","dirt","grass","leaves","foliage","flat"].includes(gen.type),terrain=["grass","leaves"].includes(gen.type),road=gen.type==="road";
+ const structuredConcrete=gen.type==="concrete"&&["slabs","boardform"].includes(gen.surfacePattern),flat=["concrete","asphalt","road","dirt","grass","leaves","foliage","flat"].includes(gen.type)&&!structuredConcrete,terrain=["grass","leaves"].includes(gen.type),road=gen.type==="road";
  $("leafShapeField").hidden=gen.type!=="leaves";$("leafShape").value=gen.leafShape||"mixed";$("foliageTypeField").hidden=gen.type!=="foliage";$("foliageType").value=gen.foliageType||"grass";$("cutoutModeField").hidden=!road&&!terrain;$("genCutout").checked=road?!!gen.roadCutout:terrain?!!gen.terrainCutout:false;$("cutoutModeText").textContent=road?"Markings only":"Details only";$("genbase").closest("label").hidden=road&&!!gen.roadCutout;
  $("gencols").closest(".field").hidden=flat;$("genrows").closest(".field").hidden=flat;$("gengap").closest(".field").hidden=flat;$("genjoint").closest("label").hidden=flat&&!["grass","leaves","road","foliage"].includes(gen.type);$("genAltLabel").textContent=gen.type==="road"?"Paint":"Variation";$("genJointLabel").textContent=gen.type==="road"?"Secondary paint":terrain?"Ground":gen.type==="foliage"?"Accent":"Joints";
  document.querySelector('label[for="gencols"]').textContent=gen.type==="wood"?"Plank count":gen.type==="roof"?"Tiles per course":"Columns";
  document.querySelector('label[for="genrows"]').textContent=gen.type==="wood"?"Segments":gen.type==="roof"?"Courses":"Rows";
- $("genPatternHint").textContent=gen.type==="wood"?"1 = continuous boards. Increase segments for staggered floorboards.":gen.type==="roof"?"Overlapping courses; use an even course count. Tail shape and curvature are in Detail.":gen.type==="foliage"?"Upright transparent cards. Use the crossed-card mesh in 3D; not a repeating ground tile.":flat?"Finish the surface in Detail.":gen.type==="checker"||["brick","cobble","roof","stone"].includes(gen.type)?"Even repeats preserve the pattern when tiled.":"Adjust the repeating pattern.";
+ $("genPatternHint").textContent=gen.type==="wood"?"Choose a layout. Adjust width, length variation, bevel, cupping, nails and end wear in Detail.":gen.type==="roof"?"Overlapping courses; use an even course count. Tail shape and curvature are in Detail.":gen.type==="foliage"?"Upright transparent cards. Use the crossed-card mesh in 3D; not a repeating ground tile.":flat?"Finish the surface in Detail.":gen.type==="checker"||["brick","cobble","roof","stone"].includes(gen.type)?"Even repeats preserve the pattern when tiled.":"Adjust the repeating pattern.";
  $("genResume").hidden=genActive;$("genwear").closest(".field").hidden=gen.type==="road";$("gengrain").closest(".field").hidden=gen.type==="road";$("genPatternHint").hidden=gen.type==="road";updateRoadUI();materialDetailsUI();refreshLayers();syncPrecise();
 }
 function eyeIcon(enabled){return enabled?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>':'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M3 12s3.6-6 9-6c5.4 0 9 6 9 6a20 20 0 0 1-2.6 3.1M6.7 16.7c1.5.9 3.3 1.3 5.3 1.3"/><path d="M9.4 9.4a3.7 3.7 0 0 0 5.2 5.2"/></svg>';}
@@ -1408,7 +1549,7 @@ function refreshLayers(){
  $("layerAngleField").hidden=!["gradient","scratches"].includes(l.type);$("gradientModeField").hidden=l.type!=="gradient";
  $("layerUp").disabled=selectedLayer===0;$("layerDown").disabled=selectedLayer===gen.layers.length-1;$("layerDuplicate").disabled=gen.layers.length>=8;
 }
-function selectMaterial(t){if(!materials[t])return;const previous=gen.type;gen={...gen,...materials[t],type:t,detail:detailDefaults(t)};roadPage="shape";updateGenControls();genChange();
+function selectMaterial(t){if(!materials[t])return;const previous=gen.type;gen={...gen,...materials[t],type:t,surfacePattern:"classic",detail:detailDefaults(t)};roadPage="shape";updateGenControls();genChange();
  if(t==="foliage"&&meshState.type!=="crossed"){ $("meshSelect").value="crossed";$("meshSelect").dispatchEvent(new Event("change",{bubbles:true}));}
  else if(previous==="foliage"&&t!=="foliage"&&meshState.type==="crossed"){ $("meshSelect").value="cube";$("meshSelect").dispatchEvent(new Event("change",{bubbles:true}));}
 }
@@ -1417,6 +1558,9 @@ function initGenerator(){
  initRoadControls();
  $("materialType").replaceChildren(...Object.entries(materials).map(([value,p])=>new Option(p.label,value)));
  $("layerType").replaceChildren(...Object.entries(layerDefaults).map(([value,p])=>new Option(p.name,value)));
+ $("surfacePicker").addEventListener("click",showSurfacePicker);
+ $("surfaceDialog").addEventListener("close",()=>surfaceRenderVersion++);
+ $("surfacePattern").addEventListener("change",()=>{gen.surfacePattern=$("surfacePattern").value;updateGenControls();genChange();});
  $("materialType").addEventListener("change",ev=>selectMaterial(ev.target.value));$("genSeed").addEventListener("change",ev=>{gen.seed=clamp(Math.floor(Number(ev.target.value)||0),0,999999999);ev.target.value=gen.seed;genChange();});
  $("leafShape").addEventListener("change",()=>{if(gen.type!=="leaves")return;gen.leafShape=$("leafShape").value;genChange();});
  $("foliageType").addEventListener("change",()=>{if(gen.type!=="foliage")return;gen.foliageType=$("foliageType").value;materialDetailsUI();syncPrecise();genChange();});
@@ -2130,6 +2274,7 @@ function validateGenerator(raw){
  const type=raw.type,g={...materials[type],type,seed:Math.round(safeNum(raw.seed,8241,0,999999999)),layers:[]};
  for(const k of ["base","alt","joint"])g[k]=safeHex(raw[k],g[k]);
  for(const [k,a,b] of [["cols",1,16],["rows",1,16],["gap",0,30],["wear",0,100],["grain",0,100]])g[k]=Math.round(safeNum(raw[k],g[k],a,b));
+ g.surfacePattern=surfacePatterns[type]&&Object.hasOwn(surfacePatterns[type],raw.surfacePattern)?raw.surfacePattern:"classic";
  g.detail=detailDefaults(type).map((v,i)=>Math.round(safeNum(raw.detail?.[i],v,0,100)));
  if(type==="road"){g.roadLayout=Object.hasOwn(roadLayouts,raw.roadLayout)?raw.roadLayout:"dashed";for(const d of Object.values(roadControlDefs)){if(d.key==="wear"||d.key==="grain")continue;if(d.options){const vals=d.options.map(x=>Array.isArray(x)?x[0]:x);g[d.key]=vals.includes(+raw[d.key])?+raw[d.key]:(g[d.key]??(d.key==="roadSpeed"?30:vals[0]));}else if(d.toggle)g[d.key]=typeof raw[d.key]==="boolean"?raw[d.key]:g[d.key];else g[d.key]=safeNum(raw[d.key],g[d.key],d.min,d.max);}g.roadColorMode=raw.roadColorMode==="custom"?"custom":"auto";g.roadCutout=raw.roadCutout===true;g.roadFullSpan=raw.roadFullSpan===true;}
  if(["grass","leaves"].includes(type))g.terrainCutout=raw.terrainCutout===true;
@@ -2254,6 +2399,50 @@ const builtinMaterials={
 };
 
 
+// Structural choices augment the original curated color recipes.
+const recipePatterns={
+ brick:["classic","stack","flemish","basket"],wood:["classic","horizontal","diagonal","basket"],panel:["classic","slats","ribbed","stagger"],metal:["classic","stagger","tread","corrugated"],
+ concrete:["classic","boardform","aggregate","slabs"],asphalt:["classic","patches","coarse","cracked"],cobble:["classic","random","stack","hex"],tile:["stagger","classic","hex","diagonal"],
+ stone:["classic","random","ledge","stack"],dirt:["classic","gravel","cracked","furrows"],grass:["classic","wind","patchy","tufts"],leaves:["classic","tufts","wind","patchy"],
+ roof:["classic","scalloped","barrel","square"],checker:["classic","diagonal","stagger","basket"],flat:["classic","gradient","bands","marbled"]
+};
+for(const [type,patterns] of Object.entries(recipePatterns))patterns.forEach((pattern,i)=>{builtinMaterials[type][i].settings.surfacePattern=pattern;});
+// Additional named recipes for previously unavailable geometry.
+const extraPatterns={
+ brick:[["Soldier course","vertical"]],wood:[["Chevron parquet","chevron"],["Herringbone oak","herringbone"],["Aligned floorboards","aligned"],["Staggered nailed floor","staggered"],["Overlapping timber siding","lap"],["End-grain block floor","endgrain"]],panel:[["Horizontal cladding","horizontal"]],metal:[["Standing-seam metal","ribbed"]],
+ cobble:[["Diagonal setts","diagonal"]],tile:[["Basket mosaic","basket"]],stone:[["Vertical stonework","vertical"]]
+};
+// Structure-first labels for recipes whose layout changed.
+for(const [type,names] of Object.entries({wood:["Oak floorboards","Weathered horizontal fence","Diagonal walnut","Pine basket parquet"],panel:["Industrial green","Laboratory slats","Fluted sci-fi plating","Peeling offset panels"],metal:["Brushed steel","Offset rusty iron","Black diamond tread","Corrugated aluminum"],concrete:["Cast concrete","Board-formed bunker","Exposed aggregate","Concrete slabs"],dirt:["Dry trail","Forest gravel","Cracked dry mud","Plowed ground"],grass:["Fresh meadow","Wind-swept dry grass","Sparse lawn","Grass tufts"],cobble:["Old European street","Irregular river stones","Granite setts","Hexagonal cobbles"],asphalt:["Fresh asphalt","Repaired asphalt","Coarse aggregate asphalt","Cracked parking lot"]}))names.forEach((name,i)=>builtinMaterials[type][i].name=name);
+for(const [type,items] of Object.entries(extraPatterns))for(const [name,pattern] of items){
+ const base=builtinMaterials[type][0],settings={...base.settings,detail:[...base.settings.detail],surfacePattern:pattern,layers:[]};
+ if(type==="wood"){settings.detail=[58,40,28,62,25,28,40,65,25,0,14,38];if(pattern==="staggered"){settings.rows=4;settings.detail[9]=90;settings.detail[5]=65;}if(pattern==="aligned"){settings.rows=3;settings.detail[4]=0;settings.detail[5]=0;}if(pattern==="lap"){settings.rows=1;settings.detail[9]=35;}if(pattern==="endgrain"){settings.rows=6;settings.detail[4]=0;settings.detail[5]=0;}}
+ if(type==="panel"&&pattern==="horizontal"){settings.cols=8;settings.rows=2;}
+ builtinMaterials[type].push({name,settings});
+}
+let surfaceRenderVersion=0;
+const surfaceThumbnailCache=new Map();
+function surfacePreviewData(type){
+ if(!surfaceThumbnailCache.has(type)){
+  const W=64,g=validateGenerator({...materials[type],type,seed:8241,detail:detailDefaults(type),layers:[],surfacePattern:"classic"});
+  surfaceThumbnailCache.set(type,new ImageData(makeProcedural(g,W),W,W));
+ }return surfaceThumbnailCache.get(type);
+}
+function updateSurfaceThumb(type){
+ const canvas=$("surfaceThumb");if(canvas.dataset.surface===type)return;canvas.dataset.surface=type;
+ try{const data=surfacePreviewData(type);canvas.width=canvas.height=data.width;canvas.getContext("2d").putImageData(data,0,0);}catch{canvas.getContext("2d").fillStyle=materials[type].base;canvas.getContext("2d").fillRect(0,0,canvas.width,canvas.height);}
+}
+function showSurfacePicker(){
+ const grid=$("surfaceGrid"),version=++surfaceRenderVersion,items=[];
+ grid.replaceChildren(...Object.entries(materials).map(([type,mat])=>{
+  const b=document.createElement("button"),c=document.createElement("canvas"),label=document.createElement("span");
+  b.type="button";b.className="builtin-preset-card";b.setAttribute("aria-label","Choose "+mat.label);b.setAttribute("aria-current",String(gen.type===type));c.width=c.height=64;c.setAttribute("aria-hidden","true");label.textContent=mat.label;b.append(c,label);items.push({type,c});
+  b.addEventListener("click",()=>{$("surfaceDialog").close();if(type!==gen.type){historyCommit();selectMaterial(type);historyCommit();}});return b;
+ }));
+ $("surfaceDialog").showModal();
+ const next=()=>{if(version!==surfaceRenderVersion||!$("surfaceDialog").open)return;const item=items.shift();if(!item)return;try{item.c.getContext("2d").putImageData(surfacePreviewData(item.type),0,0);}catch{const ctx=item.c.getContext("2d");ctx.fillStyle=materials[item.type].base;ctx.fillRect(0,0,64,64);}if(items.length)requestAnimationFrame(next);};
+ requestAnimationFrame(next);
+}
 let builtinRenderVersion=0;
 const builtinThumbnailCache=new Map();
 function builtinGenerator(type,card){
@@ -2328,7 +2517,7 @@ function compactPaginate(contentId,pagerId,reset=false){
  const rows=[...content.children].filter(el=>el.classList.contains("field")&&!el.hidden);
  const available=document.querySelector(".workbench").clientHeight||window.innerHeight;
  const reserved=$("workspace").offsetHeight+document.querySelector(".dock").offsetHeight+8;
- const per=Math.max(2,Math.floor((available-reserved-(contentId==="roadShape"?($("roadSpanField").hidden?175:217):110))/44));
+ const per=Math.max(2,Math.floor((available-reserved-(contentId==="roadShape"?($("roadSpanField").hidden?175:217):contentId==="genPatternRows"&&!$("surfacePatternField").hidden?154:110))/44));
  const total=compactMedia.matches?Math.ceil(rows.length/per):1;
  let page=reset?0:Math.min(compactPages.get(contentId)||0,Math.max(0,total-1));compactPages.set(contentId,page);
  for(const [i,row] of rows.entries())row.classList.toggle("compact-offpage",total>1&&(i<page*per||i>=(page+1)*per));
