@@ -65,6 +65,7 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
 /* Layer stack: touch-friendly rows with a dedicated inspector, not a chip strip. */
 .gen-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .gen-tabs button{white-space:nowrap}
+.road-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px 0 10px}.road-tabs button{min-height:37px;border:1px solid #383838;border-radius:5px;background:#151515;font-size:12px;padding:5px}.road-tabs button[aria-pressed=true]{background:#ddd;color:#111;border-color:#ddd}.road-edit-button{display:flex;align-items:center;justify-content:space-between;border:1px solid #383838;background:#171717;border-radius:5px;width:100%;min-height:42px;margin-top:10px;padding:8px 12px;font-size:13px}.road-edit-button[hidden],#roadPattern[hidden],#roadPattern [hidden]{display:none!important}.road-toggle{display:flex;gap:8px;align-items:center;justify-content:flex-end;min-height:40px}.road-toggle input{width:20px;height:20px;accent-color:#eee}
 .material-detail-title{font:12px var(--mono);color:#999;margin:0 0 10px}
 .layer-stack-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:13px;font-weight:600}.layer-stack-head small{color:#888;font-weight:400;font-size:11px}.layer-count{font:11px var(--mono);color:#999;margin-left:6px}
 .layer-list{display:flex;flex-direction:column;gap:5px;overflow:visible;margin:8px 0;padding:0}
@@ -144,7 +145,7 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.5.2</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">2.6.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -158,8 +159,12 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
  <div class="gen-top"><h2>Generate texture</h2><button id="genResume" type="button" hidden>Use generator</button></div>
  <div class="gen-tabs" aria-label="Generator controls"><button data-gen-page="material" aria-pressed="true" type="button">Material</button><button data-gen-page="pattern" aria-pressed="false" type="button">Pattern</button><button data-gen-page="detail" aria-pressed="false" type="button">Detail</button><button data-gen-page="layers" aria-pressed="false" type="button">Layers</button></div>
  <div data-gen-pane="material"><div class="field"><label for="materialType">Surface</label><select id="materialType"></select></div><div class="field"><label for="genSeed">Seed</label><div class="seed-row"><input type="number" id="genSeed" min="0" max="999999999" step="1" inputmode="numeric"><button id="randomSeed" title="Random seed" aria-label="Random seed" type="button">↻</button></div></div>
- <div class="gen-colors"><label>Base<input id="genbase" type="color" aria-label="Base color"></label><label>Variation<input id="genalt" type="color" aria-label="Variation color"></label><label>Joints<input id="genjoint" type="color" aria-label="Joint color"></label></div></div>
- <div data-gen-pane="pattern" hidden><div class="field"><label for="gencols">Columns</label><div class="range-set"><input id="gencols" type="range" min="1" max="16" step="1"><output id="gencolsOut"></output></div></div><div class="field"><label for="genrows">Rows</label><div class="range-set"><input id="genrows" type="range" min="1" max="16" step="1"><output id="genrowsOut"></output></div></div><div class="field"><label for="gengap">Joint width</label><div class="range-set"><input id="gengap" type="range" min="0" max="30" step="1"><output id="gengapOut"></output></div></div><div class="field"><label for="genwear">Weathering</label><div class="range-set"><input id="genwear" type="range" min="0" max="100"><output id="genwearOut"></output></div></div><div class="field"><label for="gengrain">Surface grain</label><div class="range-set"><input id="gengrain" type="range" min="0" max="100"><output id="gengrainOut"></output></div></div><p class="hinttext" id="genPatternHint"></p></div>
+ <div class="gen-colors"><label>Base<input id="genbase" type="color" aria-label="Base color"></label><label><span id="genAltLabel">Variation</span><input id="genalt" type="color" aria-label="Variation color"></label><label><span id="genJointLabel">Joints</span><input id="genjoint" type="color" aria-label="Joint color"></label></div><button id="roadEditPattern" class="road-edit-button" type="button" hidden>Choose road marking <span aria-hidden="true">›</span></button></div>
+ <div data-gen-pane="pattern" hidden><div id="roadPattern" hidden>
+ <div class="field"><label for="roadLayout">Marking</label><select id="roadLayout"></select></div>
+ <div class="road-tabs" aria-label="Road pattern controls"><button type="button" data-road-page="shape" aria-pressed="true">Shape</button><button type="button" data-road-page="placement" aria-pressed="false">Placement</button><button type="button" data-road-page="paint" aria-pressed="false">Paint</button></div>
+ <div id="roadShape" data-road-pane="shape"></div><div id="roadPlacement" data-road-pane="placement" hidden></div><div id="roadPaint" data-road-pane="paint" hidden></div>
+ <p class="hinttext" id="roadHint"></p></div><div class="field"><label for="gencols">Columns</label><div class="range-set"><input id="gencols" type="range" min="1" max="16" step="1"><output id="gencolsOut"></output></div></div><div class="field"><label for="genrows">Rows</label><div class="range-set"><input id="genrows" type="range" min="1" max="16" step="1"><output id="genrowsOut"></output></div></div><div class="field"><label for="gengap">Joint width</label><div class="range-set"><input id="gengap" type="range" min="0" max="30" step="1"><output id="gengapOut"></output></div></div><div class="field"><label for="genwear">Weathering</label><div class="range-set"><input id="genwear" type="range" min="0" max="100"><output id="genwearOut"></output></div></div><div class="field"><label for="gengrain">Surface grain</label><div class="range-set"><input id="gengrain" type="range" min="0" max="100"><output id="gengrainOut"></output></div></div><p class="hinttext" id="genPatternHint"></p></div>
  <div data-gen-pane="detail" hidden><div id="materialDetailHeading" class="material-detail-title"></div><div id="materialDetailControls"></div></div>
  <div data-gen-pane="layers" hidden>
   <div id="layerStack"><div class="layer-stack-head"><span>Surface stack <span class="layer-count" id="layerCount">0/8</span></span><small>Top layer first</small></div>
@@ -370,7 +375,7 @@ $("presetSelect").addEventListener("change",()=>{if($("presetSelect").value)setP
 function selectPanel(name){if(name!=="palette"&&picking)stopPick();activePanel=name;document.body.classList.toggle("generator-open",name==="generate");document.body.classList.toggle("maps-open",name==="maps");if(name==="maps")activateMapTab(mapTab);else if($("previews").dataset.view==="map")selectView("converted");setVisibility();document.querySelectorAll("[data-inspector]").forEach(p=>p.hidden=p.id!=="panel-"+name);document.querySelectorAll("button[data-panel]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.panel===name)));document.querySelector(".settings-grid").scrollTop=0;}
 document.querySelectorAll("button[data-panel]").forEach(b=>b.addEventListener("click",()=>selectPanel(b.dataset.panel)));
 e.tile.addEventListener("input",schedule);e.zoom.addEventListener("change",()=>{updateZoom();$("options").open=false;});document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.preset)));function selectView(view){if(view==="three"){if(activePanel!=="maps"){activePanel="maps";document.body.classList.remove("generator-open");document.body.classList.add("maps-open");document.querySelectorAll("[data-inspector]").forEach(p=>p.hidden=p.id!=="panel-maps");document.querySelectorAll("button[data-panel]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.panel==="maps")));}setMapTabUI("preview");}const preview=$("previews"),changed=preview.dataset.view!==view;preview.dataset.view=view;document.body.classList.toggle("mesh-active",view==="three");if(view!=="three"){meshState.walkKeys.clear();clearJoystick();}if(changed&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&preview.animate){preview.animate([{opacity:.66},{opacity:1}],{duration:180,easing:"ease-out"});}document.querySelectorAll("button[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view||(view==="map"&&b.dataset.view==="converted"))));if(view==="converted"||view==="compare"||view==="map")drawOutput();updateZoom();updateMaterialView();}document.querySelectorAll("button[data-view]").forEach(b=>b.addEventListener("click",()=>selectView(b.dataset.view)));
-$("reset").addEventListener("click",()=>{if(genActive){gen={type:gen.type,seed:8241,...materials[gen.type],layers:[],detail:detailDefaults(gen.type)};selectedLayer=-1;editingLayer=false;genDirty=true;updateGenControls();}e.tile.checked=false;e.zoom.value="fit";setPreset("classic");$("options").open=false;});$("open").addEventListener("click",()=>e.file.click());e.file.addEventListener("change",()=>loadFile(e.file.files[0]));e.sample.addEventListener("change",()=>{if(!e.sample.value)return;job++;e.file.value="";$("error").textContent="";sample(e.sample.value);e.sample.value="";$("options").open=false;});
+$("reset").addEventListener("click",()=>{if(genActive){gen={type:gen.type,seed:8241,...materials[gen.type],layers:[],detail:detailDefaults(gen.type)};selectedLayer=-1;editingLayer=false;genDirty=true;roadPage="shape";updateGenControls();}e.tile.checked=false;e.zoom.value="fit";setPreset("classic");$("options").open=false;});$("open").addEventListener("click",()=>e.file.click());e.file.addEventListener("change",()=>loadFile(e.file.files[0]));e.sample.addEventListener("change",()=>{if(!e.sample.value)return;job++;e.file.value="";$("error").textContent="";sample(e.sample.value);e.sample.value="";$("options").open=false;});
 const work=$("workspace");work.addEventListener("dragover",ev=>{ev.preventDefault();work.classList.add("drop");});work.addEventListener("dragleave",ev=>{if(!work.contains(ev.relatedTarget))work.classList.remove("drop");});work.addEventListener("drop",ev=>{ev.preventDefault();work.classList.remove("drop");loadFile(ev.dataTransfer.files[0]);});
 function replicatePixels(data,w,h,factor){
  if(!Number.isInteger(factor)||factor<1)throw new Error("Invalid pixel scale");
@@ -395,7 +400,7 @@ const materials={
  metal:{label:"Metal plates",base:"#848e98",alt:"#515960",joint:"#303438",cols:4,rows:4,gap:4,wear:30,grain:34},
  concrete:{label:"Concrete",base:"#96928a",alt:"#68675e",joint:"#56534b",cols:2,rows:2,gap:0,wear:38,grain:44},
  asphalt:{label:"Asphalt",base:"#515557",alt:"#313337",joint:"#252729",cols:4,rows:4,gap:0,wear:55,grain:76},
- road:{label:"Road markings",base:"#555857",alt:"#e0cc8d",joint:"#303234",cols:2,rows:4,gap:0,wear:30,grain:60},
+ road:{label:"Road markings",base:"#45484a",alt:"#e4e1d5",joint:"#ddc264",cols:2,rows:4,gap:0,wear:24,grain:42,roadLayout:"dashed",roadWidth:2.8,roadCount:3,roadDash:58,roadSpacing:8,roadLanes:4,roadSize:72,roadRotation:0,roadX:0,roadY:0,roadEdges:false,roadColorMode:"auto"},
  cobble:{label:"Cobblestone",base:"#847d70",alt:"#56534e",joint:"#3c3934",cols:6,rows:8,gap:13,wear:55,grain:50},
  tile:{label:"Ceramic tiles",base:"#a2a895",alt:"#626f68",joint:"#403f38",cols:4,rows:4,gap:5,wear:10,grain:18},
  stone:{label:"Stone blocks",base:"#8c8879",alt:"#5d6055",joint:"#4b4840",cols:3,rows:4,gap:7,wear:66,grain:49},
@@ -431,7 +436,7 @@ const materialDetails={
  metal:[["Brush texture",58],["Rivets",70],["Corrosion",40],["Dents",42]],
  concrete:[["Aggregate",66],["Pitting",52],["Hairline cracks",31],["Water stains",49]],
  asphalt:[["Stone size",43],["Aggregate density",75],["Cracking",42],["Patch variation",55]],
- road:[["Line width",36],["Dash length",62],["Paint wear",65],["Aggregate",68]],
+ road:[["Stone size",32],["Aggregate",50],["Paint wear",28],["Cracking",22]],
  cobble:[["Stone roundness",75],["Irregularity",68],["Surface relief",72],["Moss in joints",26]],
  tile:[["Glaze variation",45],["Bevel",42],["Chipping",28],["Grout dirt",36]],
  stone:[["Block irregularity",72],["Fractures",53],["Relief",75],["Mineral layers",40]],
@@ -443,10 +448,193 @@ const materialDetails={
 };
 function detailDefaults(type){return materialDetails[type].map(p=>p[1]);}
 function blendChannel(src,c,mode,alpha){src=clamp(src,0,255);c=clamp(c,0,255);let out=mode==="multiply"?src*c/255:mode==="screen"?255-(255-src)*(255-c)/255:mode==="overlay"?(src<128?2*src*c/255:255-2*(255-src)*(255-c)/255):mode==="add"?Math.min(255,src+c):mode==="softlight"?(1-2*c/255)*src*src/255+2*c*src/255:mode==="subtract"?Math.max(0,src-c):c;return mix(src,out,clamp(alpha,0,1));}
+
+/* Road markings are separate vector paint masks over a continuous asphalt surface.
+   Longitudinal markings occupy a chosen lane, rather than repeating across the tile. */
+const roadLayouts={
+ dashed:{label:"Single dashed line",group:"Lane lines",controls:["width","count","dash"],hint:"A single repeatable broken line down the center."},
+ solid:{label:"Single solid line",group:"Lane lines",controls:["width"],hint:"Continuous center line."},
+ doubleSolid:{label:"Double solid line",group:"Lane lines",controls:["width","spacing"],yellow:true},
+ doubleDash:{label:"Double dashed line",group:"Lane lines",controls:["width","spacing","count","dash"]},
+ solidDash:{label:"Solid + dashed line",group:"Lane lines",controls:["width","spacing","count","dash"],yellow:true},
+ edge:{label:"Single road edge",group:"Lane lines",controls:["width"],hint:"Shift the line sideways in Placement."},
+ twoLane:{label:"Two-lane road",group:"Road layouts",controls:["width","count","dash","spacing"],yellow:true,hint:"Yellow center dashes with white shoulder lines."},
+ multiLane:{label:"Multi-lane road",group:"Road layouts",controls:["width","lanes","count","dash","spacing"],hint:"Lane dividers and edge lines; adjust lane count."},
+ junction:{label:"Four-way intersection",group:"Road layouts",controls:["width","size","spacing"],hint:"Interrupted approach lines and stop bars."},
+ tJunction:{label:"T-junction",group:"Road layouts",controls:["width","size","spacing"]},
+ crosswalk:{label:"Zebra crossing",group:"Crossings and priority",controls:["width","count","size"],hint:"Parallel crosswalk stripes; adjust stripe count and length."},
+ crossStop:{label:"Crossing + stop line",group:"Crossings and priority",controls:["width","count","size","spacing"]},
+ stopLine:{label:"Stop line",group:"Crossings and priority",controls:["width","size"]},
+ yield:{label:"Yield triangles",group:"Crossings and priority",controls:["width","count","size"]},
+ ladder:{label:"Ladder crosswalk",group:"Crossings and priority",controls:["width","count","size","spacing"]},
+ chevron:{label:"Chevron island",group:"Islands and parking",controls:["width","count","size"]},
+ hatch:{label:"Diagonal hatched island",group:"Islands and parking",controls:["width","count","size"]},
+ parking:{label:"Perpendicular parking bays",group:"Islands and parking",controls:["width","count","size"]},
+ angleParking:{label:"Angled parking bays",group:"Islands and parking",controls:["width","count","size"]},
+ bike:{label:"Bicycle lane symbol",group:"Arrows and symbols",controls:["width","size"]},
+ straight:{label:"Straight arrow",group:"Arrows and symbols",controls:["width","size"]},
+ left:{label:"Left turn arrow",group:"Arrows and symbols",controls:["width","size"]},
+ right:{label:"Right turn arrow",group:"Arrows and symbols",controls:["width","size"]},
+ straightLeft:{label:"Straight + left arrow",group:"Arrows and symbols",controls:["width","size"]},
+ straightRight:{label:"Straight + right arrow",group:"Arrows and symbols",controls:["width","size"]},
+ uturn:{label:"U-turn arrow",group:"Arrows and symbols",controls:["width","size"]},
+ stopText:{label:"STOP",group:"Words and numbers",controls:["size"]},
+ slowText:{label:"SLOW",group:"Words and numbers",controls:["size"]},
+ busText:{label:"BUS",group:"Words and numbers",controls:["size"]},
+ speedText:{label:"Speed limit number",group:"Words and numbers",controls:["size","speed"]}
+};
+const roadControlDefs={
+ width:{key:"roadWidth",label:"Line width",min:0.6,max:10,step:.2,suffix:"%",decimal:1},
+ count:{key:"roadCount",label:"Repeat count",min:1,max:12,step:1},
+ dash:{key:"roadDash",label:"Dash length",min:15,max:90,step:1,suffix:"%"},
+ spacing:{key:"roadSpacing",label:"Line spacing",min:3,max:25,step:1,suffix:"%"},
+ lanes:{key:"roadLanes",label:"Lanes",min:2,max:6,step:1},
+ size:{key:"roadSize",label:"Marking size",min:24,max:96,step:1,suffix:"%"},
+ wear:{key:"wear",label:"Weathering",min:0,max:100,step:1,suffix:"%"},
+ grain:{key:"grain",label:"Surface grain",min:0,max:100,step:1,suffix:"%"},
+ speed:{key:"roadSpeed",label:"Speed number",options:[20,25,30,35,40,45,50,60,70,80,90,100,110,120]},
+ rotation:{key:"roadRotation",label:"Orientation",options:[[0,"Up"],[90,"Right"],[180,"Down"],[270,"Left"]]},
+ x:{key:"roadX",label:"Horizontal offset",min:-40,max:40,step:1,suffix:"%"},
+ y:{key:"roadY",label:"Vertical offset",min:-40,max:40,step:1,suffix:"%"},
+ edges:{key:"roadEdges",label:"Extra edge lines",toggle:true}
+};
+const roadWhite="#e4e1d5",roadYellow="#ddc264";
+function roadValue(g,k){return g[k]??materials.road[k]??(k==="roadSpeed"?30:0);}
+function roadPaintMask(g,W){
+ const cv=document.createElement("canvas");cv.width=cv.height=W;const ctx=cv.getContext("2d",{willReadFrequently:true});
+ ctx.fillStyle="#000";ctx.fillRect(0,0,W,W);ctx.scale(W,W);
+ const mode=roadLayouts[g.roadLayout]?g.roadLayout:"dashed",w=roadValue(g,"roadWidth")/100,spacing=Math.max(w*1.3,roadValue(g,"roadSpacing")/100),count=Math.round(roadValue(g,"roadCount")),dash=roadValue(g,"roadDash")/100,size=roadValue(g,"roadSize")/100,lanes=Math.round(roadValue(g,"roadLanes"));
+ const primary="#ff0000",secondary="#00ff00";
+ ctx.translate(.5+roadValue(g,"roadX")/100,.5+roadValue(g,"roadY")/100);ctx.rotate(roadValue(g,"roadRotation")*Math.PI/180);ctx.translate(-.5,-.5);
+ ctx.lineCap="butt";ctx.lineJoin="miter";
+ const rect=(x,y,a,b,col=primary)=>{ctx.fillStyle=col;ctx.fillRect(x,y,a,b);};
+ const line=(x1,y1,x2,y2,th=w,col=primary)=>{ctx.strokeStyle=col;ctx.lineWidth=th;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+ const poly=(pts,col=primary)=>{ctx.fillStyle=col;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();};
+ const stroke=(pts,th=w,col=primary)=>{ctx.strokeStyle=col;ctx.lineWidth=th;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();};
+ const solid=(x,col=primary)=>rect(x-w/2,-2,w,5,col);
+ const broken=(x,col=primary)=>{for(let i=-count*2;i<count*3;i++){const step=1/count;rect(x-w/2,(i+(1-dash)/2)*step,w,dash*step,col);}};
+ const edgeLines=(offset=.08,col=secondary)=>{solid(offset,col);solid(1-offset,col);};
+ const arrow=(direction,combined=false)=>{
+  ctx.save();ctx.translate(.5,.5);ctx.scale(size/.72,size/.72);ctx.translate(-.5,-.5);
+  const shaft=Math.max(.035,w*1.65),half=shaft/2,tip=.15,head=Math.max(.095,shaft*2.0);
+  const up=()=>{rect(.5-half,.28,shaft,.57);poly([[.5,tip],[.5-head,.38],[.5+head,.38]]);};
+  if(direction==="straight"){up();}
+  else if(direction==="uturn"){
+   ctx.strokeStyle=primary;ctx.lineWidth=shaft;ctx.beginPath();ctx.moveTo(.37,.84);ctx.lineTo(.37,.40);ctx.bezierCurveTo(.37,.13,.68,.13,.68,.40);ctx.lineTo(.68,.56);ctx.stroke();poly([[.68,.69],[.68-head,.47],[.68+head,.47]]);
+  }else{
+   if(combined)up();
+   const d=direction==="left"?-1:1,rx=.5+d*.25,turnY=.46;
+   stroke([[.5,.85],[.5,.55],[.5+d*.09,turnY],[rx,turnY]],shaft);
+   poly([[rx+d*.105,turnY],[rx-d*.09,turnY-head],[rx-d*.09,turnY+head]]);
+  }
+  ctx.restore();
+ };
+ const cross=(at=.5,extent=size)=>{const n=Math.max(2,count),step=.82/n,sw=Math.min(step*.76,Math.max(w*2.5,step*.46));for(let i=0;i<n;i++)rect(.09+i*step+(step-sw)/2,at-extent/2,sw,extent);};
+ switch(mode){
+  case "dashed":broken(.5);break;
+  case "solid":solid(.5);break;
+  case "doubleSolid":solid(.5-spacing/2);solid(.5+spacing/2);break;
+  case "doubleDash":broken(.5-spacing/2);broken(.5+spacing/2);break;
+  case "solidDash":solid(.5-spacing/2);broken(.5+spacing/2);break;
+  case "edge":solid(.12);break;
+  case "twoLane":broken(.5);edgeLines(Math.min(.22,spacing),secondary);break;
+  case "multiLane":for(let i=1;i<lanes;i++)broken(spacing+(1-2*spacing)*i/lanes);edgeLines(Math.min(.24,spacing),secondary);break;
+  case "junction":case "tJunction":{
+   const z=Math.max(.18,Math.min(.34,size*.39)),b=.5-z,c=.5+z,setback=spacing*.40;
+   line(.5,-1,.5,b-w*2-setback,w,secondary);if(mode==="junction")line(.5,c+w*2+setback,.5,2,w,secondary);
+   line(-1,.5,b-w*2-setback,.5,w,secondary);line(c+w*2+setback,.5,2,.5,w,secondary);
+   line(b,b-w-setback,.5,b-w-setback);if(mode==="junction")line(.5,c+w+setback,c,c+w+setback);
+   line(b-w-setback,.5,b-w-setback,c);line(c+w+setback,b,c+w+setback,.5);break;}
+  case "crosswalk":cross(.5,size*.55);break;
+  case "crossStop":cross(.42,size*.43);rect(.05,.42+size*.215+spacing,.9,w*1.25);break;
+  case "stopLine":rect((1-size)/2,.5-w/2,size,w*1.5);break;
+  case "yield":{const n=Math.max(2,count),step=size/n;for(let i=0;i<n;i++){const x=(1-size)/2+(i+.5)*step,hw=Math.min(step*.42,Math.max(w*1.7,step*.32));poly([[x-hw,.5+hw],[x+hw,.5+hw],[x,.5-hw*1.35]]);}break;}
+  case "ladder":{const a=.5-size*.30,b=.5+size*.30;cross(.5,size*.60);line(.07,a,.93,a,w);line(.07,b,.93,b,w);break;}
+  case "chevron":case "hatch":{
+   const left=.5-size*.40,right=.5+size*.40,top=.5-size*.46,bottom=.5+size*.46;
+   ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+   const n=Math.max(2,count),step=(bottom-top)/n;for(let i=-1;i<=n+1;i++){const y=top+i*step;if(mode==="chevron")stroke([[left,y+step*.6],[.5,y],[right,y+step*.6]],w);else line(left,y+step,right,y-step*.15);}
+   ctx.restore();line(left,top,left,bottom);line(right,top,right,bottom);break;}
+  case "parking":case "angleParking":{
+   const n=Math.max(2,count),depth=size*.72,top=.5-depth/2,bottom=.5+depth/2,slant=mode==="angleParking"?Math.min(.84/n*.65,.16):0,step=(.84-slant)/n;
+   for(let i=0;i<=n;i++){const x=.08+i*step;line(x,top,x+slant,bottom);}
+   line(.08,top,.92-slant,top);break;}
+  case "bike":{
+   ctx.save();ctx.translate(.5,.5);ctx.scale(size,size);ctx.translate(-.5,-.5);
+   const circle=(x,y,r)=>{ctx.strokeStyle=primary;ctx.lineWidth=Math.max(.024,w);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();};
+   const t=Math.max(.024,w);circle(.23,.68,.15);circle(.77,.68,.15);stroke([[.23,.68],[.42,.38],[.54,.68],[.23,.68],[.42,.38],[.65,.38],[.77,.68]],t);line(.38,.32,.48,.32,t);stroke([[.65,.38],[.60,.25],[.74,.25]],t);ctx.restore();break;}
+  case "straight":arrow("straight");break;
+  case "left":arrow("left");break;
+  case "right":arrow("right");break;
+  case "straightLeft":arrow("left",true);break;
+  case "straightRight":arrow("right",true);break;
+  case "uturn":arrow("uturn");break;
+  default:{
+   const txt=mode==="stopText"?"STOP":mode==="slowText"?"SLOW":mode==="busText"?"BUS":String(roadValue(g,"roadSpeed"));
+   const glyphs={
+    S:[[[.90,.10],[.12,.10],[.12,.50],[.88,.50],[.88,.90],[.10,.90]]],
+    T:[[[.08,.10],[.92,.10]],[[.50,.10],[.50,.90]]],
+    O:[[[.22,.10],[.78,.10],[.91,.24],[.91,.76],[.78,.90],[.22,.90],[.09,.76],[.09,.24],[.22,.10]]],
+    P:[[[.12,.90],[.12,.10],[.78,.10],[.91,.24],[.91,.40],[.78,.54],[.12,.54]]],
+    L:[[[.12,.10],[.12,.90],[.90,.90]]],
+    W:[[[.09,.10],[.24,.90],[.50,.56],[.76,.90],[.91,.10]]],
+    B:[[[.12,.10],[.74,.10],[.88,.23],[.88,.40],[.74,.50],[.12,.50]],[[.12,.90],[.78,.90],[.91,.78],[.91,.63],[.74,.50]],[[.12,.10],[.12,.90]]],
+    U:[[[.12,.10],[.12,.75],[.28,.90],[.72,.90],[.88,.75],[.88,.10]]],
+    "0":[[[.22,.10],[.78,.10],[.90,.24],[.90,.76],[.78,.90],[.22,.90],[.10,.76],[.10,.24],[.22,.10]]],
+    "1":[[[.25,.25],[.50,.10],[.50,.90]],[[.25,.90],[.75,.90]]],
+    "2":[[[.10,.24],[.23,.10],[.78,.10],[.90,.24],[.90,.40],[.10,.90],[.90,.90]]],
+    "3":[[[.12,.10],[.78,.10],[.90,.24],[.90,.40],[.75,.50],[.45,.50]],[[.75,.50],[.90,.62],[.90,.76],[.78,.90],[.12,.90]]],
+    "4":[[[.75,.90],[.75,.10],[.10,.65],[.93,.65]]],
+    "5":[[[.90,.10],[.10,.10],[.10,.50],[.78,.50],[.90,.63],[.90,.77],[.78,.90],[.10,.90]]],
+    "6":[[[.88,.10],[.24,.10],[.10,.28],[.10,.76],[.24,.90],[.78,.90],[.90,.76],[.90,.63],[.78,.50],[.10,.50]]],
+    "7":[[[.10,.10],[.90,.10],[.32,.90]]],
+    "8":[[[.22,.50],[.10,.37],[.10,.23],[.22,.10],[.78,.10],[.90,.23],[.90,.37],[.78,.50],[.22,.50],[.10,.63],[.10,.77],[.22,.90],[.78,.90],[.90,.77],[.90,.63],[.78,.50]]],
+    "9":[[[.90,.50],[.22,.50],[.10,.37],[.10,.24],[.22,.10],[.78,.10],[.90,.24],[.90,.76],[.76,.90],[.12,.90]]]
+   };
+   const glyphW=Math.min(size*.31,size*.91/(txt.length*1.13)),glyphH=size*.70,total=glyphW*(txt.length*1.13-.13),start=.5-total/2;
+   for(let i=0;i<txt.length;i++){for(const path of glyphs[txt[i]]||[]){stroke(path.map(([x,y])=>[start+i*glyphW*1.13+x*glyphW,.5-glyphH/2+y*glyphH]),Math.max(.009,glyphW*.115));}}
+   break;}
+ }
+ if(g.roadEdges&&!["twoLane","multiLane"].includes(mode))edgeLines(.08,secondary);
+ return ctx.getImageData(0,0,W,W).data;
+}
+let roadPage="shape";
+function roadSetPage(page){roadPage=page;document.querySelectorAll("[data-road-page]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.roadPage===page)));document.querySelectorAll("[data-road-pane]").forEach(el=>el.hidden=el.dataset.roadPane!==page);}
+function roadControl(id){
+ const d=roadControlDefs[id],row=document.createElement("div"),label=document.createElement("label"),group=document.createElement("div"),input=document.createElement(d.options?"select":"input"),out=document.createElement("output");
+ row.className="field";label.textContent=d.label;label.htmlFor="roadControl-"+id;input.id=label.htmlFor;input.setAttribute("aria-label",d.label);
+ const show=()=>{const val=roadValue(gen,d.key);if(d.toggle)input.checked=!!val;else input.value=String(val);out.textContent=(d.decimal?Number(val).toFixed(d.decimal):val)+(d.suffix||"");};
+ if(d.options){for(const opt of d.options){const [val,txt]=Array.isArray(opt)?opt:[opt,String(opt)];input.add(new Option(txt,val));}group.append(input);}
+ else if(d.toggle){input.type="checkbox";group.className="road-toggle";group.append(input);}
+ else{input.type="range";input.min=d.min;input.max=d.max;input.step=d.step;group.className="range-set";group.append(input,out);}
+ input.addEventListener(d.options||d.toggle?"change":"input",()=>{gen[d.key]=d.toggle?input.checked:+input.value;show();genChange();});show();row.append(label,group);return row;
+}
+function updateRoadUI(){
+ const active=gen.type==="road";$("roadPattern").hidden=!active;$("roadEditPattern").hidden=!active;
+ if(!active)return;const layout=roadLayouts[gen.roadLayout]||roadLayouts.dashed;
+ $("roadLayout").value=gen.roadLayout||"dashed";
+ $("roadShape").replaceChildren(...layout.controls.map(roadControl));
+ $("roadPlacement").replaceChildren(...["rotation","x","y"].map(roadControl));
+ const paint=$("roadPaint");paint.replaceChildren();
+ if(!["twoLane","multiLane"].includes(gen.roadLayout))paint.append(roadControl("edges"));
+ const hint=document.createElement("p");hint.className="hinttext";hint.textContent="Primary and secondary paint colors are in Material. Paint wear and aggregate are in Detail.";paint.append(hint);
+ $("roadHint").textContent=layout.hint||"Set the shape, orientation and paint to match your road segment.";
+ roadSetPage(roadPage);
+}
+function initRoadControls(){
+ const select=$("roadLayout"),groups=new Map();
+ for(const [value,layout] of Object.entries(roadLayouts)){if(!groups.has(layout.group)){const group=document.createElement("optgroup");group.label=layout.group;groups.set(layout.group,group);select.append(group);}groups.get(layout.group).append(new Option(layout.label,value));}
+ select.addEventListener("change",()=>{gen.roadLayout=select.value;const yellow=roadLayouts[select.value].yellow;gen.roadCount=({crosswalk:6,crossStop:6,ladder:6,yield:5,parking:4,angleParking:4,chevron:5,hatch:5})[select.value]??3;
+  if(gen.roadColorMode!=="custom"){gen.alt=yellow?roadYellow:roadWhite;gen.joint=yellow||["junction","tJunction","multiLane"].includes(select.value)?roadWhite:roadYellow;$("genalt").value=gen.alt;$("genjoint").value=gen.joint;}
+  roadPage="shape";updateRoadUI();genChange();});
+ $("roadEditPattern").addEventListener("click",()=>setGenPage("pattern"));
+ document.querySelectorAll("[data-road-page]").forEach(b=>b.addEventListener("click",()=>roadSetPage(b.dataset.roadPage)));
+}
+
 function makeProcedural(g,W=512,surface=null){
  const rgba=new Uint8ClampedArray(W*W*4),base=hexRGB(g.base),alt=hexRGB(g.alt),joint=hexRGB(g.joint),seed=g.seed,wear=g.wear/100,grain=g.grain/100,T=g.type,params=g.detail||detailDefaults(T),[p1,p2,p3,p4]=params.map(v=>v/100);
  const rows=(["brick","cobble","roof","checker","stone"].includes(T))?Math.max(2,2*Math.round(g.rows/2)):g.rows,cols=T==="checker"?Math.max(2,2*Math.round(g.cols/2)):g.cols;
- const patterned=!["concrete","asphalt","road","dirt","grass","flat"].includes(T),gap=g.gap/200;
+ const patterned=!["concrete","asphalt","road","dirt","grass","flat"].includes(T),gap=g.gap/200,roadInk=T==="road"?roadPaintMask(g,W):null;
  const field=(k,nx,ny=nx)=>periodicField(seed+k,nx,ny);
  const broad=field(1,4),cloud=field(2,9),mid=field(3,27),fine=field(4,83),micro=field(5,Math.min(256,Math.max(72,W>>1))),warpX=field(6,12),warpY=field(7,12),vertical=field(8,24,5),horizontal=field(9,5,33),grainField=field(10,136,8),brush=field(11,8,180);
  const aggregateSize=Math.max(12,Math.round(88-58*p1)),aggregate=field(12,aggregateSize),aggregateDetail=field(13,Math.min(160,aggregateSize*2)),crackField=field(14,13),knots=field(15,cols*2,rows*3),flatCloud=field(16,Math.max(2,Math.round(2+p1*22)));
@@ -459,7 +647,7 @@ function makeProcedural(g,W=512,surface=null){
   const u=(x+.5)/W,v=(y+.5)/W,n=broad(u,v),m=cloud(u,v),wx=warpX(u,v)-.5,wy=warpY(u,v)-.5,uu=u+wx*.021,vv=v+wy*.021,a=mid(uu,vv),f=fine(uu,vv),q=micro(u,v),pix=hash2(x,y,seed+8);
   const fb=(n-.5)*.55+(m-.5)*.48+(a-.5)*.31,tex=(f-.5)*.48+(q-.5)*.37+(pix-.5)*.15;
   const pit=smoothstep(.76,.91,q*.64+f*.36),flake=smoothstep(.62,.82,a*.5+f*.5),stain=smoothstep(.54,.78,m*.64+a*.36),crack=Math.abs(crackField(uu+wx*.016,vv+wy*.016)-.5);
-  let t=clamp(.24+fb*wear,0,1),shade=0,mask=0,relief=0,detail=0,accent=0,accentR=0,accentG=0,accentB=0;
+  let t=clamp(.24+fb*wear,0,1),shade=0,mask=0,relief=0,detail=0,accent=0,accentR=0,accentG=0,accentB=0,roadPrimary=0,roadSecondary=0;
   if(patterned){
    const irregular=T==="stone"?p1:T==="cobble"?p2:T==="brick"?p2:T==="roof"?p2:T==="tile"||T==="checker"?p3:T==="wood"?p3:.1;
    // Warp the seam coordinates before looking up a cell. Periodic fields and wrapped
@@ -523,8 +711,9 @@ function makeProcedural(g,W=512,surface=null){
     case "concrete":t=clamp(.15+fb*.84,0,1);detail=tex*31+(pebbles-.23)*p1*29-pit*p2*70-smallCrack*p3*42;shade-=damp*p4*31+(vertical(u,v)-.5)*p4*13;break;
     case "asphalt":detail=tex*44+pebbles*p2*(32+27*agg2)-pit*19-smallCrack*p3*46;shade-=stain*p4*25;break;
     case "road":{
-     const line=Math.min(Math.abs(u-.5),Math.min(u,1-u)),dash=frac(v*rows),width=.006+p1*.055,paint=(1-smoothstep(width*.75,width*1.12,line))*(1-smoothstep(Math.max(.025,p2-.035),Math.max(.065,p2+.035),dash));
-     const damaged=1-p3*smoothstep(.40,.77,a*.4+f*.6);t=paint*damaged;detail=tex*(25+p4*31)+pebbles*p4*35-smallCrack*wear*30;break;}
+     const k=(y*W+x)*4,damage=1-smoothstep(.92-p3*.50,1.00-p3*.22,a*.35+f*.31+q*.20+pix*.14)*p3;
+     const abrasion=1-p3*stain*.35;roadPrimary=roadInk[k]/255*damage*abrasion;roadSecondary=roadInk[k+1]/255*damage*abrasion;
+     t=0;detail=tex*(14+p2*24)+(pebbles-.20)*p2*(17+15*agg2)-pit*12-smallCrack*p4*25;shade-=damp*wear*18;break;}
     case "dirt":t=clamp(.15+fb*p3*1.8,0,1);detail=tex*44+(pebbles>.50-p2*.4?pebbles*(22+agg2*30)*p2:0)+(a-.5)*p3*28-pit*16;shade-=damp*p4*45;break;
     case "grass":{
      const blade=grainField(u+wx*.02,v),bladeFine=fieldBlade(u,v,blade,q,cols,seed);
@@ -536,9 +725,10 @@ function makeProcedural(g,W=512,surface=null){
   shade+=detail+relief+fb*wear*44+tex*grain*25;
   let r=mix(mix(base[0],alt[0],t)+shade,joint[0]+detail*.38+tex*18,mask),gg=mix(mix(base[1],alt[1],t)+shade,joint[1]+detail*.38+tex*18,mask),b=mix(mix(base[2],alt[2],t)+shade,joint[2]+detail*.38+tex*18,mask);
   if(accent){r=mix(r,accentR,accent);gg=mix(gg,accentG,accent);b=mix(b,accentB,accent);}
+  if(T==="road"){const col=roadPrimary+roadSecondary,paintShade=tex*18+fb*wear*22-stain*p3*14;const primary=roadPrimary/Math.max(col,1e-6);r=mix(r,mix(joint[0],alt[0],primary)+paintShade,col);gg=mix(gg,mix(joint[1],alt[1],primary)+paintShade,col);b=mix(b,mix(joint[2],alt[2],primary)+paintShade,col);}
   let height=patterned?mix(.68,.12,mask)+detail*.004+fb*.055: .47+detail*.0045+fb*.12;
-  if(T==="flat")height=.5+detail*.005;if(T==="road")height=.42+detail*.003+t*.035;
-  let rough=clamp(roughBase+tex*.20+fb*.12+mask*.14+accent*.12,0,1);
+  if(T==="flat")height=.5+detail*.005;if(T==="road")height=.42+detail*.003+(roadPrimary+roadSecondary)*.018;
+  let rough=clamp(roughBase+tex*.20+fb*.12+mask*.14+accent*.12-(roadPrimary+roadSecondary)*.16,0,1);
   for(const z of layerFns){
    const {l,n,n2,wide,dx,dy,color,op,s,coverage,soft}=z,A=n(uu,vv),Q=n2(uu,vv),H=wide(u,v),threshold=.84-coverage*.64,softness=.025+soft*.25;let alpha=0,shift=0;const natural=A*.56+Q*.28+H*.16;
    const cov=z=>smoothstep(threshold,threshold+softness,z);
@@ -583,16 +773,17 @@ function materialDetailsUI(){
   row.className="field";group.className="range-set";lab.textContent=label;lab.htmlFor="materialDetail"+i;input.type="range";input.id=lab.htmlFor;input.min=0;input.max=100;input.value=gen.detail[i];out.textContent=input.value+"%";input.setAttribute("aria-label",label);
   input.addEventListener("input",()=>{gen.detail[i]=+input.value;out.textContent=input.value+"%";genChange();});group.append(input,out);row.append(lab,group);return row;
  }));
+ if(gen.type==="road")$("materialDetailControls").append(roadControl("wear"),roadControl("grain"));
 }
 function updateGenControls(){
  $("materialType").value=gen.type;$("genSeed").value=gen.seed;
  for(const key of ["base","alt","joint","cols","rows","gap","wear","grain"]){const el=$("gen"+key);el.value=gen[key];const out=$("gen"+key+"Out");if(out)out.textContent=gen[key]+(["cols","rows"].includes(key)?"":"%");}
  const flat=["concrete","asphalt","road","dirt","grass","flat"].includes(gen.type);
- $("gencols").closest(".field").hidden=flat;$("genrows").closest(".field").hidden=flat&&gen.type!=="road";$("gengap").closest(".field").hidden=flat;$("genjoint").closest("label").hidden=flat&&gen.type!=="grass";
+ $("gencols").closest(".field").hidden=flat;$("genrows").closest(".field").hidden=flat;$("gengap").closest(".field").hidden=flat;$("genjoint").closest("label").hidden=flat&&!["grass","road"].includes(gen.type);$("genAltLabel").textContent=gen.type==="road"?"Paint":"Variation";$("genJointLabel").textContent=gen.type==="road"?"Secondary paint":"Joints";
  document.querySelector('label[for="gencols"]').textContent=gen.type==="wood"?"Plank count":"Columns";
  document.querySelector('label[for="genrows"]').textContent=gen.type==="wood"?"Segments": "Rows";
  $("genPatternHint").textContent=gen.type==="wood"?"1 = continuous boards. Increase segments for staggered floorboards.":flat?"Finish the surface in Detail.":gen.type==="checker"||["brick","cobble","roof","stone"].includes(gen.type)?"Even repeats preserve the pattern when tiled.":"Adjust the repeating pattern.";
- $("genResume").hidden=genActive;materialDetailsUI();refreshLayers();
+ $("genResume").hidden=genActive;$("genwear").closest(".field").hidden=gen.type==="road";$("gengrain").closest(".field").hidden=gen.type==="road";$("genPatternHint").hidden=gen.type==="road";updateRoadUI();materialDetailsUI();refreshLayers();
 }
 function eyeIcon(enabled){return enabled?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>':'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M3 12s3.6-6 9-6c5.4 0 9 6 9 6a20 20 0 0 1-2.6 3.1M6.7 16.7c1.5.9 3.3 1.3 5.3 1.3"/><path d="M9.4 9.4a3.7 3.7 0 0 0 5.2 5.2"/></svg>';}
 function layerAction(label,text,fn,disabled=false){const b=document.createElement("button");b.type="button";b.textContent=text;b.setAttribute("aria-label",label);b.title=label;b.disabled=disabled;b.addEventListener("click",fn);return b;}
@@ -619,16 +810,17 @@ function refreshLayers(){
  $("layerAngleField").hidden=!["gradient","scratches"].includes(l.type);$("gradientModeField").hidden=l.type!=="gradient";
  $("layerUp").disabled=selectedLayer===0;$("layerDown").disabled=selectedLayer===gen.layers.length-1;$("layerDuplicate").disabled=gen.layers.length>=8;
 }
-function selectMaterial(t){if(!materials[t])return;gen={...gen,...materials[t],type:t,detail:detailDefaults(t)};updateGenControls();genChange();}
+function selectMaterial(t){if(!materials[t])return;gen={...gen,...materials[t],type:t,detail:detailDefaults(t)};roadPage="shape";updateGenControls();genChange();}
 function setGenPage(p){genPage=p;document.querySelectorAll("[data-gen-page]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.genPage===p)));document.querySelectorAll("[data-gen-pane]").forEach(b=>b.hidden=b.dataset.genPane!==p);if(p==="layers")refreshLayers();document.querySelector(".settings-grid").scrollTop=0;}
 function initGenerator(){
+ initRoadControls();
  $("materialType").replaceChildren(...Object.entries(materials).map(([value,p])=>new Option(p.label,value)));
  $("layerType").replaceChildren(...Object.entries(layerDefaults).map(([value,p])=>new Option(p.name,value)));
  $("materialType").addEventListener("change",ev=>selectMaterial(ev.target.value));$("genSeed").addEventListener("change",ev=>{gen.seed=clamp(Math.floor(Number(ev.target.value)||0),0,999999999);ev.target.value=gen.seed;genChange();});
  $("randomSeed").addEventListener("click",()=>{gen.seed=Math.floor(Math.random()*999999999);$("genSeed").value=gen.seed;genChange();});
  $("genResume").addEventListener("click",()=>{genChange();selectView("converted");});
  $("compactPreview").addEventListener("click",()=>{const compact=document.body.classList.toggle("preview-compact");$("compactPreview").setAttribute("aria-pressed",String(compact));$("compactPreview").textContent=compact?"Expand":"Shrink";$("compactPreview").setAttribute("aria-label",compact?"Expand preview":"Shrink preview to make room for controls");requestAnimationFrame(updateZoom);});
- for(const key of ["base","alt","joint","cols","rows","gap","wear","grain"]){$("gen"+key).addEventListener("input",ev=>{gen[key]=["base","alt","joint"].includes(key)?ev.target.value:+ev.target.value;const out=$("gen"+key+"Out");if(out)out.textContent=gen[key]+(["cols","rows"].includes(key)?"":"%");genChange();});}
+ for(const key of ["base","alt","joint","cols","rows","gap","wear","grain"]){$("gen"+key).addEventListener("input",ev=>{gen[key]=["base","alt","joint"].includes(key)?ev.target.value:+ev.target.value;if(gen.type==="road"&&["alt","joint"].includes(key))gen.roadColorMode="custom";const out=$("gen"+key+"Out");if(out)out.textContent=gen[key]+(["cols","rows"].includes(key)?"":"%");genChange();});}
  document.querySelectorAll("[data-gen-page]").forEach(b=>b.addEventListener("click",()=>setGenPage(b.dataset.genPage)));
  document.querySelectorAll("[data-layer-page]").forEach(b=>b.addEventListener("click",()=>setLayerPage(b.dataset.layerPage)));
  $("layerBack").addEventListener("click",closeLayer);
