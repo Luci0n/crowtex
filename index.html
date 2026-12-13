@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="crowtex-version" content="0.9.0-beta.15">
+<meta name="crowtex-version" content="0.9.0-beta.16">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CrowTex | PSX Texture Generator &amp; Material Editor</title>
 <meta name="description" content="CrowTex by CrowBite is a free PSX texture generator and converter. Make retro materials, export maps, and preview textures in interactive 3D scenes.">
@@ -475,7 +475,8 @@ body[data-refine] .range-set .precise-number,body[data-refine] .seed-row input,b
 body[data-refine] .range-set .precise-number:focus{border-color:var(--ref-accent);outline:none;background:#202020}
 body[data-refine] :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:#b7b7b7}
 body[data-refine] dialog{background:var(--ref-panel);border-color:var(--ref-edge);border-radius:var(--ref-radius);box-shadow:0 18px 70px #0009}
-body[data-refine] .menu-content{background:var(--ref-panel);border-color:var(--ref-line);border-radius:var(--ref-radius)}
+body #options .menu-content{background:#191919;border-color:#454545;border-radius:var(--ref-radius,9px);box-shadow:0 16px 38px #000b}
+body #options .menu-content label{color:#d6d6d6}
 body[data-refine] .render-hint{border-color:var(--ref-line);background:rgba(15,15,15,.86);backdrop-filter:blur(12px)}
 /* Obsidian + Spectral: near-black core, luminous edges and controlled light falloff. */
 body[data-refine=hybrid]{
@@ -563,7 +564,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 </head>
 <body data-concept="industrial" data-glass="smoke" data-refine="hybrid">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.15</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.15</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.16</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.16</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -653,7 +654,8 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 <section class="section" id="panel-preview3d" data-inspector hidden><div class="gen-top compact-head"><h2>3D preview</h2></div>
   <div class="preview-subtabs" aria-label="3D controls"><button type="button" data-preview-tab="scene" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg><span>View</span></button><button type="button" data-preview-tab="surface" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-wall"/></svg><span>Surface</span></button><button type="button" data-preview-tab="relief" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-relief"/></svg><span>Relief</span></button><button type="button" data-preview-tab="light" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-light"/></svg><span>Light</span></button><button type="button" data-preview-tab="post" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5z"/></svg><span>Post</span></button></div>
   <div data-preview-pane="scene">
-   <div class="preview-pair"><div class="field"><label for="meshSelect">Geometry</label><select id="meshSelect"><optgroup label="Meshes"><option value="cube">Cube</option><option value="sphere">Sphere</option><option value="plane">Plane</option><option value="crossed">Crossed foliage cards</option><option value="cylinder">Cylinder</option><option value="torus">Torus</option></optgroup><optgroup label="Scenes"><option value="room">Room corner</option><option value="corridor">Corridor</option><option value="hall">Industrial hall</option><option value="gallery">Column gallery</option><option value="courtyard">Courtyard</option></optgroup></select></div><div class="field"><label for="previewMode">Shading</label><select id="previewMode"><option value="lit">Material</option><option value="unlit">Unlit color</option><option value="normal">Normal map</option><option value="roughness">Roughness</option><option value="height">Height</option><option value="geometry">Geometry only</option></select></div></div>
+   <div class="preview-pair"><div class="field"><label for="meshSelect">Geometry</label><select id="meshSelect"><optgroup label="Meshes"><option value="cube">Cube</option><option value="sphere">Sphere</option><option value="plane">Plane</option><option value="crossed">Crossed foliage cards</option><option value="cylinder">Cylinder</option><option value="torus">Torus</option></optgroup><optgroup label="Scenes"><option value="room">Room corner</option><option value="corridor">Corridor</option><option value="hall">Industrial hall</option><option value="gallery">Column gallery</option><option value="courtyard">Courtyard</option></optgroup></select></div><div class="field"><label for="previewMode">Shading</label><select id="previewMode"><optgroup label="Surface"><option value="lit">Material</option><option value="unlit">Unlit color</option></optgroup><optgroup label="Material maps"><option value="normal">Normal map</option><option value="roughness">Roughness</option><option value="height">Height</option><option value="occlusion">Ambient occlusion</option><option value="metallic">Metallic</option><option value="emission">Emission</option><option value="opacity">Opacity</option><option value="thickness">Thickness</option><option value="materialId">Material ID</option><option value="packed">Packed RGB</option><option value="packedAlpha">Packed alpha</option></optgroup><optgroup label="Geometry"><option value="geometry">Geometry only</option><option value="wireframe">Wireframe</option></optgroup></select></div></div>
+   <div class="map-actions"><label class="map-check"><input type="checkbox" id="meshWire"> Wireframe overlay</label></div>
    <div id="sceneCamera" hidden><select id="cameraMode" hidden aria-label="Camera mode"><option value="orbit">Orbit</option><option value="walk">First person</option></select><div class="camera-segments" aria-label="Camera mode"><button id="cameraOrbit" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg> Orbit</button><button id="cameraWalk" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-walk"/></svg> Walk</button></div></div>
    <div class="field" id="meshFovField"><label for="meshFov">Vertical FOV</label><div class="range-set"><input id="meshFov" type="range" min="15" max="110" value="60" aria-valuetext="60 degrees"><output id="meshFovOut" for="meshFov">60°</output></div></div>
    <div class="viewport-actions"><label class="compact-toggle" title="Auto rotate"><input type="checkbox" id="meshSpin"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg><span>Rotate</span></label><button type="button" id="meshReset" title="Reset camera view"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Reset view</button></div>
@@ -668,7 +670,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
    <div class="field"><label for="meshDisplacement">Displacement</label><div class="range-set"><input id="meshDisplacement" type="range" min="0" max="60" value="16"><output id="meshDisplacementOut">16%</output></div></div>
    <div class="field"><label for="meshDetail">Mesh quality</label><select id="meshDetail"><option value="16">Low</option><option value="32" selected>Medium</option><option value="64">High</option></select></div>
    <div class="field"><label for="previewNormal">Normal influence</label><div class="range-set"><input id="previewNormal" type="range" min="0" max="100" value="100"><output id="previewNormalOut">100%</output></div></div>
-   <div class="map-actions"><label class="map-check"><input type="checkbox" id="meshWire"> Wireframe</label><button type="button" id="reliefReset">Reset relief</button></div>
+   <div class="map-actions"><button type="button" id="reliefReset">Reset relief</button></div>
    <p class="hinttext">Quality controls displacement subdivisions.</p>
   </div>
   <div data-preview-pane="light" hidden>
@@ -756,7 +758,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 <p class="variation-kicker" id="variationScopeLabel">Current tab</p><select id="variationScope" class="variation-section-scope" aria-labelledby="variationScopeLabel" hidden><option value="material">Base material</option><option value="pattern">Pattern</option><option value="detail">Surface detail</option><option value="layers">Layers</option></select><div class="variation-grid compact-variations">
 <button id="randomCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg><strong>Randomize</strong></button><button id="resetCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><strong>Reset</strong></button></div>
 <button class="variation-reset" id="resetMaterialValues" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Restore material defaults</button><p class="hinttext">Layers are preserved unless you edit or remove them.</p></dialog>
-<script src="marker-font.js?v=0.9.0-beta.15"></script>
+<script src="marker-font.js?v=0.9.0-beta.16"></script>
 <script>
 "use strict";
 const markerFont=globalThis.CROW_MARKER_FONT||null;
@@ -1838,40 +1840,50 @@ function makeGrassTerrain(g,W){
   const field=habitat(u,v),mat=mix(smoothstep(-.07,.20,field-threshold+micro*.055),1,closedMat);
   coverage[i]=Math.round(mat*255);
   tone[i]=Math.round(255*clamp(.61+(field-.48)*variation*.58+mid*variation*.18,0,1));
-  shade[i]=Math.round(124+(field-.50)*(13+variation*16)+mid*11+micro*(15+width*12));
-  relief[i]=Math.round(127+mid*13+micro*5);
+  shade[i]=Math.round(118+(field-.50)*(17+variation*15)+mid*10+micro*6);
+  relief[i]=Math.round(124+mid*12+micro*2);
  }
 
- // Neighboring tips follow a loose local heading. Independent origins and
- // uneven lengths keep their edges from converging on a visible crown.
- const grid=Math.round(60+density*63),spacing=W/grid,azimuth=hash2(2,7,seed)*Math.PI*2;
- for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
-  const rand=k=>hash2(col,row,seed+541+k*157);
-  const cx=(col+rand(1))*spacing,cy=(row+rand(2))*spacing,u=cx/W,v=cy/W,field=habitat(u,v);
-  const growing=smoothstep(-.10,.18,field-threshold);
-  if(rand(0)>(.16+.81*density)*growing)continue;
-  const heading=flow(u,v),angle=wind?azimuth+(heading-.5)*1.30+(rand(3)-.5)*mix(3.0,1.15,lean)
-   :heading*8+(rand(3)-.5)*mix(4.5,2.2,lean)+(rand(4)<.24?Math.PI:0);
-  const dx=Math.cos(angle),dy=Math.sin(angle);
-  const length=spacing*(.54+spread*.94)*mix(.43,1.56,rand(5));
-  const breadth=spacing*(.059+width*.142)*mix(.63,1.35,rand(6));
-  const curl=length*(rand(7)-.5)*(.18+lean*.46);
-  const extent=Math.ceil(length*.57+breadth+Math.abs(curl)+1);
-  const color=255*clamp(.54+(field-.5)*variation*.58+(rand(8)-.5)*(.06+variation*.49),0,1);
-  const light=109+rand(9)*33,ink=(.33+rand(10)*.29)*growing;
-  for(let y=Math.floor(cy)-extent;y<=Math.floor(cy)+extent;y++)for(let x=Math.floor(cx)-extent;x<=Math.floor(cx)+extent;x++){
-   const px=x+.5-cx,py=y+.5-cy,along=px*dx+py*dy,t=along/length+.5;
-   if(t<-.65/length||t>1+.65/length)continue;
-   const s=clamp(t,0,1),side=Math.abs(-px*dy+py*dx-curl*s*s);
-   const half=breadth*Math.sin(Math.PI*s)**.53*(1.10-s*.38);
-   const distance=Math.max(side-half,-t*length,(t-1)*length);
-   const alpha=(1-smoothstep(-.41,.65,distance))*ink*smoothstep(0,.22,s);
-   if(alpha<.025)continue;
-   const i=mod(y,W)*W+mod(x,W),next=alpha+coverage[i]/255*(1-alpha),weight=alpha/next;
-   coverage[i]=Math.round(next*255);
-   tone[i]=Math.round(mix(tone[i],color,weight));
-   shade[i]=Math.round(mix(shade[i],light+s*14,weight));
-   relief[i]=Math.round(mix(relief[i],132+s*13,weight));
+ const azimuth=hash2(2,7,seed)*Math.PI*2,sun=Math.cos(azimuth),wear=(g.wear??45)/100;
+ // Short shaded growth fills the gaps. Taller blades catch light along an
+ // off-center fold and overlap independently without a shared radial origin.
+ for(const tall of [false,true]){
+  const grid=tall?67:99,spacing=W/grid,salt=tall?1807:541;
+  for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
+   const rand=k=>hash2(col,row,seed+salt+k*157);
+   const cx=(col+rand(1))*spacing,cy=(row+rand(2))*spacing,u=cx/W,v=cy/W,field=habitat(u,v);
+   const growing=smoothstep(-.10,.18,field-threshold);
+   if(rand(0)>(tall?mix(.19,.84,density):mix(.24,.97,density))*growing)continue;
+   const heading=flow(u,v),turn=wind?azimuth+(heading-.5)*1.46:heading*8;
+   const angle=turn+(rand(3)-.5)*mix(wind?3.15:4.25,wind?1.12:2.45,lean)+(rand(4)<(wind?.09:.24)?Math.PI:0);
+   const dx=Math.cos(angle),dy=Math.sin(angle);
+   const length=spacing*(.61+spread*.75)*mix(.43,tall?1.46:1.25,rand(5));
+   const breadth=spacing*(.059+width*.131)*mix(.60,1.40,rand(6));
+   const curl=length*(rand(7)-.5)*(.38+lean*.71);
+   const reach=breadth+Math.abs(curl)+1.15,boundX=Math.ceil(Math.abs(dx)*length*.5+Math.abs(dy)*reach+1),boundY=Math.ceil(Math.abs(dy)*length*.5+Math.abs(dx)*reach+1);
+   const faded=tall&&rand(11)<wear*.13,face=rand(9),fold=.24+.30*face,slope=dx*.61-dy*sun*.39;
+   const color=255*clamp((tall?.50:.59)+(field-.5)*variation*.61+(rand(8)-.5)*(.11+variation*.57)-(faded?.16:0),0,1);
+   const light=(tall?111:105)+face*(tall?26:23)+(faded?6:0),ink=(tall?mix(.56,.87,rand(10)):mix(.50,.77,rand(10)))*growing;
+   const y0=Math.floor(cy)-boundY,x0=Math.floor(cx)-boundX;
+   for(let y=y0;y<=y0+2*boundY;y++)for(let x=x0;x<=x0+2*boundX;x++){
+    const px=x+.5-cx,py=y+.5-cy,t=(px*dx+py*dy)/length+.5;
+    if(t<-.60/length||t>1+.60/length)continue;
+    const s=clamp(t,0,1),cross=-px*dy+py*dx-curl*s*s*s;
+    const half=breadth*mix(.48,1,smoothstep(.05,.56,s))*(1-.95*smoothstep(.59,1,s));
+    const distance=Math.max(Math.abs(cross)-half,-t*length,(t-1)*length);
+    if(distance>.76)continue;
+    const rise=smoothstep(.06,tall?.54:.42,s),alpha=(1-smoothstep(-.39,.58,distance))*ink*rise;
+    const i=mod(y,W)*W+mod(x,W);
+    if(tall&&coverage[i]>128)shade[i]=Math.round(shade[i]-4*growing*rise*(1-smoothstep(.15,.76,distance)));
+    if(alpha<.025)continue;
+    const across=clamp(.5+cross/Math.max(.7,2*half),0,1),ridge=1-smoothstep(.08,.57,Math.abs(across-fold));
+    const lit=light-9*(1-rise)+s*10+ridge*(tall?15:8)+(across-.5)*slope*17;
+    const next=alpha+coverage[i]/255*(1-alpha),weight=alpha/next;
+    coverage[i]=Math.round(next*255);
+    tone[i]=Math.round(mix(tone[i],color,weight));
+    shade[i]=Math.round(mix(shade[i],lit,weight));
+    relief[i]=Math.round(mix(relief[i],(tall?128:122)+ridge*8+rise*14,weight));
+   }
   }
  }
  return {coverage,tone,shade,relief};
@@ -3157,7 +3169,8 @@ function makeProcedural(g,W=512,surface=null){
   if(T==="road"){const col=clamp(roadPrimary+roadSecondary,0,1),paintShade=tex*18+fb*wear*22-stain*p3*14,primary=roadPrimary/Math.max(roadPrimary+roadSecondary,1e-6),blend=cutout?1:col;r=mix(r,mix(joint[0],alt[0],primary)+paintShade,blend);gg=mix(gg,mix(joint[1],alt[1],primary)+paintShade,blend);b=mix(b,mix(joint[2],alt[2],primary)+paintShade,blend);if(cutout)opacity=col;}
   if(terrain){const k=y*W+x,leaf=T==="leaves";
    terrainCover=terrain.coverage[k]/255;const tone=terrain.tone[k]/255,local=terrain.shade[k]-128;
-   const fg=[mix(base[0],alt[0],tone)+local+tex*17,mix(base[1],alt[1],tone)+local+tex*17,mix(base[2],alt[2],tone)+local+tex*17];
+   const surfaceNoise=tex*(leaf?17:7);
+   const fg=[mix(base[0],alt[0],tone)+local+surfaceNoise,mix(base[1],alt[1],tone)+local+surfaceNoise,mix(base[2],alt[2],tone)+local+surfaceNoise];
    const shadow=leaf?terrain.shadow[k]*.14:0;
    const bg=[joint[0]+shade*.58-shadow,joint[1]+shade*.58-shadow,joint[2]+shade*.58-shadow],coverage=cutout?1:terrainCover;
    r=mix(bg[0],fg[0],coverage);gg=mix(bg[1],fg[1],coverage);b=mix(bg[2],fg[2],coverage);if(cutout)opacity=terrainCover;
@@ -3891,6 +3904,25 @@ function sceneBackdrop(rgb,rough,wall){
  return {w,h,albedo,height,normal,roughness,flip:1,name:wall?"Neutral plaster":"Neutral concrete"};
 }
 const sceneBackdropWall=sceneBackdrop([116,113,103],226,true),sceneBackdropFloor=sceneBackdrop([83,83,78],230,false);
+const shadingMaps=new Set(["normal","roughness","height","occlusion","metallic","emission","opacity","thickness","materialId","packed","packedAlpha"]);
+const diagnosticCache=new WeakMap();
+function diagnosticPixels(material,mode){
+ if(material.maps&&mode!=="packedAlpha")return getMapPixels(material.maps,mode);
+ if(["normal","roughness","height"].includes(mode))return material[mode];
+ let cache=diagnosticCache.get(material);
+ if(!cache){cache={};diagnosticCache.set(material,cache);}
+ if(cache[mode])return cache[mode];
+ const out=new Uint8Array(material.w*material.h*4),packed=mode==="packedAlpha"&&material.maps?getMapPixels(material.maps,"packed"):null;
+ for(let q=0;q<out.length;q+=4){
+  const alpha=material.aux?.[q+3]??material.albedo[q+3],emit=material.aux?.[q+2]??(material.emissive?255:0);
+  const value=mode==="occlusion"?(material.aux?.[q]??255):mode==="metallic"?(material.aux?.[q+1]??0):
+   mode==="opacity"||mode==="thickness"?alpha:mode==="packedAlpha"?(packed?.[q+3]??255):0;
+  const rgb=mode==="materialId"?idColor(alpha?1:0):null;
+  for(let c=0;c<3;c++)out[q+c]=rgb?rgb[c]:mode==="emission"?Math.round(material.albedo[q+c]*emit/255):value;
+  out[q+3]=255;
+ }
+ return cache[mode]=out;
+}
 function sceneMaterials(live){
  const target=meshState.sceneTarget==="auto"?((genActive&&["asphalt","road","cobble","dirt","grass","leaves","checker","wood","sand","gravel","snow"].includes(gen.type))?"floor":"wall"):meshState.sceneTarget;
  return {main:live,...decorMaterials,...importedPropMaterials,wall:scenePins.wall||(target==="both"||target==="wall"?live:sceneBackdropWall),floor:scenePins.floor||(target==="both"||target==="floor"?live:sceneBackdropFloor)};
@@ -4117,13 +4149,13 @@ void main(){vPos=aPos;vN=aNormal;vT=aTangent;vUV=aUV;vVisibility=aVisibility;vLa
 `;
 const meshFS=`
 precision mediump float;
-uniform sampler2D uColor;uniform sampler2D uNormal;uniform sampler2D uRough;uniform sampler2D uHeight;uniform sampler2D uAux;uniform vec4 uMapMask;uniform vec4 uAuxMask;
+uniform sampler2D uColor;uniform sampler2D uNormal;uniform sampler2D uRough;uniform sampler2D uAux;uniform vec4 uMapMask;uniform vec4 uAuxMask;
 uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uLightColor;uniform float uPower;uniform float uAmbient;uniform float uFill;uniform float uPoint;uniform float uDistance;uniform float uNormalInfluence;uniform float uShadowStrength;uniform float uAOStrength;uniform vec3 uLampPos[3];uniform vec3 uLampColor[3];uniform float uLampPower[3];uniform float uFogDensity;uniform vec3 uFogColor;uniform float uEmissive;uniform float uRepeat;uniform float uClampUV;uniform float uFlipY;uniform int uMode;uniform int uWire;
 varying vec3 vPos;varying vec3 vN;varying vec3 vT;varying vec2 vUV;varying vec2 vVisibility;varying vec3 vLampVisibility;
 void main(){
- if(uWire==1){gl_FragColor=vec4(.72,.79,.81,1.0);return;}vec2 uv=uClampUV>0.5?clamp(vUV,vec2(0.0),vec2(1.0)):fract(vUV*uRepeat);vec4 albedo=mix(vec4(.64,.64,.64,1.0),texture2D(uColor,uv),uMapMask.x);vec4 aux=texture2D(uAux,uv);albedo.a=mix(1.0,aux.a,uAuxMask.w);if(albedo.a<0.02&&uMode!=5)discard;
- vec3 ntex=mix(vec3(.5,.5,1.0),texture2D(uNormal,uv).xyz,uMapMask.y);float rough=mix(.65,texture2D(uRough,uv).r,uMapMask.z);float height=mix(.5,texture2D(uHeight,uv).r,uMapMask.w);if(uMode==5)rough=.65;
- if(uMode==1){gl_FragColor=vec4(albedo.rgb,albedo.a);return;}if(uMode==2){gl_FragColor=vec4(ntex,albedo.a);return;}if(uMode==3){gl_FragColor=vec4(vec3(rough),albedo.a);return;}if(uMode==4){gl_FragColor=vec4(vec3(height),albedo.a);return;}
+ if(uWire==1){gl_FragColor=vec4(.72,.79,.81,1.0);return;}vec2 uv=uClampUV>0.5?clamp(vUV,vec2(0.0),vec2(1.0)):fract(vUV*uRepeat);vec4 albedo=mix(vec4(.64,.64,.64,1.0),texture2D(uColor,uv),uMapMask.x);vec4 aux=texture2D(uAux,uv);if(uMode==6){gl_FragColor=vec4(aux.rgb,1.0);return;}albedo.a=mix(1.0,aux.a,uAuxMask.w);if(albedo.a<0.02&&uMode!=5)discard;
+ vec3 ntex=mix(vec3(.5,.5,1.0),texture2D(uNormal,uv).xyz,uMapMask.y);float rough=mix(.65,texture2D(uRough,uv).r,uMapMask.z);if(uMode==5)rough=.65;
+ if(uMode==1){gl_FragColor=vec4(albedo.rgb,albedo.a);return;}
  vec3 N=normalize(vN),T=normalize(vT-N*dot(vT,N)),B=normalize(cross(N,T));vec3 local=ntex*2.0-1.0;local.y*=uFlipY;local.xy*=uMode==5?0.0:uNormalInfluence;N=normalize(T*local.x+B*local.y+N*local.z);
  vec3 delta=uLight*uDistance-vPos;float atten=mix(1.0,1.0/(1.0+.19*dot(delta,delta)),uPoint);vec3 L=normalize(mix(uLight,delta,uPoint)),V=normalize(uEye-vPos),H=normalize(L+V);
  float vis=mix(1.0,vVisibility.x,uShadowStrength),occ=mix(1.0,vVisibility.y,uAOStrength);float diffuse=max(dot(N,L),0.0)*uPower*atten*vis,fill=max(dot(N,normalize(vec3(-L.x,.35,-L.z))),0.0)*uFill,spec=pow(max(dot(N,H),0.0),mix(92.0,5.0,rough))*(1.0-rough)*.44*uPower*atten*vis;
@@ -4142,29 +4174,43 @@ function initRenderer(){
  try{gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error("WebGL unavailable");
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  const prog=gl.createProgram(),vs=shader(gl.VERTEX_SHADER,meshVS),fs=shader(gl.FRAGMENT_SHADER,meshFS);gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.deleteShader(vs);gl.deleteShader(fs);
- const attrs={},uniforms={};for(const key of ["aPos","aNormal","aTangent","aUV","aVisibility","aLampVisibility"])attrs[key]=gl.getAttribLocation(prog,key);for(const key of ["uMVP","uColor","uNormal","uRough","uHeight","uAux","uMapMask","uAuxMask","uEye","uLight","uLightColor","uPower","uAmbient","uFill","uPoint","uDistance","uNormalInfluence","uShadowStrength","uAOStrength","uLampPos[0]","uLampColor[0]","uLampPower[0]","uFogDensity","uFogColor","uEmissive","uRepeat","uClampUV","uFlipY","uMode","uWire"])uniforms[key]=gl.getUniformLocation(prog,key);
+ const attrs={},uniforms={};for(const key of ["aPos","aNormal","aTangent","aUV","aVisibility","aLampVisibility"])attrs[key]=gl.getAttribLocation(prog,key);for(const key of ["uMVP","uColor","uNormal","uRough","uAux","uMapMask","uAuxMask","uEye","uLight","uLightColor","uPower","uAmbient","uFill","uPoint","uDistance","uNormalInfluence","uShadowStrength","uAOStrength","uLampPos[0]","uLampColor[0]","uLampPower[0]","uFogDensity","uFogColor","uEmissive","uRepeat","uClampUV","uFlipY","uMode","uWire"])uniforms[key]=gl.getUniformLocation(prog,key);
  renderer={gl,prog,attrs,uniforms,textureSets:{},vbo:gl.createBuffer(),ibo:gl.createBuffer(),linebo:gl.createBuffer(),visbo:gl.createBuffer()};
  gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.disable(gl.CULL_FACE);gl.useProgram(prog);
- for(let i=0;i<5;i++)gl.uniform1i(uniforms[["uColor","uNormal","uRough","uHeight","uAux"][i]],i);
+ for(let i=0;i<4;i++)gl.uniform1i(uniforms[["uColor","uNormal","uRough","uAux"][i]],i);
  $("meshFallback").hidden=true;return renderer;
  }catch(err){console.warn("3D preview unavailable",err);meshUnsupported=true;$("meshFallback").hidden=false;return null;}
 }
 function refreshMeshTextures(){if($("previews").dataset.view==="three"){initRenderer();getPreviewMaterial();}}
+function uploadMaterialTexture(gl,texture,unit,pixels,w,h){
+ const row=w*4,flipped=new Uint8Array(pixels.length);
+ for(let y=0;y<h;y++)flipped.set(pixels.subarray(y*row,(y+1)*row),(h-1-y)*row);
+ gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,texture);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,flipped);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+}
 function gpuTextures(r,material,slot){
- const gl=r.gl,cache=r.textureSets[slot];if(cache?.material===material)return cache.textures;
- const textures=cache?.textures||Array.from({length:5},()=>gl.createTexture());
- const aux=material.aux||new Uint8Array(material.w*material.h*4);if(!material.aux)for(let j=0;j<aux.length;j+=4){aux[j]=255;aux[j+3]=material.albedo[j+3];}
- const fields=[material.albedo,material.normal,material.roughness,material.height,aux],row=material.w*4;
- for(let i=0;i<5;i++){
-  const flipped=new Uint8Array(fields[i].length);for(let y=0;y<material.h;y++)flipped.set(fields[i].subarray(y*row,(y+1)*row),(material.h-1-y)*row);
-  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,material.w,material.h,0,gl.RGBA,gl.UNSIGNED_BYTE,flipped);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- }r.textureSets[slot]={material,textures};return textures;
+ const gl=r.gl,set=r.textureSets[slot]??={};if(set.material===material)return set.textures;
+ const textures=set.textures??=Array.from({length:4},()=>gl.createTexture());
+ const aux=material.aux||new Uint8Array(material.w*material.h*4);
+ if(!material.aux)for(let j=0;j<aux.length;j+=4){aux[j]=255;aux[j+3]=material.albedo[j+3];}
+ const fields=[material.albedo,material.normal,material.roughness,aux];
+ for(let i=0;i<4;i++)uploadMaterialTexture(gl,textures[i],i,fields[i],material.w,material.h);
+ set.material=material;return textures;
+}
+function bindDiagnosticTexture(r,material,slot,mode){
+ const gl=r.gl,set=r.textureSets[slot]??={},texture=set.diagnostic??=gl.createTexture();
+ if(set.diagnosticMaterial!==material||set.diagnosticMode!==mode){
+  uploadMaterialTexture(gl,texture,3,diagnosticPixels(material,mode),material.w,material.h);
+  set.diagnosticMaterial=material;set.diagnosticMode=mode;
+ }
+ for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);}
 }
 function uploadMesh(r,mesh){
  if(r.mesh===mesh)return;const gl=r.gl;gl.bindBuffer(gl.ARRAY_BUFFER,r.vbo);gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW);
  const i=mesh.indices,lines=new Uint16Array(i.length*2);for(let t=0,k=0;t<i.length;t+=3){lines[k++]=i[t];lines[k++]=i[t+1];lines[k++]=i[t+1];lines[k++]=i[t+2];lines[k++]=i[t+2];lines[k++]=i[t];}
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.linebo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,lines,gl.STATIC_DRAW);r.lineCount=lines.length;r.mesh=mesh;
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.linebo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,lines,gl.STATIC_DRAW);r.mesh=mesh;
 }
 const postVS=`attribute vec2 aPosition;varying vec2 vUV;void main(){vUV=aPosition*.5+.5;gl_Position=vec4(aPosition,0.0,1.0);}`;
 // Extract the bright pass first, then blur a continuous low-resolution image.
@@ -4237,20 +4283,31 @@ function drawMesh(capture=null){
  gl.bindBuffer(gl.ARRAY_BUFFER,r.vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ibo);
  for(const [attr,size,offset] of [["aPos",3,0],["aNormal",3,12],["aTangent",3,24],["aUV",2,36]]){gl.enableVertexAttribArray(attrs[attr]);gl.vertexAttribPointer(attrs[attr],size,gl.FLOAT,false,44,offset);}
  const {eye,mvp}=cameraProjection(mesh,w,h),light=currentLighting(),visibility=getVisibility(mesh,light);
+ const mode=meshState.mode,diagnostic=shadingMaps.has(mode),wireOnly=mode==="wireframe",wire=wireOnly||meshState.wire;
  gl.uniformMatrix4fv(u.uMVP,false,mvp);gl.bindBuffer(gl.ARRAY_BUFFER,r.visbo);if(r.visibility!==visibility){gl.bufferData(gl.ARRAY_BUFFER,visibility,gl.STATIC_DRAW);r.visibility=visibility;}gl.enableVertexAttribArray(attrs.aVisibility);gl.vertexAttribPointer(attrs.aVisibility,2,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(attrs.aLampVisibility);gl.vertexAttribPointer(attrs.aLampVisibility,3,gl.FLOAT,false,20,8);
  gl.uniform1f(u.uShadowStrength,light.shadowStrength);gl.uniform1f(u.uAOStrength,light.aoStrength);const lp=new Float32Array(9),lc=new Float32Array(9),lw=new Float32Array(3);for(let i=0;i<light.lamps.length;i++){lp.set(light.lamps[i].pos,i*3);lc.set(light.lamps[i].color,i*3);lw[i]=light.lamps[i].power;}gl.uniform3fv(u["uLampPos[0]"],lp);gl.uniform3fv(u["uLampColor[0]"],lc);gl.uniform1fv(u["uLampPower[0]"],lw);gl.uniform1f(u.uFogDensity,light.fogDensity);gl.uniform3fv(u.uFogColor,light.fogColor);
- gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uLight,light.dir);gl.uniform3fv(u.uLightColor,light.color);gl.uniform1f(u.uPower,light.power);gl.uniform1f(u.uAmbient,light.ambient);gl.uniform1f(u.uFill,light.fill);gl.uniform1f(u.uPoint,light.point?1:0);gl.uniform1f(u.uDistance,light.distance);gl.uniform1f(u.uNormalInfluence,light.normalInfluence);gl.uniform1f(u.uRepeat,meshState.repeat);gl.uniform1f(u.uClampUV,meshState.type==="crossed"?1:0);gl.uniform1i(u.uMode,{lit:0,unlit:1,normal:2,roughness:3,height:4,geometry:5}[meshState.mode]||0);gl.uniform1i(u.uWire,0);
- if(meshState.wire){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);}
+ gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uLight,light.dir);gl.uniform3fv(u.uLightColor,light.color);gl.uniform1f(u.uPower,light.power);gl.uniform1f(u.uAmbient,light.ambient);gl.uniform1f(u.uFill,light.fill);gl.uniform1f(u.uPoint,light.point?1:0);gl.uniform1f(u.uDistance,light.distance);gl.uniform1f(u.uNormalInfluence,light.normalInfluence);gl.uniform1f(u.uRepeat,meshState.repeat);gl.uniform1f(u.uClampUV,meshState.type==="crossed"?1:0);gl.uniform1i(u.uMode,diagnostic?6:wireOnly||mode==="geometry"?5:mode==="unlit"?1:0);gl.uniform1i(u.uWire,0);
+ if(wire){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);}
+ if(wireOnly)gl.colorMask(false,false,false,false);
  const mapMask=previewMapUsage();
  for(const group of mesh.groups){
   if(!sceneGroupVisible(group,eye))continue;
-  const material=mats[group.surface]||live,textures=gpuTextures(r,material,group.surface),mask=previewMaskFor(group.surface,mapMask);
+  const material=mats[group.surface]||live,mask=previewMaskFor(group.surface,mapMask);
   gl.uniform4f(u.uMapMask,+mask.albedo,+mask.normal,+mask.roughness,+mask.height);gl.uniform4f(u.uAuxMask,+mask.occlusion,+mask.metallic,+mask.emission,+mask.opacity);
   gl.uniform1f(u.uFlipY,material.flip);gl.uniform1f(u.uEmissive,material.emissive?1:0);gl.uniform1f(u.uRepeat,group.imported?1:meshState.repeat);
-  for(let i=0;i<5;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);}
+  if(diagnostic)bindDiagnosticTexture(r,material,group.surface,mode);
+  else{
+   const textures=gpuTextures(r,material,group.surface);
+   for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);}
+  }
   gl.drawElements(gl.TRIANGLES,group.count,gl.UNSIGNED_SHORT,group.start*2);
  }
- if(meshState.wire){gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.linebo);gl.uniform1i(u.uWire,1);gl.drawElements(gl.LINES,r.lineCount,gl.UNSIGNED_SHORT,0);gl.uniform1i(u.uWire,0);}
+ if(wireOnly)gl.colorMask(true,true,true,true);
+ if(wire){
+  gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.linebo);gl.uniform1i(u.uWire,1);
+  for(const group of mesh.groups)if(sceneGroupVisible(group,eye))gl.drawElements(gl.LINES,group.count*2,gl.UNSIGNED_SHORT,group.start*4);
+  gl.uniform1i(u.uWire,0);
+ }
  if(capture){
   if(gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)return drawSoftwareMesh(capture);
   if(usePost)finishPost(r,w,h,post);
@@ -4364,7 +4421,8 @@ function rasterizeMaterial(mesh,view,eye,light,repeat,mode,materials,w,h,wire=fa
   trans[k]=(cx/cw*.5+.5)*w;trans[k+1]=(.5-cy/cw*.5)*h;trans[k+2]=cz/cw;trans[k+3]=1/cw;
  }
  const edge=(ax,ay,bx,by,x,y)=>(bx-ax)*(y-ay)-(by-ay)*(x-ax),inv255=1/255,mapMask=previewMapUsage();
- for(const group of mesh.groups){if(!sceneGroupVisible(group,eye))continue;const tex=materials[group.surface]||materials.main,tw=tex.w,th=tex.h,color=tex.albedo,norm=tex.normal,rough=tex.roughness,height=tex.height,flip=tex.flip,mask=previewMaskFor(group.surface,mapMask);
+ const wireOnly=mode==="wireframe";wire=wire||wireOnly;
+ for(const group of mesh.groups){if(!sceneGroupVisible(group,eye))continue;const tex=materials[group.surface]||materials.main,tw=tex.w,th=tex.h,color=tex.albedo,norm=tex.normal,rough=tex.roughness,height=tex.height,flip=tex.flip,mask=previewMaskFor(group.surface,mapMask),diagnostic=shadingMaps.has(mode)?diagnosticPixels(tex,mode):null;
  for(let t=group.start;t<group.start+group.count;t+=3){
   let ia=idx[t],ib=idx[t+1],ic=idx[t+2],a=ia*4,b=ib*4,c=ic*4,ax=trans[a],ay=trans[a+1],bx=trans[b],by=trans[b+1],cx=trans[c],cy=trans[c+1];
   if(trans[a+3]<=0||trans[b+3]<=0||trans[c+3]<=0)continue;
@@ -4374,12 +4432,18 @@ function rasterizeMaterial(mesh,view,eye,light,repeat,mode,materials,w,h,wire=fa
    const px=x+.5,py=y+.5,a0=edge(bx,by,cx,cy,px,py)/area,b0=edge(cx,cy,ax,ay,px,py)/area,c0=1-a0-b0;
    if(a0<-.00001||b0<-.00001||c0<-.00001)continue;
    const p=y*w+x,z=a0*trans[a+2]+b0*trans[b+2]+c0*trans[c+2];if(z>=depth[p])continue;
+   const edgePx=wire?Math.min(a0*Math.abs(area)/(Math.hypot(cx-bx,cy-by)||1),b0*Math.abs(area)/(Math.hypot(ax-cx,ay-cy)||1),c0*Math.abs(area)/(Math.hypot(bx-ax,by-ay)||1)):Infinity;
+   if(wireOnly){
+    depth[p]=z;const out=p*4;
+    rgba[out]=184;rgba[out+1]=201;rgba[out+2]=207;rgba[out+3]=Math.round(255*(1-smoothstep(.25,.88,edgePx)));
+    continue;
+   }
    let k0=a0*trans[a+3],k1=b0*trans[b+3],k2=c0*trans[c+3],den=k0+k1+k2;k0/=den;k1/=den;k2/=den;
    const interpolate=k=>verts[va+k]*k0+verts[vb+k]*k1+verts[vc+k]*k2;const vis=visibility?mix(1,visibility[ia*5]*k0+visibility[ib*5]*k1+visibility[ic*5]*k2,light.shadowStrength??0):1,occ=visibility?mix(1,visibility[ia*5+1]*k0+visibility[ib*5+1]*k1+visibility[ic*5+1]*k2,light.aoStrength??0):1;
    const card=meshState.type==="crossed",rep=group.imported?1:repeat,u=card?clamp(interpolate(9),0,1):frac(interpolate(9)*rep),v=card?clamp(interpolate(10),0,1):frac(interpolate(10)*rep),sx=Math.min(tw-1,Math.floor(u*tw)),sy=Math.min(th-1,Math.floor((1-v)*th)),q=(sy*tw+sx)*4;
-   if(mask.opacity&&(tex.aux?.[q+3]??color[q+3])<6&&mode!=="geometry")continue;depth[p]=z;const out=p*4;
-   if(mode==="unlit"||mode==="normal"){const normal=mode==="normal",data=normal?norm:color,enabled=normal?mask.normal:mask.albedo;rgba[out]=enabled?data[q]:normal?128:163;rgba[out+1]=enabled?data[q+1]:normal?128:163;rgba[out+2]=enabled?data[q+2]:normal?255:163;}
-   else if(mode==="roughness"||mode==="height"){const isRough=mode==="roughness",data=isRough?rough:height;rgba[out]=rgba[out+1]=rgba[out+2]=(isRough?mask.roughness:mask.height)?data[q]:isRough?166:128;}
+   if(!diagnostic&&mask.opacity&&(tex.aux?.[q+3]??color[q+3])<6&&mode!=="geometry")continue;depth[p]=z;const out=p*4;
+   if(diagnostic){rgba[out]=diagnostic[q];rgba[out+1]=diagnostic[q+1];rgba[out+2]=diagnostic[q+2];}
+   else if(mode==="unlit"){for(let c=0;c<3;c++)rgba[out+c]=mask.albedo?color[q+c]:163;}
    else{
     let nx=interpolate(3),ny=interpolate(4),nz=interpolate(5),nlen=Math.hypot(nx,ny,nz)||1;nx/=nlen;ny/=nlen;nz/=nlen;
     let tx=interpolate(6),ty=interpolate(7),tz=interpolate(8),dp=tx*nx+ty*ny+tz*nz;tx-=nx*dp;ty-=ny*dp;tz-=nz*dp;let tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;
@@ -4394,8 +4458,8 @@ function rasterizeMaterial(mesh,view,eye,light,repeat,mode,materials,w,h,wire=fa
     const fog=1-Math.exp(-(light.fogDensity||0)*Math.max(0,vl-.8));
     for(let channel=0;channel<3;channel++){const base=mode==="geometry"||!mask.albedo?.64:color[q+channel]*inv255,key=light.color[channel],ld=channel===0?dr:channel===1?dg:db,ls=channel===0?sr:channel===1?sg:sb;let val=Math.pow(clamp(Math.pow(base,2.2)*(light.ambient*occ+key*diff*.9+fill*[.6,.8,1][channel]*occ+ld)*ao*(1-metal*.72)+(key*sp+ls)*mix(1,Math.pow(base,2.2)*3,metal),0,1),1/2.2);if(mode!=="geometry")val=mix(val,color[q+channel]*inv255,tex.emissive?1:emission);rgba[out+channel]=mix(val,light.fogColor?.[channel]??0,fog)*255;}
    }
-   if(wire){const edgePx=Math.min(a0*Math.abs(area)/(Math.hypot(cx-bx,cy-by)||1),b0*Math.abs(area)/(Math.hypot(ax-cx,ay-cy)||1),c0*Math.abs(area)/(Math.hypot(bx-ax,by-ay)||1));if(edgePx<.38){rgba[out]=mix(rgba[out],188,.75);rgba[out+1]=mix(rgba[out+1],200,.75);rgba[out+2]=mix(rgba[out+2],205,.75);}}
-   rgba[out+3]=mode==="geometry"||!mask.opacity?255:(tex.aux?.[q+3]??color[q+3]);
+   if(edgePx<.60){rgba[out]=mix(rgba[out],188,.75);rgba[out+1]=mix(rgba[out+1],200,.75);rgba[out+2]=mix(rgba[out+2],205,.75);}
+   rgba[out+3]=diagnostic||mode==="geometry"||!mask.opacity?255:(tex.aux?.[q+3]??color[q+3]);
   }
  }}
  return rgba;
@@ -5123,4 +5187,4 @@ if(matchMedia("(max-width: 900px) and (orientation: portrait), (max-width: 600px
  syncBlur();syncLayout();
 })();
 
-</script><script src="session.js?v=0.9.0-beta.15"></script></body></html>
+</script><script src="session.js?v=0.9.0-beta.16"></script></body></html>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-beta.16
+
+- Render dense turf with two layers of foreshortened grass blades. Darker growth fills the base, and curved tips add definition at close range.
+- Inspect normal, roughness, height, ambient occlusion, metallic, emission, opacity, thickness, material ID and packed channels directly on the 3D mesh.
+- Add a dedicated Wireframe shading mode and move the wireframe overlay control into View.
+- Give the Texture settings menu a solid background to keep its controls readable over the inspector.
+
 ## 0.9.0-beta.15
 
 - Render Grass terrain as a softer layer of overlapping blades. Mixed and Wind-swept grass reach continuous coverage at full density with Bare earth at zero, while Sparse patches still exposes soil.
