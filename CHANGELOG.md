@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.12
+
+- Restore the original inset proportions and center the handle mounting point on the existing stile of each door leaf.
+
 ## 0.9.0-beta.11
 
 - Center Texture and Material maps settings under the Export tabs.
