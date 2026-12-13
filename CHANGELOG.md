@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.18
+
+- Spread grass contact shadows across the canopy with soft, tileable edges.
+- Add Light transmission to grass. Thin blade edges and tips pick up a subtle yellow-green tint, and the exported Thickness map varies across the blades.
+
 ## 0.9.0-beta.17
 
 - Choose Natural turf, Fine lawn, Broad-blade turf, or Meadow grass independently of the grass layout.
