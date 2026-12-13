@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.15
+
+- Render Grass terrain as a softer layer of overlapping blades. Mixed and Wind-swept grass reach continuous coverage at full density with Bare earth at zero, while Sparse patches still exposes soil.
+- Model Chain link as interlocking curved wires with alternating depth. Give welded mesh distinct joints, drainage grates wider bearing bars, and expanded metal continuous beveled strands.
+- Update existing grass and fence presets when reopened. Their saved settings carry forward.
+
 ## 0.9.0-beta.14
 
 - Give leaf litter curved veins, species-specific outlines, curled edges, contact shadows and localized decay. Some pine needles fall in pairs.
