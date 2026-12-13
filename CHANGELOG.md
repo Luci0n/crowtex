@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.8
+
+- Keep Texture, 3D render and Material maps in one export dialog with a fixed tab row. Switching tabs preserves the render and texture aspect settings.
+
 ## 0.9.0-beta.7
 
 - Export the current 3D camera view with optional post processing, custom canvas dimensions, transparent or solid backgrounds, and trim-to-content with padding.
