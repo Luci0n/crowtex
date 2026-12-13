@@ -134,8 +134,8 @@ async function restoreSession(saved){
  if(panels.includes(ui.panel))selectPanel(ui.panel);
  if(["source","converted","compare","map","three"].includes(ui.view))selectView(ui.view);
  if(ui.editingLayer&&Number.isInteger(ui.selectedLayer)&&ui.selectedLayer>=0&&ui.selectedLayer<gen.layers.length)openLayer(ui.selectedLayer);
- const camera=ui.camera||{};meshState.yaw=safeNum(camera.yaw,.65,-10000,10000);meshState.pitch=safeNum(camera.pitch,.32,-1.4,1.4);meshState.distance=safeNum(camera.distance,4.1,.3,30);meshState.spin=camera.spin===true;$("meshSpin").checked=meshState.spin;
- syncScenePins();resetMaterialHistory();
+ const camera=ui.camera||{};meshState.yaw=safeNum(camera.yaw,.65,-10000,10000);meshState.pitch=safeNum(camera.pitch,.32,-Math.PI/2,Math.PI/2);meshState.distance=safeNum(camera.distance,4.1,.3,30);meshState.spin=camera.spin===true;$("meshSpin").checked=meshState.spin;
+ syncCameraTools();syncScenePins();resetMaterialHistory();
  sessionAssets=saved.assetKey?{key:saved.assetKey,fingerprint:sessionFingerprint()}:null;
  sessionLastSaved=saved.savedAt;sessionLastSignature=JSON.stringify({...captureSession(),assetKey:saved.assetKey});
  sessionStatus("Recovered locally · "+new Date(saved.savedAt).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}));
@@ -158,7 +158,7 @@ async function startNewSession(){
  sessionWritable=false;clearTimeout(sessionTimer);sessionSourceRevision++;sessionSourcePending=false;
  try{localStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_BACKUP_KEY);}catch{sessionError("Cannot reset autosave in this browser.");return;}
  sessionAssets=null;sessionSourceBlob=null;scenePins={wall:null,floor:null};sessionLastSignature="";
- restoreMaterialState(deepCopy(sessionInitialState),true);e.tile.checked=false;e.zoom.value="fit";meshState.yaw=.65;meshState.pitch=.32;meshState.distance=4.1;meshState.spin=false;$("meshSpin").checked=false;selectPanel("generate");setGenPage("material");selectView("converted");syncScenePins();resetMaterialHistory();sessionWritable=true;
+ restoreMaterialState(deepCopy(sessionInitialState),true);e.tile.checked=false;e.zoom.value="fit";meshState.yaw=.65;meshState.pitch=.32;meshState.distance=4.1;meshState.spin=false;$("meshSpin").checked=false;selectPanel("generate");setGenPage("material");selectView("converted");syncCameraTools();syncScenePins();resetMaterialHistory();sessionWritable=true;
  await persistSession();cleanupSessionAssets();$("options").open=false;notify("Started a new session");
 }
 
