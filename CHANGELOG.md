@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.9
+
+- Preview the exact encoded 3D render before download, including its crop, background, and post effects. The preview reports the final dimensions and aspect ratio alongside the base canvas size when they differ.
+
 ## 0.9.0-beta.8
 
 - Keep Texture, 3D render and Material maps in one export dialog with a fixed tab row. Switching tabs preserves the render and texture aspect settings.
