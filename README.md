@@ -5,7 +5,7 @@ Free browser-based PSX texture generator and retro material editor by CrowBite.
 **[Launch CrowTex](https://luci0n.github.io/crowtex/)**
 
 - Generate and customize seamless materials or convert existing images into retro textures.
-- Start from 310 built-in presets, including 49 Creator essentials for architecture, industrial spaces, interiors, terrain and foliage.
+- Start from 320 built-in presets, including 49 Creator essentials for architecture, industrial spaces, interiors, terrain and foliage.
 - Combine layers, noise, gradients, palettes and dithering.
 - Choose from 16 fixed palettes, including handheld, neon, pastel and environment color sets, or make a custom palette.
 - Build detailed doors with 16 construction styles, adaptive glazing shapes, hardware, frames and relief. Doors and windows can align to the bottom edge.
@@ -21,7 +21,7 @@ Open **Make → Presets** to see presets for the current surface. Choose **Categ
 
 CrowTex automatically saves the current workspace in this browser and recovers it after refreshing or reopening the site. This includes generator settings, layers, custom and fixed palettes, processing and map settings, the current preview, imported images at the editor's working resolution, and pinned scene materials. Imported images are stored locally using IndexedDB. The previous save is retained as a recovery fallback.
 
-Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.18](https://luci0n.github.io/crowtex/?v=0.9.0-beta.18).
+Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.19](https://luci0n.github.io/crowtex/?v=0.9.0-beta.19).
 
 CrowTex is a companion to [CrowPSX for Unity](https://luci0n.github.io/crowpsx/).
 

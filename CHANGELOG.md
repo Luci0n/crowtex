@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.19
+
+- Add ten Grass terrain presets for sports turf, gardens, woodlands, riverbanks, dry pasture, frost, dusty trails, coastal dunes, alpine ground, and autumn hillsides.
+- Sports pitch turf, Spring courtyard lawn, Frost-tipped field, and Autumn hillside start at 100 Tuft density and 0 Bare earth.
+
 ## 0.9.0-beta.18
 
 - Spread grass contact shadows across the canopy with soft, tileable edges.
