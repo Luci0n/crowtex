@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0-beta.3 — 2026-12-13
+
+- Door glazing now reserves its own space and rebuilds the lower inset layout. Panels, louvers, iron straps, kick plates and glazing no longer compete for the same area.
+- Added glazing shapes that follow the door head, plus rectangular, round-arched, pointed, circular and diamond openings. Rectangular glazing fits below arched shoulders, and boarded openings follow the selected shape.
+- Strengthened directional inset bevels and recess shading, reduced distracting wood grain, and removed automatic kick plates from timber doors. Added explicit kick-plate controls and a less prominent threshold; zero threshold depth removes it.
+- Added Centered / Bottom edge vertical placement to doors and windows, accounting for frames, thresholds, window sills and circular surrounds, including repeated rows.
+- New controls persist in presets and recovered sessions. Detail controls adapt to the construction: inactive glazing, inset and kick-plate controls are hidden; glass dimensions also work on fire/service and full-glass doors.
+
+Validation includes construction/glazing combinations, map separation, plate defaults, bottom-edge coverage for door/window styles and repeated rows, worker equivalence, and desktop/mobile editing, export and recovery.
+
 ## 0.9.0-beta.2 — 2026-12-13
 
 - Added a door generator with 16 presets: panelled timber, planks, flush, steel, glazed, double, arched, Gothic, louvered, garage, roll-up, fire and service doors. The library now contains 310 presets.
