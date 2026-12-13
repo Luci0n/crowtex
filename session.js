@@ -2,7 +2,7 @@
 
 // Small edit journals are synchronous so refresh/pagehide can flush them.
 // Imported images and pinned material buffers live in IndexedDB, outside the journal.
-const APP_VERSION="3.10.0",SESSION_KEY="crowtex.session.v1",SESSION_BACKUP_KEY="crowtex.session.backup.v1";
+const APP_VERSION=document.querySelector('meta[name="crowtex-version"]').content,SESSION_KEY="crowtex.session.v1",SESSION_BACKUP_KEY="crowtex.session.backup.v1";
 const sessionInitialState=captureMaterialState();
 let sessionReady=false,sessionWritable=true,sessionTimer=0,sessionLastSignature="",sessionLastSaved=0;
 let sessionSourceRevision=0,sessionSourceBlob=null,sessionSourcePending=false;
@@ -171,13 +171,20 @@ render=function(...args){const value=renderBeforeAutosave.apply(this,args);queue
 $("newSession").addEventListener("click",startNewSession);
 
 let availableAppVersion=null,lastUpdateCheck=0;
+function appVersionParts(version){
+ const match=/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)\.(0|[1-9]\d*))?$/.exec(version);
+ if(!match)throw Error("Invalid release version");
+ return [+match[1],+match[2],+match[3],match[4]?{alpha:0,beta:1,rc:2}[match[4]]:3,+(match[5]||0)];
+}
+function newerAppVersion(candidate,current){
+ const a=appVersionParts(candidate),b=appVersionParts(current),index=a.findIndex((value,i)=>value!==b[i]);return index>=0&&a[index]>b[index];
+}
 async function checkAppUpdate(manual=false){
  if(!manual&&Date.now()-lastUpdateCheck<60000)return;lastUpdateCheck=Date.now();
  try{
   const response=await fetch("version.json?check="+Date.now(),{cache:"no-store"});if(!response.ok)throw Error("Update check unavailable");
-  const info=await response.json();if(!/^\d+\.\d+\.\d+$/.test(info.version))throw Error("Invalid version");
-  const current=APP_VERSION.split(".").map(Number),candidate=info.version.split(".").map(Number),different=candidate.findIndex((value,index)=>value!==current[index]);
-  if(different>=0&&candidate[different]>current[different]){const first=availableAppVersion!==info.version;availableAppVersion=info.version;$("applyUpdate").hidden=false;$("applyUpdate").textContent="Save and update to "+info.version;$("appVersion").textContent="CrowTex "+APP_VERSION+" · update available";if(first)notify("Update available · open More options");}
+  const info=await response.json();if(info.scheme!=="public-semver")throw Error("Unrecognized release manifest");
+  if(newerAppVersion(info.version,APP_VERSION)){const first=availableAppVersion!==info.version;availableAppVersion=info.version;$("applyUpdate").hidden=false;$("applyUpdate").textContent="Save and update to "+info.version;$("appVersion").textContent="CrowTex "+APP_VERSION+" · update available";if(first)notify("Update available · open More options");}
   else if(manual){$("appVersion").textContent="CrowTex "+APP_VERSION+" · up to date";notify("CrowTex is up to date");}
  }catch{if(manual)notify("Could not check for updates. Your work stays in this browser.");}
 }
