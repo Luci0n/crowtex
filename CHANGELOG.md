@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.17
+
+- Choose Natural turf, Fine lawn, Broad-blade turf, or Meadow grass independently of the grass layout.
+- Add grass controls for blade detail, contact shadows, and blade relief. Fresh meadow, Wind-swept dry grass, and Grass tufts start at 100 Tuft density and 0 Bare earth.
+- Add short fades to preset and surface browsing, thumbnail loading, and tab changes. Reduced-motion preferences disable the fades.
+
 ## 0.9.0-beta.16
 
 - Render dense turf with two layers of foreshortened grass blades. Darker growth fills the base, and curved tips add definition at close range.
