@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.5 — 2026-12-13
+
+- Replaced the large view cube with a compact Unity-style orientation gizmo: shaded RGB axis cones, small negative-axis stems and a tiny neutral center. Removed face labels and the visible caption row.
+- Retained direct axis views, the standard-view menu, isometric view, projection selection, angular steps and snap dragging.
+- Verified desktop/mobile layout, precise view changes, refresh recovery and finite gizmo geometry across orbit angles.
+
 ## 0.9.0-beta.4 — 2026-12-13
 
 - Added realistic door detailing with finer moulding profiles, rail/stile grain direction, subtle knots and high-resolution fibres, hinge fasteners, edge/handle wear and material-height detail. Stylized rendering remains available. Matte, satin and gloss finishes control surface roughness. Hinges fit the straight jamb below the arch shoulder; garage and roll-up styles omit side hinges.
