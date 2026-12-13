@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.13
+
+- Open built-in presets in the current surface folder. Browse thumbnail folders from Categories, search within a folder or across the library, and filter favorites.
+- Render Grass terrain from overhead with shared crowns and shorter overlapping blade tips. Upright foliage cards remain available for tall blades.
+
 ## 0.9.0-beta.12
 
 - Restore the original inset proportions and center the handle mounting point on the existing stile of each door leaf.
