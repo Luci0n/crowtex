@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.22
+
+- Give door levers rounded grips and raised hubs. Add separate relief for locks, hinges, kick plates, and window latches.
+- Preserve thin hardware in the 3D relief preview and include its profile in exported height and normal maps.
+
 ## 0.9.0-beta.21
 
 - Sectional garage doors and roll-up shutters default to no handle. Manual handle choices remain available.
