@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-beta.4 — 2026-12-13
+
+- Added realistic door detailing with finer moulding profiles, rail/stile grain direction, subtle knots and high-resolution fibres, hinge fasteners, edge/handle wear and material-height detail. Stylized rendering remains available. Matte, satin and gloss finishes control surface roughness. Hinges fit the straight jamb below the arch shoulder; garage and roll-up styles omit side hinges.
+- Added a projection selector at the top left of the 3D viewport. Orthographic projection preserves framing and works in WebGL and software rendering.
+- Added a shaded view cube with clickable faces, a six-view menu and an isometric view. Axis views select orthographic projection; top and bottom views remain stable.
+- Added 15°, 45° and 90° rotation steps and snap dragging using Shift or the Snap toggle. Camera controls work on desktop and mobile and stay separate from orbit gestures.
+- Camera preferences and exact views survive session recovery; projection, angle step, snap and door finish choices are included in saved presets.
+
 ## 0.9.0-beta.3 — 2026-12-13
 
 - Door glazing now reserves its own space and rebuilds the lower inset layout. Panels, louvers, iron straps, kick plates and glazing no longer compete for the same area.
