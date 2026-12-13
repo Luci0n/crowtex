@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0-beta.2 — 2026-12-13
+
+- Added a door generator with 16 presets: panelled timber, planks, flush, steel, glazed, double, arched, Gothic, louvered, garage, roll-up, fire and service doors. The library now contains 310 presets.
+- Added 19 door detail controls plus configurable leaf material, head shape, glazing, hardware, hinge side, wall/hardware/glass colors and transparent cutouts. Doors provide relief, roughness, metallic, glass transmission, emission and material-ID data for map export and 3D previews.
+- Replaced angular marker handstyle strokes with bundled Permanent Marker glyph outlines, proper letter spacing, smoother curves and restrained ink variation. Lettering works offline and in background rendering workers.
+- Preserved door controls and lettering through preset saving and session recovery.
+- Completed the approved one-time history squash: Beta 1 is a single baseline commit, with all 51 original commits retained on the archive branch.
+
+Validation includes deterministic rendering and material/cutout checks for all 16 doors at 64, 128 and 256 pixels, marker lettering, preset search/favorites, session recovery, and desktop/mobile browser checks.
+
 ## 0.9.0-beta.1 — 2026-12-13
 
 First formal public beta, bringing the earlier development work into one release.

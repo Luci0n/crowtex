@@ -13,11 +13,13 @@ The public version changes for a release batch, rather than for every commit. Sa
 
 ## Git and squash merges
 
-Keep published `main` history and release tags intact. Work on feature branches, open pull requests, and squash each completed feature PR into one meaningful commit when merging. Multiple features can belong to one beta release. Release notes summarize the delivered behavior across those commits.
+The approved one-time pre-beta cleanup collapsed 51 development commits into the single Beta 1 baseline. The complete original history is retained in `codex/archive/pre-beta-history-20261213`; the original release tag is retained as `archive/v0.9.0-beta.1-pre-squash`.
+
+From this baseline onward, keep published `main` history and release tags intact. Work on feature branches, open pull requests, and squash each completed feature PR into one meaningful commit when merging. Multiple features can belong to one beta release. Release notes summarize the delivered behavior across those commits.
 
 ## Prepare a release
 
-1. Run `node release.mjs 0.9.0-beta.2` with the intended version. It updates `version.json`, page metadata, visible labels, the recovery script's cache key, and the README's direct release link.
+1. Run `node release.mjs 0.9.0-beta.2` with the intended version. It updates `version.json`, page metadata, visible labels, the bundled script cache keys, and the README's direct release link.
 2. Update `CHANGELOG.md` with user-facing changes and known limitations.
 3. Run `node release.mjs --check`, JavaScript syntax checks, and the relevant functional/browser checks. For workspace changes, verify procedural and imported-image recovery after refresh and reopening, on desktop and mobile; test storage failures and palette/map preservation.
 4. Merge the release changes, wait for GitHub Pages deployment, and verify the live page, recovery script, version manifest, and direct versioned link.

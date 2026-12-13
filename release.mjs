@@ -19,12 +19,13 @@ try{
   else html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+meta);
   html=html.replace(/(<span class="version">)[^<]+(<\/span>)/,'$1'+version+'$2');
   html=html.replace(/(<p id="appVersion">)CrowTex [^<]+(<\/p>)/,'$1CrowTex '+version+'$2');
-  html=html.replace(/session\.js\?v=[^"\s]+/,'session.js?v='+version);
+  html=html.replace(/((?:session|marker-font)\.js)\?v=[^"\s]+/g,(_,asset)=>asset+'?v='+version);
   const notes=read('README.md').replace(/\[CrowTex [^\]]+\]\(https:\/\/luci0n\.github\.io\/crowtex\/\?v=[^)]+\)/,'[CrowTex '+version+'](https://luci0n.github.io/crowtex/?v='+version+')');
   write('index.html',html);write('README.md',notes);write('version.json',JSON.stringify({version,scheme:'public-semver',channel})+'\n');
  }else{
   if(manifest.scheme!=='public-semver'||manifest.channel!==channel)throw Error('Release manifest scheme/channel mismatch');
   for(const expected of ['<meta name="crowtex-version" content="'+version+'">','<span class="version">'+version+'</span>','<p id="appVersion">CrowTex '+version+'</p>','session.js?v='+version])if(!html.includes(expected))throw Error('Version drift: '+expected);
+  if(html.includes('marker-font.js?v=')&&!html.includes('marker-font.js?v='+version+'"'))throw Error('Marker font cache key does not match the release');
   if(!read('session.js').includes('meta[name="crowtex-version"]'))throw Error('Runtime version must come from the generated page metadata');
  }
  console.log((check?'Verified ':'Prepared ')+version+' ('+channel+').');
