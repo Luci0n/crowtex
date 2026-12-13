@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0-beta.20
+
+- Give doors and windows material-specific height and normal detail. Clear and wired panes stay smooth, frosted and stained glass have distinct textures, and timber, masonry, and metal carry their own surface relief.
+- Model glazing beads, muntins, mitred frame joints, and door fittings in the texture and maps. Add more natural pane reflections in color.
+- Add independent door frame materials and a Material relief control for doors and windows.
+- Refine stand-alone glass maps so embedded wire stays below the surface and cracks contribute recessed detail.
+- Add polished, brushed, and hammered metal sheets, with presets for stainless steel, aluminum, brass, and copper.
+- Add roughness-aware Studio reflections to the 3D preview and render export.
+
 ## 0.9.0-beta.19
 
 - Add ten Grass terrain presets for sports turf, gardens, woodlands, riverbanks, dry pasture, frost, dusty trails, coastal dunes, alpine ground, and autumn hillsides.
