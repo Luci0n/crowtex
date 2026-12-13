@@ -286,11 +286,134 @@ body.desktop-inspector .generator .field:last-child{margin-bottom:4px}
 body.desktop-inspector .material-detail-title{display:none}
 @media(prefers-reduced-motion:reduce){body.desktop-inspector .gen-section-head,body.desktop-inspector .gen-section-head .icon{transition:none}}
 
+
+/* Experimental layout collection. Exact generator and scene engine are shared. */
+:root{--concept-accent:#d5d5d5;--inspector-width:432px;--concept-rail:65px}
+body[data-concept] .desktop-footer{display:none}
+body[data-concept] .shell{padding-bottom:10px}
+body[data-concept] .topbar{border-bottom:1px solid #292929;margin-bottom:10px}
+body[data-concept] .head-export{border:1px solid #494949;background:#242424;border-radius:4px;padding:7px 15px;gap:9px}
+body[data-concept] .head-export:hover{background:#3b3b3b}
+body[data-concept] .viewbar .tabs{gap:3px;background:#171717;padding:3px;border:1px solid #2e2e2e;border-radius:5px}
+body[data-concept] .viewbar .tabs button{min-height:29px;padding:5px 11px;border-radius:3px;border:0;color:#a8a8a8}
+body[data-concept] .viewbar .tabs button[aria-pressed=true]{background:#363636;color:#fff}
+body[data-concept] .settings-grid{scrollbar-gutter:stable}
+body[data-concept] .gen-section-head .icon{width:19px;height:19px}
+.concept-grip,.concept-search,.concept-library{display:none}
+body.desktop-inspector[data-concept] .workbench{position:relative;gap:0;grid-template-columns:minmax(0,1fr) var(--inspector-width);grid-template-rows:minmax(0,1fr)}
+body.desktop-inspector[data-concept] .workspace{grid-column:1;grid-row:1;padding-right:12px;min-width:0}
+body.desktop-inspector[data-concept] .inspector{grid-column:2;grid-row:1;min-width:0;background:#141414;border:1px solid #2b2b2b;border-radius:6px;padding:9px;gap:8px}
+body.desktop-inspector[data-concept] .settings-grid{padding-right:5px;min-height:0}
+body.desktop-inspector[data-concept] .stage{border:1px solid #292929;border-radius:5px;background:#101010}
+body.desktop-inspector[data-concept] .concept-grip{display:block;position:absolute;width:8px;top:0;bottom:0;left:calc(100% - var(--inspector-width) - 7px);z-index:8;cursor:col-resize;touch-action:none;border-radius:4px;outline-offset:-2px;background:transparent}
+body.desktop-inspector[data-concept] .concept-grip::after{content:"";position:absolute;width:2px;height:42px;background:#464646;left:3px;top:calc(50% - 21px);border-radius:2px}
+body.desktop-inspector[data-concept] .concept-grip:hover::after,body.desktop-inspector[data-concept] .concept-grip:focus-visible::after{background:#e0e0e0}
+body.desktop-inspector[data-concept] .concept-search{display:flex;gap:7px;align-items:center;padding:6px 9px;background:#0e0e0e;border:1px solid #353535;border-radius:4px;min-width:0}
+.concept-search svg{width:16px;height:16px;flex:none;opacity:.65}
+.concept-search input{border:0;padding:2px 0;width:100%;min-width:0;background:none;outline:none;font-size:13px;color:#ddd;height:24px}
+.concept-search input:focus{outline:none}
+.concept-search:focus-within{border-color:#aaa}
+.concept-search button{min-height:25px;padding:0 5px;border:0;font-size:16px;background:transparent}
+.search-excluded{display:none!important}
+body.desktop-inspector[data-concept] .generator .gen-top{background:#141414;position:sticky;top:0;z-index:5;min-height:44px}
+body.desktop-inspector[data-concept] .section .field{margin-bottom:8px}
+body.desktop-inspector[data-concept] .gen-section-head{margin-top:9px}
+body.desktop-inspector[data-concept] .gen-section-head:hover{color:#fff}
+body.desktop-inspector[data-concept] .dock{min-width:0;margin:0;padding:0;gap:4px;border:0}
+/* A - industrial. Dedicated adjacent tool rail, restrained monochrome, compact rectangular controls. */
+body[data-concept=industrial]{--concept-accent:#e0e0e0;background:#0d0d0d}
+body.desktop-inspector[data-concept=industrial] .inspector{display:grid;grid-template-columns:var(--concept-rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:7px 10px;padding:6px}
+body.desktop-inspector[data-concept=industrial] .dock{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border-right:1px solid #2e2e2e;padding:2px 6px 2px 0;gap:4px}
+body.desktop-inspector[data-concept=industrial] .dock button{min-height:51px;font-size:11px;border-radius:3px;position:relative;padding:6px 2px}
+body.desktop-inspector[data-concept=industrial] .dock button[aria-pressed=true]{background:#292929;color:#eee;box-shadow:inset 3px 0 0 #dedede}
+body.desktop-inspector[data-concept=industrial] .concept-search{grid-column:2;grid-row:1}
+body.desktop-inspector[data-concept=industrial] .settings-grid{grid-column:2;grid-row:2}
+body[data-concept=industrial] .gen-section-head{border-radius:3px;background:#242424;border-color:#333;font-weight:600}
+body[data-concept=industrial] .gen-section-head[aria-expanded=true]{border-radius:3px 3px 0 0;background:#242424}
+body[data-concept=industrial] [data-gen-pane]{border-radius:0 0 3px 3px;background:#151515}
+body[data-concept=industrial] .field select,body[data-concept=industrial] .seed-row input,body[data-concept=industrial] .range-set .precise-number,body[data-concept=industrial] .value-menu{border-radius:3px}
+body[data-concept=industrial] .topbar{background:#121212}
+body[data-concept=industrial] .dock button[aria-pressed=true]{color:#efefef}
+/* Second-round Industrial variants. The ambient canvas is a blurred copy of the
+   current output for chrome only, never part of the rendered/exported image. */
+.concept-ambient{display:none;position:fixed;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);pointer-events:none;z-index:0;object-fit:cover;filter:grayscale(1) blur(38px);opacity:.31}
+body[data-glass]{isolation:isolate;background:#0e0e0e;--glass-radius:12px;--glass-border:rgba(255,255,255,.14);--glass-bg:rgba(26,26,26,.77);--glass-group:rgba(255,255,255,.055);--glass-control:rgba(12,12,12,.55);--glass-ink:#e9e9e9;--glass-blur:20px;color:var(--glass-ink)}
+body[data-glass] .concept-ambient{display:block}
+body[data-glass] .topbar,body[data-glass] .shell{position:relative;z-index:1}
+body[data-glass] .topbar{background:rgba(16,16,16,.61);border-color:rgba(255,255,255,.12);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+body[data-glass] .workspace .stage{background:#121212;border-color:rgba(255,255,255,.15);border-radius:var(--glass-radius)}
+body[data-glass] .viewbar .tabs{background:rgba(22,22,22,.68);border-color:var(--glass-border);border-radius:8px;backdrop-filter:blur(14px)}
+body[data-glass] .viewbar .tabs button{border-radius:5px}
+body[data-glass] .viewbar .tabs button[aria-pressed=true]{background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
+body[data-glass] .head-export{background:rgba(237,237,237,.87);color:#191919;border:1px solid rgba(255,255,255,.55);border-radius:7px}
+body[data-glass] .head-export:hover{background:#fff}
+body.desktop-inspector[data-glass] .inspector{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--glass-radius);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));box-shadow:0 12px 35px #0003,inset 0 1px 0 #ffffff09;gap:8px 12px;padding:8px}
+body.desktop-inspector[data-glass] .dock{border-color:rgba(255,255,255,.11);padding-right:7px}
+body[data-glass] .dock button{border-radius:7px;color:#cbcbcb}
+body[data-glass] .dock button:hover{background:rgba(255,255,255,.09)}
+body.desktop-inspector[data-glass] .dock button[aria-pressed=true]{background:rgba(255,255,255,.135);box-shadow:inset 2px 0 0 #e9e9e9,inset 0 1px 0 #ffffff12;color:white}
+body[data-glass] .concept-search{background:rgba(0,0,0,.19);border-color:var(--glass-border);border-radius:7px}
+body.desktop-inspector[data-glass] .generator .gen-top{background:rgba(28,28,28,.94);border-radius:6px;padding:3px 1px}
+body[data-glass] .gen-section-head{background:rgba(255,255,255,.09);border:1px solid var(--glass-border);border-radius:8px;min-height:37px;font-size:13px;font-weight:650}
+body[data-glass] .gen-section-head[aria-expanded=true]{background:rgba(255,255,255,.11);border:1px solid var(--glass-border);border-bottom-color:rgba(255,255,255,.07);border-radius:8px 8px 0 0}
+body[data-glass] [data-gen-pane]{background:var(--glass-group);border-color:var(--glass-border);border-radius:0 0 8px 8px}
+body[data-glass] .gen-section-head:hover{background:rgba(255,255,255,.17)}
+body[data-glass] .surface-picker,body[data-glass] .field select,body[data-glass] .seed-row input,body[data-glass] .seed-row button,body[data-glass] .range-set .precise-number,body[data-glass] .value-menu,body[data-glass] .gen-colors input,body[data-glass] .compact-head .action-icon,body[data-glass] .preview-subtabs button,body[data-glass] .camera-segments button,body[data-glass] .map-chip,body[data-glass] .post-card{background:var(--glass-control);border-color:var(--glass-border);border-radius:6px}
+body[data-glass] .preview-subtabs button[aria-pressed=true],body[data-glass] .camera-segments button[aria-pressed=true],body[data-glass] .action-icon.action-prominent{background:#dadada;color:#191919;border-color:#dadada}
+body[data-glass] .layer-row{background:rgba(0,0,0,.14);border-color:var(--glass-border)}
+body[data-glass] .mesh-toolbar button,body[data-glass] .mesh-expand{background:rgba(22,22,22,.68);border-color:var(--glass-border);backdrop-filter:blur(10px);border-radius:7px}
+body[data-glass] dialog{background:rgba(25,25,25,.94);border-color:var(--glass-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body[data-glass] dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(5px)}
+body[data-glass] input[type=range]{accent-color:#e2e2e2}
+/* Smoke: dark neutral surfaces, a thin edge, low amount of translucency */
+body[data-glass=smoke]{--glass-bg:rgba(14,14,14,.84);--glass-group:rgba(255,255,255,.034);--glass-control:rgba(0,0,0,.37);--glass-border:rgba(255,255,255,.105);--glass-blur:13px;--glass-radius:5px}
+body[data-glass=smoke] .concept-ambient{opacity:.22;filter:grayscale(1) blur(30px)}
+body[data-glass=smoke] .topbar{background:rgba(10,10,10,.8)}
+body[data-glass=smoke] .gen-section-head,body[data-glass=smoke] .field select,body[data-glass=smoke] .range-set .precise-number,body[data-glass=smoke] .value-menu,body[data-glass=smoke] .surface-picker{border-radius:3px}
+body[data-glass=smoke] .gen-section-head[aria-expanded=true]{border-radius:3px 3px 0 0;background:rgba(255,255,255,.075)}
+body[data-glass=smoke] [data-gen-pane]{border-radius:0 0 3px 3px}
+body.desktop-inspector[data-glass=smoke] .generator .gen-top{background:#191919}
+body[data-glass=smoke] .viewbar .tabs{border-radius:3px}
+body[data-glass=smoke] .viewbar .tabs button{border-radius:2px}
+body[data-glass=smoke] .concept-search{border-radius:3px}
+@media(max-width:900px) and (orientation:portrait),(max-width:600px){
+ body[data-concept] .topbar{margin-bottom:3px;min-height:47px;padding:3px 10px}
+ body[data-concept] .shell{padding:0 10px 0}
+ body[data-concept] .viewbar .tabs{gap:1px;padding:2px}
+ body[data-concept] .viewbar .tabs button{font-size:11px;padding:4px 8px}
+ body[data-concept] .head-export{border:0;padding:6px}
+ body[data-concept] .inspector{border:0;gap:0}
+ body[data-concept] .settings-grid{scrollbar-gutter:auto}
+ body[data-concept] .dock{margin:0;padding:4px 0 6px}
+ body[data-concept] .dock button{min-height:49px}
+ body[data-glass] .topbar{margin-bottom:5px}
+ body[data-glass] .workspace .stage{border-radius:5px}
+ body[data-glass] .concept-ambient{filter:grayscale(1) blur(29px);opacity:.22}
+ body[data-glass] .settings-grid{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:3px;padding:5px 8px!important;backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+ body[data-glass] .generator .gen-top,body[data-glass] .generator .gen-tabs{background:rgba(24,24,24,.95)}
+ body[data-glass] .dock{background:rgba(18,18,18,.8);border:1px solid var(--glass-border);border-top:0;padding:5px 2px 6px;border-radius:3px;backdrop-filter:blur(13px)}
+ body[data-glass] .dock button[aria-pressed=true]{background:rgba(255,255,255,.135);box-shadow:inset 0 -2px 0 #e7e7e7;color:white}
+}
+@supports not (backdrop-filter:blur(1px)){body[data-glass] .inspector,body[data-glass] .settings-grid{background:#181818}}
+body[data-glass][data-no-blur] .concept-ambient{display:none!important}
+body[data-glass][data-no-blur] :is(.topbar,.inspector,.settings-grid,.dock,.viewbar .tabs,.concept-search,.mesh-toolbar button,.mesh-expand,dialog),body[data-glass][data-no-blur] dialog::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-glass] .topbar{z-index:10}
+body[data-glass] .menu-content{background:rgba(23,23,23,.97);border-color:#393939;box-shadow:0 12px 32px #000a;backdrop-filter:blur(12px)}
+body[data-glass][data-no-blur] .menu-content{backdrop-filter:none}
+.smoke-pref{display:flex;align-items:center;gap:9px;margin:10px 0 7px;font-size:13px;color:#d0d0d0;cursor:pointer}
+.smoke-pref input{width:17px;height:17px;accent-color:#ddd;margin:0}
+.settings-filter-empty{padding:14px 5px;color:#aaa;font-size:13px}
+body.desktop-inspector[data-concept] .settings-grid{scroll-padding-top:54px}
+@media(max-width:900px) and (orientation:landscape) and (min-width:601px){
+ body.desktop-inspector[data-concept] .inspector{grid-template-columns:48px minmax(0,1fr);gap:5px;padding:5px}
+ body.desktop-inspector[data-concept] .dock button{font-size:10px;min-height:41px;padding:3px}
+}
+
 </style>
 </head>
-<body>
+<body data-concept="industrial" data-glass="smoke">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">3.5.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">3.6.0</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -3747,4 +3870,58 @@ initCompactUI();
 initDesktopInspector();
 initStablePreview();
 if(matchMedia("(max-width: 900px) and (orientation: portrait), (max-width: 600px)").matches)selectView("converted");
+
+/* Industrial Smoke: user-facing appearance only. No changes to the texture engine. */
+(function(){
+ const body=document.body,work=document.querySelector('.workbench'),inspector=document.querySelector('.inspector'),grid=inspector.querySelector('.settings-grid'),dock=document.querySelector('.dock');
+ const grip=document.createElement('div');grip.className='concept-grip';grip.tabIndex=0;grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','vertical');grip.setAttribute('aria-label','Resize properties panel');grip.title='Drag to resize inspector; double-click to reset';work.append(grip);
+ const search=document.createElement('div');search.className='concept-search';search.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Filter settings" placeholder="Filter settings"><button type="button" aria-label="Clear settings filter" title="Clear filter">×</button>';inspector.insertBefore(search,grid);
+ const input=search.querySelector('input'),empty=document.createElement('p');empty.className='settings-filter-empty';empty.hidden=true;empty.textContent='No matching settings in this tool.';grid.append(empty);
+ // Keep actual section collapse preferences. Search temporarily reveals matching sections.
+ let previousCollapsed=null;
+ function clearFilterState(){grid.querySelectorAll('.search-excluded').forEach(x=>x.classList.remove('search-excluded'));empty.hidden=true;if(previousCollapsed){collapsedGenSections.clear();for(const name of previousCollapsed)collapsedGenSections.add(name);previousCollapsed=null;syncGenSections();}}
+ function applyFilter(){
+  const filter=input.value.trim().toLowerCase();clearFilterState();if(!filter||!desktopInspector())return;
+  const panel=grid.querySelector('[data-inspector]:not([hidden])');if(!panel)return;let count=0;
+  // Only search this tool; do not uncover irrelevant or inactive material controls.
+  for(const field of panel.querySelectorAll('.field')){
+   if(field.hidden)continue;const blocked=[...ancestorChain(field,panel)].some(a=>a.hidden&&!a.hasAttribute('data-gen-pane'));if(blocked)continue;
+   const label=field.querySelector('label'),text=(label?.textContent||field.textContent).toLowerCase(),matches=text.includes(filter);
+   field.classList.toggle('search-excluded',!matches);if(matches)count++;
+  }
+  if(panel.id==='panel-generate'){
+   previousCollapsed=new Set(collapsedGenSections);
+   for(const pane of panel.querySelectorAll('[data-gen-pane]')){
+    const name=pane.dataset.genPane,fields=[...pane.querySelectorAll('.field')],matches=fields.some(f=>!f.hidden&&!f.classList.contains('search-excluded')&&![...ancestorChain(f,pane)].some(a=>a.hidden));
+    const head=panel.querySelector('[data-gen-section="'+name+'"]');pane.classList.toggle('search-excluded',!matches);head?.classList.toggle('search-excluded',!matches);if(matches)collapsedGenSections.delete(name);
+   }
+   syncGenSections();
+  }
+  empty.hidden=count>0;grid.scrollTop=0;
+ }
+ function* ancestorChain(el,limit){for(let p=el.parentElement;p&&p!==limit;p=p.parentElement)yield p}
+ function clearFilter(){input.value='';clearFilterState()}
+ input.addEventListener('input',applyFilter);search.querySelector('button').onclick=clearFilter;input.addEventListener('keydown',e=>{if(e.key==='Escape'){clearFilter();input.blur()}});
+ const oldPanelUI=setPanelUI;setPanelUI=function(...args){clearFilter();return oldPanelUI.apply(this,args)};
+ let wanted=430,dragging=false;try{const v=Number(localStorage.getItem('crowtex.inspectorWidth'));if(v>=395&&v<=610)wanted=v}catch{}
+ let resizeFrame=0;function updateWidth(n,remember=true){const low=desktopInspector()&&innerWidth<901?Math.min(320,work.clientWidth-250):395,high=Math.max(low,Math.min(610,work.clientWidth-350));const w=clamp(n,low,high);body.style.setProperty('--inspector-width',w+'px');grip.setAttribute('aria-valuemin',Math.round(low));grip.setAttribute('aria-valuemax',Math.round(high));grip.setAttribute('aria-valuenow',Math.round(w));if(remember){wanted=w;try{localStorage.setItem('crowtex.inspectorWidth',w)}catch{}}
+ if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;if(document.getElementById('previews').dataset.view==='three')queueMeshUpdate(false);else updateZoom()});
+ }
+ grip.addEventListener('pointerdown',e=>{if(!desktopInspector())return;dragging=true;grip.setPointerCapture(e.pointerId);e.preventDefault()});
+ grip.addEventListener('pointermove',e=>{if(dragging)updateWidth(work.getBoundingClientRect().right-e.clientX)});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(event,()=>{dragging=false});
+ grip.addEventListener('dblclick',()=>updateWidth(430));grip.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();updateWidth(Number(grip.getAttribute('aria-valuenow'))+(e.key==='ArrowLeft'?16:-16))}});
+ function syncLayout(){if(desktopInspector()){inspector.insertBefore(dock,search);updateWidth(wanted,false)}else{inspector.append(dock);clearFilter()}requestAnimationFrame(()=>{applyPreviewSize();refreshCompactPages();syncViewportTools();updateZoom()})}
+ compactMedia.addEventListener?.('change',syncLayout);window.addEventListener('resize',()=>{if(desktopInspector())updateWidth(wanted,false)});
+ // A small grayscale copy of the output is used purely as an ambient backdrop.
+ const ambient=document.createElement('canvas');ambient.className='concept-ambient';ambient.width=192;ambient.height=128;ambient.setAttribute('aria-hidden','true');body.prepend(ambient);
+ const blur=document.getElementById('interfaceBlur');try{blur.checked=localStorage.getItem('crowtex.interfaceBlur')!=='off'}catch{};let ambientFrame=0;
+ function paintAmbient(){ambientFrame=0;if(!blur.checked)return;const ctx=ambient.getContext('2d');ctx.fillStyle='#181818';ctx.fillRect(0,0,ambient.width,ambient.height);if(result.width&&result.height){ctx.imageSmoothingEnabled=true;try{ctx.drawImage(result,0,0,ambient.width,ambient.height)}catch{}}}
+ function scheduleAmbient(){if(blur.checked&&!ambientFrame)ambientFrame=requestAnimationFrame(paintAmbient)}
+ function syncBlur(){body.toggleAttribute('data-no-blur',!blur.checked);try{localStorage.setItem('crowtex.interfaceBlur',blur.checked?'on':'off')}catch{}scheduleAmbient()}
+ blur.addEventListener('change',syncBlur);
+ const oldDrawOutput=drawOutput;drawOutput=function(...args){const value=oldDrawOutput.apply(this,args);scheduleAmbient();return value};
+ syncBlur();syncLayout();
+})();
+
 </script></body></html>
