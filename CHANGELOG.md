@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.10
+
+- Give knobs, levers, and pull handles a wider flat mounting area. Insets clear the hardware on both hinge sides and at the center of double doors.
+
 ## 0.9.0-beta.9
 
 - Preview the exact encoded 3D render before download, including its crop, background, and post effects. The preview reports the final dimensions and aspect ratio alongside the base canvas size when they differ.
