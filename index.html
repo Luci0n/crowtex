@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="crowtex-version" content="0.9.0-beta.12">
+<meta name="crowtex-version" content="0.9.0-beta.13">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CrowTex | PSX Texture Generator &amp; Material Editor</title>
 <meta name="description" content="CrowTex by CrowBite is a free PSX texture generator and converter. Make retro materials, export maps, and preview textures in interactive 3D scenes.">
@@ -161,6 +161,14 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
 .preset-dialog{width:min(670px,calc(100vw - 24px))}
 .preset-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.preset-tabs button{min-height:42px;border:1px solid #3b3b3b;background:#171717;border-radius:5px;font-size:13px}.preset-tabs button[aria-pressed=true]{background:#ddd;color:#111;border-color:#ddd;font-weight:600}
 .preset-filter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin:0 0 12px}.preset-filter label{margin:0}.preset-dialog .preset-filter select{min-height:42px;padding:7px 9px;font-size:14px}.preset-filter span{font-size:11px;color:#a0a0a0;white-space:nowrap}
+.preset-folder-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.preset-folder-bar h3{font-size:15px;flex:1;margin:0}
+.preset-folder-bar button{min-height:44px;padding:6px 10px;border:1px solid #414141;border-radius:5px;display:inline-flex;align-items:center;gap:4px}
+.preset-folder-bar button[hidden]{display:none}
+.preset-folder-bar .icon{width:14px;height:14px}
+.preset-folder-bar [role=status]{margin-inline-start:auto;font-size:12px;color:#a7a7a7;white-space:nowrap}
+.preset-folder-card small{font-size:11px;color:#aaa}
+.preset-family-heading{grid-column:1/-1;margin:9px 0 1px;font-size:13px;color:#bcbcbc}
 .builtin-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .preset-searchbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 12px}
 .session-controls{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.session-controls p{font-size:13px;color:var(--muted);margin:7px 0}.session-controls [data-state=error]{color:#e7b59a}.menu-content{max-height:calc(100dvh - 75px);overflow-y:auto;overscroll-behavior:contain}.menu-content #applyUpdate{color:#fff;border:1px solid #777;border-radius:5px;padding:9px}
@@ -555,7 +563,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 </head>
 <body data-concept="industrial" data-glass="smoke" data-refine="hybrid">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.12</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.12</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.13</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.13</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -738,7 +746,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
  </div>
 </dialog>
 
-<dialog class="precision-dialog surface-dialog" id="surfaceDialog" aria-labelledby="surfaceDialogTitle"><div class="precision-dialog-head"><h2 id="surfaceDialogTitle">Choose surface</h2><button type="button" data-close-dialog="surfaceDialog" aria-label="Close surfaces">×</button></div><div class="surface-filter"><select id="surfaceFamilyFilter" aria-label="Surface family"><option value="all">All surfaces</option><option value="building">Architecture</option><option value="industrial">Industrial &amp; roads</option><option value="nature">Nature &amp; terrain</option><option value="other">Other materials</option><option value="decals">Decals</option></select><input id="surfaceSearch" type="search" placeholder="Search surfaces" aria-label="Search surfaces"><span id="surfaceCount"></span></div><div class="builtin-preset-grid surface-grid" id="surfaceGrid" aria-label="Procedural surfaces"></div></dialog><dialog id="materialPresetDialog" class="precision-dialog preset-dialog" aria-labelledby="presetDialogTitle"><div class="precision-dialog-head"><h2 id="presetDialogTitle">Material presets</h2><button type="button" data-close-dialog="materialPresetDialog" aria-label="Close presets">×</button></div><div class="preset-tabs" aria-label="Preset library"><button type="button" data-preset-library="builtin" aria-pressed="true">Built-in</button><button type="button" data-preset-library="saved" aria-pressed="false">My presets</button></div><div class="preset-searchbar"><div class="preset-search"><label class="sr" for="presetSearch">Search presets</label><input id="presetSearch" type="search" placeholder="Search textures, materials, layers…" autocomplete="off" enterkeyhint="search"><button id="clearPresetSearch" type="button" aria-label="Clear preset search" hidden>×</button></div><button id="presetFavoritesOnly" type="button" aria-pressed="false"><span aria-hidden="true">★</span> Favorites</button></div><section id="builtinPresetPane"><div class="preset-filter"><label for="builtinMaterialType">Material</label><select id="builtinMaterialType" aria-label="Filter built-in material presets"></select><span id="builtinPresetCount" role="status" aria-live="polite" aria-atomic="true"></span></div><div id="builtinPresetGrid" class="builtin-preset-grid" aria-label="Built-in material presets"></div><p class="hinttext">Select a preset to replace the generator settings and layers. Your resolution, palette, processing and map settings stay unchanged.</p></section><section id="savedPresetPane" hidden><p class="hinttext">Save the material, layers, seed, palette, texture processing, map settings and 3D preview settings. Saved presets stay in this browser; JSON files can be moved between devices.</p><label for="materialPresetName">Preset name</label><div class="preset-save"><input id="materialPresetName" type="text" maxlength="48" placeholder="e.g. Worn concrete"><button id="saveMaterialPreset" type="button">Save current</button></div><label for="materialPresetList">Saved presets</label><select id="materialPresetList" size="5" aria-label="Saved material presets"></select><div class="saved-preset-meta"><p id="presetInfo" class="hinttext">No saved presets</p><button id="favoriteSavedPreset" type="button" aria-label="Favorite selected preset" aria-pressed="false" disabled><span aria-hidden="true">☆</span> Favorite</button></div><p id="savedPresetCount" class="hinttext" role="status" aria-live="polite" aria-atomic="true"></p><div class="preset-actions"><button id="loadMaterialPreset" type="button">Load</button><button id="exportMaterialPreset" type="button">Export JSON</button><button id="deleteMaterialPreset" type="button">Remove</button><button id="importMaterialPreset" type="button">Import JSON</button><input id="presetFile" type="file" accept=".json,application/json" hidden></div><p id="presetError" role="alert" class="hinttext"></p></section></dialog>
+<dialog class="precision-dialog surface-dialog" id="surfaceDialog" aria-labelledby="surfaceDialogTitle"><div class="precision-dialog-head"><h2 id="surfaceDialogTitle">Choose surface</h2><button type="button" data-close-dialog="surfaceDialog" aria-label="Close surfaces">×</button></div><div class="surface-filter"><select id="surfaceFamilyFilter" aria-label="Surface family"><option value="all">All surfaces</option><option value="building">Architecture</option><option value="industrial">Industrial &amp; roads</option><option value="nature">Nature &amp; terrain</option><option value="other">Other materials</option><option value="decals">Decals</option></select><input id="surfaceSearch" type="search" placeholder="Search surfaces" aria-label="Search surfaces"><span id="surfaceCount"></span></div><div class="builtin-preset-grid surface-grid" id="surfaceGrid" aria-label="Procedural surfaces"></div></dialog><dialog id="materialPresetDialog" class="precision-dialog preset-dialog" aria-labelledby="presetDialogTitle"><div class="precision-dialog-head"><h2 id="presetDialogTitle">Material presets</h2><button type="button" data-close-dialog="materialPresetDialog" aria-label="Close presets">×</button></div><div class="preset-tabs" aria-label="Preset library"><button type="button" data-preset-library="builtin" aria-pressed="true">Built-in</button><button type="button" data-preset-library="saved" aria-pressed="false">My presets</button></div><div class="preset-searchbar"><div class="preset-search"><label class="sr" for="presetSearch">Search presets</label><input id="presetSearch" type="search" placeholder="Search textures, materials, layers…" autocomplete="off" enterkeyhint="search"><button id="clearPresetSearch" type="button" aria-label="Clear preset search" hidden>×</button></div><button id="presetFavoritesOnly" type="button" aria-pressed="false"><span aria-hidden="true">★</span> Favorites</button></div><section id="builtinPresetPane"><div class="preset-folder-bar"><button type="button" id="presetCategories" hidden><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Categories</button><h3 id="presetFolderTitle" tabindex="-1">Categories</h3><span id="builtinPresetCount" role="status" aria-live="polite" aria-atomic="true"></span></div><div id="builtinPresetGrid" class="builtin-preset-grid" aria-label="Built-in material presets"></div><p class="hinttext">Select a preset to replace the generator settings and layers. Your resolution, palette, processing and map settings stay unchanged.</p></section><section id="savedPresetPane" hidden><p class="hinttext">Save the material, layers, seed, palette, texture processing, map settings and 3D preview settings. Saved presets stay in this browser; JSON files can be moved between devices.</p><label for="materialPresetName">Preset name</label><div class="preset-save"><input id="materialPresetName" type="text" maxlength="48" placeholder="e.g. Worn concrete"><button id="saveMaterialPreset" type="button">Save current</button></div><label for="materialPresetList">Saved presets</label><select id="materialPresetList" size="5" aria-label="Saved material presets"></select><div class="saved-preset-meta"><p id="presetInfo" class="hinttext">No saved presets</p><button id="favoriteSavedPreset" type="button" aria-label="Favorite selected preset" aria-pressed="false" disabled><span aria-hidden="true">☆</span> Favorite</button></div><p id="savedPresetCount" class="hinttext" role="status" aria-live="polite" aria-atomic="true"></p><div class="preset-actions"><button id="loadMaterialPreset" type="button">Load</button><button id="exportMaterialPreset" type="button">Export JSON</button><button id="deleteMaterialPreset" type="button">Remove</button><button id="importMaterialPreset" type="button">Import JSON</button><input id="presetFile" type="file" accept=".json,application/json" hidden></div><p id="presetError" role="alert" class="hinttext"></p></section></dialog>
 <dialog id="valueActions" class="precision-dialog" aria-labelledby="valueActionTitle"><div class="precision-dialog-head"><h2 id="valueActionTitle">Value</h2><button type="button" data-close-dialog="valueActions" aria-label="Close value actions">×</button></div><div class="precision-step"><button id="valueMinus" type="button" aria-label="Decrease value">−</button><output id="valueCurrent"></output><button id="valuePlus" type="button" aria-label="Increase value">+</button></div><button id="valueReset" type="button">↺ Reset this value</button><button id="valueRandom" type="button">⤨ Randomize this value</button><p class="hinttext">You can also tap the number beside any slider and enter it directly.</p></dialog>
 <dialog id="generatorActionDialog" class="precision-dialog variation-dialog" aria-labelledby="generatorActionTitle">
 <div class="precision-dialog-head"><h2 id="generatorActionTitle">Variations</h2><button type="button" data-close-dialog="generatorActionDialog" aria-label="Close texture actions">×</button></div>
@@ -748,7 +756,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 <p class="variation-kicker" id="variationScopeLabel">Current tab</p><select id="variationScope" class="variation-section-scope" aria-labelledby="variationScopeLabel" hidden><option value="material">Base material</option><option value="pattern">Pattern</option><option value="detail">Surface detail</option><option value="layers">Layers</option></select><div class="variation-grid compact-variations">
 <button id="randomCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg><strong>Randomize</strong></button><button id="resetCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><strong>Reset</strong></button></div>
 <button class="variation-reset" id="resetMaterialValues" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Restore material defaults</button><p class="hinttext">Layers are preserved unless you edit or remove them.</p></dialog>
-<script src="marker-font.js?v=0.9.0-beta.12"></script>
+<script src="marker-font.js?v=0.9.0-beta.13"></script>
 <script>
 "use strict";
 const markerFont=globalThis.CROW_MARKER_FONT||null;
@@ -924,7 +932,7 @@ function generateInWorker(g,W){
    const script='"use strict";\nconst document={createElement:()=>new OffscreenCanvas(1,1)};\n'+
     'const materials='+JSON.stringify(materials)+',materialDetails='+JSON.stringify(materialDetails)+',roadLayouts='+JSON.stringify(roadLayouts)+',markerFont='+JSON.stringify(markerFont)+';\n'+
     'const clamp='+clamp.toString()+',frac='+frac.toString()+',mod='+mod.toString()+',mix='+mix.toString()+',smooth='+smooth.toString()+',smoothstep='+smoothstep.toString()+',hexRGB='+hexRGB.toString()+';\n'+
-    [hash2,periodicField,detailDefaults,blendChannel,roadValue,roadPaintMask,fieldBlade,leafProfile,makeTerrainStamps,makeFoliageCard,patternCell,advancedPixel,windowConfig,windowPixel,doorConfig,doorPixel,paintBloodDecal,traceMarkerGlyph,paintGraffitiDecal,alphaEdgeDistance,makeDecal,blurField,geometryBase,geometryLayerSampler,structuralEdgeSampler,makeSurfaceBuffers,makeProcedural].map(fn=>fn.toString()).join('\n')+
+    [hash2,periodicField,detailDefaults,blendChannel,roadValue,roadPaintMask,fieldBlade,leafProfile,makeGrassTerrain,makeTerrainStamps,makeFoliageCard,patternCell,advancedPixel,windowConfig,windowPixel,doorConfig,doorPixel,paintBloodDecal,traceMarkerGlyph,paintGraffitiDecal,alphaEdgeDistance,makeDecal,blurField,geometryBase,geometryLayerSampler,structuralEdgeSampler,makeSurfaceBuffers,makeProcedural].map(fn=>fn.toString()).join('\n')+
     '\nself.onmessage=({data:{g,W}})=>{try{const surface=makeSurfaceBuffers(W),rgba=makeProcedural(g,W,surface);self.postMessage({rgba,surface},[rgba.buffer,...Object.values(surface).filter(v=>ArrayBuffer.isView(v)).map(v=>v.buffer)]);}catch(e){self.postMessage({error:String(e)});}};';
    url=URL.createObjectURL(new Blob([script],{type:"text/javascript"}));worker=new Worker(url);worker.onmessage=ev=>ev.data.error?finish(new Error(ev.data.error)):finish(null,ev.data);worker.onerror=ev=>finish(new Error(ev.message||"Worker error"));worker.postMessage({g,W});
   }catch(err){finish(err);}
@@ -1454,7 +1462,7 @@ const surfacePatterns={
  tile:{classic:"Square grid",stagger:"Offset subway",diagonal:"Diamond layout",hex:"Hexagon tiles",basket:"Basket mosaic"},
  stone:{classic:"Ashlar blocks",random:"Irregular fieldstone",ledge:"Layered ledgestone",stack:"Stacked blocks",vertical:"Vertical masonry"},
  dirt:{classic:"Natural earth",cracked:"Dried mud",furrows:"Plowed soil",gravel:"Gravel bed"},
- grass:{classic:"Mixed grass",tufts:"Clustered tufts",wind:"Wind-swept blades",patchy:"Sparse patches"},
+ grass:{classic:"Mixed grass",tufts:"Clustered tufts",wind:"Wind-swept grass",patchy:"Sparse patches"},
  leaves:{classic:"Scattered litter",tufts:"Leaf piles",wind:"Windblown litter",patchy:"Sparse litter"},
  roof:{classic:"Overlapping shingles",scalloped:"Fish-scale tails",square:"Square tails",barrel:"Barrel tiles"},
  checker:{classic:"Square checker",diagonal:"Diagonal checker",stagger:"Offset checker",basket:"Basket mosaic"},
@@ -1554,7 +1562,7 @@ const materialDetails={
  tile:[["Glaze variation",45],["Bevel",42],["Chipping",28],["Grout dirt",36]],
  stone:[["Block irregularity",72],["Fractures",53],["Relief",75],["Mineral layers",40]],
  dirt:[["Gravel size",42],["Stone coverage",34],["Soil clumps",66],["Damp patches",45]],
- grass:[["Blade density",76],["Blade length",44],["Bare earth",25],["Color variation",66],["Blade width",38],["Bend",55]],
+ grass:[["Tuft density",76],["Blade spread",44],["Bare earth",25],["Color variation",66],["Blade width",38],["Lean",55]],
  leaves:[["Leaf density",68],["Leaf size",48],["Vein detail",77],["Color variation",75],["Leaf width",58],["Curl & edge wear",48]],
  foliage:[["Plant density",67],["Height",72],["Spread",78],["Blade / leaf width",60],["Bend",71],["Color variation",75],["Clump count",28],["Height variation",77],["Dry foliage",18],["Veins & texture",70],["Edge irregularity",42],["Stem thickness",48],["Leaf spacing",44],["Tip droop",32],["Branching",52],["Flower size",46]],
  roof:[["Overlap",65],["Edge damage",36],["Surface grit",66],["Weathered tiles",54],["Tail rounding",48],["Tile crown",34],["Course stagger",50]],
@@ -1814,7 +1822,68 @@ function leafProfile(kind,t){
  }
 }
 
+// Overhead turf: foreshortened blades emerge from shared crowns, with darker growth underneath.
+function makeGrassTerrain(g,W){
+ const [density,spread,bare,variation,width,lean]=detailDefaults("grass").map((value,i)=>(g.detail?.[i]??value)/100);
+ const coverage=new Uint8Array(W*W),tone=new Uint8Array(W*W),shade=new Uint8Array(W*W),relief=new Uint8Array(W*W);
+ const patchField=periodicField(g.seed+381,5,5),grid=Math.round(25+density*28);
+ const pattern=g.surfacePattern||"classic";
+ function paint(x,y,a,color,light,height){
+  if(a<.025)return;
+  const i=mod(y,W)*W+mod(x,W);
+  const next=a+coverage[i]/255*(1-a),weight=a/next;
+  coverage[i]=Math.round(next*255);
+  tone[i]=Math.round(mix(tone[i],color,weight));
+  shade[i]=Math.round(mix(shade[i],light,weight));
+  relief[i]=Math.round(mix(relief[i],height,weight));
+ }
+ for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
+  const rand=k=>hash2(col,row,g.seed+541+k*157);
+  const cx=(col+rand(1))*W/grid,cy=(row+rand(2))*W/grid;
+  const patch=patchField(cx/W,cy/W);
+  const occupancy=pattern==="tufts"?mix(.37,1,smoothstep(.27,.62,patch))
+   :pattern==="patchy"?mix(.10,.93,smoothstep(.32,.70,patch)):mix(.80,1,patch);
+  if(rand(0)>(.08+density*.92)*occupancy)continue;
+  const size=(W/grid)*(.48+spread*.61)*mix(.66,1.26,rand(3));
+  const crownRadius=size*mix(.50,.79,rand(4)),rootTone=clamp(.61+(rand(5)-.5)*variation*.65,0,1)*255;
+  const radius=Math.ceil(crownRadius+1);
+  // A low canopy between the visible tips keeps thick grass from reading as separate cut blades.
+  for(let y=Math.floor(cy)-radius;y<=Math.floor(cy)+radius;y++)for(let x=Math.floor(cx)-radius;x<=Math.floor(cx)+radius;x++){
+   const distance=Math.hypot(x+.5-cx,y+.5-cy);
+   const alpha=(1-smoothstep(crownRadius*.38,crownRadius+.65,distance))*(.58+density*.24)*(1-bare*.15);
+   paint(x,y,alpha,rootTone,110,124);
+  }
+  const blades=4+Math.floor(rand(6)*4),heading=rand(7)*Math.PI*2;
+  for(let blade=0;blade<blades;blade++){
+   const id=12+blade*7;
+   const angle=heading+blade*Math.PI*2/blades+(rand(id)-.5)*.84;
+   const dx=Math.cos(angle),dy=Math.sin(angle);
+   const length=size*mix(.28,1.06,rand(id+1));
+   const drift=pattern==="wind"?lean*size*.39:lean*size*.09;
+   const endX=dx*length+drift,endY=dy*length-drift*.42;
+   const reach=Math.max(.2,Math.hypot(endX,endY));
+   const ux=endX/reach,uy=endY/reach;
+   const breadth=Math.max(.38,size*(.072+width*.12)*mix(.62,1.22,rand(id+2)));
+   const color=clamp(rootTone/255-.16+(rand(id+3)-.5)*variation*.48,0,1)*255;
+   const curve=(rand(id+4)-.5)*lean*breadth*1.5;
+   const x0=Math.floor(Math.min(cx,cx+endX)-breadth-1),x1=Math.ceil(Math.max(cx,cx+endX)+breadth+1);
+   const y0=Math.floor(Math.min(cy,cy+endY)-breadth-1),y1=Math.ceil(Math.max(cy,cy+endY)+breadth+1);
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const px=x+.5-cx,py=y+.5-cy,along=px*ux+py*uy,t=clamp(along/reach,0,1);
+    const side=Math.abs(-px*uy+py*ux-curve*t*t);
+    const taper=breadth*(.36+.64*Math.sin(Math.PI*t))*(1-.78*t);
+    const distance=Math.max(side-taper,-along,along-reach);
+    const alpha=1-smoothstep(-.43,.57,distance);
+    const lit=121+t*30+(1-clamp(side/Math.max(.25,breadth),0,1))*6;
+    paint(x,y,alpha,color,lit,133+t*31);
+   }
+  }
+ }
+ return {coverage,tone,shade,relief};
+}
+
 function makeTerrainStamps(g,W){
+ if(g.type==="grass")return makeGrassTerrain(g,W);
  const leaf=g.type==="leaves",p=(g.detail||detailDefaults(g.type)).map(v=>v/100),[density,size,detail,variation,width,bend]=p;
  const coverage=new Uint8Array(W*W),tone=new Uint8Array(W*W),shade=new Uint8Array(W*W),relief=new Uint8Array(W*W);
  const grid=Math.round(leaf?12+22*density:15+35*density),passes=leaf?1:2,seed=g.seed,pattern=g.surfacePattern||"classic",patches=periodicField(seed+381,5,5);
@@ -3095,7 +3164,7 @@ function updateGenControls(){
  $("gencols").closest(".field").hidden=flat||gen.type==="decal";$("genrows").closest(".field").hidden=flat||gen.type==="decal";$("gengap").closest(".field").hidden=flat||advanced;$("genjoint").closest("label").hidden=flat&&!["grass","leaves","road","foliage"].includes(gen.type);$("genBaseLabel").textContent=gen.type==="window"?"Glass":gen.type==="door"?"Door leaf":"Base";$("genAltLabel").textContent=gen.type==="road"?"Paint":gen.type==="window"?"Glass tint":"Variation";$("genJointLabel").textContent=gen.type==="road"?"Secondary paint":terrain?"Ground":gen.type==="foliage"?"Accent":(gen.type==="window"||gen.type==="door")?"Frame":advanced?"Detail color":"Joints";
  document.querySelector('label[for="gencols"]').textContent=gen.type==="wood"?"Plank count":gen.type==="roof"?"Tiles per course":gen.type==="window"?"Windows across":gen.type==="door"?"Doors across":"Columns";
  document.querySelector('label[for="genrows"]').textContent=gen.type==="wood"?"Segments":gen.type==="roof"?"Courses":gen.type==="window"?"Windows down":gen.type==="door"?"Doors down":"Rows";
- $("genPatternHint").textContent=gen.type==="door"?"Choose a door style; override its head, material, hardware and glazing. Opening proportions, panels, trim and wear are in Detail.":gen.type==="window"?"Choose a window style; head, frame and glazing can be overridden. Adjust dimensions, panes and trim in Detail.":gen.type==="decal"?"Choose a decal shape, then use Detail to adjust spread, rotation, placement and wear.":advanced?"Choose a variant, then adjust its material-specific controls in Detail.":gen.type==="wood"?"Choose a layout. Adjust width, length variation, bevel, cupping, nails and end wear in Detail.":gen.type==="roof"?"Overlapping courses; use an even course count. Tail shape and curvature are in Detail.":gen.type==="foliage"?"Upright transparent cards. Use the crossed-card mesh in 3D; not a repeating ground tile.":flat?"Finish the surface in Detail.":gen.type==="checker"||["brick","cobble","roof","stone"].includes(gen.type)?"Even repeats preserve the pattern when tiled.":"Adjust the repeating pattern.";
+ $("genPatternHint").textContent=gen.type==="grass"?"Overhead grass for ground textures. Use Upright foliage cards for tall blades.":gen.type==="door"?"Choose a door style; override its head, material, hardware and glazing. Opening proportions, panels, trim and wear are in Detail.":gen.type==="window"?"Choose a window style; head, frame and glazing can be overridden. Adjust dimensions, panes and trim in Detail.":gen.type==="decal"?"Choose a decal shape, then use Detail to adjust spread, rotation, placement and wear.":advanced?"Choose a variant, then adjust its material-specific controls in Detail.":gen.type==="wood"?"Choose a layout. Adjust width, length variation, bevel, cupping, nails and end wear in Detail.":gen.type==="roof"?"Overlapping courses; use an even course count. Tail shape and curvature are in Detail.":gen.type==="foliage"?"Upright transparent cards. Use the crossed-card mesh in 3D; not a repeating ground tile.":flat?"Finish the surface in Detail.":gen.type==="checker"||["brick","cobble","roof","stone"].includes(gen.type)?"Even repeats preserve the pattern when tiled.":"Adjust the repeating pattern.";
  $("genResume").hidden=genActive;$("genwear").closest(".field").hidden=gen.type==="road";$("gengrain").closest(".field").hidden=gen.type==="road";$("genPatternHint").hidden=gen.type==="road";updateRoadUI();materialDetailsUI();refreshLayers();syncPrecise();
 }
 function eyeIcon(enabled){return enabled?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>':'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M3 12s3.6-6 9-6c5.4 0 9 6 9 6a20 20 0 0 1-2.6 3.1M6.7 16.7c1.5.9 3.3 1.3 5.3 1.3"/><path d="M9.4 9.4a3.7 3.7 0 0 0 5.2 5.2"/></svg>';}
@@ -4544,6 +4613,54 @@ function matchesPresetSearch(name,g,extra=""){
  return words.every(word=>text.includes(word));
 }
 const builtinPresetCatalog=Object.entries(builtinMaterials).flatMap(([type,cards])=>cards.map(card=>({type,card,key:"builtin:"+type+":"+card.name,creator:creatorPresets[type]?.includes(card)||false})));
+const presetFamilyLabels={building:"Architecture",industrial:"Industrial & roads",nature:"Nature & terrain",other:"Other materials",decals:"Decals"};
+const presetFoldersByFamily=new Map();
+function presetFolderFor({type,card}){
+ return type==="decal"?"decal:"+decalGroupKey(card.settings.surfacePattern):type;
+}
+const creatorFolder={id:"collection:creators",label:"Creator essentials",recipes:builtinPresetCatalog.filter(recipe=>recipe.creator)};
+for(const [family,types] of Object.entries(surfaceFamilies)){
+ const folders=types.map(id=>({id,label:surfaceChoiceLabel(id),recipes:builtinPresetCatalog.filter(recipe=>presetFolderFor(recipe)===id)}));
+ presetFoldersByFamily.set(family,folders.filter(folder=>folder.recipes.length));
+}
+const presetFolders=new Map([creatorFolder,...[...presetFoldersByFamily.values()].flat()].map(folder=>[folder.id,folder]));
+let currentPresetFolder=null;
+
+function openPresetFolder(folder){
+ currentPresetFolder=folder;
+ refreshBuiltinPresets();
+ $("materialPresetDialog").scrollTop=0;
+ $("presetFolderTitle").focus({preventScroll:true});
+}
+
+function presetCategoryCards(pending,size){
+ function folderCard(folder){
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="builtin-preset-card preset-folder-card";
+  button.setAttribute("aria-label","Open "+folder.label);
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=size;
+  canvas.setAttribute("aria-hidden","true");
+  const title=document.createElement("span");
+  title.textContent=folder.label;
+  const count=document.createElement("small");
+  count.textContent=folder.recipes.length+(folder.recipes.length===1?" preset":" presets");
+  button.append(canvas,title,count);
+  button.addEventListener("click",()=>openPresetFolder(folder));
+  pending.set(button,{...folder.recipes[0],canvas});
+  return button;
+ }
+ const cards=[folderCard(creatorFolder)];
+ for(const [family,folders] of presetFoldersByFamily){
+  if(!folders.length)continue;
+  const heading=document.createElement("h4");
+  heading.className="preset-family-heading";
+  heading.textContent=presetFamilyLabels[family];
+  cards.push(heading,...folders.map(folderCard));
+ }
+ return cards;
+}
 function togglePresetFavorite(key){
  if(presetFavorites.has(key))presetFavorites.delete(key);else presetFavorites.add(key);
  try{localStorage.setItem(presetFavoriteStorageKey,JSON.stringify([...presetFavorites]));}catch{notify("Favorites kept for this session. Browser storage is unavailable.");}
@@ -4553,7 +4670,7 @@ function refreshPresetSearch(){
  if($("builtinPresetPane").hidden)refreshPresetList();else refreshBuiltinPresets();
 }
 function resetPresetFilters(){
- $("presetSearch").value="";$("builtinMaterialType").value="all";$("presetFavoritesOnly").setAttribute("aria-pressed","false");refreshPresetSearch();
+ $("presetSearch").value="";$("presetFavoritesOnly").setAttribute("aria-pressed","false");refreshPresetSearch();
 }
 function revealSavedPreset(id){
  $("presetSearch").value="";$("clearPresetSearch").hidden=true;$("presetFavoritesOnly").setAttribute("aria-pressed","false");refreshPresetList(id);
@@ -4564,7 +4681,7 @@ function builtinGenerator(type,card){
 function showPresetLibraryTab(name){
  document.querySelectorAll("[data-preset-library]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.presetLibrary===name)));
  $("builtinPresetPane").hidden=name!=="builtin";$("savedPresetPane").hidden=name!=="saved";
- if(name==="builtin")refreshBuiltinPresets();else {builtinRenderVersion++;builtinThumbnailObserver?.disconnect();refreshPresetList();presetStatus();}
+ if(name==="builtin")refreshBuiltinPresets();else {$("presetSearch").placeholder="Search saved presets";builtinRenderVersion++;builtinThumbnailObserver?.disconnect();refreshPresetList();presetStatus();}
 }
 function applyBuiltinPreset(type,card){
  historyCommit();
@@ -4576,14 +4693,18 @@ function applyBuiltinPreset(type,card){
  historyCommit();$("materialPresetDialog").close();notify("Loaded "+card.name);
 }
 function refreshBuiltinPresets(){
- const choice=$("builtinMaterialType").value,group=choice.startsWith("decal:")?choice.split(":")[1]:null;
- const recipes=builtinPresetCatalog.filter(({type,card,key,creator})=>(choice==="all"||(choice==="collection:creators"?creator:group?type==="decal"&&decalGroups[group].patterns.includes(card.settings.surfacePattern):type===choice))&&matchesPresetSearch(card.name,{type,...card.settings},creator?"creator essentials":"")&&(!favoritesOnly()||presetFavorites.has(key)));
+ const folder=currentPresetFolder;
+ const browsing=!folder&&!$("presetSearch").value.trim()&&!favoritesOnly();
+ const recipes=browsing?[]:(folder?.recipes??builtinPresetCatalog).filter(({type,card,key,creator})=>
+  matchesPresetSearch(card.name,{type,...card.settings},creator?"creator essentials":"")&&(!favoritesOnly()||presetFavorites.has(key)));
  const grid=$("builtinPresetGrid"),version=++builtinRenderVersion,W=80;
  builtinThumbnailObserver?.disconnect();
- $("builtinPresetCount").textContent=recipes.length+(recipes.length===1?" preset":" presets");
- const previews=[];
- const pending=new Map();
- grid.replaceChildren(...recipes.map(({type,card,key})=>{
+ $("presetCategories").hidden=!folder;
+ $("presetFolderTitle").textContent=folder?.label??(browsing?"Categories":"All presets");
+ $("presetSearch").placeholder=folder?"Search "+folder.label.toLowerCase():"Search all presets";
+ $("builtinPresetCount").textContent=browsing?"":recipes.length+(recipes.length===1?" preset":" presets");
+ const previews=[],pending=new Map();
+ grid.replaceChildren(...(browsing?presetCategoryCards(pending,W):recipes.map(({type,card,key})=>{
   const tile=document.createElement("div"),button=document.createElement("button"),canvas=document.createElement("canvas"),label=document.createElement("span"),favorite=document.createElement("button");
   tile.className="preset-tile";
   button.type="button";button.className="builtin-preset-card";button.setAttribute("aria-label","Load "+card.name);canvas.width=canvas.height=W;canvas.setAttribute("aria-hidden","true");
@@ -4591,8 +4712,8 @@ function refreshBuiltinPresets(){
   favorite.type="button";favorite.className="preset-favorite";favorite.setAttribute("aria-label","Favorite "+card.name);syncFavorite();
   favorite.addEventListener("click",()=>{togglePresetFavorite(key);syncFavorite();if(favoritesOnly()){refreshBuiltinPresets();($("builtinPresetGrid").querySelector(".preset-favorite")||$("presetFavoritesOnly")).focus();}});
   label.textContent=card.name;button.append(canvas,label);button.addEventListener("click",()=>applyBuiltinPreset(type,card));tile.append(button,favorite);pending.set(tile,{type,card,canvas,key});return tile;
- }));
- if(!recipes.length){const empty=document.createElement("div"),message=document.createElement("p"),reset=document.createElement("button");empty.className="preset-empty";message.textContent=favoritesOnly()?"No favorite presets match. Star a texture or reset the filters to browse more.":"No textures match your search and material filter.";reset.type="button";reset.textContent="Reset filters";reset.addEventListener("click",()=>{resetPresetFilters();$("presetSearch").focus();});empty.append(message,reset);grid.append(empty);}
+ })));
+ if(!browsing&&!recipes.length){const empty=document.createElement("div"),message=document.createElement("p"),reset=document.createElement("button");empty.className="preset-empty";message.textContent=favoritesOnly()?"No favorite presets match. Star a texture or reset the filters to browse more.":"No presets match your search.";reset.type="button";reset.textContent="Reset filters";reset.addEventListener("click",()=>{resetPresetFilters();$("presetSearch").focus();});empty.append(message,reset);grid.append(empty);}
  // Render the real procedural albedo, one thumbnail per frame; this keeps
  // the dialog responsive and does not launch full-resolution editor jobs.
  let framePending=false;
@@ -4613,12 +4734,23 @@ function refreshBuiltinPresets(){
   for(const tile of pending.keys())builtinThumbnailObserver.observe(tile);
  }else {previews.push(...pending.values());requestAnimationFrame(next);}
 }
-function showMaterialPresets(){historyCommit();const choice=gen.type==="decal"?"decal:"+decalGroupKey(gen.surfacePattern):gen.type;$("materialPresetName").value=surfaceChoiceLabel(choice);$("materialPresetDialog").showModal();showPresetLibraryTab("builtin");}
+function showMaterialPresets(){
+ historyCommit();
+ const choice=gen.type==="decal"?"decal:"+decalGroupKey(gen.surfacePattern):gen.type;
+ $("materialPresetName").value=surfaceChoiceLabel(choice);
+ currentPresetFolder=genActive?presetFolders.get(choice)??null:null;
+ $("presetSearch").value="";
+ $("clearPresetSearch").hidden=true;
+ $("presetFavoritesOnly").setAttribute("aria-pressed","false");
+ $("materialPresetDialog").showModal();
+ showPresetLibraryTab("builtin");
+ $("materialPresetDialog").scrollTop=0;
+}
+
 function normalizePreset(raw){if(!raw||raw.format!=="crowtex-material"||raw.version!==1||!raw.state)throw Error("Not a compatible CrowTex material preset");const state=raw.state;return {id:crypto.randomUUID?.()||String(Date.now())+"-"+Math.random(),format:"crowtex-material",version:1,name:typeof raw.name==="string"?raw.name.trim().slice(0,48)||"Imported material":"Imported material",state:{generator:validateGenerator(state.generator),generated:true,processing:state.processing&&typeof state.processing==="object"?Object.fromEntries(paramIds.map(id=>[id,state.processing[id]])):{},palette:Array.isArray(state.palette)?state.palette.filter(v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)).slice(0,64):[],maps:state.maps&&typeof state.maps==="object"?Object.fromEntries(Object.keys(mapDefaults).map(id=>[id,state.maps[id]])):{},preview:state.preview&&typeof state.preview==="object"?Object.fromEntries(presetPreviewIds.map(id=>[id,state.preview[id]])):{}}};}
 function initMaterialHistory(){
- $("builtinMaterialType").replaceChildren(new Option("All materials","all"),new Option("Creator essentials ("+Object.values(creatorPresets).reduce((n,cards)=>n+cards.length,0)+")","collection:creators"),...Object.entries(surfaceFamilies).map(([family,types])=>{const group=document.createElement("optgroup");group.label=({building:"Architecture",industrial:"Industrial & roads",nature:"Nature & terrain",other:"Other materials",decals:"Decals"})[family];group.append(...types.map(k=>new Option(surfaceChoiceLabel(k),k)));return group;}));
  document.querySelectorAll("[data-preset-library]").forEach(b=>b.addEventListener("click",()=>showPresetLibraryTab(b.dataset.presetLibrary)));
- $("builtinMaterialType").addEventListener("change",refreshBuiltinPresets);
+ $("presetCategories").addEventListener("click",()=>openPresetFolder(null));
  let presetSearchTimer=0;
  $("presetSearch").addEventListener("input",()=>{clearTimeout(presetSearchTimer);$("clearPresetSearch").hidden=!$("presetSearch").value;presetSearchTimer=setTimeout(()=>{if($("materialPresetDialog").open)refreshPresetSearch();},120);});
  $("presetSearch").addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("presetSearch").value){ev.preventDefault();ev.stopPropagation();clearTimeout(presetSearchTimer);$("presetSearch").value="";refreshPresetSearch();}});
@@ -4786,4 +4918,4 @@ if(matchMedia("(max-width: 900px) and (orientation: portrait), (max-width: 600px
  syncBlur();syncLayout();
 })();
 
-</script><script src="session.js?v=0.9.0-beta.12"></script></body></html>
+</script><script src="session.js?v=0.9.0-beta.13"></script></body></html>

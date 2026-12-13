@@ -15,13 +15,13 @@ Free browser-based PSX texture generator and retro material editor by CrowBite.
 - Export textures, normal maps, height maps and roughness maps.
 - Runs locally in your browser, with no installation required.
 
-Open **Make → Presets**, then choose **Creator essentials (49)** in the Material filter to browse the new collection. These recipes also appear in their individual material categories. All presets remain editable, including their layers, seed and surface detail.
+Open **Make → Presets** to see presets for the current surface. Choose **Categories** to browse thumbnail folders, including **Creator essentials**. All presets remain editable, including their layers, seed and surface detail.
 
-Use **Search presets** to find names, material types, patterns and layers; keep **All materials** selected to search the entire library. Star a preset and enable **Favorites** to narrow the results. Search and favorites also work in **My presets**. Favorites stay in the current browser; individual saved presets can be backed up using **Export JSON**.
+**Search presets** matches names, materials, patterns and layers within the open folder. Search from **Categories** to look across the library. Star a preset and enable **Favorites** to narrow results. Search and favorites also work in **My presets**. Favorites stay in the current browser. Back up saved presets using **Export JSON**.
 
 CrowTex automatically saves the current workspace in this browser and recovers it after refreshing or reopening the site. This includes generator settings, layers, custom and fixed palettes, processing and map settings, the current preview, imported images at the editor's working resolution, and pinned scene materials. Imported images are stored locally using IndexedDB. The previous save is retained as a recovery fallback.
 
-Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.12](https://luci0n.github.io/crowtex/?v=0.9.0-beta.12).
+Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.13](https://luci0n.github.io/crowtex/?v=0.9.0-beta.13).
 
 CrowTex is a companion to [CrowPSX for Unity](https://luci0n.github.io/crowpsx/).
 
