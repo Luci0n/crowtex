@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.6 — 2026-12-13
+
+- Replaced orientation-corner text glyphs with consistent SVG icons: a cube for isometric view and a view grid for standard views.
+- Matched the camera popup to the neutral CrowTex theme and rebuilt the bottom toolbar with grouped SVG rotation arrows, a compact angle selector and a magnet-style Snap toggle. Preserved accessible labels, keyboard focus and mobile controls.
+
 ## 0.9.0-beta.5 — 2026-12-13
 
 - Replaced the large view cube with a compact Unity-style orientation gizmo: shaded RGB axis cones, small negative-axis stems and a tiny neutral center. Removed face labels and the visible caption row.
