@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.7
+
+- Export the current 3D camera view with optional post processing, custom canvas dimensions, transparent or solid backgrounds, and trim-to-content with padding.
+- Texture and render exports share PNG, WebP and JPEG, aspect presets, and integer pixel scaling. Material maps remain available as a native-resolution PNG ZIP.
+
 ## 0.9.0-beta.6 — 2026-12-13
 
 - Replaced orientation-corner text glyphs with consistent SVG icons: a cube for isometric view and a view grid for standard views.

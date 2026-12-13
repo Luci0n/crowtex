@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="crowtex-version" content="0.9.0-beta.6">
+<meta name="crowtex-version" content="0.9.0-beta.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CrowTex | PSX Texture Generator &amp; Material Editor</title>
 <meta name="description" content="CrowTex by CrowBite is a free PSX texture generator and converter. Make retro materials, export maps, and preview textures in interactive 3D scenes.">
@@ -519,11 +519,23 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 .camera-navigation{position:absolute;left:9px;top:9px;z-index:6;width:116px;display:flex;align-items:center;flex-direction:column;gap:3px;user-select:none}.camera-navigation select{width:116px;min-height:34px;padding:3px 5px;font-size:11px;background:#171717e8;color:#ccc;border-color:#414141}.view-cube{width:112px;height:104px;position:relative;filter:drop-shadow(0 2px 2px #0009)}.view-cube svg{width:112px;height:112px;overflow:visible}.view-cube [data-camera-axis]{cursor:pointer;outline:none}.view-cube polygon{stroke:#0003;stroke-width:.35;stroke-linejoin:round}.view-cube [data-camera-axis]:hover,.view-cube [data-camera-axis]:focus{filter:brightness(1.35)}.view-cube text{font:600 10px sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#12171999;stroke-width:2px;pointer-events:none}.gizmo-actions{position:absolute;left:0;top:135px;width:116px;display:flex;justify-content:space-between;align-items:center;padding:0 5px;pointer-events:none}.gizmo-actions button,.gizmo-actions summary{pointer-events:auto;cursor:pointer;min-height:22px;width:22px;padding:0;border:0;background:transparent;color:#aaa;font-size:16px;line-height:20px;text-align:center;border-radius:3px}.gizmo-actions button:hover,.gizmo-actions summary:hover{background:#ffffff18;color:#fff}.gizmo-actions summary{list-style:none}.gizmo-actions .icon{display:block;width:16px;height:16px;margin:auto;stroke-width:1.6;pointer-events:none}.gizmo-actions details>div{position:absolute;bottom:0;left:112px;width:112px;background:#191919f5;border:1px solid #444;border-radius:5px;padding:4px;z-index:12;display:grid;grid-template-columns:1fr 1fr;gap:3px;box-shadow:0 6px 16px #0008;pointer-events:auto}.gizmo-actions details:not([open])>div{display:none}.gizmo-actions details button{width:auto;min-height:29px;font-size:10px;background:#222;border:1px solid #444}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .camera-step-tools{position:absolute;bottom:9px;left:9px;z-index:6;display:flex;gap:6px;align-items:center;background:#191919ed;padding:5px;border-radius:8px;border:1px solid #3d3d3d;box-shadow:0 4px 16px #0004;user-select:none}.orbit-step-group{display:flex;gap:2px;align-items:center}.pitch-step-group{border-left:1px solid #3b3b3b;padding-left:6px}.camera-step-tools button{display:flex;align-items:center;justify-content:center;min-height:30px;min-width:30px;padding:4px;border:0;background:transparent;color:#bbb;border-radius:4px;box-shadow:none}.camera-step-tools button:hover{background:#343434;color:#fff}.camera-step-tools .icon{width:16px;height:16px;stroke-width:1.7;pointer-events:none}.camera-step-tools select{min-height:30px;width:60px;padding:3px 5px;font-size:11px;background:#242424;color:#ddd;border:1px solid #444;border-radius:4px}.camera-snap{position:relative;display:flex;gap:5px;align-items:center;justify-content:center;min-height:30px;padding:3px 7px;color:#999;border:1px solid transparent;border-radius:4px;font-size:11px;margin:0;cursor:pointer}.camera-snap input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.camera-snap:has(input:checked){background:#353535;border-color:#666;color:#f0f0f0}.camera-snap:hover{background:#2c2c2c;color:#eee}.camera-navigation :focus-visible,.camera-step-tools :focus-visible,.camera-snap:has(input:focus-visible){outline:1px solid #c4c4c4;outline-offset:2px;box-shadow:none}.camera-snap input:focus-visible{outline:0}
 .walk-active .camera-navigation,.walk-active .camera-step-tools{display:none}.mesh-stage:has(.camera-step-tools) .mesh-hint{bottom:57px}@media(max-width:600px){.camera-navigation{left:5px;top:5px;width:104px}.camera-navigation select{width:104px;min-height:32px}.view-cube{transform:scale(.88);transform-origin:top center;margin-bottom:-12px}.gizmo-actions{top:125px;width:104px}.camera-step-tools{bottom:5px;left:5px;gap:5px;padding:4px}.camera-step-tools button{min-width:30px;min-height:32px}.pitch-step-group{padding-left:5px}.camera-step-tools .camera-snap{min-height:32px;padding:3px 6px}}
+
+.image-export{width:min(490px,calc(100vw - 28px))}
+.export-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0 16px}
+.export-tabs button{min-height:42px;padding:5px;font-size:13px}
+.export-tabs button[aria-pressed=true]{background:#ddd;color:#151515;border-color:#ddd}
+.export-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.export-fields label{display:grid;gap:5px;font-size:12px;color:#ccc}
+.export-fields [hidden],.export-fx[hidden]{display:none}
+.export-fields input,.export-fields select{width:100%;min-width:0;min-height:40px}
+.export-fields input[type=color]{padding:4px}
+.export-fx{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px}
+.export-submit{width:100%;min-height:44px;margin-top:8px;background:#eee;color:#111;font-weight:650}
 </style>
 </head>
 <body data-concept="industrial" data-glass="smoke" data-refine="hybrid">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.6</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.6</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export PNG" title="Export PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.7</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.7</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -665,7 +677,30 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 </div><nav class="dock" aria-label="Texture tools"><button type="button" data-panel="generate" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M3 14h18M9 6v4m6 0v4m-6 0v4"/></svg><span>Make</span></button><button type="button" data-panel="resize" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg><span>Resize</span></button><button type="button" data-panel="palette" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg><span>Palette</span></button><button type="button" data-panel="adjust" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-adjust"/></svg><span>Adjust</span></button><button type="button" data-panel="dither" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-dither"/></svg><span>Dither</span></button><button type="button" data-panel="fx" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-fx"/></svg><span>FX</span></button><button type="button" data-panel="maps" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>Maps</span></button><button type="button" data-panel="texture" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tile"/></svg><span>Tile</span></button></nav></aside>
 </div>
 <footer class="desktop-footer"><span>CrowTex by CrowBite. Images are processed locally.</span><span>PSX-inspired processing. <a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">CrowPSX on Fab</a></span></footer>
-</main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog class="export-dialog" id="exportDialog" aria-labelledby="exportTitle"><div class="export-head"><h2 id="exportTitle">Export PNG</h2><button type="button" id="exportClose" aria-label="Close export"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="export-intro">Choose a crisp image for viewing or the original texture for your game.</p><section class="export-card crisp"><h3>Pixel-perfect image</h3><p>Enlarges the texture using exact pixel replication, with no smoothing.</p><div class="export-size"><label for="exportTarget">Longest edge</label><select id="exportTarget"><option value="1024">1024 px</option><option value="2048" selected>2048 px</option></select></div><div class="export-dimensions" id="crispDimensions"></div><button type="button" id="exportCrisp" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Export crisp PNG</button></section><section class="export-card"><h3>Native texture</h3><p>Original resolution. Best for Unity, Blender and other game engines.</p><div class="export-dimensions" id="nativeDimensions"></div><button type="button" id="exportNative" class="export-secondary">Export native PNG</button></section><section class="export-card export-material"><h3>Material maps</h3><p>Choose which native-resolution maps to include in a ZIP.</p><button id="exportDialogBundle" type="button" class="export-secondary">Choose maps &amp; export ZIP</button></section><p class="export-note">Image viewers may smooth small textures when zooming. Pixel-perfect export preserves the hard pixel edges seen in the editor. Tile preview and editor zoom do not change the export.</p></dialog>
+</main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog class="export-dialog image-export" id="exportDialog" aria-labelledby="exportTitle">
+ <div class="export-head"><h2 id="exportTitle">Export</h2><button type="button" id="exportClose" aria-label="Close export"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <div class="export-tabs" role="group" aria-label="Export type">
+  <button type="button" data-export-kind="texture" aria-pressed="true">Texture</button>
+  <button type="button" data-export-kind="render" aria-pressed="false">3D render</button>
+  <button type="button" id="exportDialogBundle">Material maps</button>
+ </div>
+ <div class="export-fields">
+  <label>Format<select id="imageExportFormat"><option value="png">PNG</option><option value="webp">WebP</option><option value="jpg">JPEG</option></select></label>
+  <label>Background<select id="imageExportBackground"><option value="transparent">Transparent</option><option value="solid">Solid color</option></select></label>
+  <label id="imageExportColorField" hidden>Background color<input type="color" id="imageExportColor" value="#171717"></label>
+  <label>Aspect ratio<select id="imageExportRatio"><option value="native">Original</option><option value="1:1">1:1 · Square</option><option value="4:3">4:3</option><option value="16:9">16:9 · Landscape</option><option value="9:16">9:16 · Portrait</option><option value="custom">Custom</option></select></label>
+  <label>Pixel scale<select id="imageExportScale"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
+  <label id="imageExportWidthField" hidden>Base width<input id="imageExportWidth" type="number" min="16" max="2048" value="1024"></label>
+  <label id="imageExportHeightField" hidden>Base height<input id="imageExportHeight" type="number" min="16" max="2048" value="768"></label>
+  <label id="imageExportFrameField" hidden>Framing<select id="imageExportFrame"><option value="canvas">Full canvas</option><option value="trim">Trim to content</option></select></label>
+  <label id="imageExportPaddingField" hidden>Trim padding (px)<input id="imageExportPadding" type="number" min="0" max="256" value="0"></label>
+ </div>
+ <label class="export-fx" id="imageExportFXField" hidden><input type="checkbox" id="imageExportFX" checked> Include active post processing</label>
+ <p class="export-note" id="imageExportHint" aria-live="polite"></p>
+ <p class="export-dimensions" id="imageExportDimensions"></p>
+ <p id="imageExportStatus" class="export-note" role="status"></p>
+ <button type="button" id="imageExportStart" class="export-submit">Export PNG</button>
+</dialog>
 <dialog id="mapExportDialog" class="precision-dialog" aria-labelledby="mapExportTitle"><div class="precision-dialog-head"><h2 id="mapExportTitle">Export material maps</h2><button type="button" data-close-dialog="mapExportDialog" aria-label="Close map export">×</button></div><p class="hinttext">Select PNG files for the native-resolution ZIP. Preview settings do not affect exported maps.</p><div class="map-export-grid"><label class="map-chip"><input type="checkbox" id="exportUse_albedo" checked><span>Color</span></label><label class="map-chip"><input type="checkbox" id="exportUse_normal" checked><span>Normal</span></label><label class="map-chip"><input type="checkbox" id="exportUse_height" checked><span>Height</span></label><label class="map-chip"><input type="checkbox" id="exportUse_roughness" checked><span>Roughness</span></label><label class="map-chip"><input type="checkbox" id="exportUse_occlusion"><span>AO</span></label><label class="map-chip"><input type="checkbox" id="exportUse_metallic"><span>Metallic</span></label><label class="map-chip"><input type="checkbox" id="exportUse_emission"><span>Emission</span></label><label class="map-chip"><input type="checkbox" id="exportUse_opacity"><span>Opacity</span></label><label class="map-chip"><input type="checkbox" id="exportUse_thickness"><span>Thickness</span></label><label class="map-chip"><input type="checkbox" id="exportUse_materialId"><span>Material ID</span></label><label class="map-chip"><input type="checkbox" id="exportUse_packed"><span>Packed RGBA</span></label></div><div class="map-export-actions"><button type="button" id="exportSelectAll">Select all</button><button type="button" id="exportSelectNone">Clear</button></div><p id="mapExportStatus" class="hinttext" aria-live="polite"></p><button type="button" id="downloadMapZip" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export ZIP</span></button></dialog>
 <dialog class="precision-dialog surface-dialog" id="surfaceDialog" aria-labelledby="surfaceDialogTitle"><div class="precision-dialog-head"><h2 id="surfaceDialogTitle">Choose surface</h2><button type="button" data-close-dialog="surfaceDialog" aria-label="Close surfaces">×</button></div><div class="surface-filter"><select id="surfaceFamilyFilter" aria-label="Surface family"><option value="all">All surfaces</option><option value="building">Architecture</option><option value="industrial">Industrial &amp; roads</option><option value="nature">Nature &amp; terrain</option><option value="other">Other materials</option><option value="decals">Decals</option></select><input id="surfaceSearch" type="search" placeholder="Search surfaces" aria-label="Search surfaces"><span id="surfaceCount"></span></div><div class="builtin-preset-grid surface-grid" id="surfaceGrid" aria-label="Procedural surfaces"></div></dialog><dialog id="materialPresetDialog" class="precision-dialog preset-dialog" aria-labelledby="presetDialogTitle"><div class="precision-dialog-head"><h2 id="presetDialogTitle">Material presets</h2><button type="button" data-close-dialog="materialPresetDialog" aria-label="Close presets">×</button></div><div class="preset-tabs" aria-label="Preset library"><button type="button" data-preset-library="builtin" aria-pressed="true">Built-in</button><button type="button" data-preset-library="saved" aria-pressed="false">My presets</button></div><div class="preset-searchbar"><div class="preset-search"><label class="sr" for="presetSearch">Search presets</label><input id="presetSearch" type="search" placeholder="Search textures, materials, layers…" autocomplete="off" enterkeyhint="search"><button id="clearPresetSearch" type="button" aria-label="Clear preset search" hidden>×</button></div><button id="presetFavoritesOnly" type="button" aria-pressed="false"><span aria-hidden="true">★</span> Favorites</button></div><section id="builtinPresetPane"><div class="preset-filter"><label for="builtinMaterialType">Material</label><select id="builtinMaterialType" aria-label="Filter built-in material presets"></select><span id="builtinPresetCount" role="status" aria-live="polite" aria-atomic="true"></span></div><div id="builtinPresetGrid" class="builtin-preset-grid" aria-label="Built-in material presets"></div><p class="hinttext">Select a preset to replace the generator settings and layers. Your resolution, palette, processing and map settings stay unchanged.</p></section><section id="savedPresetPane" hidden><p class="hinttext">Save the material, layers, seed, palette, texture processing, map settings and 3D preview settings. Saved presets stay in this browser; JSON files can be moved between devices.</p><label for="materialPresetName">Preset name</label><div class="preset-save"><input id="materialPresetName" type="text" maxlength="48" placeholder="e.g. Worn concrete"><button id="saveMaterialPreset" type="button">Save current</button></div><label for="materialPresetList">Saved presets</label><select id="materialPresetList" size="5" aria-label="Saved material presets"></select><div class="saved-preset-meta"><p id="presetInfo" class="hinttext">No saved presets</p><button id="favoriteSavedPreset" type="button" aria-label="Favorite selected preset" aria-pressed="false" disabled><span aria-hidden="true">☆</span> Favorite</button></div><p id="savedPresetCount" class="hinttext" role="status" aria-live="polite" aria-atomic="true"></p><div class="preset-actions"><button id="loadMaterialPreset" type="button">Load</button><button id="exportMaterialPreset" type="button">Export JSON</button><button id="deleteMaterialPreset" type="button">Remove</button><button id="importMaterialPreset" type="button">Import JSON</button><input id="presetFile" type="file" accept=".json,application/json" hidden></div><p id="presetError" role="alert" class="hinttext"></p></section></dialog>
 <dialog id="valueActions" class="precision-dialog" aria-labelledby="valueActionTitle"><div class="precision-dialog-head"><h2 id="valueActionTitle">Value</h2><button type="button" data-close-dialog="valueActions" aria-label="Close value actions">×</button></div><div class="precision-step"><button id="valueMinus" type="button" aria-label="Decrease value">−</button><output id="valueCurrent"></output><button id="valuePlus" type="button" aria-label="Increase value">+</button></div><button id="valueReset" type="button">↺ Reset this value</button><button id="valueRandom" type="button">⤨ Randomize this value</button><p class="hinttext">You can also tap the number beside any slider and enter it directly.</p></dialog>
@@ -677,7 +712,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 <p class="variation-kicker" id="variationScopeLabel">Current tab</p><select id="variationScope" class="variation-section-scope" aria-labelledby="variationScopeLabel" hidden><option value="material">Base material</option><option value="pattern">Pattern</option><option value="detail">Surface detail</option><option value="layers">Layers</option></select><div class="variation-grid compact-variations">
 <button id="randomCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg><strong>Randomize</strong></button><button id="resetCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><strong>Reset</strong></button></div>
 <button class="variation-reset" id="resetMaterialValues" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Restore material defaults</button><p class="hinttext">Layers are preserved unless you edit or remove them.</p></dialog>
-<script src="marker-font.js?v=0.9.0-beta.6"></script>
+<script src="marker-font.js?v=0.9.0-beta.7"></script>
 <script>
 "use strict";
 const markerFont=globalThis.CROW_MARKER_FONT||null;
@@ -917,7 +952,7 @@ let renderTimer;function schedule(){
 function setPreset(name){if(!Object.hasOwn(presets,name))return;$("presetSelect").value=name;for(const [id,value] of Object.entries({...defaults,...presets[name]}))e[id].value=value;lastPreset=name;document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.preset===name)));schedule();}
 function clearPreset(){$("presetSelect").value="";lastPreset="";document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed","false"));}
 function loadFile(f){if(!f)return;const myJob=++job;$("error").textContent="";if(f.size>40*1024*1024){$("error").textContent="Choose an image smaller than 40 MB.";return;}const u=URL.createObjectURL(f),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);if(myJob!==job)return;genActive=false;$("genResume").hidden=false;originalW=img.naturalWidth;originalH=img.naturalHeight;if(!originalW||!originalH){$("error").textContent="Could not read image.";return;}const sc=Math.min(1,2048/Math.max(originalW,originalH));source.width=Math.max(1,Math.round(originalW*sc));source.height=Math.max(1,Math.round(originalH*sc));source.getContext("2d").drawImage(img,0,0,source.width,source.height);filename=f.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"-")||"texture";$("fileinfo").textContent=f.name;render();resetMaterialHistory();if(typeof sessionSourceChanged==="function")sessionSourceChanged();};img.onerror=()=>{URL.revokeObjectURL(u);if(myJob===job)$("error").textContent="Unsupported image. Try PNG, JPEG or WebP.";};img.src=u;}
-function download(blob,name){if(!blob){$("error").textContent="Export failed.";return;}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();notify(name.endsWith(".gpl")?"Palette exported":name.endsWith(".json")?"Material preset exported":name.endsWith(".zip")?"Material ZIP export started":"PNG export started");setTimeout(()=>URL.revokeObjectURL(u),3000);}
+function download(blob,name){if(!blob){$("error").textContent="Export failed.";return;}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();notify(name.endsWith(".gpl")?"Palette exported":name.endsWith(".json")?"Material preset exported":name.endsWith(".zip")?"Material ZIP export started":"Image export started");setTimeout(()=>URL.revokeObjectURL(u),3000);}
 function setResolution(size){size=clamp(Math.round(Number(size)||128),16,MAX_RESOLUTION);if(!Array.from(e.resolution.options).some(o=>+o.value===size)){const extra=e.resolution.querySelector("[data-custom-size]");if(extra)extra.remove();const opt=new Option(String(size),String(size));opt.dataset.customSize="true";e.resolution.add(opt);}e.resolution.value=String(size);$("resolutionNumber").value=size;clearPreset();schedule();syncResolution();}
 $("resolutionNumber").addEventListener("change",ev=>setResolution(ev.target.value));$("resolutionNumber").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();ev.target.blur();}});$("resolutionReset").addEventListener("click",()=>setResolution(128));$("renderFull").addEventListener("click",async()=>{if(await ensureFullRender())notify("Full resolution ready");});document.querySelectorAll("button[data-resolution]").forEach(b=>b.addEventListener("click",()=>setResolution(+b.dataset.resolution)));if("ResizeObserver" in window){let observer=new ResizeObserver(()=>updateZoom());for(const c of [e.before,e.after])observer.observe(c.parentElement);}else window.addEventListener("resize",updateZoom);
 document.addEventListener("click",ev=>{const menu=$("options");if(menu.open&&!menu.contains(ev.target))menu.open=false;});
@@ -938,20 +973,149 @@ document.querySelectorAll("button[data-panel]").forEach(b=>b.addEventListener("c
 e.tile.addEventListener("input",schedule);e.zoom.addEventListener("change",()=>{updateZoom();$("options").open=false;});document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.preset)));function selectView(view){if(view!=="three"&&activePanel==="preview3d")setPanelUI(lastTexturePanel);const preview=$("previews"),changed=preview.dataset.view!==view;preview.dataset.view=view;syncMapViewToggle();document.body.classList.toggle("mesh-active",view==="three");if(view!=="three"){meshState.walkKeys.clear();clearJoystick();if(meshFullscreenActive)exitMeshFullscreen();if(meshState.cameraMode==="walk")setCameraMode("orbit");}if(changed&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&preview.animate){preview.animate([{opacity:.66},{opacity:1}],{duration:180,easing:"ease-out"});}document.querySelectorAll("button[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view||(view==="map"&&b.dataset.view==="converted"))));if(view==="converted"||view==="compare"||view==="map")drawOutput();updateZoom();updateMaterialView();}document.querySelectorAll("button[data-view]").forEach(b=>b.addEventListener("click",()=>b.dataset.view==="three"?openPreviewPanel():selectView(b.dataset.view)));
 $("reset").addEventListener("click",()=>{if(genActive){gen={type:gen.type,seed:8241,...materials[gen.type],layers:[],detail:detailDefaults(gen.type)};selectedLayer=-1;editingLayer=false;genDirty=true;roadPage="shape";updateGenControls();}e.tile.checked=false;e.zoom.value="fit";setPreset("classic");$("options").open=false;});$("open").addEventListener("click",()=>e.file.click());e.file.addEventListener("change",()=>loadFile(e.file.files[0]));e.sample.addEventListener("change",()=>{if(!e.sample.value)return;job++;e.file.value="";$("error").textContent="";sample(e.sample.value);e.sample.value="";$("options").open=false;});
 const work=$("workspace");work.addEventListener("dragover",ev=>{ev.preventDefault();work.classList.add("drop");});work.addEventListener("dragleave",ev=>{if(!work.contains(ev.relatedTarget))work.classList.remove("drop");});work.addEventListener("drop",ev=>{ev.preventDefault();work.classList.remove("drop");loadFile(ev.dataTransfer.files[0]);});
-function replicatePixels(data,w,h,factor){
- if(!Number.isInteger(factor)||factor<1)throw new Error("Invalid pixel scale");
- const width=w*factor,height=h*factor,out=new Uint8ClampedArray(width*height*4),src32=new Uint32Array(data.buffer,data.byteOffset,w*h),dst32=new Uint32Array(out.buffer);
- for(let y=0;y<h;y++){let start=y*factor*width;for(let x=0;x<w;x++)dst32.fill(src32[y*w+x],start+x*factor,start+(x+1)*factor);for(let dy=1;dy<factor;dy++)dst32.copyWithin(start+dy*width,start,start+width);}
- return {data:out,width,height};
+let imageExportKind="texture",imageExportBusy=false;
+
+function imageExportOptions(){
+ const render=imageExportKind==="render";
+ const ratio=$("imageExportRatio").value;
+ const viewport=$("previews").getBoundingClientRect();
+ const sourceSize=render
+  ? [Math.max(1,viewport.width),Math.max(1,viewport.height)]
+  : targetDimensions();
+ const [rw,rh]=ratio.includes(":")?ratio.split(":").map(Number):sourceSize;
+ let [width,height]=sourceSize;
+ if(render){
+  width=Math.round(clamp(+$("imageExportWidth").value||1024,16,2048));
+  height=ratio==="custom"
+   ? Math.round(clamp(+$("imageExportHeight").value||768,16,2048))
+   : Math.round(clamp(width*rh/rw,16,2048));
+ }else if(ratio!=="native"){
+  const multiplier=Math.ceil(Math.max(width/rw,height/rh));
+  width=rw*multiplier;
+  height=rh*multiplier;
+ }
+ const format=$("imageExportFormat").value;
+ return {
+  render,width,height,format,scale:+$("imageExportScale").value,
+  trim:render&&$("imageExportFrame").value==="trim",
+  padding:Math.round(clamp(+$("imageExportPadding").value||0,0,256)),
+  solid:format==="jpg"||$("imageExportBackground").value==="solid",
+  color:$("imageExportColor").value,post:$("imageExportFX").checked
+ };
 }
-function crispScale(){return Math.max(1,Math.ceil(+$("exportTarget").value/Math.max(...targetDimensions())));}
-function updateExportInfo(){const scale=crispScale(),[w,h]=targetDimensions();$("nativeDimensions").textContent=w+" × "+h+" px";$("crispDimensions").textContent=(w*scale)+" × "+(h*scale)+" px · "+scale+"× scale";}
-async function exportTexture(factor){if(!await ensureFullRender())return;let target=result;try{if(factor>1){const src=result.getContext("2d").getImageData(0,0,result.width,result.height),up=replicatePixels(src.data,result.width,result.height,factor);target=document.createElement("canvas");target.width=up.width;target.height=up.height;target.getContext("2d").putImageData(new ImageData(up.data,up.width,up.height),0,0);}const name=filename+"-psx-"+result.width+"x"+result.height+(factor>1?"-crisp-"+target.width+"x"+target.height:"")+".png";target.toBlob(blob=>download(blob,name),"image/png");$("exportDialog").close();}catch(err){$("error").textContent="PNG export failed. Try a smaller export size.";console.error(err);}}
-$("export").addEventListener("click",()=>{if(queued&&!fullRendering){queued=false;render();}updateExportInfo();$("exportDialog").showModal();});
-$("exportTarget").addEventListener("change",updateExportInfo);
+
+function updateImageExport(){
+ const options=imageExportOptions();
+ for(const button of document.querySelectorAll("[data-export-kind]")){
+  button.setAttribute("aria-pressed",String(button.dataset.exportKind===imageExportKind));
+ }
+ const custom=$("imageExportRatio").querySelector('[value="custom"]');
+ custom.hidden=custom.disabled=!options.render;
+ $("imageExportRatio").options[0].textContent=options.render?"Current viewport":"Texture ratio";
+ $("imageExportWidthField").hidden=!options.render;
+ $("imageExportHeightField").hidden=!options.render||$("imageExportRatio").value!=="custom";
+ $("imageExportColorField").hidden=!options.solid;
+ $("imageExportBackground").disabled=options.format==="jpg";
+ $("imageExportFrameField").hidden=$("imageExportFXField").hidden=!options.render;
+ $("imageExportPaddingField").hidden=!options.trim;
+ $("imageExportDimensions").textContent=options.trim
+  ? "Trimmed size · "+options.scale+"× pixel scale"
+  : (options.width*options.scale)+" × "+(options.height*options.scale)+" px";
+ $("imageExportHint").textContent=options.render
+  ? (options.trim?"Trim uses the rendered alpha bounds. Glow outside the silhouette is clipped.":"Uses the current 3D camera and lighting.")
+  : "Keeps the texture resolution and adds padding for a different aspect ratio.";
+ if(options.format==="jpg")$("imageExportHint").textContent+=" JPEG uses a solid background.";
+ if(options.format!=="png")$("imageExportHint").textContent+=" Use PNG to preserve exact pixel colors.";
+ $("imageExportStart").textContent=imageExportBusy?"Rendering…":"Export "+(options.format==="jpg"?"JPEG":options.format.toUpperCase());
+ $("imageExportStart").disabled=imageExportBusy;
+}
+
+function checkExportSize(width,height){
+ if(width>8192||height>8192||width*height>16777216)throw Error("Choose a smaller canvas or pixel scale.");
+}
+
+function exportCanvas(width,height){
+ checkExportSize(width,height);
+ const canvas=document.createElement("canvas");
+ canvas.width=width;
+ canvas.height=height;
+ return canvas;
+}
+
+function alphaBounds(canvas){
+ const {width,height}=canvas;
+ const pixels=canvas.getContext("2d").getImageData(0,0,width,height).data;
+ let left=width,top=height,right=-1,bottom=-1;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  if(!pixels[(y*width+x)*4+3])continue;
+  left=Math.min(left,x);right=Math.max(right,x);
+  top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ if(right<0)throw Error("No visible content. Adjust the 3D camera and try again.");
+ return [left,top,right-left+1,bottom-top+1];
+}
+
+function composeImageExport(source,options){
+ const {trim,padding,scale,solid,color}=options;
+ const [x,y,w,h]=trim?alphaBounds(source):[0,0,source.width,source.height];
+ const width=trim?w+2*padding:options.width;
+ const height=trim?h+2*padding:options.height;
+ if(!trim&&width===w&&height===h&&scale===1&&!solid)return source;
+ const output=exportCanvas(width*scale,height*scale);
+ const ctx=output.getContext("2d");
+ if(solid){ctx.fillStyle=color;ctx.fillRect(0,0,output.width,output.height);}
+ ctx.imageSmoothingEnabled=false;
+ const dx=trim?padding:Math.floor((width-w)/2);
+ const dy=trim?padding:Math.floor((height-h)/2);
+ ctx.drawImage(source,x,y,w,h,dx*scale,dy*scale,w*scale,h*scale);
+ return output;
+}
+
+async function exportImage(){
+ if(imageExportBusy)return;
+ const options=imageExportOptions();
+ imageExportBusy=true;
+ $("imageExportStatus").textContent="";
+ updateImageExport();
+ try{
+  checkExportSize(options.width,options.height);
+  if(!options.trim)checkExportSize(options.width*options.scale,options.height*options.scale);
+  if(!await ensureFullRender())throw Error("The material could not be rendered. Try a smaller texture.");
+  let source=result;
+  if(options.render){
+   const capture={...options,transparent:!options.solid||options.trim};
+   try{source=drawMesh(capture);}
+   finally{drawMesh();}
+   if(!source)throw Error("No 3D render is available.");
+  }
+  const target=composeImageExport(source,options);
+  const mime="image/"+(options.format==="jpg"?"jpeg":options.format);
+  const blob=await new Promise(resolve=>target.toBlob(resolve,mime,.95));
+  if(blob?.type!==mime)throw Error("This browser could not encode "+(options.format==="jpg"?"JPEG":options.format.toUpperCase())+". Try PNG.");
+  download(blob,filename+(options.render?"-render-":"-psx-")+target.width+"x"+target.height+"."+options.format);
+  $("exportDialog").close();
+ }catch(error){$("imageExportStatus").textContent=error.message||"Export failed.";}
+ finally{imageExportBusy=false;updateImageExport();}
+}
+
+$("export").addEventListener("click",()=>{
+ imageExportKind=$("previews").dataset.view==="three"?"render":"texture";
+ if(imageExportKind==="texture"&&$("imageExportRatio").value==="custom")$("imageExportRatio").value="native";
+ $("imageExportStatus").textContent="";
+ updateImageExport();
+ $("exportDialog").showModal();
+});
+for(const button of document.querySelectorAll("[data-export-kind]")){
+ button.addEventListener("click",()=>{
+  imageExportKind=button.dataset.exportKind;
+  if(imageExportKind==="texture"&&$("imageExportRatio").value==="custom")$("imageExportRatio").value="native";
+  updateImageExport();
+ });
+}
+$("exportDialog").addEventListener("input",updateImageExport);
 $("exportClose").addEventListener("click",()=>$("exportDialog").close());
-$("exportCrisp").addEventListener("click",()=>exportTexture(crispScale()));
-$("exportNative").addEventListener("click",()=>exportTexture(1));
+$("imageExportStart").addEventListener("click",exportImage);
+
 $("exportPalette").addEventListener("click",()=>{let lines=["GIMP Palette","Name: "+filename+" PSX","Columns: 8","#"];for(const [v] of currentPalette.slice(0,256)){lines.push([v>>16&255,v>>8&255,v&255].map(n=>String(n).padStart(3," ")).join(" ")+"\t#"+v.toString(16).padStart(6,"0"));}download(new Blob([lines.join("\n")+"\n"],{type:"text/plain"}),filename+"-palette.gpl");});
 /* Seeded, periodic procedural material generator. No external assets. */
 // Door elevations: independent wall, casing, frame, leaf, panels, glazing and hardware.
@@ -3567,11 +3731,11 @@ void main(){vec2 d=vec2(1.25)/uSourceSize;vec3 b=(highlight(vUV+d)+highlight(vUV
 const bloomBlurFS=`precision mediump float;uniform sampler2D uInput;uniform vec2 uStep;varying vec2 vUV;
 void main(){vec3 s=texture2D(uInput,vUV).rgb*.227027;s+=(texture2D(uInput,vUV+uStep).rgb+texture2D(uInput,vUV-uStep).rgb)*.1945946;s+=(texture2D(uInput,vUV+uStep*2.0).rgb+texture2D(uInput,vUV-uStep*2.0).rgb)*.1216216;s+=(texture2D(uInput,vUV+uStep*3.0).rgb+texture2D(uInput,vUV-uStep*3.0).rgb)*.054054;s+=(texture2D(uInput,vUV+uStep*4.0).rgb+texture2D(uInput,vUV-uStep*4.0).rgb)*.016216;gl_FragColor=vec4(s,1.0);}`;
 const postFS=`precision mediump float;
-uniform sampler2D uScene;uniform sampler2D uBloom;uniform vec2 uSize;uniform vec4 uFx;uniform vec4 uMore;uniform vec3 uGrade;uniform vec4 uTone;uniform vec3 uShadows;uniform vec3 uMidtones;uniform vec3 uHighlights;uniform vec2 uBalance;uniform vec3 uGrain;uniform vec4 uBackdrop;varying vec2 vUV;
+uniform sampler2D uScene;uniform sampler2D uBloom;uniform vec2 uSize;uniform vec4 uFx;uniform vec4 uMore;uniform vec3 uGrade;uniform vec4 uTone;uniform vec3 uShadows;uniform vec3 uMidtones;uniform vec3 uHighlights;uniform vec2 uBalance;uniform vec3 uGrain;uniform vec4 uBackdrop;uniform float uTransparent;varying vec2 vUV;
 float luminance(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 vec4 readAt(vec2 uv){return texture2D(uScene,clamp(uv,vec2(0.0),vec2(1.0)));}
 vec3 background(vec2 uv){if(uBackdrop.a>.5)return uBackdrop.rgb;float d=length((uv-vec2(.5,.58))/vec2(.71,.82));return d<.53?mix(vec3(.157,.161,.161),vec3(.078,.082,.082),clamp(d/.53,0.0,1.0)):mix(vec3(.078,.082,.082),vec3(.035),clamp((d-.53)/.32,0.0,1.0));}
-vec3 sampleFrame(vec2 uv){vec4 s=readAt(uv);return mix(background(uv),s.rgb,s.a);}
+vec3 sampleFrame(vec2 uv){vec4 s=readAt(uv);return uTransparent>.5?s.rgb:mix(background(uv),s.rgb,s.a);}
 float rnd(vec2 x,float seed){vec2 p=mod(x+vec2(seed*7.0,seed*13.0),vec2(127.0));return fract(sin(dot(p,vec2(12.9898,78.233)))*437.31);}
 float noise2(vec2 uv,float seed){vec2 i=floor(uv),f=fract(uv);f=f*f*(3.0-2.0*f);return mix(mix(rnd(i,seed),rnd(i+vec2(1,0),seed),f.x),mix(rnd(i+vec2(0,1),seed),rnd(i+vec2(1,1),seed),f.x),f.y);}
 float grain(vec2 uv,float seed){return ((noise2(uv,seed)-.5)*.7+(noise2(uv*1.9,seed+17.0)-.5)*.3);}
@@ -3591,13 +3755,13 @@ void main(){
  col=grade(col);
  float edge=clamp((length((vUV-.5)*2.0)-.25)/1.12,0.0,1.0);
  if(uFx.z>0.0){float l=luminance(col),response=.25+.75*sqrt(max(0.0,4.0*l*(1.0-l)));vec2 q=vUV*uSize/max(1.0,uGrain.x);float g=grain(q,uGrain.z);vec3 colored=vec3(grain(q,uGrain.z+3.0),grain(q,uGrain.z+13.0),grain(q,uGrain.z+27.0));col+=mix(vec3(g),colored,uGrain.y)*response*uFx.z*.18;}
- col=col*(1.0-edge*edge*uFx.w*.83)*(1.0-step(.5,mod(floor(vUV.y*uSize.y),2.0))*uMore.x*.6);gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+ col=col*(1.0-edge*edge*uFx.w*.83)*(1.0-step(.5,mod(floor(vUV.y*uSize.y),2.0))*uMore.x*.6);gl_FragColor=vec4(clamp(col,0.0,1.0),uTransparent>.5?readAt(uv).a:1.0);
 }`;
 function postTarget(r,w,h){
  const gl=r.gl;if(!r.post){
   const compile=(t,src)=>{const sh=gl.createShader(t);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;},vs=compile(gl.VERTEX_SHADER,postVS);
   function program(source,keys){const fs=compile(gl.FRAGMENT_SHADER,source),prog=gl.createProgram();gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);gl.deleteShader(fs);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));return {prog,uniforms:Object.fromEntries(keys.map(k=>[k,gl.getUniformLocation(prog,k)])),attr:gl.getAttribLocation(prog,"aPosition")};}
-  const final=program(postFS,["uScene","uBloom","uSize","uFx","uMore","uGrade","uTone","uShadows","uMidtones","uHighlights","uBalance","uGrain","uBackdrop"]),extract=program(bloomExtractFS,["uInput","uSourceSize","uThreshold"]),blur=program(bloomBlurFS,["uInput","uStep"]);gl.deleteShader(vs);const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);r.post={...final,extract,blur,quad,fbo:gl.createFramebuffer(),tex:gl.createTexture(),depth:gl.createRenderbuffer(),bw:0,bh:0,bloom:[0,1].map(()=>({fbo:gl.createFramebuffer(),tex:gl.createTexture()})),w:0,h:0};
+  const final=program(postFS,["uScene","uBloom","uSize","uFx","uMore","uGrade","uTone","uShadows","uMidtones","uHighlights","uBalance","uGrain","uBackdrop","uTransparent"]),extract=program(bloomExtractFS,["uInput","uSourceSize","uThreshold"]),blur=program(bloomBlurFS,["uInput","uStep"]);gl.deleteShader(vs);const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);r.post={...final,extract,blur,quad,fbo:gl.createFramebuffer(),tex:gl.createTexture(),depth:gl.createRenderbuffer(),bw:0,bh:0,bloom:[0,1].map(()=>({fbo:gl.createFramebuffer(),tex:gl.createTexture()})),w:0,h:0};
  }
  const t=r.post;function sizeTexture(tex,width,height){gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
  if(t.w!==w||t.h!==h){sizeTexture(t.tex,w,h);gl.bindRenderbuffer(gl.RENDERBUFFER,t.depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.tex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,t.depth);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Post-process framebuffer unavailable");t.w=w;t.h=h;}
@@ -3615,14 +3779,16 @@ function finishPost(r,w,h,p){
   // First smooth neighboring pixels, then broaden the continuous field.
   for(const scale of [Math.min(1,stride),Math.max(.35,stride)]){gl.bindFramebuffer(gl.FRAMEBUFFER,t.bloom[1].fbo);texture(t.bloom[0].tex);gl.uniform2f(t.blur.uniforms.uStep,scale/t.bw,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindFramebuffer(gl.FRAMEBUFFER,t.bloom[0].fbo);texture(t.bloom[1].tex);gl.uniform2f(t.blur.uniforms.uStep,0,scale/t.bh);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
  }
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);quad(t);texture(t.tex);texture(t.bloom[0].tex,1);gl.uniform1i(u.uScene,0);gl.uniform1i(u.uBloom,1);gl.uniform2f(u.uSize,w,h);gl.uniform4f(u.uFx,p.bloom,p.chroma,p.grain,p.vignette);gl.uniform4f(u.uMore,p.scan,p.threshold,p.radius,p.pixel);gl.uniform3f(u.uGrade,p.exposure,p.saturation,p.contrast);gl.uniform4f(u.uTone,p.tone,p.gamma,p.brightness,0);gl.uniform3fv(u.uShadows,p.shadows);gl.uniform3fv(u.uMidtones,p.midtones);gl.uniform3fv(u.uHighlights,p.highlights);gl.uniform2f(u.uBalance,p.balance,+p.preserve);gl.uniform3f(u.uGrain,p.grainSize,p.grainColor,p.grainFrame%127);gl.uniform4f(u.uBackdrop,...p.background,+p.walk);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);quad(t);texture(t.tex);texture(t.bloom[0].tex,1);gl.uniform1i(u.uScene,0);gl.uniform1i(u.uBloom,1);gl.uniform2f(u.uSize,w,h);gl.uniform4f(u.uFx,p.bloom,p.chroma,p.grain,p.vignette);gl.uniform4f(u.uMore,p.scan,p.threshold,p.radius,p.pixel);gl.uniform3f(u.uGrade,p.exposure,p.saturation,p.contrast);gl.uniform4f(u.uTone,p.tone,p.gamma,p.brightness,0);gl.uniform3fv(u.uShadows,p.shadows);gl.uniform3fv(u.uMidtones,p.midtones);gl.uniform3fv(u.uHighlights,p.highlights);gl.uniform2f(u.uBalance,p.balance,+p.preserve);gl.uniform3f(u.uGrain,p.grainSize,p.grainColor,p.grainFrame%127);gl.uniform4f(u.uBackdrop,...p.background,+p.walk);gl.uniform1f(u.uTransparent,+!!p.transparent);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST);
 }
-function drawMesh(){
+function drawMesh(capture=null){
+ capture=capture?.render?capture:null;
  if(historyRestoring)return;syncCameraTools();
- if($("previews").dataset.view!=="three")return;const r=renderer||initRenderer();if(!r){drawSoftwareMesh();return;}const live=getPreviewMaterial();if(!live)return;
- const canvas=$("meshCanvas");canvas.hidden=false;$("meshSoftCanvas").hidden=true;const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
- const mats=sceneMaterials(live),mesh=getDisplacedGeometry(mats),{gl,prog,attrs,uniforms:u}=r,scale=Math.min(devicePixelRatio||1,2,1400/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*scale)),h=Math.max(1,Math.round(rect.height*scale));
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}const post=getPostSettings(),usePost=(meshState.mode==="lit"||meshState.mode==="unlit")&&postEnabled(post);if(usePost){try{postTarget(r,w,h);}catch(err){console.warn("Post processing unavailable in WebGL; using software preview",err);meshUnsupported=true;renderer=null;drawSoftwareMesh();return;}}else gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);uploadMesh(r,mesh);
+ if(!capture&&$("previews").dataset.view!=="three")return;const r=renderer||initRenderer();if(!r)return drawSoftwareMesh(capture);const live=getPreviewMaterial();if(!live)return;
+ const canvas=$("meshCanvas");if(!capture){canvas.hidden=false;$("meshSoftCanvas").hidden=true;}const rect=canvas.getBoundingClientRect();if(!capture&&(!rect.width||!rect.height))return;
+ const mats=sceneMaterials(live),mesh=getDisplacedGeometry(mats),{gl,prog,attrs,uniforms:u}=r,scale=Math.min(devicePixelRatio||1,2,1400/Math.max(rect.width,rect.height)),w=capture?.width??Math.max(1,Math.round(rect.width*scale)),h=capture?.height??Math.max(1,Math.round(rect.height*scale));
+ if(capture&&Math.max(w,h)>gl.getParameter(gl.MAX_RENDERBUFFER_SIZE))return drawSoftwareMesh(capture);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}const post=renderPostOptions(capture),usePost=(!capture||capture.post)&&(meshState.mode==="lit"||meshState.mode==="unlit")&&postEnabled(post);if(usePost){try{postTarget(r,w,h);}catch(err){if(capture)return drawSoftwareMesh(capture);console.warn("Post processing unavailable in WebGL; using software preview",err);meshUnsupported=true;renderer=null;drawSoftwareMesh();return;}}else gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);uploadMesh(r,mesh);
  if(mesh.scene)gl.enable(gl.CULL_FACE);else gl.disable(gl.CULL_FACE);
  gl.bindBuffer(gl.ARRAY_BUFFER,r.vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ibo);
  for(const [attr,size,offset] of [["aPos",3,0],["aNormal",3,12],["aTangent",3,24],["aUV",2,36]]){gl.enableVertexAttribArray(attrs[attr]);gl.vertexAttribPointer(attrs[attr],size,gl.FLOAT,false,44,offset);}
@@ -3641,6 +3807,13 @@ function drawMesh(){
   gl.drawElements(gl.TRIANGLES,group.count,gl.UNSIGNED_SHORT,group.start*2);
  }
  if(meshState.wire){gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.linebo);gl.uniform1i(u.uWire,1);gl.drawElements(gl.LINES,r.lineCount,gl.UNSIGNED_SHORT,0);gl.uniform1i(u.uWire,0);}
+ if(capture){
+  if(gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)return drawSoftwareMesh(capture);
+  if(usePost)finishPost(r,w,h,post);
+  const output=exportCanvas(w,h);
+  output.getContext("2d").drawImage(canvas,0,0);
+  return output;
+ }
  if(usePost){finishPost(r,w,h,post);postReplay=p=>finishPost(r,w,h,p);startPostAnimation();}else postReplay=null;rememberPreviewFrame(canvas);$("previewStatus").textContent="3D · WebGL";
 }
 function animateMesh(time){
@@ -3791,21 +3964,39 @@ function applyScreenEffects(pixels,w,h,p){
  if(glow){const rad=Math.max(1,Math.round(p.radius*Math.max(w,h)/750*.62)),gate=new Float32Array(N);for(let i=0;i<N;i++){const k=i*4,l=Math.max(src[k],src[k+1],src[k+2])/255,b=smoothstep(Math.max(0,p.threshold-.10),Math.min(1.001,p.threshold+.10),l);gate[i]=b*b*src[k+3]/255;}for(let c=0;c<3;c++){const field=new Float32Array(N);for(let i=0;i<N;i++)field[i]=src[i*4+c]/255*gate[i];glow[c]=blurField(blurField(blurField(field,w,h,rad,false),w,h,rad,false),w,h,rad,false);}}
  // Composite the same neutral viewport backdrop before grading. The halo
  // fades continuously into it, and grain is in camera space, not UV space.
- const image=new Float32Array(N*3);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4,bg=postBackdrop(x/w,y/h,p),a=src[k+3]/255;for(let c=0;c<3;c++)image[i*3+c]=mix(bg[c],src[k+c]/255,a);}
+ const image=new Float32Array(N*3);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4,bg=postBackdrop(x/w,y/h,p),a=src[k+3]/255;for(let c=0;c<3;c++)image[i*3+c]=p.transparent?src[k+c]/255:mix(bg[c],src[k+c]/255,a);}
  const at=(x,y)=> (clamp(Math.round(y),0,h-1)*w+clamp(Math.round(x),0,w-1))*3,seed=817+((p.grainFrame||0)%127)*47,grain=(x,y,offset)=> (filmNoise(x,y,seed+offset)-.5)*.7+(filmNoise(x*1.9,y*1.9,seed+offset+17)-.5)*.3,needsGrade=p.tone||p.gamma!==1||p.brightness||p.exposure||p.saturation!==1||p.contrast!==1||p.balance;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4,sx=p.pixel>1?Math.floor(x/p.pixel)*p.pixel+(p.pixel-1)*.5:x,sy=p.pixel>1?Math.floor(y/p.pixel)*p.pixel+(p.pixel-1)*.5:y,j=at(sx,sy),dx=(x/w-.5)*p.chroma*w*.018,dy=(y/h-.5)*p.chroma*h*.018;
   let rgb=[image[at(sx+dx,sy+dy)],image[j+1],image[at(sx-dx,sy-dy)+2]];if(glow)for(let c=0;c<3;c++)rgb[c]+=glow[c][i]*p.bloom*.75*(1-clamp(rgb[c],0,1)*.65);if(needsGrade)rgb=gradePreviewRGB(rgb,p);
   const edge=clamp((Math.hypot((x/w-.5)*2,(y/h-.5)*2)-.25)/1.12,0,1),shade=(1-edge*edge*p.vignette*.83)*(y%2?1-p.scan*.6:1);
   if(p.grain){const l=clamp(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2],0,1),response=.25+.75*Math.sqrt(Math.max(0,4*l*(1-l))),gx=x/Math.max(1,p.grainSize),gy=y/Math.max(1,p.grainSize),g=grain(gx,gy,0);for(let c=0;c<3;c++)rgb[c]+=mix(g,p.grainColor?grain(gx,gy,3+c*12):g,p.grainColor)*response*p.grain*.18;}
-  for(let c=0;c<3;c++)pixels[k+c]=clamp(rgb[c]*shade,0,1)*255;pixels[k+3]=255;
+  for(let c=0;c<3;c++)pixels[k+c]=clamp(rgb[c]*shade,0,1)*255;pixels[k+3]=p.transparent?src[(j/3)*4+3]:255;
  }return pixels;
 }
-function drawSoftwareMesh(){
- const canvas=$("meshSoftCanvas"),live=getPreviewMaterial();if(!live)return;$("meshCanvas").hidden=true;canvas.hidden=false;$("meshFallback").hidden=true;
- const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const s=Math.min(1,(meshState.cameraMode==="walk"?400:480)/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*s)),h=Math.max(1,Math.round(rect.height*s));
+function renderPostOptions(capture){
+ const post=getPostSettings();
+ if(capture){
+  post.transparent=capture.transparent;
+  post.walk=true;
+  post.background=hexRGB(capture.color).map(value=>value/255);
+ }
+ return post;
+}
+
+function drawSoftwareMesh(capture=null){
+ const canvas=capture?exportCanvas(capture.width,capture.height):$("meshSoftCanvas");
+ const live=getPreviewMaterial();
+ if(!live)return;
+ if(!capture){$("meshCanvas").hidden=true;canvas.hidden=false;$("meshFallback").hidden=true;}
+ const rect=canvas.getBoundingClientRect();if(!capture&&(!rect.width||!rect.height))return;const s=Math.min(1,(meshState.cameraMode==="walk"?400:480)/Math.max(rect.width,rect.height)),w=capture?.width??Math.max(1,Math.round(rect.width*s)),h=capture?.height??Math.max(1,Math.round(rect.height*s));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const mats=sceneMaterials(live),mesh=getDisplacedGeometry(mats),{eye,mvp}=cameraProjection(mesh,w,h),light=currentLighting(),visibility=getVisibility(mesh,light),clipped=meshState.cameraMode==="walk"?clipSoftwareMesh(mesh,mvp,visibility):{mesh,visibility},pixels=rasterizeMaterial(clipped.mesh,mvp,eye,light,meshState.repeat,meshState.mode,mats,w,h,meshState.wire,clipped.visibility);
- const post=getPostSettings(),usePost=(meshState.mode==="lit"||meshState.mode==="unlit")&&postEnabled(post),ctx=canvas.getContext("2d");
+ const post=renderPostOptions(capture),usePost=(!capture||capture.post)&&(meshState.mode==="lit"||meshState.mode==="unlit")&&postEnabled(post),ctx=canvas.getContext("2d");
+ if(capture){
+  if(usePost)applyScreenEffects(pixels,w,h,post);
+  ctx.putImageData(new ImageData(pixels,w,h),0,0);
+  return canvas;
+ }
  if(usePost){const raw=post.grainAnimated&&post.grain?new Uint8ClampedArray(pixels):null;applyScreenEffects(pixels,w,h,post);postReplay=raw?p=>{const d=new Uint8ClampedArray(raw);applyScreenEffects(d,w,h,p);ctx.putImageData(new ImageData(d,w,h),0,0);}:null;startPostAnimation();}else postReplay=null;ctx.putImageData(new ImageData(pixels,w,h),0,0);rememberPreviewFrame(canvas);$("previewStatus").textContent="3D · standard";
 }
 
@@ -4419,4 +4610,4 @@ if(matchMedia("(max-width: 900px) and (orientation: portrait), (max-width: 600px
  syncBlur();syncLayout();
 })();
 
-</script><script src="session.js?v=0.9.0-beta.6"></script></body></html>
+</script><script src="session.js?v=0.9.0-beta.7"></script></body></html>
