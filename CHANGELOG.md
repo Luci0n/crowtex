@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.11
+
+- Center Texture and Material maps settings under the Export tabs.
+- Add a vertical field of view slider to the perspective orbit camera, saved with the workspace and used by 3D render exports.
+
 ## 0.9.0-beta.10
 
 - Give knobs, levers, and pull handles a wider flat mounting area. Insets clear the hardware on both hinge sides and at the center of double doors.
