@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-beta.14
+
+- Give leaf litter curved veins, species-specific outlines, curled edges, contact shadows and localized decay. Some pine needles fall in pairs.
+- Refine fern, ivy, clover, broadleaf and daisy cards with more varied silhouettes, leaf attachment angles and flower details.
+- Show repeat counts and material detail controls only where the surface layout uses them. Saved settings are preserved when controls are hidden.
+- Existing leaf litter and affected foliage presets render with the updated generator when reopened.
+
 ## 0.9.0-beta.13
 
 - Open built-in presets in the current surface folder. Browse thumbnail folders from Categories, search within a folder or across the library, and filter favorites.

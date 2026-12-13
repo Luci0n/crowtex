@@ -21,8 +21,13 @@ Open **Make → Presets** to see presets for the current surface. Choose **Categ
 
 CrowTex automatically saves the current workspace in this browser and recovers it after refreshing or reopening the site. This includes generator settings, layers, custom and fixed palettes, processing and map settings, the current preview, imported images at the editor's working resolution, and pinned scene materials. Imported images are stored locally using IndexedDB. The previous save is retained as a recovery fallback.
 
-Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.13](https://luci0n.github.io/crowtex/?v=0.9.0-beta.13).
+Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.14](https://luci0n.github.io/crowtex/?v=0.9.0-beta.14).
 
 CrowTex is a companion to [CrowPSX for Unity](https://luci0n.github.io/crowpsx/).
 
 Marker lettering uses [Permanent Marker by Font Diner](https://github.com/google/fonts/tree/main/apache/permanentmarker), bundled under the Apache 2.0 license. See [font notices](assets/fonts/NOTICE.md).
+
+### Procedural plant references
+
+- Curved secondary veins and finer branches in the foliage and litter textures draw on the vein hierarchy described by Runions et al. [Modeling and Visualization of Leaf Venation Patterns](https://www.algorithmicbotany.org/papers/venation.sig2005.pdf).
+- Daisy disc florets use Vogel's golden-angle layout with square-root radial spacing. The wildflower foliage also uses spiral leaf placement around the shoot. [The Algorithmic Beauty of Plants, Chapter 4](https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf).
