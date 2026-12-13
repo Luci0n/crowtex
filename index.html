@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="crowtex-version" content="0.9.0-beta.8">
+<meta name="crowtex-version" content="0.9.0-beta.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CrowTex | PSX Texture Generator &amp; Material Editor</title>
 <meta name="description" content="CrowTex by CrowBite is a free PSX texture generator and converter. Make retro materials, export maps, and preview textures in interactive 3D scenes.">
@@ -520,7 +520,23 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 .camera-step-tools{position:absolute;bottom:9px;left:9px;z-index:6;display:flex;gap:6px;align-items:center;background:#191919ed;padding:5px;border-radius:8px;border:1px solid #3d3d3d;box-shadow:0 4px 16px #0004;user-select:none}.orbit-step-group{display:flex;gap:2px;align-items:center}.pitch-step-group{border-left:1px solid #3b3b3b;padding-left:6px}.camera-step-tools button{display:flex;align-items:center;justify-content:center;min-height:30px;min-width:30px;padding:4px;border:0;background:transparent;color:#bbb;border-radius:4px;box-shadow:none}.camera-step-tools button:hover{background:#343434;color:#fff}.camera-step-tools .icon{width:16px;height:16px;stroke-width:1.7;pointer-events:none}.camera-step-tools select{min-height:30px;width:60px;padding:3px 5px;font-size:11px;background:#242424;color:#ddd;border:1px solid #444;border-radius:4px}.camera-snap{position:relative;display:flex;gap:5px;align-items:center;justify-content:center;min-height:30px;padding:3px 7px;color:#999;border:1px solid transparent;border-radius:4px;font-size:11px;margin:0;cursor:pointer}.camera-snap input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.camera-snap:has(input:checked){background:#353535;border-color:#666;color:#f0f0f0}.camera-snap:hover{background:#2c2c2c;color:#eee}.camera-navigation :focus-visible,.camera-step-tools :focus-visible,.camera-snap:has(input:focus-visible){outline:1px solid #c4c4c4;outline-offset:2px;box-shadow:none}.camera-snap input:focus-visible{outline:0}
 .walk-active .camera-navigation,.walk-active .camera-step-tools{display:none}.mesh-stage:has(.camera-step-tools) .mesh-hint{bottom:57px}@media(max-width:600px){.camera-navigation{left:5px;top:5px;width:104px}.camera-navigation select{width:104px;min-height:32px}.view-cube{transform:scale(.88);transform-origin:top center;margin-bottom:-12px}.gizmo-actions{top:125px;width:104px}.camera-step-tools{bottom:5px;left:5px;gap:5px;padding:4px}.camera-step-tools button{min-width:30px;min-height:32px}.pitch-step-group{padding-left:5px}.camera-step-tools .camera-snap{min-height:32px;padding:3px 6px}}
 
-.image-export{width:min(490px,calc(100vw - 28px));height:min(555px,calc(100dvh - 28px));overflow:hidden}
+.image-export{width:min(790px,calc(100vw - 28px));height:min(590px,calc(100dvh - 28px));overflow:hidden}
+#mapExportPanel,.image-export-settings{max-width:460px}
+.image-export-layout:has(.render-export-preview:not([hidden])){display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;align-items:start}
+.render-export-preview{min-width:0;position:sticky;top:0;margin:0}
+.render-export-preview[hidden]{display:none}
+.render-export-preview figcaption{font-size:13px;font-weight:650;margin:0 0 8px}
+.render-export-stage{display:grid;place-items:center;height:270px;position:relative;overflow:hidden;background:#101010;border:1px solid #383838;border-radius:8px}
+.render-export-stage img{display:block;max-width:100%;max-height:100%;min-width:0;min-height:0;width:auto;height:auto;object-fit:contain;image-rendering:pixelated;background:repeating-conic-gradient(#383838 0% 25%,#292929 0% 50%) 0 0 / 16px 16px}
+.render-export-stage img[hidden]{display:none}
+.render-export-stage p{position:absolute;inset:0;display:grid;place-items:center;padding:14px;margin:0;text-align:center;color:#ddd;font-size:13px}
+.render-export-stage p[hidden]{display:none}
+.render-export-meta{margin:8px 0 0;line-height:1.5;font-size:12px;color:#bcbcbc}
+@media(max-width:620px){
+ .image-export-layout:has(.render-export-preview:not([hidden])){display:block}
+ .render-export-preview{position:sticky;top:0;z-index:1;margin-bottom:10px;padding-bottom:8px;background:#171717}
+ .render-export-stage{height:clamp(110px,22dvh,190px)}
+}
 .image-export[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
 .export-body{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .export-body>section[hidden]{display:none}
@@ -538,7 +554,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 </head>
 <body data-concept="industrial" data-glass="smoke" data-refine="hybrid">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.8</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.8</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.9</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.9</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
@@ -688,7 +704,16 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
   <button type="button" data-export-kind="maps" aria-pressed="false">Material maps</button>
  </div>
  <div class="export-body">
- <section id="imageExportPanel" aria-label="Image export settings">
+ <section id="imageExportPanel" class="image-export-layout" aria-label="Image export settings">
+ <figure class="render-export-preview" id="renderExportPreview" hidden>
+  <figcaption>Export preview</figcaption>
+  <div class="render-export-stage">
+   <img id="renderExportImage" alt="Final 3D export" hidden>
+   <p id="renderExportStatus" role="status" hidden></p>
+  </div>
+  <p id="renderExportMeta" class="render-export-meta"></p>
+ </figure>
+ <div class="image-export-settings">
  <div class="export-fields">
   <label>Format<select id="imageExportFormat"><option value="png">PNG</option><option value="webp">WebP</option><option value="jpg">JPEG</option></select></label>
   <label>Background<select id="imageExportBackground"><option value="transparent">Transparent</option><option value="solid">Solid color</option></select></label>
@@ -705,6 +730,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
  <p class="export-dimensions" id="imageExportDimensions"></p>
  <p id="imageExportStatus" class="export-note" role="status"></p>
  <button type="button" id="imageExportStart" class="export-submit">Export PNG</button>
+ </div>
  </section>
  <section id="mapExportPanel" aria-label="Material map export settings" hidden><p class="hinttext">Select PNG files for the native-resolution ZIP. Preview settings do not affect exported maps.</p><div class="map-export-grid"><label class="map-chip"><input type="checkbox" id="exportUse_albedo" checked><span>Color</span></label><label class="map-chip"><input type="checkbox" id="exportUse_normal" checked><span>Normal</span></label><label class="map-chip"><input type="checkbox" id="exportUse_height" checked><span>Height</span></label><label class="map-chip"><input type="checkbox" id="exportUse_roughness" checked><span>Roughness</span></label><label class="map-chip"><input type="checkbox" id="exportUse_occlusion"><span>AO</span></label><label class="map-chip"><input type="checkbox" id="exportUse_metallic"><span>Metallic</span></label><label class="map-chip"><input type="checkbox" id="exportUse_emission"><span>Emission</span></label><label class="map-chip"><input type="checkbox" id="exportUse_opacity"><span>Opacity</span></label><label class="map-chip"><input type="checkbox" id="exportUse_thickness"><span>Thickness</span></label><label class="map-chip"><input type="checkbox" id="exportUse_materialId"><span>Material ID</span></label><label class="map-chip"><input type="checkbox" id="exportUse_packed"><span>Packed RGBA</span></label></div><div class="map-export-actions"><button type="button" id="exportSelectAll">Select all</button><button type="button" id="exportSelectNone">Clear</button></div><p id="mapExportStatus" class="hinttext" aria-live="polite"></p><button type="button" id="downloadMapZip" class="export-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export ZIP</span></button></section>
  </div>
@@ -720,7 +746,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 <p class="variation-kicker" id="variationScopeLabel">Current tab</p><select id="variationScope" class="variation-section-scope" aria-labelledby="variationScopeLabel" hidden><option value="material">Base material</option><option value="pattern">Pattern</option><option value="detail">Surface detail</option><option value="layers">Layers</option></select><div class="variation-grid compact-variations">
 <button id="randomCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg><strong>Randomize</strong></button><button id="resetCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><strong>Reset</strong></button></div>
 <button class="variation-reset" id="resetMaterialValues" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Restore material defaults</button><p class="hinttext">Layers are preserved unless you edit or remove them.</p></dialog>
-<script src="marker-font.js?v=0.9.0-beta.8"></script>
+<script src="marker-font.js?v=0.9.0-beta.9"></script>
 <script>
 "use strict";
 const markerFont=globalThis.CROW_MARKER_FONT||null;
@@ -983,6 +1009,7 @@ $("reset").addEventListener("click",()=>{if(genActive){gen={type:gen.type,seed:8
 const work=$("workspace");work.addEventListener("dragover",ev=>{ev.preventDefault();work.classList.add("drop");});work.addEventListener("dragleave",ev=>{if(!work.contains(ev.relatedTarget))work.classList.remove("drop");});work.addEventListener("drop",ev=>{ev.preventDefault();work.classList.remove("drop");loadFile(ev.dataTransfer.files[0]);});
 let imageExportKind="texture",imageExportBusy=false;
 const imageExportRatios={texture:"native",render:"native"};
+let renderPreviewTimer=0,renderPreviewJob=null,renderPreviewRunning=false,renderPreviewFile=null;
 
 function imageExportOptions(){
  const render=imageExportKind==="render";
@@ -1031,6 +1058,8 @@ function updateImageExport(){
  $("imageExportBackground").disabled=options.format==="jpg";
  $("imageExportFrameField").hidden=$("imageExportFXField").hidden=!options.render;
  $("imageExportPaddingField").hidden=!options.trim;
+ $("renderExportPreview").hidden=!options.render;
+ $("imageExportDimensions").hidden=options.render;
  $("imageExportDimensions").textContent=options.trim
   ? "Trimmed size · "+options.scale+"× pixel scale"
   : (options.width*options.scale)+" × "+(options.height*options.scale)+" px";
@@ -1040,7 +1069,7 @@ function updateImageExport(){
  if(options.format==="jpg")$("imageExportHint").textContent+=" JPEG uses a solid background.";
  if(options.format!=="png")$("imageExportHint").textContent+=" Use PNG to preserve exact pixel colors.";
  $("imageExportStart").textContent=imageExportBusy?"Rendering…":"Export "+(options.format==="jpg"?"JPEG":options.format.toUpperCase());
- $("imageExportStart").disabled=imageExportBusy;
+ $("imageExportStart").disabled=imageExportBusy||(options.render&&!renderPreviewFile);
 }
 
 function checkExportSize(width,height){
@@ -1084,28 +1113,126 @@ function composeImageExport(source,options){
  return output;
 }
 
+function imageExportFormatLabel(format){
+ return format==="jpg"?"JPEG":format.toUpperCase();
+}
+
+async function buildImageExport(options){
+ checkExportSize(options.width,options.height);
+ if(!options.trim)checkExportSize(options.width*options.scale,options.height*options.scale);
+ if(!await ensureFullRender())throw Error("The material could not be rendered. Try a smaller texture.");
+ let source=result;
+ if(options.render){
+  const capture={...options,transparent:!options.solid||options.trim};
+  try{source=drawMesh(capture);}
+  finally{drawMesh();}
+  if(!source)throw Error("No 3D render is available.");
+ }
+ const target=composeImageExport(source,options);
+ const mime="image/"+(options.format==="jpg"?"jpeg":options.format);
+ const blob=await new Promise(resolve=>target.toBlob(resolve,mime,.95));
+ if(blob?.type!==mime)throw Error("This browser could not encode "+imageExportFormatLabel(options.format)+". Try PNG.");
+ const {width,height}=target;
+ const name=filename+(options.render?"-render-":"-psx-")+width+"x"+height+"."+options.format;
+ return {blob,width,height,name};
+}
+
+function showRenderPreviewStatus(message){
+ const status=$("renderExportStatus");
+ status.textContent=message;
+ status.hidden=!message;
+}
+
+function clearRenderExportPreview(){
+ clearTimeout(renderPreviewTimer);
+ renderPreviewJob=null;
+ const image=$("renderExportImage");
+ image.hidden=true;
+ image.removeAttribute("src");
+ if(renderPreviewFile)URL.revokeObjectURL(renderPreviewFile.url);
+ renderPreviewFile=null;
+ $("renderExportMeta").textContent="";
+}
+
+function canvasRatioLabel(width,height){
+ let a=width,b=height;
+ while(b){[a,b]=[b,a%b];}
+ if(width/a<=32&&height/a<=32)return width/a+":"+height/a;
+ for(const [horizontal,vertical] of [[1,1],[4,3],[16,9],[9,16]]){
+  if(Math.abs(height-width*vertical/horizontal)<=1)return "≈"+horizontal+":"+vertical;
+ }
+ return (width/height).toFixed(2)+":1";
+}
+
+function scheduleRenderExportPreview(){
+ if(!$("exportDialog").open||imageExportKind!=="render"){
+  clearRenderExportPreview();
+  return;
+ }
+ const options=imageExportOptions();
+ const key=JSON.stringify(options);
+ if(renderPreviewJob?.key===key)return;
+ clearRenderExportPreview();
+ renderPreviewJob={key,options};
+ $("imageExportStart").disabled=true;
+ showRenderPreviewStatus("Preparing preview…");
+ const ratio=canvasRatioLabel(options.width,options.height);
+ $("renderExportMeta").textContent="Canvas "+options.width+" × "+options.height+" px ("+ratio+")";
+ renderPreviewTimer=setTimeout(refreshRenderExportPreview,150);
+}
+
+async function refreshRenderExportPreview(){
+ if(renderPreviewRunning||!renderPreviewJob)return;
+ const request=renderPreviewJob;
+ const {options}=request;
+ renderPreviewRunning=true;
+ let url;
+ try{
+  const file=await buildImageExport(options);
+  if(renderPreviewJob!==request)return;
+  url=URL.createObjectURL(file.blob);
+  const image=$("renderExportImage");
+  image.src=url;
+  await image.decode();
+  if(renderPreviewJob!==request)return;
+  renderPreviewFile={...file,url};
+  url=null;
+  image.hidden=false;
+  showRenderPreviewStatus("");
+  const output=file.width+" × "+file.height+" px ("+canvasRatioLabel(file.width,file.height)+")";
+  const base=options.width+" × "+options.height+" px ("+canvasRatioLabel(options.width,options.height)+")";
+  const details=[output,imageExportFormatLabel(options.format),options.solid?"Solid background":"Transparent",options.scale+"×"];
+  if(options.trim||options.scale>1)details.push("Canvas "+base);
+  $("renderExportMeta").textContent=details.join(" · ");
+  $("imageExportStart").disabled=false;
+ }catch(error){
+  if(renderPreviewJob===request)showRenderPreviewStatus(error.message||"Preview failed.");
+ }finally{
+  if(url)URL.revokeObjectURL(url);
+  renderPreviewRunning=false;
+  if(renderPreviewJob&&renderPreviewJob!==request){
+   clearTimeout(renderPreviewTimer);
+   renderPreviewTimer=setTimeout(refreshRenderExportPreview,150);
+  }
+ }
+}
+
 async function exportImage(){
  if(imageExportBusy)return;
+ if(imageExportKind==="render"){
+  // Download the encoded file displayed in the preview, even with animated effects.
+  if(!renderPreviewFile)return;
+  download(renderPreviewFile.blob,renderPreviewFile.name);
+  $("exportDialog").close();
+  return;
+ }
  const options=imageExportOptions();
  imageExportBusy=true;
  $("imageExportStatus").textContent="";
  updateImageExport();
  try{
-  checkExportSize(options.width,options.height);
-  if(!options.trim)checkExportSize(options.width*options.scale,options.height*options.scale);
-  if(!await ensureFullRender())throw Error("The material could not be rendered. Try a smaller texture.");
-  let source=result;
-  if(options.render){
-   const capture={...options,transparent:!options.solid||options.trim};
-   try{source=drawMesh(capture);}
-   finally{drawMesh();}
-   if(!source)throw Error("No 3D render is available.");
-  }
-  const target=composeImageExport(source,options);
-  const mime="image/"+(options.format==="jpg"?"jpeg":options.format);
-  const blob=await new Promise(resolve=>target.toBlob(resolve,mime,.95));
-  if(blob?.type!==mime)throw Error("This browser could not encode "+(options.format==="jpg"?"JPEG":options.format.toUpperCase())+". Try PNG.");
-  download(blob,filename+(options.render?"-render-":"-psx-")+target.width+"x"+target.height+"."+options.format);
+  const file=await buildImageExport(options);
+  download(file.blob,file.name);
   $("exportDialog").close();
  }catch(error){$("imageExportStatus").textContent=error.message||"Export failed.";}
  finally{imageExportBusy=false;updateImageExport();}
@@ -1117,6 +1244,7 @@ function selectImageExportKind(kind){
  if(kind==="maps")syncMapExport();
  else $("imageExportRatio").value=imageExportRatios[kind];
  updateImageExport();
+ scheduleRenderExportPreview();
  document.querySelector("#exportDialog .export-body").scrollTop=0;
 }
 
@@ -1124,11 +1252,17 @@ $("export").addEventListener("click",()=>{
  $("imageExportStatus").textContent="";
  selectImageExportKind($("previews").dataset.view==="three"?"render":"texture");
  $("exportDialog").showModal();
+ scheduleRenderExportPreview();
 });
 for(const button of document.querySelectorAll("[data-export-kind]")){
  button.addEventListener("click",()=>selectImageExportKind(button.dataset.exportKind));
 }
-$("exportDialog").addEventListener("input",updateImageExport);
+$("exportDialog").addEventListener("input",()=>{
+ updateImageExport();
+ scheduleRenderExportPreview();
+});
+$("exportDialog").addEventListener("close",()=>{if(!$("exportDialog").open)clearRenderExportPreview();});
+window.addEventListener("resize",scheduleRenderExportPreview);
 $("exportClose").addEventListener("click",()=>$("exportDialog").close());
 $("imageExportStart").addEventListener("click",exportImage);
 
@@ -4626,4 +4760,4 @@ if(matchMedia("(max-width: 900px) and (orientation: portrait), (max-width: 600px
  syncBlur();syncLayout();
 })();
 
-</script><script src="session.js?v=0.9.0-beta.8"></script></body></html>
+</script><script src="session.js?v=0.9.0-beta.9"></script></body></html>
