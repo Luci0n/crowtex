@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-beta.21
+
+- Sectional garage doors and roll-up shutters default to no handle. Manual handle choices remain available.
+- Give painted steel a coated finish, smooth architectural preview displacement, and add adjustable contact shadows to door and window recesses.
+- Rebuild Glass presets with cleaner transmission, adjustable opacity, and separate fluted, hammered, and block profiles. Add nine presets for a total of fourteen.
+- Generate glass impact cracks with tapered radial branches and interrupted rings around the impact point.
+
 ## 0.9.0-beta.20
 
 - Give doors and windows material-specific height and normal detail. Clear and wired panes stay smooth, frosted and stained glass have distinct textures, and timber, masonry, and metal carry their own surface relief.
