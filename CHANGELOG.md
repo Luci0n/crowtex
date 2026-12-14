@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.37
+
+- Keep close buttons, search fields, and filters visible while browsing surfaces, presets, and effects.
+- Show all seven transparent README previews at 20 fps. Masonry, terrain, and industrial metals use newly rendered turntables with continuous rotation.
+
 ## 0.9.0-beta.36
 
 - Tap the mobile preview handle to cycle through Compact, Balanced, and Large. Drag for a custom height. CrowTex remembers your choice.
