@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.34
+
+- Calibrate all procedural materials with modeled physical dimensions and feature-specific depth ranges. Preserve feature size when repeating generated patterns.
+- Match the 3D preview, normal maps, and 16-bit height exports to the same depth scale. Add a Material scale control and include physical dimensions in height PNG metadata.
+- Give surface deposits and cuts separate physical depth ranges, including scratches, moss, and gravel.
+
 ## 0.9.0-beta.33
 
 - Add modern curtain walls, window walls and ribbon glazing with configurable window bays, glazing, and lit interiors.

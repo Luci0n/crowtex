@@ -59,7 +59,7 @@
 
 CrowTex saves your workspace in the current browser, including imported images at their working resolution. **More options → Session** shows save status. Export presets and download textures or maps for portable backups; clearing site data removes local work.
 
-**More options → Check for updates** shows the current version and offers to save before updating. Open [CrowTex 0.9.0-beta.33](https://luci0n.github.io/crowtex/?v=0.9.0-beta.33) directly.
+**More options → Check for updates** shows the current version and offers to save before updating. Open [CrowTex 0.9.0-beta.34](https://luci0n.github.io/crowtex/?v=0.9.0-beta.34) directly.
 
 ## Related and credits
 
