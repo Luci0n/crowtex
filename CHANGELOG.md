@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.32
+
+- Add five 3D skyboxes, reflection rotation and strength controls, and a skybox background option for full-canvas render exports.
+- Start new Glass materials with a clear pane and show a rendered clear pane in the surface picker.
+
 ## 0.9.0-beta.31
 
 - Add uneven clusters of small fractures around broken openings and preserve the longer cracks farther out.

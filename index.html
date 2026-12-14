@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="crowtex-version" content="0.9.0-beta.31">
+<meta name="crowtex-version" content="0.9.0-beta.32">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CrowTex | PSX Texture Generator &amp; Material Editor</title>
 <meta name="description" content="CrowTex by CrowBite is a free PSX texture generator and converter. Make retro materials, export maps, and preview textures in interactive 3D scenes.">
@@ -114,6 +114,7 @@ button:active:not(:disabled),summary:active{transform:scale(.96)}
 .stage.fit:not(.mesh-stage){display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}.stage.fit:not(.mesh-stage) canvas{flex:0 0 auto}
 .mesh-stage{display:block;position:relative;isolation:isolate;contain:layout paint;min-width:0}
 .mesh-stage #meshCanvas,.mesh-stage #meshSoftCanvas{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;object-fit:fill}
+.mesh-stage #meshSkybox{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mesh-stage #meshSoftCanvas{image-rendering:pixelated}
 .light-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 #walkHUD{position:absolute;inset:0;pointer-events:none;z-index:2}
@@ -564,13 +565,13 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 </head>
 <body data-concept="industrial" data-glass="smoke" data-refine="hybrid">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 11V4m0 7h7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M10 5H5v14h14v-5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-resize" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.5 0 2.2-1.5 1.3-2.6-.7-.9-.3-2.2.9-2.2h2A3.6 3.6 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8.5" r=".8"/><circle cx="17.8" cy="12.8" r=".8"/></symbol><symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-dither" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r=".8"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r=".8"/><circle cx="5" cy="19" r="1.5"/><circle cx="12" cy="19" r=".8"/><circle cx="19" cy="19" r="1.5"/></g></symbol><symbol id="i-tile" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pick" viewBox="0 0 24 24"><path d="m14 4 6 6m-2-8 4 4-4 4-3-3-10 10v3h3L18 10M13 6l5 5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3.5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 6 3 11l5 5M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 6 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 8 14 12 14h3m-4-4 4 4-4 4M3 19h3c2.2 0 4-3 5.4-6M15 7c1.1-1.3 2-2 3-2h3m-4-4 4 4-4 4"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12v10M3 7l9 5"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 10 5-3 3 5 4 1m-7-6-2 8-5 6m5-8 5 3 2 5"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="m16 3 5 5-5 3-2 5-3-3-7 7m7-7-3-3 5-2 3-5Z"/></symbol><symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8"/></symbol><symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
-<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.31</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.31</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
+<header class="topbar"><div class="header-left"><button class="icon-button" id="open" type="button" aria-label="Open image" title="Open image"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"><a class="brand" href="https://luci0n.github.io/crowpsx/" target="_blank" rel="noopener">CrowBite</a></div><div class="titleblock"><h1 aria-label="CrowTex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 64" class="crowtex-wordmark" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z"/><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z"/><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z"/></g><g transform="translate(76 12) scale(1.15)"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22"/><path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29"/><path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z"/><path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3"/><path transform="translate(117 0)" d="M2 3H26M14 3V29"/><path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18"/><path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29"/></g></g></svg></h1><span class="version">0.9.0-beta.32</span></div><div class="header-right"><details class="menu" id="options"><summary aria-label="More options" title="More options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></summary><div class="menu-content"><h2>Texture settings</h2><div class="history-menu"><button id="undoMenu" type="button" disabled>↶ Undo</button><button id="redoMenu" type="button" disabled>↷ Redo</button><button id="presetMenu" type="button">Material presets</button></div><div class="menu-row"><label for="sample">Sample</label><select id="sample" aria-label="Sample texture"><option value="">Samples</option><option value="brick">Brick</option><option value="concrete">Concrete</option><option value="metal">Metal</option><option value="wood">Wood</option></select></div><div class="menu-row"><label for="presetSelect">Preset</label><select id="presetSelect" aria-label="Preset"><option value="subtle">Subtle</option><option value="classic" selected>Classic</option><option value="harsh">Harsh</option><option value="">Custom</option></select></div><div class="menu-row"><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option></select></div><button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button><label class="smoke-pref"><input type="checkbox" id="interfaceBlur" checked> Interface blur</label><div class="session-controls"><h2>Session</h2><p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p><button id="newSession" type="button">Start a new session</button><p id="appVersion">CrowTex 0.9.0-beta.32</p><button id="checkUpdates" type="button">Check for updates</button><button id="applyUpdate" type="button" hidden>Reload to update</button></div><div class="menu-links"><strong>CrowPSX for Unity</strong><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener">Unity Asset Store <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://www.fab.com/listings/6b51db7e-d3c2-43a4-b55e-5afc7240f7ad" target="_blank" rel="noopener">Fab <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="https://luci0n.github.io/crowpsx/guides/psx-post-processing-vs-material-shaders/" target="_blank" rel="noopener">Rendering notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></details><button class="head-export" id="export" type="button" aria-label="Export" title="Export"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export</span></button></div></header>
 <main class="shell">
 <p class="error" id="error" role="alert"></p>
 <div class="workbench">
 <section class="workspace" aria-label="Texture workspace" id="workspace">
 <div class="viewbar"><div class="tabs" aria-label="Preview mode"><button type="button" data-view="compare" aria-pressed="true">Compare</button><button type="button" data-view="source" aria-pressed="false">Source</button><button type="button" data-view="converted" aria-pressed="false">Output</button><button type="button" data-view="three" aria-pressed="false">3D</button></div><span class="file-name" id="fileinfo">brick.png</span><button type="button" id="compactPreview" aria-pressed="false" aria-label="Shrink preview to make room for controls" title="Change preview size"><svg class="icon" aria-hidden="true"><use href="#i-preview"/></svg><span>Shrink</span></button><label class="tile-control"><input type="checkbox" id="tile" aria-label="Tile preview">Tile</label></div>
-<div class="previews" id="previews" data-view="compare"><div id="renderHint" class="render-hint" role="status" aria-live="polite" aria-atomic="true"><span class="render-hint-dot" aria-hidden="true"></span><span id="renderHintText"></span></div><div class="pick-status" id="pickStatus" aria-live="polite"></div><div class="preview" id="sourcePane"><div class="previewhead"><strong>Source</strong><span id="sourceSize"></span></div><div class="stage fit"><canvas id="before" aria-label="Original texture"></canvas></div></div><div class="preview" id="resultPane"><div class="previewhead"><strong class="active">Output</strong><span id="resultSize"></span></div><div class="stage fit"><canvas id="after" class="pixel" aria-label="Converted texture"></canvas></div></div><div id="meshPane"><div class="stage mesh-stage"><canvas id="meshCanvas" aria-label="Interactive 3D material preview"></canvas><canvas id="meshSoftCanvas" aria-label="Interactive 3D material preview" hidden></canvas><div id="cameraNavigation" class="camera-navigation" aria-label="Camera orientation"><select id="meshProjection" aria-label="Camera projection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select><div id="axisGizmo" class="view-cube" role="group" aria-label="Orientation axes"><svg viewBox="0 0 112 112" role="group" aria-label="Clickable orientation axes"><g id="gizmoShapes"><g data-camera-axis="px" role="button" tabindex="0" aria-label="View from +X (Right)"><title>+X (Right)</title></g><g data-camera-axis="nx" role="button" tabindex="0" aria-label="View from −X (Left)"><title>−X (Left)</title></g><g data-camera-axis="py" role="button" tabindex="0" aria-label="View from +Y (Top)"><title>+Y (Top)</title></g><g data-camera-axis="ny" role="button" tabindex="0" aria-label="View from −Y (Bottom)"><title>−Y (Bottom)</title></g><g data-camera-axis="pz" role="button" tabindex="0" aria-label="View from +Z (Front)"><title>+Z (Front)</title></g><g data-camera-axis="nz" role="button" tabindex="0" aria-label="View from −Z (Back)"><title>−Z (Back)</title></g><g id="cameraGizmoCenter"/></g></svg></div><div class="gizmo-actions"><span id="cameraViewName" class="sr-only">Orbit</span><button id="cameraIso" type="button" aria-label="Isometric view" title="Isometric view"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg></button><details id="standardViews"><summary aria-label="Standard views" title="Standard views"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></summary><div><button type="button" data-standard-view="pz">Front</button><button type="button" data-standard-view="nz">Back</button><button type="button" data-standard-view="nx">Left</button><button type="button" data-standard-view="px">Right</button><button type="button" data-standard-view="py">Top</button><button type="button" data-standard-view="ny">Bottom</button></div></details></div></div><div id="cameraStepTools" class="camera-step-tools" role="group" aria-label="Camera rotation steps"><div class="orbit-step-group" aria-label="Horizontal rotation"><button type="button" data-camera-step="left" aria-label="Rotate view left" title="Rotate left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" data-camera-step="right" aria-label="Rotate view right" title="Rotate right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div><div class="orbit-step-group pitch-step-group" aria-label="Vertical rotation"><button type="button" data-camera-step="up" aria-label="Rotate view up" title="Rotate up"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" data-camera-step="down" aria-label="Rotate view down" title="Rotate down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button></div><select id="meshAngleStep" aria-label="Rotation step"><option value="15">15°</option><option value="45">45°</option><option value="90">90°</option></select><label class="camera-snap" title="Snap to the selected angle · hold Shift while dragging"><input type="checkbox" id="meshSnap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v10a7 7 0 0 0 14 0V3h-4v10a3 3 0 0 1-6 0V3ZM5 7h4m6 0h4"/></svg><span>Snap</span></label></div><div id="meshToolbar" class="mesh-toolbar" aria-label="3D viewport tools"><button id="meshSettings" type="button" class="mesh-expand" title="3D settings" aria-label="3D settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#171717"/><circle cx="15" cy="12" r="2" fill="#171717"/><circle cx="10" cy="18" r="2" fill="#171717"/></svg><span>Settings</span></button><button id="meshPost" type="button" class="mesh-expand" title="Post-processing" aria-label="Post-processing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5z"/></svg><span>Post FX</span></button><button id="meshFullscreen" class="mesh-expand" type="button" aria-label="Fullscreen 3D preview" title="Fullscreen 3D preview"><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg><span>Fullscreen</span></button></div><span class="mesh-hint" id="meshHint">Drag to orbit · pinch or wheel to zoom</span><div id="walkHUD" hidden><div class="walk-top"><span>WALK</span><button id="walkExit" type="button">Exit</button></div><div class="walk-crosshair">+</div><div id="walkStick" class="walk-stick" role="group" aria-label="Movement joystick"><span class="stick-ring"></span><span class="stick-thumb" id="stickThumb"></span></div><div class="walk-tip" id="walkTip">Click to capture mouse · WASD</div></div><div id="meshFallback" class="mesh-fallback" hidden>Loading the standard 3D renderer…</div></div></div></div>
+<div class="previews" id="previews" data-view="compare"><div id="renderHint" class="render-hint" role="status" aria-live="polite" aria-atomic="true"><span class="render-hint-dot" aria-hidden="true"></span><span id="renderHintText"></span></div><div class="pick-status" id="pickStatus" aria-live="polite"></div><div class="preview" id="sourcePane"><div class="previewhead"><strong>Source</strong><span id="sourceSize"></span></div><div class="stage fit"><canvas id="before" aria-label="Original texture"></canvas></div></div><div class="preview" id="resultPane"><div class="previewhead"><strong class="active">Output</strong><span id="resultSize"></span></div><div class="stage fit"><canvas id="after" class="pixel" aria-label="Converted texture"></canvas></div></div><div id="meshPane"><div class="stage mesh-stage"><canvas id="meshSkybox" hidden aria-hidden="true"></canvas><canvas id="meshCanvas" aria-label="Interactive 3D material preview"></canvas><canvas id="meshSoftCanvas" aria-label="Interactive 3D material preview" hidden></canvas><div id="cameraNavigation" class="camera-navigation" aria-label="Camera orientation"><select id="meshProjection" aria-label="Camera projection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select><div id="axisGizmo" class="view-cube" role="group" aria-label="Orientation axes"><svg viewBox="0 0 112 112" role="group" aria-label="Clickable orientation axes"><g id="gizmoShapes"><g data-camera-axis="px" role="button" tabindex="0" aria-label="View from +X (Right)"><title>+X (Right)</title></g><g data-camera-axis="nx" role="button" tabindex="0" aria-label="View from −X (Left)"><title>−X (Left)</title></g><g data-camera-axis="py" role="button" tabindex="0" aria-label="View from +Y (Top)"><title>+Y (Top)</title></g><g data-camera-axis="ny" role="button" tabindex="0" aria-label="View from −Y (Bottom)"><title>−Y (Bottom)</title></g><g data-camera-axis="pz" role="button" tabindex="0" aria-label="View from +Z (Front)"><title>+Z (Front)</title></g><g data-camera-axis="nz" role="button" tabindex="0" aria-label="View from −Z (Back)"><title>−Z (Back)</title></g><g id="cameraGizmoCenter"/></g></svg></div><div class="gizmo-actions"><span id="cameraViewName" class="sr-only">Orbit</span><button id="cameraIso" type="button" aria-label="Isometric view" title="Isometric view"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg></button><details id="standardViews"><summary aria-label="Standard views" title="Standard views"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></summary><div><button type="button" data-standard-view="pz">Front</button><button type="button" data-standard-view="nz">Back</button><button type="button" data-standard-view="nx">Left</button><button type="button" data-standard-view="px">Right</button><button type="button" data-standard-view="py">Top</button><button type="button" data-standard-view="ny">Bottom</button></div></details></div></div><div id="cameraStepTools" class="camera-step-tools" role="group" aria-label="Camera rotation steps"><div class="orbit-step-group" aria-label="Horizontal rotation"><button type="button" data-camera-step="left" aria-label="Rotate view left" title="Rotate left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" data-camera-step="right" aria-label="Rotate view right" title="Rotate right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div><div class="orbit-step-group pitch-step-group" aria-label="Vertical rotation"><button type="button" data-camera-step="up" aria-label="Rotate view up" title="Rotate up"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" data-camera-step="down" aria-label="Rotate view down" title="Rotate down"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button></div><select id="meshAngleStep" aria-label="Rotation step"><option value="15">15°</option><option value="45">45°</option><option value="90">90°</option></select><label class="camera-snap" title="Snap to the selected angle · hold Shift while dragging"><input type="checkbox" id="meshSnap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v10a7 7 0 0 0 14 0V3h-4v10a3 3 0 0 1-6 0V3ZM5 7h4m6 0h4"/></svg><span>Snap</span></label></div><div id="meshToolbar" class="mesh-toolbar" aria-label="3D viewport tools"><button id="meshSettings" type="button" class="mesh-expand" title="3D settings" aria-label="3D settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#171717"/><circle cx="15" cy="12" r="2" fill="#171717"/><circle cx="10" cy="18" r="2" fill="#171717"/></svg><span>Settings</span></button><button id="meshPost" type="button" class="mesh-expand" title="Post-processing" aria-label="Post-processing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5z"/></svg><span>Post FX</span></button><button id="meshFullscreen" class="mesh-expand" type="button" aria-label="Fullscreen 3D preview" title="Fullscreen 3D preview"><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg><span>Fullscreen</span></button></div><span class="mesh-hint" id="meshHint">Drag to orbit · pinch or wheel to zoom</span><div id="walkHUD" hidden><div class="walk-top"><span>WALK</span><button id="walkExit" type="button">Exit</button></div><div class="walk-crosshair">+</div><div id="walkStick" class="walk-stick" role="group" aria-label="Movement joystick"><span class="stick-ring"></span><span class="stick-thumb" id="stickThumb"></span></div><div class="walk-tip" id="walkTip">Click to capture mouse · WASD</div></div><div id="meshFallback" class="mesh-fallback" hidden>Loading the standard 3D renderer…</div></div></div></div>
 <div class="status"><span class="preview-info" id="summary" aria-live="polite"></span><span class="status-right"><span id="previewStatus">Fit</span><a href="https://assetstore.unity.com/packages/vfx/shaders/crowpsx-retro-rendering-shader-suite-395934" target="_blank" rel="noopener" aria-label="CrowPSX on Unity Asset Store">CrowPSX <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></span></div><div id="previewDivider" role="separator" tabindex="0" aria-label="Resize preview and controls" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44" title="Drag up or down to resize. Double-click to reset."></div></section>
 <aside class="inspector" aria-label="Texture controls"><div class="settings-grid">
 
@@ -686,13 +687,19 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
   </div>
   <div data-preview-pane="light" hidden>
    <div class="light-switch"><label for="lightPreset">Lighting preset</label><select id="lightPreset"><option value="studio">Studio</option><option value="day">Daylight</option><option value="overcast">Overcast</option><option value="warm">Warm lamp</option><option value="cold">Cold night</option><option value="flashlight">Low point light</option><option value="custom">Custom</option></select></div>
-   <div class="light-tabs"><button type="button" data-light-tab="key" aria-pressed="true">Key light</button><button type="button" data-light-tab="position" aria-pressed="false">Position</button><button type="button" data-light-tab="shadow" aria-pressed="false">Shadows</button><button type="button" data-light-tab="atmosphere" aria-pressed="false" hidden>Atmos.</button></div>
+   <div class="light-tabs"><button type="button" data-light-tab="key" aria-pressed="true">Key light</button><button type="button" data-light-tab="position" aria-pressed="false">Position</button><button type="button" data-light-tab="shadow" aria-pressed="false">Shadows</button><button type="button" data-light-tab="environment" aria-pressed="false">Skybox</button><button type="button" data-light-tab="atmosphere" aria-pressed="false" hidden>Atmos.</button></div>
    <div data-light-pane="key">
     <div class="field"><label for="lightType">Type & color</label><div class="layer-color"><input type="color" id="lightColor" value="#fff0da" aria-label="Light color"><select id="lightType"><option value="directional">Directional</option><option value="point">Point</option></select></div></div>
     <div class="field"><label for="lightPower">Intensity</label><div class="range-set"><input id="lightPower" type="range" min="0" max="250" value="100"><output id="lightPowerOut">100%</output></div></div>
     <div class="field"><label for="lightAmbient">Ambient</label><div class="range-set"><input id="lightAmbient" type="range" min="0" max="100" value="38"><output id="lightAmbientOut">38%</output></div></div>
     <div class="field"><label for="lightFill">Fill light</label><div class="range-set"><input id="lightFill" type="range" min="0" max="100" value="16"><output id="lightFillOut">16%</output></div></div>
-   <div class="field"><label for="studioReflections">Studio reflections</label><div class="range-set"><input id="studioReflections" type="range" min="0" max="150" value="85"><output id="studioReflectionsOut">85%</output></div></div>
+   </div>
+   <div data-light-pane="environment" hidden>
+    <div class="field"><label for="skyboxPreset">Skybox</label><select id="skyboxPreset"><option value="studio">Neutral studio</option><option value="daylight">Clear daylight</option><option value="overcast">Overcast</option><option value="sunset">Sunset</option><option value="night">Moonlit night</option><option value="warehouse">Warehouse</option></select></div>
+    <div class="map-actions"><label class="map-check"><input type="checkbox" id="showSkybox" checked> Show skybox in preview</label></div>
+    <div class="field"><label for="studioReflections">Reflections</label><div class="range-set"><input id="studioReflections" type="range" min="0" max="150" value="85"><output id="studioReflectionsOut">85%</output></div></div>
+    <div class="field"><label for="reflectionYaw">Reflection yaw</label><div class="range-set"><input id="reflectionYaw" type="range" min="0" max="360" value="0"><output id="reflectionYawOut">0°</output></div></div>
+    <div class="field"><label for="reflectionPitch">Reflection pitch</label><div class="range-set"><input id="reflectionPitch" type="range" min="-90" max="90" value="0"><output id="reflectionPitchOut">0°</output></div></div>
    </div>
    <div data-light-pane="position" hidden>
     <div class="field"><label for="meshLight">Azimuth</label><div class="range-set"><input id="meshLight" type="range" min="0" max="360" value="45"><output id="meshLightOut">45°</output></div></div>
@@ -740,7 +747,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
  <div class="image-export-settings">
  <div class="export-fields">
   <label>Format<select id="imageExportFormat"><option value="png">PNG</option><option value="webp">WebP</option><option value="jpg">JPEG</option></select></label>
-  <label>Background<select id="imageExportBackground"><option value="transparent">Transparent</option><option value="solid">Solid color</option></select></label>
+  <label>Background<select id="imageExportBackground"><option value="transparent">Transparent</option><option value="solid">Solid color</option><option value="skybox" hidden disabled>Skybox</option></select></label>
   <label id="imageExportColorField" hidden>Background color<input type="color" id="imageExportColor" value="#171717"></label>
   <label>Aspect ratio<select id="imageExportRatio"><option value="native">Original</option><option value="1:1">1:1 · Square</option><option value="4:3">4:3</option><option value="16:9">16:9 · Landscape</option><option value="9:16">9:16 · Portrait</option><option value="custom">Custom</option></select></label>
   <label>Pixel scale<select id="imageExportScale"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
@@ -770,7 +777,7 @@ body[data-refine][data-no-blur] .concept-ambient{display:none!important}
 <p class="variation-kicker" id="variationScopeLabel">Current tab</p><select id="variationScope" class="variation-section-scope" aria-labelledby="variationScopeLabel" hidden><option value="material">Base material</option><option value="pattern">Pattern</option><option value="detail">Surface detail</option><option value="layers">Layers</option></select><div class="variation-grid compact-variations">
 <button id="randomCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg><strong>Randomize</strong></button><button id="resetCurrentTab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><strong>Reset</strong></button></div>
 <button class="variation-reset" id="resetMaterialValues" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Restore material defaults</button><p class="hinttext">Layers are preserved unless you edit or remove them.</p></dialog>
-<script src="marker-font.js?v=0.9.0-beta.31"></script>
+<script src="marker-font.js?v=0.9.0-beta.32"></script>
 <script>
 "use strict";
 const markerFont=globalThis.CROW_MARKER_FONT||null;
@@ -1066,11 +1073,13 @@ function imageExportOptions(){
   height=rh*multiplier;
  }
  const format=$("imageExportFormat").value;
+ const trim=render&&$("imageExportFrame").value==="trim",background=$("imageExportBackground").value;
+ const skybox=render&&!trim&&background==="skybox"&&$("skyboxPreset").value!=="studio";
  return {
   render,width,height,format,scale:+$("imageExportScale").value,
-  trim:render&&$("imageExportFrame").value==="trim",
+  trim,skybox,
   padding:Math.round(clamp(+$("imageExportPadding").value||0,0,256)),
-  solid:format==="jpg"||$("imageExportBackground").value==="solid",
+  solid:!skybox&&(format==="jpg"||background==="solid"),
   color:$("imageExportColor").value,post:$("imageExportFX").checked
  };
 }
@@ -1083,6 +1092,9 @@ function updateImageExport(){
   button.setAttribute("aria-pressed",String(button.dataset.exportKind===imageExportKind));
  }
  if(maps)return;
+ const background=$("imageExportBackground"),sky=background.querySelector('[value="skybox"]');
+ sky.hidden=sky.disabled=imageExportKind!=="render"||$("imageExportFrame").value==="trim"||$("skyboxPreset").value==="studio";
+ if(sky.disabled&&background.value==="skybox")background.value="transparent";
  const options=imageExportOptions();
  const custom=$("imageExportRatio").querySelector('[value="custom"]');
  custom.hidden=custom.disabled=!options.render;
@@ -1090,7 +1102,9 @@ function updateImageExport(){
  $("imageExportWidthField").hidden=!options.render;
  $("imageExportHeightField").hidden=!options.render||$("imageExportRatio").value!=="custom";
  $("imageExportColorField").hidden=!options.solid;
- $("imageExportBackground").disabled=options.format==="jpg";
+ background.disabled=options.format==="jpg"&&sky.disabled;
+ background.options[0].disabled=options.format==="jpg"&&!sky.disabled;
+ if(background.options[0].disabled&&background.value==="transparent")background.value="solid";
  $("imageExportFrameField").hidden=$("imageExportFXField").hidden=!options.render;
  $("imageExportPaddingField").hidden=!options.trim;
  $("renderExportPreview").hidden=!options.render;
@@ -1236,7 +1250,7 @@ async function refreshRenderExportPreview(){
   showRenderPreviewStatus("");
   const output=file.width+" × "+file.height+" px ("+canvasRatioLabel(file.width,file.height)+")";
   const base=options.width+" × "+options.height+" px ("+canvasRatioLabel(options.width,options.height)+")";
-  const details=[output,imageExportFormatLabel(options.format),options.solid?"Solid background":"Transparent",options.scale+"×"];
+  const details=[output,imageExportFormatLabel(options.format),options.skybox?"Skybox":options.solid?"Solid background":"Transparent",options.scale+"×"];
   if(options.trim||options.scale>1)details.push("Canvas "+base);
   $("renderExportMeta").textContent=details.join(" · ");
   $("imageExportStart").disabled=false;
@@ -1634,6 +1648,7 @@ Object.assign(materials,{"plaster":{"label":"Plaster & stucco","base":"#b5aea0",
 Object.assign(materials.window,{cols:1,rows:1,base:"#969b98",alt:"#444745",joint:"#554a3b",windowWall:"#70695d",windowTrim:"#aaa18e",windowHead:"auto",windowFrame:"auto",windowGlass:"auto"});
 Object.assign(materials.decal,{decalText:"",decalSubtext:""});
 materials.glass.glassReflection="none";
+materials.glass.surfacePattern="clear";
 materials.glass.glassPaneAspect="square";
 materials.glass.glassCrackReach="mixed";
 materials.door=doorDefinitions.material;
@@ -4149,7 +4164,10 @@ function refreshLayers(){
  $("layerAngleField").hidden=l.type!=="gradient"&&(l.type!=="scratches"||pattern==="scattered");$("gradientModeField").hidden=l.type!=="gradient";
  $("layerUp").disabled=selectedLayer===0;$("layerDown").disabled=selectedLayer===gen.layers.length-1;$("layerDuplicate").disabled=gen.layers.length>=8;syncPrecise();
 }
-function selectMaterial(t){const group=t.startsWith("decal:")?t.split(":")[1]:t==="decal"?"dirt":null;if(group)t="decal";if(!materials[t]||(group&&!decalGroups[group]))return;const previous=gen.type;gen={...gen,...materials[t],type:t,surfacePattern:"classic",decalText:"",decalSubtext:"",detail:detailDefaults(t),...(group?decalGroupRecipe(group).settings:{})};if(group)gen.detail=gen.detail.slice();roadPage="shape";updateGenControls();genChange();
+function selectMaterial(t){const group=t.startsWith("decal:")?t.split(":")[1]:t==="decal"?"dirt":null;if(group)t="decal";if(!materials[t]||(group&&!decalGroups[group]))return;
+ const previous=gen.type,detail=detailDefaults(t);
+ if(t==="glass"){detail[0]=4;detail[4]=34;}
+ gen={...gen,...materials[t],type:t,surfacePattern:materials[t].surfacePattern||"classic",decalText:"",decalSubtext:"",detail,...(group?decalGroupRecipe(group).settings:{})};if(group)gen.detail=gen.detail.slice();roadPage="shape";updateGenControls();genChange();
  if(t!==previous||group)revealUI(document.querySelector("[data-gen-pane=material]"));
  if(t==="foliage"&&meshState.type!=="crossed"){ $("meshSelect").value="crossed";$("meshSelect").dispatchEvent(new Event("change",{bubbles:true}));}
  else if(previous==="foliage"&&t!=="foliage"&&meshState.type==="crossed"){ $("meshSelect").value="cube";$("meshSelect").dispatchEvent(new Event("change",{bubbles:true}));}
@@ -4741,10 +4759,55 @@ function getDisplacedGeometry(materials){
  if(cache&&cache.type===type&&cache.q===q&&cache.amount===amount&&cache.repeat===repeat&&cache.paneRatio===paneRatio&&(amount===0||cache.main===main&&cache.wall===wall&&cache.floor===floor))return cache.mesh;
  const mesh=displaceMesh(makeMesh(type,q,amount?materials:null,repeat,paneRatio),materials,amount,repeat);geometryCache={type,q,amount,repeat,paneRatio,main,wall,floor,mesh};return mesh;
 }
+const skyboxSize=[256,128],skyboxCache=new Map();
+function environmentRotation(){
+ const yaw=+$("reflectionYaw").value*Math.PI/180,pitch=+$("reflectionPitch").value*Math.PI/180;
+ return [Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch)];
+}
+function skyboxPixels(preset){
+ if(skyboxCache.has(preset))return skyboxCache.get(preset);
+ const [w,h]=skyboxSize,data=new Uint8Array(w*h*4),cloud=periodicField(2304,13,7);
+ const palette={daylight:[[.70,.78,.83],[.15,.38,.69],[.27,.31,.25],[1,.94,.79]],
+  overcast:[[.64,.67,.69],[.33,.37,.43],[.23,.28,.27],[.92,.96,1]],
+  sunset:[[.82,.39,.24],[.23,.25,.50],[.17,.12,.15],[1,.74,.40]],
+  night:[[.24,.30,.46],[.055,.08,.20],[.07,.085,.12],[.63,.78,1]]}[preset];
+ const sun=unit(preset==="sunset"?[.66,.06,.75]:preset==="night"?[-.44,.39,.78]:[.57,.67,.62]);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const u=(x+.5)/w,v=(y+.5)/h,phi=(u-.5)*Math.PI*2,lat=v*Math.PI,height=Math.cos(lat),flat=Math.sin(lat);
+  const facing=(Math.sin(phi)*sun[0]+Math.cos(phi)*sun[2])*flat+height*sun[1];
+  let rgb;
+  if(palette){
+   const [horizon,top,ground,sunlight]=palette,clouds=smoothstep(.38,.77,cloud(u+v*.24,v*.7));
+   const glow=preset==="overcast"?Math.max(0,facing)**7*.28:Math.max(0,facing)**(preset==="sunset"?17:40)*.27+smoothstep(.998,.9997,facing)*.67;
+   const stars=preset==="night"&&height>.12&&hash2(x,y,135)>.9975?.34*hash2(x,y,325):0;
+   rgb=horizon.map((color,i)=>height>=0?mix(color,top[i],height**.60)+(sunlight[i]-top[i])*glow+stars+(clouds-.4)*(preset==="overcast"?.16:.075)*Math.min(1,height*7):mix(color,ground[i],smoothstep(0,-.27,height)));
+  }else{
+   const panel=(1-smoothstep(.031,.046,Math.abs(frac(u*4+.24)-.5)))*smoothstep(.23,.39,height)*(1-smoothstep(.76,.88,height));
+   const window=(1-smoothstep(.045,.065,Math.abs(frac(u*3+.12)-.5)))*smoothstep(-.10,-.04,height)*(1-smoothstep(.25,.29,height));
+   const base=.12+.12*smoothstep(-.14,.52,height),brightness=panel*.72+window*.51;
+   rgb=preset==="warehouse"?[base*.91+brightness,base+brightness*.96,base*1.05+brightness*.84]:[.17,.17,.17];
+  }
+  const i=(y*w+x)*4;
+  for(let c=0;c<3;c++)data[i+c]=Math.round(clamp(rgb[c],0,1)*255);
+  data[i+3]=255;
+ }
+ skyboxCache.set(preset,data);return data;
+}
+function rotateEnvironment(x,y,z,[cy,sy,cp,sp]){
+ const u=x*cy-z*sy,v=x*sy+z*cy;
+ return [u,y*cp-v*sp,y*sp+v*cp];
+}
+function sampleEnvironment(data,x,y,z){
+ const [w,h]=skyboxSize,u=frac(Math.atan2(x,z)/(Math.PI*2)+.5)*w-.5,v=Math.acos(clamp(y,-1,1))/Math.PI*h-.5;
+ const xi=Math.floor(u),yi=Math.floor(v),dx=frac(u),dy=frac(v),left=mod(xi,w)*4,right=mod(xi+1,w)*4;
+ const top=clamp(yi,0,h-1)*w*4,bottom=clamp(yi+1,0,h-1)*w*4;
+ return [0,1,2].map(c=>mix(mix(data[top+left+c],data[top+right+c],dx),mix(data[bottom+left+c],data[bottom+right+c],dx),dy)/255);
+}
 function currentLighting(){
  $("studioReflectionsOut").textContent=$("studioReflections").value+"%";
  const az=meshState.light*Math.PI/180,el=meshState.elevation*Math.PI/180,dir=unit([Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)]),scene=isScene(meshState.type),lamps=scene&&meshState.sceneLights?(sceneAtmospheres[meshState.type]?.lamps||[]).slice(0,3).map(l=>({...l,power:l.power*meshState.lampPower})):[];
- return {dir,studio:+$("studioReflections").value/100*(scene?.54:1),color:hexRGB(meshState.lightColor).map(x=>x/255),power:meshState.lightPower,ambient:meshState.ambient*(scene?.72:1),fill:meshState.fill,point:meshState.lightType==="point",distance:meshState.lightDistance,normalInfluence:meshState.normalInfluence,softness:meshState.shadowSoftness,shadowStrength:meshState.shadowEnabled?meshState.shadowStrength:0,aoStrength:meshState.aoEnabled&&$("postAO").checked?meshState.aoStrength*+$("postAOStrength").value/100:0,lamps,fogDensity:scene&&meshState.sceneFog?meshState.fogDensity*.115:0,fogColor:hexRGB(meshState.fogColor).map(x=>x/255)};
+ const skybox=$("skyboxPreset").value;
+ return {dir,skybox,environment:skybox==="studio"?null:skyboxPixels(skybox),environmentRotation:environmentRotation(),studio:+$("studioReflections").value/100*(scene?.54:1),color:hexRGB(meshState.lightColor).map(x=>x/255),power:meshState.lightPower,ambient:meshState.ambient*(scene?.72:1),fill:meshState.fill,point:meshState.lightType==="point",distance:meshState.lightDistance,normalInfluence:meshState.normalInfluence,softness:meshState.shadowSoftness,shadowStrength:meshState.shadowEnabled?meshState.shadowStrength:0,aoStrength:meshState.aoEnabled&&$("postAO").checked?meshState.aoStrength*+$("postAOStrength").value/100:0,lamps,fogDensity:scene&&meshState.sceneFog?meshState.fogDensity*.115:0,fogColor:hexRGB(meshState.fogColor).map(x=>x/255)};
 
 }
 /* Geometry-sampled visibility. Ray tests include displaced triangles and every
@@ -4857,7 +4920,30 @@ function cameraProjection(mesh,w,h){
   const verticalFov=walk?Math.min(100*radians,Math.max(68*radians,2*Math.atan(Math.tan(35*radians)/aspect))):meshState.fov*radians;
   projection=perspective(verticalFov,aspect,.045,60);
  }
- return {eye,mvp:matMultiply(projection,view)};
+ const ortho=!walk&&meshState.projection==="orthographic";
+ return {eye,mvp:matMultiply(projection,view),skyView:view,skyWidth:ortho?.58*aspect:1/projection[0],skyHeight:ortho?.58:1/projection[5]};
+}
+function paintSkybox(camera,w,h,light,capture){
+ const preview=$("meshSkybox"),visible=!!light.environment&&(capture?capture.skybox:$("showSkybox").checked);
+ if(!capture)preview.hidden=!visible;
+ if(!visible)return null;
+ const out=capture?exportCanvas(1,1):preview,s=Math.min(1,(capture?672:288)/Math.max(w,h));
+ const width=Math.max(1,Math.round(w*s)),height=Math.max(1,Math.round(h*s));
+ if(out.width!==width||out.height!==height){out.width=width;out.height=height;}
+ const frame=camera.skyView,rotation=light.environmentRotation;
+ const key=[light.skybox,width,height,camera.skyWidth,camera.skyHeight,...rotation,...frame.slice(0,12)].join(",");
+ if(!capture&&preview.dataset.frame===key)return out;
+ const image=out.getContext("2d").createImageData(width,height);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const u=((x+.5)*2/width-1)*camera.skyWidth,v=(1-(y+.5)*2/height)*camera.skyHeight;
+  const n=1/Math.hypot(u,v,1),ray=rotateEnvironment((u*frame[0]+v*frame[1]-frame[2])*n,(u*frame[4]+v*frame[5]-frame[6])*n,(u*frame[8]+v*frame[9]-frame[10])*n,rotation);
+  const rgb=sampleEnvironment(light.environment,...ray),i=(y*width+x)*4;
+  for(let c=0;c<3;c++)image.data[i+c]=rgb[c]*255;
+  image.data[i+3]=255;
+ }
+ out.getContext("2d").putImageData(image,0,0);
+ if(!capture)preview.dataset.frame=key;
+ return out;
 }
 function orbitZoomLimits(){
  const def=sceneDefinitions[meshState.type];if(!def)return [2.25,9];
@@ -4958,6 +5044,7 @@ void main(){vPos=aPos;vN=aNormal;vT=aTangent;vUV=aUV;vVisibility=aVisibility;vLa
 const meshFS=`
 precision mediump float;
 uniform sampler2D uColor;uniform sampler2D uNormal;uniform sampler2D uRough;uniform sampler2D uAux;uniform vec4 uMapMask;uniform vec4 uAuxMask;uniform vec2 uGlassTexel;
+uniform sampler2D uEnvironment;uniform float uHasEnvironment;uniform vec4 uEnvironmentRotation;
 uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uLightColor;uniform float uPower;uniform float uAmbient;uniform float uFill;uniform float uPoint;uniform float uDistance;uniform float uNormalInfluence;uniform float uShadowStrength;uniform float uAOStrength;uniform vec3 uLampPos[3];uniform vec3 uLampColor[3];uniform float uLampPower[3];uniform float uFogDensity;uniform vec3 uFogColor;uniform float uEmissive;uniform float uSceneRange;uniform float uGlass;uniform float uStudio;uniform float uRepeat;uniform float uClampUV;uniform float uFlipY;uniform int uMode;uniform int uWire;
 varying vec3 vPos;varying vec3 vN;varying vec3 vT;varying vec2 vUV;varying vec2 vVisibility;varying vec3 vLampVisibility;
 float studioLight(vec3 reflected,float roughness){
@@ -4965,6 +5052,14 @@ float studioLight(vec3 reflected,float roughness){
  float key=(1.0-smoothstep(.14,.14+spread,abs(reflected.x+.29-reflected.y*.34)))*(1.0-smoothstep(.38,.38+spread,abs(reflected.y-.22)));
  float strip=(1.0-smoothstep(.075,.075+spread,abs(reflected.x-.43+reflected.y*.23)))*(1.0-smoothstep(.38,.38+spread,abs(reflected.y+.15)));
  return .095+.20*smoothstep(-.40,.83,reflected.y)+front*(key*1.12+strip*.68)*(1.0-roughness*.72);
+}
+vec3 environmentLight(vec3 ray,float roughness){
+ vec2 xz=vec2(ray.x*uEnvironmentRotation.x-ray.z*uEnvironmentRotation.y,ray.x*uEnvironmentRotation.y+ray.z*uEnvironmentRotation.x);
+ vec3 d=vec3(xz.x,ray.y*uEnvironmentRotation.z-xz.y*uEnvironmentRotation.w,ray.y*uEnvironmentRotation.w+xz.y*uEnvironmentRotation.z);
+ if(uHasEnvironment<.5)return vec3(studioLight(d,roughness));
+ vec2 uv=vec2(atan(d.x,d.z)/6.2831853+.5,1.0-acos(clamp(d.y,-1.0,1.0))/3.14159265);
+ vec3 sky=texture2D(uEnvironment,uv).rgb;
+ return mix(sky*sky*1.8,vec3(.23),roughness*.62);
 }
 void main(){
  if(uWire==1){gl_FragColor=vec4(vec3(.72,.79,.81)/uSceneRange,1.0);return;}vec2 uv=uClampUV>0.5?clamp(vUV,vec2(0.0),vec2(1.0)):fract(vUV*uRepeat);vec4 albedo=mix(vec4(.64,.64,.64,1.0),texture2D(uColor,uv),uMapMask.x);vec4 aux=texture2D(uAux,uv);if(uMode==6){gl_FragColor=vec4(aux.rgb,1.0);return;}albedo.a=mix(1.0,aux.a,uAuxMask.w);
@@ -4984,11 +5079,11 @@ void main(){
    vec3 delta=uLight*uDistance-vPos,L=normalize(mix(uLight,delta,uPoint));
    float attenuation=mix(1.0,1.0/(1.0+.19*dot(delta,delta)),uPoint);
    float key=pow(max(dot(wallN,normalize(L+view)),0.0),24.0)*.48*uPower*attenuation;
-   float reflected=clamp(studioLight(reflect(-view,wallN),.18)*uStudio*f+key,0.0,.85);
+   vec3 reflected=clamp(environmentLight(reflect(-view,wallN),.18)*uStudio*f+key,0.0,.85);
    vec3 tint=mix(vec3(.48),texture2D(uColor,inner).rgb,uMapMask.x);
    float fog=1.0-exp(-uFogDensity*max(0.0,length(uEye-vPos)-.8));
    vec3 wallRGB=mix(tint*vec3(.48,.56,.53)+reflected,uFogColor,fog);
-   gl_FragColor=vec4(wallRGB/uSceneRange,clamp(albedo.a+wall*(.28+reflected*.60),0.0,1.0));return;
+   gl_FragColor=vec4(wallRGB/uSceneRange,clamp(albedo.a+wall*(.28+dot(reflected,vec3(.2126,.7152,.0722))*.60),0.0,1.0));return;
   }
  }
  if(albedo.a<0.02&&uMode!=5)discard;
@@ -5003,7 +5098,7 @@ void main(){
  for(int i=0;i<3;i++){vec3 d=uLampPos[i]-vPos;float d2=dot(d,d),falloff=uLampPower[i]/(1.0+.85*d2),lv=mix(1.0,vLampVisibility[i],uShadowStrength);vec3 LL=normalize(d),HH=normalize(LL+V);lampDiffuse+=uLampColor[i]*max(dot(N,LL),0.0)*falloff*lv;lampSpec+=uLampColor[i]*pow(max(dot(N,HH),0.0),mix(92.0,5.0,rough))*(1.0-rough)*falloff*lv*.15;}
  vec3 lin=pow(max(base,vec3(.001)),vec3(2.2));vec3 lit=lin*(vec3(uAmbient*occ)+uLightColor*diffuse*.9+vec3(fill*.6,fill*.8,fill)*occ+lampDiffuse)*ao*(1.0-metal*.72)*mix(1.0,.53+.47*albedo.a,pane)+(uLightColor*spec*.37+lampSpec)*mix(vec3(.35),lin*3.0,metal);
  if(uMode!=5&&uStudio>0.0){
-  float studio=studioLight(reflect(-V,N),rough)*uStudio*ao;
+  vec3 studio=environmentLight(reflect(-V,N),rough)*uStudio*ao;
   vec3 reflectance=mix(mix(vec3(.04),lin,metal),vec3(1.0),fresnel);
   lit+=reflectance*studio*mix((1.0-rough)*(1.0-rough)*mix(.54,1.95,min(1.0,uGlass)),1.0,metal);
  }
@@ -5019,10 +5114,11 @@ function initRenderer(){
  try{gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error("WebGL unavailable");
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  const prog=gl.createProgram(),vs=shader(gl.VERTEX_SHADER,meshVS),fs=shader(gl.FRAGMENT_SHADER,meshFS);gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.deleteShader(vs);gl.deleteShader(fs);
- const attrs={},uniforms={};for(const key of ["aPos","aNormal","aTangent","aUV","aVisibility","aLampVisibility"])attrs[key]=gl.getAttribLocation(prog,key);for(const key of ["uMVP","uColor","uNormal","uRough","uAux","uMapMask","uAuxMask","uEye","uLight","uLightColor","uPower","uAmbient","uFill","uPoint","uDistance","uNormalInfluence","uShadowStrength","uAOStrength","uLampPos[0]","uLampColor[0]","uLampPower[0]","uFogDensity","uFogColor","uEmissive","uSceneRange","uGlass","uGlassTexel","uStudio","uRepeat","uClampUV","uFlipY","uMode","uWire"])uniforms[key]=gl.getUniformLocation(prog,key);
+ const attrs={},uniforms={};for(const key of ["aPos","aNormal","aTangent","aUV","aVisibility","aLampVisibility"])attrs[key]=gl.getAttribLocation(prog,key);for(const key of ["uMVP","uColor","uNormal","uRough","uAux","uMapMask","uAuxMask","uEye","uLight","uLightColor","uPower","uAmbient","uFill","uPoint","uDistance","uNormalInfluence","uShadowStrength","uAOStrength","uLampPos[0]","uLampColor[0]","uLampPower[0]","uFogDensity","uFogColor","uEmissive","uSceneRange","uGlass","uGlassTexel","uStudio","uEnvironment","uHasEnvironment","uEnvironmentRotation","uRepeat","uClampUV","uFlipY","uMode","uWire"])uniforms[key]=gl.getUniformLocation(prog,key);
  renderer={gl,prog,attrs,uniforms,textureSets:{},vbo:gl.createBuffer(),ibo:gl.createBuffer(),linebo:gl.createBuffer(),visbo:gl.createBuffer()};
  gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.disable(gl.CULL_FACE);gl.useProgram(prog);
  for(let i=0;i<4;i++)gl.uniform1i(uniforms[["uColor","uNormal","uRough","uAux"][i]],i);
+ gl.uniform1i(uniforms.uEnvironment,4);
  $("meshFallback").hidden=true;return renderer;
  }catch(err){console.warn("3D preview unavailable",err);meshUnsupported=true;$("meshFallback").hidden=false;return null;}
 }
@@ -5048,6 +5144,16 @@ function gpuTextures(r,material,slot){
  for(let i=0;i<4;i++)uploadMaterialTexture(gl,textures[i],i,fields[i],material.w,material.h,
   material.glassProfile?i<3||material.glassProfile==="broken":!!material.maps?.source.contactShadow&&(i===1||i===2),!!material.glassProfile&&i<3);
  set.material=material;return textures;
+}
+function bindSkyboxTexture(r,light){
+ const gl=r.gl,u=r.uniforms,texture=r.environmentTexture??=gl.createTexture();
+ if(r.environmentKey!==light.skybox){
+  uploadMaterialTexture(gl,texture,4,light.environment||skyboxPixels("studio"),...skyboxSize,true,true);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+  r.environmentKey=light.skybox;
+ }else{gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,texture);}
+ gl.uniform1f(u.uHasEnvironment,+!!light.environment);
+ gl.uniform4fv(u.uEnvironmentRotation,light.environmentRotation);
 }
 function bindDiagnosticTexture(r,material,slot,mode){
  const gl=r.gl,set=r.textureSets[slot]??={},texture=set.diagnostic??=gl.createTexture();
@@ -5136,7 +5242,9 @@ function drawMesh(capture=null){
  if(mesh.scene)gl.enable(gl.CULL_FACE);else gl.disable(gl.CULL_FACE);
  gl.bindBuffer(gl.ARRAY_BUFFER,r.vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.ibo);
  for(const [attr,size,offset] of [["aPos",3,0],["aNormal",3,12],["aTangent",3,24],["aUV",2,36]]){gl.enableVertexAttribArray(attrs[attr]);gl.vertexAttribPointer(attrs[attr],size,gl.FLOAT,false,44,offset);}
- const {eye,mvp}=cameraProjection(mesh,w,h),light=currentLighting(),visibility=getVisibility(mesh,light);
+ const camera=cameraProjection(mesh,w,h),{eye,mvp}=camera,light=currentLighting(),visibility=getVisibility(mesh,light),sky=paintSkybox(camera,w,h,light,capture);
+ if(sky)post.transparent=true;
+ bindSkyboxTexture(r,light);
  const mode=meshState.mode,diagnostic=shadingMaps.has(mode),wireOnly=mode==="wireframe",wire=wireOnly||meshState.wire;
  // Bloom uses an extended range in the byte framebuffer. Both post passes decode it.
  gl.uniform1f(u.uSceneRange,usePost&&post.bloom?2:1);
@@ -5170,10 +5278,12 @@ function drawMesh(capture=null){
   if(gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)return drawSoftwareMesh(capture);
   if(usePost)finishPost(r,w,h,post);
   const output=exportCanvas(w,h);
-  output.getContext("2d").drawImage(canvas,0,0);
+  const context=output.getContext("2d");
+  if(sky)context.drawImage(sky,0,0,w,h);
+  context.drawImage(canvas,0,0);
   return output;
  }
- if(usePost){finishPost(r,w,h,post);postReplay=p=>finishPost(r,w,h,p);startPostAnimation();}else postReplay=null;rememberPreviewFrame(canvas);$("previewStatus").textContent="3D · WebGL";
+ if(usePost){finishPost(r,w,h,post);postReplay=p=>finishPost(r,w,h,{...p,transparent:post.transparent});startPostAnimation();}else postReplay=null;rememberPreviewFrame(canvas);$("previewStatus").textContent="3D · WebGL";
 }
 function animateMesh(time){
  meshState.frame=0;if(!meshState.spin||meshState.cameraMode==="walk"||$("previews").dataset.view!=="three")return;
@@ -5198,7 +5308,7 @@ function applyLighting(name){
  const p=lightingPresets[name];if(!p)return;$("lightType").value=p.type;$("lightColor").value=p.color;$("lightPower").value=p.power;$("lightAmbient").value=p.ambient;$("lightFill").value=p.fill;$("meshLight").value=p.azimuth;$("lightElevation").value=p.elevation;$("lightDistance").value=p.distance;syncLight();
 }
 function syncAtmosphereTab(){
- const b=document.querySelector('[data-light-tab="atmosphere"]'),scene=isScene(meshState.type);b.hidden=!scene;b.parentElement.style.gridTemplateColumns="repeat("+(scene?4:3)+",minmax(0,1fr))";
+ const b=document.querySelector('[data-light-tab="atmosphere"]'),scene=isScene(meshState.type);b.hidden=!scene;b.parentElement.style.gridTemplateColumns="repeat("+(scene?3:2)+",minmax(0,1fr))";
  if(!scene&&b.getAttribute("aria-pressed")==="true"){document.querySelectorAll("[data-light-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.lightTab==="key")));document.querySelectorAll("[data-light-pane]").forEach(x=>x.hidden=x.dataset.lightPane!=="key");}
 }
 function syncScenePins(){syncAtmosphereTab();
@@ -5235,6 +5345,11 @@ function initMeshControls(){syncAtmosphereTab();
  for(const id of ["meshDisplacement","meshDetail","previewNormal","meshWire"])$(id).addEventListener("input",relief);
  $("reliefReset").addEventListener("click",()=>{$("meshDisplacement").value=16;$("meshDetail").value=32;$("previewNormal").value=100;$("meshWire").checked=false;relief();});
  $("studioReflections").addEventListener("input",()=>{$("studioReflectionsOut").textContent=$("studioReflections").value+"%";drawMesh();});
+ for(const id of ["skyboxPreset","showSkybox","reflectionYaw","reflectionPitch"])$(id).addEventListener("input",()=>{
+  $("reflectionYawOut").textContent=$("reflectionYaw").value+"°";
+  $("reflectionPitchOut").textContent=$("reflectionPitch").value+"°";
+  queueMeshUpdate(false);
+ });
  $("lightPreset").addEventListener("change",()=>applyLighting($("lightPreset").value));
  for(const id of ["meshLight","lightElevation","lightColor","lightPower","lightAmbient","lightFill","lightType","lightDistance"])$(id).addEventListener("input",()=>{$("lightPreset").value="custom";syncLight();});
  $("meshSpin").addEventListener("input",()=>{meshState.spin=$("meshSpin").checked;startMeshSpin();});
@@ -5278,6 +5393,12 @@ function studioLight(rx,ry,rz,roughness){
  const key=(1-smoothstep(.14,.14+spread,Math.abs(rx+.29-ry*.34)))*(1-smoothstep(.38,.38+spread,Math.abs(ry-.22)));
  const strip=(1-smoothstep(.075,.075+spread,Math.abs(rx-.43+ry*.23)))*(1-smoothstep(.38,.38+spread,Math.abs(ry+.15)));
  return .095+.20*smoothstep(-.40,.83,ry)+front*(key*1.12+strip*.68)*(1-roughness*.72);
+}
+function environmentLight(x,y,z,roughness,light){
+ const direction=light.environmentRotation?rotateEnvironment(x,y,z,light.environmentRotation):[x,y,z];
+ if(light.environment)return sampleEnvironment(light.environment,...direction).map(c=>mix(c*c*1.8,.23,roughness*.62));
+ const studio=studioLight(...direction,roughness);
+ return [studio,studio,studio];
 }
 function glassLightingProfile(profile){return profile==="cracked"||profile==="broken"?2:+!!profile;}
 function previewSampleAt(w,h,fu,fv,stride=4){
@@ -5367,11 +5488,11 @@ function rasterizeMaterial(mesh,view,eye,light,repeat,mode,materials,w,h,wire=fa
      const delta=light.dir.map((d,i)=>d*light.distance-pos[i]),atten=light.point?1/(1+.19*dot(delta,delta)):1;
      const L=light.point?unit(delta):light.dir,H=unit(L.map((v,i)=>v+view[i]));
      const key=Math.max(0,dot(wall.normal,H))**24*.48*light.power*atten;
-     const lighting=clamp(studioLight(...wall.reflected,.18)*(light.studio||0)*wall.fresnel+key,0,.85);
+     const lighting=environmentLight(...wall.reflected,.18,light).map(c=>clamp(c*(light.studio||0)*wall.fresnel+key,0,.85));
      const fog=1-Math.exp(-(light.fogDensity||0)*Math.max(0,Math.hypot(...eye.map((v,i)=>v-pos[i]))-.8));
      const tint=previewSampleAt(tw,th,wall.innerX,wall.innerY),out=p*4;
-     for(let c=0;c<3;c++)rgba[out+c]=mix((mask.albedo?tint(color,c)*inv255:.48)*[.48,.56,.53][c]+lighting,light.fogColor?.[c]??0,fog)*255*outScale;
-     rgba[out+3]=clamp(opacity+wall.wall*(.28+lighting*.60),0,1)*255;
+     for(let c=0;c<3;c++)rgba[out+c]=mix((mask.albedo?tint(color,c)*inv255:.48)*[.48,.56,.53][c]+lighting[c],light.fogColor?.[c]??0,fog)*255*outScale;
+     rgba[out+3]=clamp(opacity+wall.wall*(.28+(.2126*lighting[0]+.7152*lighting[1]+.0722*lighting[2])*.60),0,1)*255;
      continue;
     }
    }
@@ -5395,9 +5516,9 @@ function rasterizeMaterial(mesh,view,eye,light,repeat,mode,materials,w,h,wire=fa
     let dr=0,dg=0,db=0,sr=0,sg=0,sb=0;
     for(let j=0;j<(light.lamps?.length||0);j++){const lamp=light.lamps[j],dx=lamp.pos[0]-pos[0],dy=lamp.pos[1]-pos[1],dz=lamp.pos[2]-pos[2],d2=dx*dx+dy*dy+dz*dz,dl=Math.sqrt(d2)||1,ux=dx/dl,uy=dy/dl,uz=dz/dl,lv=visibility?mix(1,visibility[ia*5+2+j]*k0+visibility[ib*5+2+j]*k1+visibility[ic*5+2+j]*k2,light.shadowStrength??0):1,fall=lamp.power/(1+.85*d2)*lv,df=Math.max(0,X*ux+Y*uy+Z*uz)*fall;let qx=ux+vx,qy=uy+vy,qz=uz+vz,ql=Math.hypot(qx,qy,qz)||1;const sf=Math.pow(Math.max(0,(X*qx+Y*qy+Z*qz)/ql),mix(92,5,r))*(1-r)*fall*.15;dr+=lamp.color[0]*df;dg+=lamp.color[1]*df;db+=lamp.color[2]*df;sr+=lamp.color[0]*sf;sg+=lamp.color[1]*sf;sb+=lamp.color[2]*sf;}
     const facing=clamp(X*vx+Y*vy+Z*vz,0,1),refl=(1-facing)**5,transmission=pane?.53+.47*opacity:1;
-    const studio=mode==="geometry"||!light.studio?0:studioLight(2*facing*X-vx,2*facing*Y-vy,2*facing*Z-vz,r)*light.studio*ao*mix((1-r)**2*(tex.glassProfile?1.95:.54),1,metal);
+    const studioScale=mode==="geometry"?0:light.studio*ao*mix((1-r)**2*(tex.glassProfile?1.95:.54),1,metal),studio=studioScale?environmentLight(2*facing*X-vx,2*facing*Y-vy,2*facing*Z-vz,r,light):null;
     const fog=1-Math.exp(-(light.fogDensity||0)*Math.max(0,vl-.8));
-    for(let channel=0;channel<3;channel++){const source=(glassColor?.[channel]??color[q+channel])*inv255,base=mode==="geometry"||!mask.albedo?.64:source,key=light.color[channel],ld=channel===0?dr:channel===1?dg:db,ls=channel===0?sr:channel===1?sg:sb;let val=Math.pow(clamp(Math.pow(base,2.2)*(light.ambient*occ+key*diff*.9+fill*[.6,.8,1][channel]*occ+ld)*ao*(1-metal*.72)*transmission+(key*sp+ls)*mix(.35,Math.pow(base,2.2)*3,metal)+studio*mix(mix(.04,Math.pow(base,2.2),metal),1,refl),0,1),1/2.2);if(mode!=="geometry"){const emit=tex.emissive?1:emission;val=mix(val,source,emit)+source*emit*.82*(sceneRange-1);}rgba[out+channel]=mix(val,light.fogColor?.[channel]??0,fog)*255*outScale;}
+    for(let channel=0;channel<3;channel++){const source=(glassColor?.[channel]??color[q+channel])*inv255,base=mode==="geometry"||!mask.albedo?.64:source,key=light.color[channel],ld=channel===0?dr:channel===1?dg:db,ls=channel===0?sr:channel===1?sg:sb;let val=Math.pow(clamp(Math.pow(base,2.2)*(light.ambient*occ+key*diff*.9+fill*[.6,.8,1][channel]*occ+ld)*ao*(1-metal*.72)*transmission+(key*sp+ls)*mix(.35,Math.pow(base,2.2)*3,metal)+(studio?.[channel]??0)*studioScale*mix(mix(.04,Math.pow(base,2.2),metal),1,refl),0,1),1/2.2);if(mode!=="geometry"){const emit=tex.emissive?1:emission;val=mix(val,source,emit)+source*emit*.82*(sceneRange-1);}rgba[out+channel]=mix(val,light.fogColor?.[channel]??0,fog)*255*outScale;}
     if(pane)opacity+=(1-opacity)*refl*smoothstep(.05,.28,opacity)*Math.min(1,light.studio??0);
    }
    if(edgePx<.60){rgba[out]=mix(rgba[out],188*outScale,.75);rgba[out+1]=mix(rgba[out+1],200*outScale,.75);rgba[out+2]=mix(rgba[out+2],205*outScale,.75);}
@@ -5451,20 +5572,28 @@ function drawSoftwareMesh(capture=null){
  if(!capture){$("meshCanvas").hidden=true;canvas.hidden=false;$("meshFallback").hidden=true;}
  const rect=canvas.getBoundingClientRect();if(!capture&&(!rect.width||!rect.height))return;const s=Math.min(1,(meshState.cameraMode==="walk"?400:480)/Math.max(rect.width,rect.height)),w=capture?.width??Math.max(1,Math.round(rect.width*s)),h=capture?.height??Math.max(1,Math.round(rect.height*s));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
- const mats=sceneMaterials(live),mesh=getDisplacedGeometry(mats),{eye,mvp}=cameraProjection(mesh,w,h),light=currentLighting(),visibility=getVisibility(mesh,light),clipped=meshState.cameraMode==="walk"?clipSoftwareMesh(mesh,mvp,visibility):{mesh,visibility};
+ const mats=sceneMaterials(live),mesh=getDisplacedGeometry(mats),camera=cameraProjection(mesh,w,h),{eye,mvp}=camera,light=currentLighting(),visibility=getVisibility(mesh,light),sky=paintSkybox(camera,w,h,light,capture),clipped=meshState.cameraMode==="walk"?clipSoftwareMesh(mesh,mvp,visibility):{mesh,visibility};
  const post=renderPostOptions(capture),usePost=(!capture||capture.post)&&(meshState.mode==="lit"||meshState.mode==="unlit")&&postEnabled(post),ctx=canvas.getContext("2d"),sceneRange=usePost&&post.bloom?2:1,pixels=rasterizeMaterial(clipped.mesh,mvp,eye,light,meshState.repeat,meshState.mode,mats,w,h,meshState.wire,clipped.visibility,sceneRange);
+ if(sky)post.transparent=true;
  if(capture){
   if(usePost)applyScreenEffects(pixels,w,h,post,sceneRange);
+  if(sky){
+   const foreground=exportCanvas(w,h);
+   foreground.getContext("2d").putImageData(new ImageData(pixels,w,h),0,0);
+   ctx.drawImage(sky,0,0,w,h);ctx.drawImage(foreground,0,0);
+   return canvas;
+  }
   ctx.putImageData(new ImageData(pixels,w,h),0,0);
   return canvas;
  }
- if(usePost){const raw=post.grainAnimated&&post.grain?new Uint8ClampedArray(pixels):null;applyScreenEffects(pixels,w,h,post,sceneRange);postReplay=raw?p=>{const d=new Uint8ClampedArray(raw);applyScreenEffects(d,w,h,p,sceneRange);ctx.putImageData(new ImageData(d,w,h),0,0);}:null;startPostAnimation();}else postReplay=null;ctx.putImageData(new ImageData(pixels,w,h),0,0);rememberPreviewFrame(canvas);$("previewStatus").textContent="3D · standard";
+ if(usePost){const raw=post.grainAnimated&&post.grain?new Uint8ClampedArray(pixels):null;applyScreenEffects(pixels,w,h,post,sceneRange);postReplay=raw?p=>{const d=new Uint8ClampedArray(raw);applyScreenEffects(d,w,h,{...p,transparent:post.transparent},sceneRange);ctx.putImageData(new ImageData(d,w,h),0,0);}:null;startPostAnimation();}else postReplay=null;ctx.putImageData(new ImageData(pixels,w,h),0,0);rememberPreviewFrame(canvas);$("previewStatus").textContent="3D · standard";
 }
 
 /* Editable material history and portable, versioned preset files. */
 const historyLimit=60,presetStorageKey="crowtex.materialPresets.v1";
 let materialHistory=[],historyIndex=-1,historyTimer=0,historyReady=false,historyRestoring=false,historyDragging=false,materialPresets=[];
-const presetPreviewIds=[...previewMapIds,...Object.keys(postDefaults),"meshSelect","meshProjection","meshFov","meshAngleStep","meshSnap","sceneTarget","previewMode","meshRepeat","meshDisplacement","meshDetail","previewNormal","meshWire","studioReflections","lightPreset","lightType","lightColor","lightPower","lightAmbient","lightFill","meshLight","lightElevation","lightDistance","castShadows","enableAO","shadowStrength","shadowSoftness","aoStrength","sceneLights","sceneFog","lampPower","fogDensity","fogColor"];
+const environmentControlDefaults={skyboxPreset:"studio",showSkybox:true,reflectionYaw:0,reflectionPitch:0};
+const presetPreviewIds=[...previewMapIds,...Object.keys(postDefaults),"meshSelect","meshProjection","meshFov","meshAngleStep","meshSnap","sceneTarget","previewMode","meshRepeat","meshDisplacement","meshDetail","previewNormal","meshWire","studioReflections","skyboxPreset","showSkybox","reflectionYaw","reflectionPitch","lightPreset","lightType","lightColor","lightPower","lightAmbient","lightFill","meshLight","lightElevation","lightDistance","castShadows","enableAO","shadowStrength","shadowSoftness","aoStrength","sceneLights","sceneFog","lampPower","fogDensity","fogColor"];
 const deepCopy=x=>JSON.parse(JSON.stringify(x));
 function captureMaterialState(){return {generator:validateGenerator(gen),generated:genActive,processing:Object.fromEntries(paramIds.map(id=>[id,e[id].value])),palette:customColors.slice(),maps:getMapConfig(),preview:Object.fromEntries(presetPreviewIds.map(id=>{const node=$(id);return [id,node.type==="checkbox"?node.checked:node.value];}))};}
 function syncHistoryButtons(){const back=historyIndex>0,forward=historyIndex>=0&&historyIndex<materialHistory.length-1;for(const id of ["undoMaterial","undoMenu"])$(id).disabled=!back;for(const id of ["redoMaterial","redoMenu"])$(id).disabled=!forward;}
@@ -5512,7 +5641,7 @@ function restoreMaterialState(state,asPreset=false){
   for(const id of paramIds){if(id==="resolution")setResolution(safeNum(state.processing?.[id],128,16,MAX_RESOLUTION));else assignControl(e[id],state.processing?.[id]??defaults[id]);}
   if(Array.isArray(state.palette)){const colors=state.palette.filter(v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)).slice(0,64);if(colors.length>=2)customColors=colors;selectedColor=0;refreshCustomUI();}
   for(const id of Object.keys(mapDefaults))assignControl($(id),state.maps?.[id]??mapDefaults[id]);mapCache=null;
-  for(const id of presetPreviewIds)assignControl($(id),state.preview?.[id]??(id==="meshFov"?60:previewMapIds.includes(id)?true:postDefaults[id]));
+  for(const id of presetPreviewIds)assignControl($(id),state.preview?.[id]??(id==="meshFov"?60:environmentControlDefaults[id]??(previewMapIds.includes(id)?true:postDefaults[id])));
   // Apply preview values through the existing handlers, without drawing intermediate states.
   for(const id of presetPreviewIds){if(id==="lightPreset")continue;const el=$(id);if(id==="meshSelect"||id==="sceneTarget"||id==="previewMode")el.dispatchEvent(new Event("change",{bubbles:true}));else el.dispatchEvent(new Event("input",{bubbles:true}));}
   assignControl($("lightPreset"),state.preview?.lightPreset);syncPostUI();for(const id of ["heightStrength","normalStrength","roughnessBase","roughnessVariation","mapAOStrength","metallicAmount","emissionThreshold","emissionAmount","thicknessAmount"])$(id+"Out").textContent=$(id).value+"%";$("heightSmoothOut").textContent=$("heightSmooth").value+" px";$("mapAORadiusOut").textContent=$("mapAORadius").value;syncPackingUI();syncPrecise();clearPreset();schedule();
@@ -5832,11 +5961,18 @@ const thumbnailSize=112,renderedThumbnails=new Map();
 function surfaceThumbnailRecipe(type){
  const [actual,group]=type.split(":");
  if(group)return builtinGenerator(actual,decalGroupRecipe(group));
- const representative={glass:"fluted",window:"georgian",door:"classic",metal:"brushed"}[type];
+ const representative={glass:"clear",window:"georgian",door:"classic",metal:"brushed"}[type];
  const cards=builtinMaterials[actual],card=cards?.find(p=>p.settings.surfacePattern===representative)||cards?.[0];
+ if(actual==="glass"&&card){
+  const g=builtinGenerator(actual,card);
+  g.glassReflection="window";
+  g.base="#82908b";g.alt="#4d635d";
+  [g.detail[3],g.detail[4],g.detail[5],g.detail[6],g.detail[7]]=[100,48,67,75,43];
+  return g;
+ }
  return card?builtinGenerator(actual,card):validateGenerator({...materials[actual],type:actual,seed:8241,detail:detailDefaults(actual),layers:[],surfacePattern:"classic"});
 }
-async function renderMaterialThumbnail(g){
+async function renderMaterialThumbnail(g,glassSwatch=false){
  const w=thumbnailSize;
  let surface,rgba;
  if(typeof Worker!=="undefined"&&typeof OffscreenCanvas!=="undefined"){
@@ -5853,19 +5989,19 @@ async function renderMaterialThumbnail(g){
  const ground=["grass","leaves","dirt","road","asphalt","cobble","snow","sand","water","lava","moss"].includes(g.type);
  const flat=architecture?g.surfaceCutout:["glass","decal","foliage","fence"].includes(g.type);
  const sphere=!flat&&["metal","crystal","organic","marble","plastic","rubber","fabric","leather"].includes(g.type);
- const shape=flat?"plane":sphere?"sphere":"cube",textures={main:material},mesh=makeMesh(shape,16,textures);
+ const shape=flat&&!glassSwatch?"plane":sphere?"sphere":"cube",textures={main:material},mesh=makeMesh(shape,16,textures);
  if(shape==="cube"){
-  const edge=hexRGB(g.base).map(c=>c*.73);
-  textures.edge=decorMaterial(edge,172);
-  for(let i=2;i<mesh.vertices.length;i+=11)mesh.vertices[i]*=.15;
+  const edge=glassSwatch?[139,202,183]:hexRGB(g.base).map(c=>c*.73);
+  textures.edge=decorMaterial(edge,glassSwatch?36:172,glassSwatch?"glass":undefined);
+  for(let i=2;i<mesh.vertices.length;i+=11)mesh.vertices[i]*=glassSwatch?.045:.15;
   for(const group of mesh.groups.slice(1))group.surface="edge";
  }
  const relief=displaceMesh(mesh,textures,g.type==="glass"?0:.10,1);
  if(ground)for(let i=0;i<relief.vertices.length;i+=11)for(const k of [i+1,i+4,i+7]){
   const y=relief.vertices[k];relief.vertices[k]=relief.vertices[k+1];relief.vertices[k+1]=-y;
  }
- const eye=flat?[1.67,.91,5]:sphere?[1.3,1.6,4.5]:architecture?[1.08,.74,5]:ground?[2.16,4.2,3.28]:[2.45,2.18,5];
- const extent=flat?1.59:sphere?1.64:1.36;
+ const eye=glassSwatch?[2.24,1.56,4.3]:flat?[1.67,.91,5]:sphere?[1.3,1.6,4.5]:architecture?[1.08,.74,5]:ground?[2.16,4.2,3.28]:[2.45,2.18,5];
+ const extent=glassSwatch?1.17:flat?1.59:sphere?1.64:1.36;
  const mvp=matMultiply(orthographic(-extent,extent,-extent,extent,.05,16),lookAt(eye,[0,0,0]));
  const light={dir:unit([-.51,.74,.61]),color:[1,.96,.91],power:1.19,ambient:.52,fill:.21,studio:g.type==="glass"?1.08:.73,normalInfluence:1,distance:3.5,shadowStrength:0,aoStrength:0};
  const bloom=surface.emission.some(v=>v>28)?.31:0,sceneRange=bloom?2:1;
@@ -5875,7 +6011,7 @@ async function renderMaterialThumbnail(g){
 }
 function thumbnailImage(key,getRecipe){
  if(renderedThumbnails.has(key))return renderedThumbnails.get(key);
- const pending=renderMaterialThumbnail(getRecipe()).catch(err=>{renderedThumbnails.delete(key);throw err;});
+ const pending=renderMaterialThumbnail(getRecipe(),key==="surface:glass").catch(err=>{renderedThumbnails.delete(key);throw err;});
  if(renderedThumbnails.size>=256)renderedThumbnails.delete(renderedThumbnails.keys().next().value);
  renderedThumbnails.set(key,pending);
  return pending;
@@ -6252,4 +6388,4 @@ if(matchMedia("(max-width: 900px) and (orientation: portrait), (max-width: 600px
  syncBlur();syncLayout();
 })();
 
-</script><script src="session.js?v=0.9.0-beta.31"></script></body></html>
+</script><script src="session.js?v=0.9.0-beta.32"></script></body></html>
