@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.25
+
+- Give emissive materials more influence on bloom in the 3D preview and render export.
+- Give cracked glass tilted facets and reflective fracture edges. Strengthen the normal profiles and studio reflections for patterned glass.
+
 ## 0.9.0-beta.24
 
 - Rework the red fire-exit door with a slim steel frame, a gasketed vision panel, and a rim push pad with a separate latch housing. The preset starts with the red leaf at floor level and no kick plate.
