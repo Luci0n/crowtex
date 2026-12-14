@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.30
+
+- Give broken panes clean, sharp edges defined by the missing shards. Shattering adds secondary cracks in the remaining pane, and Missing glass controls the opening.
+
 ## 0.9.0-beta.29
 
 - Rebuild broken panes around cracks that spread from the impact point. Secondary cracks stop at earlier fractures, and missing pieces follow those paths. Shattering adds shorter branches and chips along the opening.
