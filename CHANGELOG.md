@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-beta.33
+
+- Add modern curtain walls, window walls and ribbon glazing with configurable window bays, glazing, and lit interiors.
+- Add Hong Kong-inspired apartment façades with configurable balconies, window AC units and split condensers.
+- Give balconies a solid color and independent recess depth, and correct the Queen Anne sash layout.
+- Add independently adjustable surrounding wall materials for windows and doors.
+
 ## 0.9.0-beta.32
 
 - Add five 3D skyboxes, reflection rotation and strength controls, and a skybox background option for full-canvas render exports.
