@@ -37,7 +37,7 @@ function sessionFingerprint(){return [genActive?null:sessionSourceRevision,scene
 function sameSessionAssets(a,b){return !!a&&a.length===b.length&&a.every((v,i)=>v===b[i]);}
 function sessionPinData(material){
  if(!material)return null;
- return Object.fromEntries(["w","h","albedo","normal","roughness","height","aux","flip","name"].map(key=>[key,material[key]]));
+ return Object.fromEntries(["w","h","albedo","normal","roughness","height","aux","flip","name","glassProfile"].map(key=>[key,material[key]]));
 }
 function validSessionPin(pin){
  if(!pin)return null;
