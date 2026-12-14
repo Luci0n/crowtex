@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.26
+
+- Make baked glass reflections optional. Choose studio strips, a softbox, or a window grid, then adjust strength, rotation, size, and position.
+- Rework impact cracks and add broken panes with transparent gaps and tempered glass fragments. Use neutral tones for ordinary glazing in glass, window, and door presets.
+- Show lit, post-processed thumbnails for surface choices, preset folders, and built-in presets. The library renders visible cards on demand.
+
 ## 0.9.0-beta.25
 
 - Give emissive materials more influence on bloom in the 3D preview and render export.
