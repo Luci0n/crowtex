@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.23
+
+- Add **Leaf at bottom** to door placement. The door leaf reaches the texture edge, with side jambs and a top frame and no bottom threshold. The existing **Frame at bottom** placement keeps the full frame.
+
 ## 0.9.0-beta.22
 
 - Give door levers rounded grips and raised hubs. Add separate relief for locks, hinges, kick plates, and window latches.
