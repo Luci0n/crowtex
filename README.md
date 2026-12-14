@@ -44,8 +44,7 @@
   <img src="docs/media/crowtex-industrial.gif" width="314" alt="A rotating cylinder crossfades between three industrial metal presets">
 </p>
 
-<details>
-<summary>Glass, fences, decals, windows, and doors</summary>
+### Glass, fences, decals, windows, and doors
 
 <p align="center">
   <img src="docs/media/crowtex-glass-fences-decals.gif" width="263" alt="A rotating plane crossfades through glass, fences, and decals">
@@ -53,7 +52,11 @@
   <img src="docs/media/crowtex-openings.gif" width="263" alt="Three windows and three doors crossfade from a fixed angle">
 </p>
 
-</details>
+### Skyscraper façades
+
+<p align="center">
+  <img src="docs/media/crowtex-skyscrapers.gif" width="310" height="310" alt="A rotating skyscraper crossfades between silver curtain wall, champagne fins, concrete ribbon glazing, and a lit office façade">
+</p>
 
 ## Save and return
 
