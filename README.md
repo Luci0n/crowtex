@@ -1,33 +1,68 @@
-# CrowTex
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/crowtex-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/crowtex-logo-light.svg">
+    <img src="docs/media/crowtex-logo-light.svg" alt="CrowTex" width="326">
+  </picture>
+</p>
 
-Free browser-based PSX texture generator and retro material editor by CrowBite.
+<p align="center">
+  <strong>Build PSX-style textures and materials in your browser.</strong><br>
+  Generate a surface or bring your own image. Edit it, preview it in 3D, and export it for your game.
+</p>
 
-**[Launch CrowTex](https://luci0n.github.io/crowtex/)**
+<p align="center">
+  <strong><a href="https://luci0n.github.io/crowtex/">Launch CrowTex ↗</a></strong><br>
+  <sub>Free · No installation · Runs locally</sub>
+</p>
 
-- Generate and customize seamless materials or convert existing images into retro textures.
-- Start from 333 built-in presets, including 49 Creator essentials for architecture, industrial spaces, interiors, terrain and foliage.
-- Combine layers, noise, gradients, palettes and dithering.
-- Choose from 16 fixed palettes, including handheld, neon, pastel and environment color sets, or make a custom palette.
-- Build detailed doors with 16 construction styles, adaptive glazing shapes, hardware, frames and relief. Doors and windows can align to the bottom edge.
-- Create graffiti using bundled Permanent Marker lettering, including clean curves and natural brush shapes.
-- Generate 30 road marking layouts including lane lines, intersections, crossings, arrows, parking bays and road lettering.
-- Preview materials in interactive 3D scenes and first-person mode, with perspective/orthographic projection, clickable axes and snapped rotation.
-- Export textures, normal maps, height maps and roughness maps.
-- Runs locally in your browser, with no installation required.
+<p align="center">
+  <img src="docs/media/crowtex-masonry.gif" width="310" height="310" alt="Masonry, terracotta, and granite on a rotating cube">
+  &nbsp;
+  <img src="docs/media/crowtex-terrain.gif" width="310" height="310" alt="Sandstone, moss-lined stone, and volcanic rock on a rotating sphere">
+</p>
 
-Open **Make → Presets** to see presets for the current surface. Choose **Categories** to browse thumbnail folders, including **Creator essentials**. All presets remain editable, including their layers, seed and surface detail.
+## What you can do
 
-**Search presets** matches names, materials, patterns and layers within the open folder. Search from **Categories** to look across the library. Star a preset and enable **Favorites** to narrow results. Search and favorites also work in **My presets**. Favorites stay in the current browser. Back up saved presets using **Export JSON**.
+- **Build seamless materials.** Start with editable presets for brick, concrete, wood, metal, terrain, and foliage. Combine layers, masks, and weathering, then tile the result to check the seams.
+- **Restyle your own images.** Import a texture, reduce its colors with RGB quantization or a fixed or custom palette, and choose from ordered or error-diffusion dithering.
+- **Make architectural details and decals.** Build doors and windows with relief and hardware, generate intact or shattered glass, and create fences, graffiti, and road markings.
+- **Test materials in 3D.** Orbit a mesh or walk through a scene. Pin separate wall and floor materials, tune lighting and displacement, and try preview effects like ACES tone mapping, bloom, and grain.
+- **Export for your game.** Save textures and 3D previews as PNGs. Export selected maps as a ZIP: color, normal, height, roughness, and optional maps such as ambient occlusion, metallic, emission, opacity, or packed RGBA.
 
-CrowTex automatically saves the current workspace in this browser and recovers it after refreshing or reopening the site. This includes generator settings, layers, custom and fixed palettes, processing and map settings, the current preview, imported images at the editor's working resolution, and pinned scene materials. Imported images are stored locally using IndexedDB. The previous save is retained as a recovery fallback.
+## Start with one material
 
-Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.32](https://luci0n.github.io/crowtex/?v=0.9.0-beta.32).
+1. Open **Make → Presets → Categories** and try **Creator essentials**, or import an image.
+2. Edit the surface, check its seams, and inspect it on a mesh or in a 3D scene.
+3. Export the maps you need. Save a preset as JSON if you want to reuse or share the recipe.
 
-CrowTex is a companion to [CrowPSX for Unity](https://luci0n.github.io/crowpsx/).
+## More render previews
 
-Marker lettering uses [Permanent Marker by Font Diner](https://github.com/google/fonts/tree/main/apache/permanentmarker), bundled under the Apache 2.0 license. See [font notices](assets/fonts/NOTICE.md).
+<p align="center">
+  <img src="docs/media/crowtex-quantization.gif" width="348" alt="Four rotating materials transition from full color to 2-bit color and Bayer dithering">
+  &nbsp;
+  <img src="docs/media/crowtex-industrial.gif" width="314" alt="A rotating cylinder crossfades between three industrial metal presets">
+</p>
 
-### Procedural plant references
+<details>
+<summary>Glass, fences, decals, windows, and doors</summary>
 
-- Curved secondary veins and finer branches in the foliage and litter textures draw on the vein hierarchy described by Runions et al. [Modeling and Visualization of Leaf Venation Patterns](https://www.algorithmicbotany.org/papers/venation.sig2005.pdf).
-- Daisy disc florets use Vogel's golden-angle layout with square-root radial spacing. The wildflower foliage also uses spiral leaf placement around the shoot. [The Algorithmic Beauty of Plants, Chapter 4](https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf).
+<p align="center">
+  <img src="docs/media/crowtex-glass-fences-decals.gif" width="263" alt="A rotating plane crossfades through glass, fences, and decals">
+  &nbsp;
+  <img src="docs/media/crowtex-openings.gif" width="263" alt="Three windows and three doors crossfade from a fixed angle">
+</p>
+
+</details>
+
+## Save and return
+
+CrowTex saves your workspace in the current browser, including imported images at their working resolution. **More options → Session** shows save status. Export presets and download textures or maps for portable backups; clearing site data removes local work.
+
+**More options → Check for updates** shows the current version and offers to save before updating. Open [CrowTex 0.9.0-beta.32](https://luci0n.github.io/crowtex/?v=0.9.0-beta.32) directly.
+
+## Related and credits
+
+- [CrowPSX for Unity](https://luci0n.github.io/crowpsx/) is the companion retro shader suite. See the [changelog](CHANGELOG.md) for CrowTex releases.
+- Graffiti lettering uses [Permanent Marker by Font Diner](https://github.com/google/fonts/tree/main/apache/permanentmarker), bundled under Apache 2.0. See the [font notices](assets/fonts/NOTICE.md).
+- Procedural foliage draws on [Runions et al. for leaf venation](https://www.algorithmicbotany.org/papers/venation.sig2005.pdf) and [Vogel’s spiral layout for daisy florets](https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf).
