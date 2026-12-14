@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.28
+
+- Add the Shattered storefront pane preset and a Shattering control for chipped edges and secondary cracks around broken glass.
+- Give scratch layers scattered and directional patterns with independent length, width, and fine detail. Keep parallel lines as a selectable pattern for existing work.
+- Add sized individual patches to dirt, paint, and other weathering layers. Localize layer effects with a movable patch that has its own size and falloff.
+
 ## 0.9.0-beta.27
 
 - Give laminated impact cracks a small crushed chip, interrupted arcs, and tapered hairlines. Build broken panes from unequal shards so whole pieces can fall away while a few splinters stay attached.
