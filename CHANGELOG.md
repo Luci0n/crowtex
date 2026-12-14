@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.27
+
+- Give laminated impact cracks a small crushed chip, interrupted arcs, and tapered hairlines. Build broken panes from unequal shards so whole pieces can fall away while a few splinters stay attached.
+- Reduce painted fracture outlines and exaggerated differences between adjacent shards. Filter glass textures for cleaner angled 3D views.
+- Add Glass grime, Runoff streaks, and Edge buildup controls. Buildup follows the remaining glass around broken openings. Add the Grimy storefront glass and Weathered broken pane presets.
+
 ## 0.9.0-beta.26
 
 - Make baked glass reflections optional. Choose studio strips, a softbox, or a window grid, then adjust strength, rotation, size, and position.
