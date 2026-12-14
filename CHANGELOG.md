@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.31
+
+- Add uneven clusters of small fractures around broken openings and preserve the longer cracks farther out.
+- Add pane proportions and fracture reach controls, including an opening that can extend to the frame. The 3D Plane preview and render export follow the selected proportions.
+- Give broken edges a thinner rim, smoother crack rendering, and a fracture face that catches light from oblique angles in WebGL and software previews. The fracture-face shading is a 3D render effect.
+
 ## 0.9.0-beta.30
 
 - Give broken panes clean, sharp edges defined by the missing shards. Shattering adds secondary cracks in the remaining pane, and Missing glass controls the opening.

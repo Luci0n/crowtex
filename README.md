@@ -21,7 +21,7 @@ Open **Make → Presets** to see presets for the current surface. Choose **Categ
 
 CrowTex automatically saves the current workspace in this browser and recovers it after refreshing or reopening the site. This includes generator settings, layers, custom and fixed palettes, processing and map settings, the current preview, imported images at the editor's working resolution, and pinned scene materials. Imported images are stored locally using IndexedDB. The previous save is retained as a recovery fallback.
 
-Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.30](https://luci0n.github.io/crowtex/?v=0.9.0-beta.30).
+Check **More options → Session** for save status or to start a new session. Work stays on the current browser/device; clearing site storage removes it. Export presets and textures for portable backups. **More options → Check for updates** shows the installed version and offers a save-before-update action when a newer release is available. The current release can also be opened directly at [CrowTex 0.9.0-beta.31](https://luci0n.github.io/crowtex/?v=0.9.0-beta.31).
 
 CrowTex is a companion to [CrowPSX for Unity](https://luci0n.github.io/crowpsx/).
 
