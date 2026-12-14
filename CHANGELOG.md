@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-beta.35
+
+- Add a Parallax displacement mode to the 3D preview and render export. Mesh displacement remains the default.
+- Use a shared rule to sample sharp height transitions on planar preview meshes.
+- Extend orbit zoom in both camera projections to five times the previous maximum magnification.
+
 ## 0.9.0-beta.34
 
 - Calibrate all procedural materials with modeled physical dimensions and feature-specific depth ranges. Preserve feature size when repeating generated patterns.
