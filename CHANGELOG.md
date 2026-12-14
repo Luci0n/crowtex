@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-beta.36
+
+- Tap the mobile preview handle to cycle through Compact, Balanced, and Large. Drag for a custom height. CrowTex remembers your choice.
+- Access Surface and Presets from every mobile Make tab. Make sliders have wider tracks and keep numeric entry.
+- Browse active effects or all effects in mobile Texture FX and 3D Post FX. The preview footer shows an effects count, with separate actions to clear texture effects and 3D Post FX.
+- Organize FX into expandable desktop groups, improve animated grain and other 3D post effects, and make full color the default for new textures.
+
 ## 0.9.0-beta.35
 
 - Add a Parallax displacement mode to the 3D preview and render export. Mesh displacement remains the default.
