@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-beta.24
+
+- Rework the red fire-exit door with a slim steel frame, a gasketed vision panel, and a rim push pad with a separate latch housing. The preset starts with the red leaf at floor level and no kick plate.
+
 ## 0.9.0-beta.23
 
 - Add **Leaf at bottom** to door placement. The door leaf reaches the texture edge, with side jambs and a top frame and no bottom threshold. The existing **Frame at bottom** placement keeps the full frame.
