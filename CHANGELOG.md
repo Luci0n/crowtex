@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0-beta.1
+
+- Build doors and windows with separate inner and outer frames, expanded hardware and finishes, and new regional and historical presets. Customize stained glass motifs, colors and lighting.
+- Create more varied foliage with new flowers, growth stages and leaf controls. Mushroom counts cover 1 to 15. Ferns and mushrooms open on a single upright card, while grass keeps crossed cards.
+- Inspect shape-based foliage normals, ambient occlusion, roughness and thickness. Map previews respect transparent card silhouettes. Foliage cards still look flat when viewed edge-on.
+- Explore 438 built-in presets with refreshed previews, grouped design controls and improved shuffling. Adjust rug ends and fringe.
+- Use the revised 3D viewport controls, improved reflections and smoother hardware shading. See a loading view while CrowTex restores your workspace.
+
 ## 0.9.0-beta.39
 
 - Open Surface and Presets faster with background loading and sharper 208 px previews for all 45 surface entries and 375 built-in presets.

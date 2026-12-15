@@ -37,7 +37,7 @@ function sessionFingerprint(){return [genActive?null:sessionSourceRevision,scene
 function sameSessionAssets(a,b){return !!a&&a.length===b.length&&a.every((v,i)=>v===b[i]);}
 function sessionPinData(material){
  if(!material)return null;
- return Object.fromEntries(["w","h","albedo","normal","roughness","height","aux","flip","name","glassProfile"].map(key=>[key,material[key]]));
+ return Object.fromEntries(["w","h","albedo","normal","roughness","height","aux","flip","name","glassProfile","hasGlazing"].map(key=>[key,material[key]]));
 }
 function validSessionPin(pin){
  if(!pin)return null;
@@ -139,18 +139,23 @@ async function restoreSession(saved){
  sessionAssets=saved.assetKey?{key:saved.assetKey,fingerprint:sessionFingerprint()}:null;
  sessionLastSaved=saved.savedAt;sessionLastSignature=JSON.stringify({...captureSession(),assetKey:saved.assetKey});
  sessionStatus("Recovered locally · "+new Date(saved.savedAt).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}));
- notify("Recovered your unfinished work");
+ if(genActive)$("fileinfo").textContent=gen.type+"-"+gen.seed+".png";
 }
 async function initSessionRecovery(){
  document.body.inert=true;
  try{
   let primary=null,backup=null,invalid=false;
   try{primary=localStorage.getItem(SESSION_KEY);backup=localStorage.getItem(SESSION_BACKUP_KEY);}catch{sessionWritable=false;sessionError("Autosave unavailable. Export a preset to keep your work.");return;}
+  if(primary||backup)$("startupLabel").textContent="Restoring your material";
   let restored=false;
   for(const raw of [primary,backup]){if(!raw)continue;try{await restoreSession(parseSession(raw));restored=true;break;}catch(error){invalid=true;console.warn("Session recovery",error.message);}}
   if(!restored&&invalid){sessionWritable=false;sessionError("Recovery failed. Previous save kept; use New session to start over.");}
   else if(!restored)sessionStatus("Autosave ready · stored in this browser","ready");
- }finally{document.body.inert=false;sessionReady=true;}
+ }finally{
+  document.body.inert=false;sessionReady=true;
+  // Fresh sessions and unavailable storage still need the default preview.
+  if(!queued&&!renderedTarget)render();
+ }
 }
 async function startNewSession(){
  if(!confirm("Start a new session? Your current autosave will be replaced. Save a preset or export your work first."))return;
