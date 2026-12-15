@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-beta.38
+
+- Create woven fabrics, sheer curtains and Persian rugs with editable motifs, color combinations, pile, fringe and folds.
+- Find materials through grouped presets and surface examples. Shuffle or reset individual sections and colors.
+- Improve woodland plants, mushrooms, bare branches, concrete aggregate and board-form surfaces.
+- Keep materials in proportion in the 3D preview and correct the shape of air conditioners on apartment façades.
+- Explore the updated README and gallery, including the three export modes and all 11 material map outputs.
+
 ## 0.9.0-beta.37
 
 - Keep close buttons, search fields, and filters visible while browsing surfaces, presets, and effects.
