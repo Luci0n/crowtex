@@ -106,7 +106,7 @@ The ZIP can include color, normal, height, roughness, ambient occlusion (AO), me
 
 CrowTex saves your workspace in the current browser, including imported images at their working resolution. **More options → Session** shows save status. Export presets and download textures or maps for portable backups. Clearing site data removes local work.
 
-**More options → Check for updates** shows the current version and offers to save before updating. [CrowTex 0.9.0-beta.38](https://luci0n.github.io/crowtex/?v=0.9.0-beta.38)
+**More options → Check for updates** shows the current version and offers to save before updating. [CrowTex 0.9.0-beta.39](https://luci0n.github.io/crowtex/?v=0.9.0-beta.39)
 
 ## Related and credits
 

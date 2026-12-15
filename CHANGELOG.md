@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0-beta.39
+
+- Open Surface and Presets faster with background loading and sharper 208 px previews for all 45 surface entries and 375 built-in presets.
+- Keep browsing when preview files are unavailable. CrowTex generates thumbnails locally in that case, so the first view may take longer.
+
 ## 0.9.0-beta.38
 
 - Create woven fabrics, sheer curtains and Persian rugs with editable motifs, color combinations, pile, fringe and folds.
