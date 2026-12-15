@@ -1,10 +1,13 @@
 # CrowTex releases
 
-The first formal public release is **v0.9.0-beta.1**. Earlier 3.x labels were development build labels, before formal GitHub releases. The 0.9 beta series represents a substantial core feature set undergoing testing and hardening before 1.0.
+The first formal public release is **v0.9.0-beta.1**. Earlier 3.x labels were development build labels, before formal GitHub releases. The public beta series represents a substantial core feature set undergoing testing and hardening before 1.0.
 
 ## Release progression
 
-- `0.9.0-beta.1`, `0.9.0-beta.2`, etc.: tested batches of improvements and fixes during public beta.
+- The first public beta series ran from `0.9.0-beta.1` through `0.9.0-beta.39`.
+- Start a new minor version for a substantial feature release, beginning with `0.10.0-beta.1`. Reset the beta number to 1 when the core version changes.
+- Increment the beta number for follow-up test builds in the same series, for example `0.10.0-beta.2`.
+- Use the patch number for a dedicated maintenance release of an existing core version.
 - `1.0.0-rc.1`: a release candidate with the planned stable scope complete.
 - `1.0.0`: the stable release, after the release candidate passes validation.
 - After 1.0, use patch versions for compatible fixes, minor versions for compatible features, and major versions for incompatible changes.
@@ -19,7 +22,7 @@ From this baseline onward, keep published `main` history and release tags intact
 
 ## Prepare a release
 
-1. Run `node release.mjs 0.9.0-beta.2` with the intended version. It updates `version.json`, page metadata, visible labels, the bundled script cache keys, and the README's direct release link.
+1. Run `node release.mjs 0.10.0-beta.1` with the intended version. It updates `version.json`, page metadata, visible labels, the bundled script cache keys, and the README's direct release link.
 2. Update `CHANGELOG.md` with user-facing changes and known limitations.
 3. Run `node release.mjs --check`, JavaScript syntax checks, and the relevant functional/browser checks. For workspace changes, verify procedural and imported-image recovery after refresh and reopening, on desktop and mobile; test storage failures and palette/map preservation.
 4. Merge the release changes, wait for GitHub Pages deployment, and verify the live page, recovery script, version manifest, and direct versioned link.
