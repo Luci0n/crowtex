@@ -1,0 +1,969 @@
+#findAction,
+.project-actions,
+#designTools,
+#commands header,
+#commands nav,
+#hits > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#findAction {
+  padding: 6px 10px;
+  color: #ddd;
+  font-size: 13px;
+}
+.project-actions button,
+#designTools button {
+  flex: 1;
+  min-width: 0;
+}
+#designTools {
+  margin: 4px 0 6px;
+  gap: 2px;
+}
+#designTools button,
+#commands nav button {
+  font-size: 13px;
+  min-height: 36px;
+  color: #c0c0c0;
+  background: #171717;
+  border-radius: 6px;
+  padding: 5px;
+}
+#designTools button {
+  min-height: 30px;
+  padding: 3px 6px;
+}
+#designTools [aria-pressed="true"],
+#commands nav [aria-pressed="true"] {
+  color: white;
+  background: #343434;
+  border-color: #777;
+}
+body.simple-design:not(.design-search) .basic-away,
+body.design-search #designTools {
+  display: none !important;
+}
+#commands {
+  width: min(540px, 95vw);
+  max-height: 80dvh;
+  background: #161616;
+  color: #eee;
+  border: 1px solid #494949;
+  padding: 14px;
+  border-radius: 14px;
+  box-shadow: 0 20px 70px #0009;
+}
+#commands::backdrop {
+  background: #0009;
+}
+#commands header input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  font-size: 16px;
+}
+#commands nav {
+  margin: 10px 0;
+}
+#commands nav button {
+  padding-inline: 12px;
+}
+#hits {
+  max-height: 52dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #ccc;
+}
+#hits > div {
+  border-top: 1px solid #ffffff10;
+}
+#hits button,
+#commands header button {
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 18px;
+}
+#hits button:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  flex: 1;
+  font-size: 14px;
+}
+#hits button:hover,
+#commands header button:hover {
+  background: #303030;
+}
+#hits small {
+  color: #bbb;
+  text-align: right;
+  font-size: 12px;
+}
+#commands :focus-visible,
+#designTools :focus-visible,
+#splitToggle:focus-visible {
+  outline: 2px solid #b9ddff;
+  outline-offset: -2px;
+}
+#splitToggle,
+#splitHandle {
+  display: none;
+}
+[data-view="compare"] #splitToggle {
+  display: inline-flex;
+  font-size: 12px;
+  padding: 1px 7px;
+  min-height: 22px;
+  margin-inline: 5px;
+}
+.previews.split {
+  position: relative;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 1fr !important;
+}
+.previews.split .preview {
+  grid-area: 1/1;
+}
+.previews.split #sourcePane {
+  z-index: 1;
+  pointer-events: none;
+}
+.previews.split #sourcePane .stage {
+  clip-path: inset(0 calc(100% - var(--wipe)) 0 0);
+}
+.previews.split #sourcePane .previewhead {
+  pointer-events: auto;
+  justify-content: flex-start;
+}
+.previews.split #sourceSize,
+.previews.split #resultSize {
+  visibility: hidden;
+}
+.previews.split #resultPane .previewhead {
+  justify-content: flex-end;
+}
+.previews.split #splitHandle {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: calc(50% - 20px);
+  height: 44px;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.previews.split #splitHandle::-webkit-slider-runnable-track {
+  background: none;
+  height: 44px;
+}
+.previews.split #splitHandle::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 44px;
+  background: linear-gradient(90deg, #222 35%, white 35% 42%, #222 42% 58%, white 58% 65%, #222 65%);
+  border-radius: 14px;
+  border: 1px solid white;
+  box-shadow: 0 1px 8px #0009;
+}
+.previews.split:after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: var(--wipe);
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 5px #0009;
+  pointer-events: none;
+  z-index: 1;
+}
+@media (max-width: 900px) {
+  #findAction span,
+  .header-left .brand {
+    display: none;
+  }
+  #findAction {
+    padding: 6px;
+  }
+  #designTools button {
+    min-height: 44px;
+  }
+  #commands {
+    max-height: 85dvh;
+  }
+  #hits {
+    max-height: 46dvh;
+  }
+}
+
+.previews.split .previewhead {
+  height: 30px !important;
+  flex: none;
+  align-items: center;
+}
+.previews.split #splitHandle:focus-visible {
+  outline: none !important;
+}
+.previews.split #splitHandle:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #91cbff;
+  outline-offset: 2px;
+}
+.previews.split #splitHandle:focus-visible::-moz-range-thumb {
+  outline: 2px solid #91cbff;
+}
+.previews.split #sourceSize,
+.previews.split #resultSize {
+  display: none;
+}
+.previews.split #resultPane .previewhead {
+  margin-left: auto;
+}
+
+/* Use the same rhythm for labels and action groups in each inspector. */
+body .settings-grid .field > label {
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+}
+body .settings-grid :is(.hinttext, .field small) {
+  line-height: 1.5;
+  color: #bbb;
+}
+body .settings-grid :is(.precise-number, output),
+#hits small {
+  font-variant-numeric: tabular-nums;
+}
+body .settings-grid [data-gen-section] {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+body .settings-grid .field:focus-within > label {
+  color: #fff;
+}
+body .settings-grid :is(input, button, select):focus-visible {
+  outline: 2px solid #acd5ff;
+  outline-offset: 1px;
+}
+#panel-generate .gen-top {
+  isolation: isolate;
+  background-color: #161616;
+}
+#splitToggle {
+  border: 1px solid #ffffff35;
+  border-radius: 5px;
+  background: #171717;
+  color: #eee;
+  font: 500 12px var(--sans);
+}
+#splitToggle[aria-pressed="true"] {
+  background: #343434;
+}
+.previews.split:after {
+  top: 30px;
+}
+@media (pointer: coarse) {
+  #designTools button {
+    min-height: 44px;
+  }
+  #splitToggle {
+    min-height: 28px !important;
+  }
+  #findAction {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 360px) {
+  #findAction {
+    min-width: 32px;
+    padding: 3px;
+  }
+  .topbar .header-left {
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #commands *,
+  #designTools * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Keep the working area available for the selected controls. */
+#panel-generate #designTools,
+#panel-generate .gen-tabs {
+  background: #101011;
+  border: 1px solid #ffffff14;
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+}
+#panel-generate #designTools button,
+#panel-generate .gen-tabs [data-gen-page] {
+  background: transparent;
+  border: 0 !important;
+  box-shadow: none !important;
+  font: 500 13px/1.2 var(--sans);
+  color: #bfbfc4;
+  letter-spacing: 0;
+  border-radius: 8px;
+}
+#panel-generate #designTools button[aria-pressed="true"],
+#panel-generate .gen-tabs [aria-pressed="true"] {
+  background: #eeeef0 !important;
+  color: #18181a !important;
+  font-weight: 650;
+  box-shadow: 0 1px 4px #0005 !important;
+}
+#panel-generate #designParts button[aria-pressed="true"] {
+  background: #343438;
+  color: white;
+  border-color: #ffffff30;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 600px) {
+  #panel-generate .make-header .gen-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 2px 0;
+    justify-content: space-between;
+  }
+  #panel-generate .make-header .gen-top h2[hidden] {
+    display: none;
+  }
+  #panel-generate .gen-top #designTools {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+    max-width: 280px;
+  }
+  #panel-generate #designTools button {
+    min-height: 44px;
+    padding: 0 4px;
+  }
+  #panel-generate .gen-top .inspector-actions {
+    display: flex;
+    gap: 2px;
+    flex: none;
+  }
+  #panel-generate .gen-top .action-separator {
+    display: none;
+  }
+  #panel-generate .gen-top button.action-icon,
+  #panel-generate #genTabTools .generator-tool {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    border-radius: 9px;
+    box-shadow: none;
+    padding: 0;
+    color: #ddd;
+  }
+  #panel-generate .make-header button:active,
+  #panel-generate #designParts button:active {
+    filter: brightness(0.8);
+    transform: scale(0.97);
+  }
+  #panel-generate .make-header .icon {
+    width: 19px;
+    height: 19px;
+  }
+  #panel-generate #makeQuickAccess {
+    gap: 7px;
+    padding: 5px 0 6px;
+  }
+  #panel-generate #makeQuickAccess :is(#surfacePicker, #materialPresets) {
+    height: 52px;
+    padding: 5px 10px;
+    background: #232325;
+    border: 1px solid #ffffff1c;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  #panel-generate #surfacePickerName,
+  #panel-generate #makeQuickAccess .preset-open-label {
+    font: 600 14px/1.3 var(--sans);
+  }
+  #panel-generate #surfacePickerLayout {
+    font-size: 12px;
+    color: #bebec4;
+  }
+  #panel-generate #surfaceThumb {
+    width: 40px;
+    height: 40px;
+  }
+  #panel-generate .make-header .gen-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    margin: 0 0 6px;
+  }
+  #panel-generate .gen-tabs [data-gen-page] {
+    min-height: 44px;
+    padding: 0 3px;
+  }
+  #panel-generate .gen-tabs #genTabTools {
+    align-self: center;
+  }
+  #panel-generate .gen-tab-tools .gen-section-tools {
+    gap: 0;
+  }
+  #panel-generate #designParts:not([hidden]) {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    gap: 6px;
+    border: 0;
+    background: none;
+    padding: 2px 0;
+    margin: 4px 0 10px;
+  }
+  #panel-generate #designParts::-webkit-scrollbar {
+    display: none;
+  }
+  #panel-generate #designParts button {
+    flex: 1 0 auto;
+    flex-direction: row;
+    padding: 0 13px;
+    min-height: 46px;
+    border-radius: 10px;
+    font: 500 14px var(--sans);
+    gap: 7px;
+    background-color: #242426;
+    color: #d1d1d4;
+  }
+  #panel-generate #designParts button[aria-pressed="true"] {
+    background: #414146;
+    color: white;
+    border-color: #ffffff42;
+  }
+  #panel-generate #designParts .icon {
+    width: 18px;
+    height: 18px;
+  }
+  #panel-generate .field > label {
+    font-size: 14px;
+  }
+  #panel-generate .field select {
+    height: 46px;
+    min-height: 46px;
+    font-size: 14px;
+    border-radius: 9px;
+    padding-inline: 10px;
+  }
+  #panel-generate .field:has(> select:not([hidden])) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    margin-bottom: 8px;
+  }
+  #panel-generate .make-header button,
+  #panel-generate #designParts button {
+    touch-action: manipulation;
+  }
+}
+@media (max-width: 360px) {
+  #panel-generate .gen-tabs [data-gen-page],
+  #panel-generate #designTools button {
+    font-size: 12px;
+    padding: 0 1px;
+  }
+  #panel-generate .gen-top .inspector-actions {
+    gap: 0;
+  }
+  #panel-generate #designTools button:first-child {
+    flex: 0.78;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait), (max-width: 600px) {
+  #panel-generate .make-header .gen-top {
+    min-height: 56px;
+  }
+  #panel-generate .gen-top .action-icon .icon,
+  #genTabTools .generator-tool .icon {
+    width: 20px;
+    height: 20px;
+  }
+  #panel-generate #makeQuickAccess .preset-open-count {
+    font-size: 11px;
+  }
+  #panel-generate #designParts button:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+#partRail {
+  display: flow-root;
+  min-width: 0;
+}
+#partRail[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #panel-generate :is(#designTools, .gen-tabs, #designParts) > button {
+    position: relative;
+    isolation: isolate;
+    transition:
+      color 0.18s ease,
+      transform 0.16s ease,
+      background-color 0.2s ease;
+  }
+  #panel-generate :is(#designTools, .gen-tabs, #designParts) > button[aria-pressed="true"] {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+  }
+  #panel-generate :is(#designTools, .gen-tabs, #designParts) > button[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: #eeeef0;
+    box-shadow: 0 1px 4px #0005;
+  }
+  #panel-generate #designParts > button[aria-pressed="true"]::before {
+    background: #414146;
+    box-shadow: inset 0 0 0 1px #ffffff42;
+  }
+  #panel-generate .make-header :is(.action-icon, .generator-tool),
+  #commands button {
+    transition:
+      background-color 0.17s,
+      color 0.17s,
+      opacity 0.18s,
+      transform 0.14s;
+  }
+  #commands[open] {
+    animation: enter-search 0.22s cubic-bezier(0.22, 0.74, 0.22, 1);
+  }
+  #commands[open]::backdrop {
+    animation: dim-search 0.2s ease-out;
+  }
+  @keyframes enter-search {
+    from {
+      opacity: 0;
+      translate: 0 9px;
+      scale: 0.985;
+    }
+  }
+  @keyframes dim-search {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+#tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  --accent: #96efd5;
+}
+body:has(dialog[open]) #tutorial {
+  visibility: hidden;
+}
+#tutorial aside {
+  outline: none;
+  position: absolute;
+  pointer-events: auto;
+  width: min(314px, calc(100vw - 24px));
+  padding: 8px 14px 6px;
+  background: #191c1e;
+  color: #fafafa;
+  border: 1px solid #42494a;
+  border-radius: 15px;
+  box-shadow:
+    0 12px 36px #0007,
+    0 2px 5px #0003;
+  font: 14px/1.4 var(--sans);
+}
+#tutorial aside::before {
+  content: "";
+  position: absolute;
+  background: inherit;
+  width: 12px;
+  height: 12px;
+  border: solid #42494a;
+  border-width: 1px 0 0 1px;
+  transform: translate(-50%, -50%) rotate(var(--angle));
+  left: var(--tip-x);
+  top: var(--tip-y);
+}
+#tutorial aside[data-edge=""]::before {
+  display: none;
+}
+#tutorial aside[data-edge="left"]::before {
+  left: 0;
+  --angle: -45deg;
+}
+#tutorial aside[data-edge="right"]::before {
+  left: 100%;
+  --angle: 135deg;
+}
+#tutorial aside[data-edge="top"]::before {
+  top: 0;
+  --angle: 45deg;
+}
+#tutorial aside[data-edge="bottom"]::before {
+  top: 100%;
+  --angle: 225deg;
+}
+#tutorial header,
+#tutorial footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#tutorial header > .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+#tutorial strong {
+  font-size: 16px;
+  letter-spacing: -0.35px;
+  font-weight: 630;
+}
+#tutorial p {
+  margin: 0 0 6px;
+  color: #c9ced0;
+  line-height: 1.48;
+  font-size: 13.5px;
+}
+#tutorial button {
+  background: transparent;
+  color: #dfe4e6;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  font: 550 13px var(--sans);
+  display: grid;
+  place-items: center;
+}
+#tutorial #tutorialExit {
+  margin-left: auto;
+  margin-right: -9px;
+  color: #bbc2c5;
+}
+#tutorial #tutorialSkip {
+  margin-right: -6px;
+}
+#tutorial footer {
+  gap: 2px;
+  color: #bbc2c5;
+  font: 12px var(--mono);
+}
+#tutorial footer div {
+  display: flex;
+  gap: 3px;
+  margin: 0 auto 0 9px;
+}
+#tutorial footer i {
+  width: 10px;
+  height: 4px;
+  border-radius: 6px;
+  background: #42494a;
+}
+#tutorial footer .filled {
+  background: var(--accent);
+}
+#tutorial button:hover:not(:disabled) {
+  background: #ffffff12;
+}
+#tutorial button:disabled {
+  visibility: hidden;
+}
+.tutorial-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tutorial-ring {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px #101519ad,
+    0 0 0 6px #96efd51c;
+}
+#welcome {
+  width: min(430px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: 0 26px 18px;
+  background: #161719;
+  color: #fafafa;
+  border: 1px solid #ffffff29;
+  border-radius: 20px;
+  box-shadow: 0 24px 90px #000a;
+  text-align: left;
+}
+#welcome::backdrop {
+  background: #070709a3;
+  backdrop-filter: blur(6px);
+}
+#welcome > div {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 0 -26px 18px;
+  height: clamp(96px, 21vh, 166px);
+  background: radial-gradient(ellipse at 50% 110%, #36453f, #101113 78%);
+}
+#welcome canvas {
+  mix-blend-mode: lighten;
+  flex: none;
+  width: 31%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 0 0.5%;
+  transform: translateY(9%);
+}
+#welcome canvas:nth-child(even) {
+  transform: translateY(-4%) scale(1.12);
+}
+#welcome > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 76%, #161719);
+}
+#welcome h2 {
+  margin: 0;
+  font: 650 clamp(21px, 6vw, 26px) / 1.2 var(--sans);
+  letter-spacing: -0.85px;
+  color: inherit;
+  text-transform: none;
+}
+#welcome p {
+  margin: 9px 0 22px;
+  color: #c3c6c9;
+  font: 14px/1.5 var(--sans);
+}
+#welcome form {
+  display: grid;
+  gap: 6px;
+}
+#welcome button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  color: #d4d6d8;
+  font: 550 14px var(--sans);
+  box-shadow: none;
+}
+#welcome button:first-child {
+  background: #96efd5;
+  color: #12221e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+#welcome button:first-child:focus-visible {
+  outline: 2px solid #96efd588;
+  outline-offset: 3px;
+}
+#welcome button:hover {
+  filter: brightness(1.1);
+  background-color: #ffffff0d;
+}
+#welcome button:active {
+  filter: brightness(0.9);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tutorial-shade {
+    animation: dim-search 0.24s ease-out;
+  }
+  .tutorial-preview {
+    transition: opacity 0.24s ease;
+  }
+  #tutorial footer i {
+    transition: background-color 0.25s;
+  }
+  #welcome[open] {
+    animation: enter-search 0.28s cubic-bezier(0.22, 0.74, 0.22, 1);
+  }
+  #welcome[open]::backdrop {
+    animation: dim-search 0.22s ease-out;
+  }
+  #welcome canvas {
+    animation: welcome-in 0.55s ease-out backwards;
+  }
+  #welcome canvas:nth-child(even) {
+    animation-delay: 0.09s;
+  }
+  @keyframes welcome-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}
+
+/* Frost the shared surfaces once. Child controls stay crisp above the backdrop. */
+body[data-glass] {
+  --frost-smoke: #191b1f;
+  --frost-panel: #17191d;
+  --frost-filter: none;
+  --frost-edge: inset 0 1px 0 #ffffff22, inset 0 -1px 0 #0002, 0 3px 9px #0002, 0 10px 30px #0003;
+  --frost-sheen: linear-gradient(120deg, #ffffff0e, transparent 43%, #ffffff04);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-glass]:not([data-no-blur]) {
+    --frost-smoke: rgba(14, 17, 22, 0.65);
+    --frost-panel: rgba(16, 18, 22, 0.81);
+    --frost-filter: blur(18px) saturate(145%);
+    --ref-panel: var(--frost-panel);
+    --ref-control: rgba(4, 6, 10, 0.44);
+  }
+  body[data-glass]:not([data-no-blur]) .concept-ambient {
+    filter: blur(44px) saturate(0.72);
+    opacity: 0.32;
+  }
+  body[data-glass]:not([data-no-blur]) .topbar {
+    background: var(--frost-sheen), rgba(10, 12, 16, 0.67);
+  }
+  body[data-glass]:not([data-no-blur]) :is(.viewbar .tabs, .status-effects, #splitToggle) {
+    background: var(--frost-sheen), var(--frost-smoke);
+    border-color: #ffffff29;
+    box-shadow: inset 0 1px #ffffff12;
+  }
+  body[data-glass]:not([data-no-blur]) :is(.status-effects, #splitToggle) {
+    -webkit-backdrop-filter: var(--frost-filter);
+    backdrop-filter: var(--frost-filter);
+  }
+}
+body[data-glass]
+  :is(
+    #meshToolbar,
+    #cameraStepTools,
+    #cameraNavigation .lens-row,
+    #cameraNavigation .gizmo-actions,
+    .quick-sheet,
+    #standardViews > div,
+    #walkHUD button,
+    .toast,
+    .render-hint
+  ),
+body[data-glass] #options .menu-content,
+body[data-glass] dialog,
+body[data-glass] #tutorial aside {
+  -webkit-backdrop-filter: var(--frost-filter);
+  backdrop-filter: var(--frost-filter);
+  background: var(--frost-sheen), var(--frost-panel);
+  border-color: #ffffff30;
+  box-shadow: var(--frost-edge);
+}
+body[data-glass]
+  :is(#meshToolbar, #cameraStepTools, #cameraNavigation .lens-row, #cameraNavigation .gizmo-actions) {
+  background: linear-gradient(175deg, #ffffff10, transparent 80%), var(--frost-smoke);
+  border-radius: 12px;
+  color: #fff;
+}
+body[data-glass] #meshToolbar {
+  filter: none;
+}
+body[data-glass] :is(#meshToolbar, #cameraStepTools, #cameraNavigation) :is(button, summary, label, select) {
+  color: #fafbfc;
+  text-shadow: 0 1px 3px #0006;
+}
+body[data-glass] #meshToolbar button {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body[data-glass] :is(#meshToolbar, #cameraStepTools, #cameraNavigation) :is(button, summary, label):hover {
+  background-color: #ffffff20;
+}
+body[data-glass]
+  :is(#meshToolbar, #cameraStepTools, #cameraNavigation)
+  :is(button[aria-expanded="true"], label:has(:checked)) {
+  background-color: #ffffff26;
+  box-shadow: inset 0 0 0 1px #ffffff2e;
+}
+body[data-glass] :is(#meshProjection, #meshAngleStep) option {
+  background-color: #202226;
+  color: #fff;
+}
+/* Opacity on a parent isolates its children's backdrop. Fade only the controls. */
+body[data-glass]
+  .mesh-stage.viewport-idle:not(.hide-tools)
+  :is(#cameraNavigation, #cameraStepTools):not(:hover, :focus-within, :has(details[open])) {
+  opacity: 1;
+}
+body[data-glass]
+  .mesh-stage.viewport-idle:not(.hide-tools)
+  :is(#cameraNavigation, #cameraStepTools):not(:hover, :focus-within, :has(details[open]))
+  :is(button, select, summary, label) {
+  opacity: 0.83;
+}
+/* Menus extend outside these bars. Give each bar its own glass layer so
+   the popup can sample the scene behind it, including on mobile. */
+body[data-glass] :is(.topbar, #cameraStepTools, #cameraNavigation .gizmo-actions) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body[data-glass] :is(.topbar, #cameraStepTools, #cameraNavigation .gizmo-actions)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  -webkit-backdrop-filter: var(--frost-filter);
+  backdrop-filter: var(--frost-filter);
+}
+body[data-glass] #cameraNavigation .gizmo-actions {
+  isolation: isolate;
+}
+body[data-glass] dialog {
+  box-shadow:
+    var(--frost-edge),
+    0 18px 65px #0007;
+}
+body[data-glass] #tutorial aside::before {
+  background: #282b2f;
+}
+body[data-glass] .quick-sheet {
+  border-radius: 14px;
+}
+body[data-glass] .quick-sheet :is(select, input[type="number"]) {
+  background-color: #05060966;
+  border-color: #ffffff30;
+}
+@container viewport (max-width:500px) {
+  body[data-glass] #cameraStepTools.steps-open .orbit-step-group {
+    background: var(--frost-panel);
+    -webkit-backdrop-filter: var(--frost-filter);
+    backdrop-filter: var(--frost-filter);
+  }
+}

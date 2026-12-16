@@ -1,0 +1,765 @@
+"use strict";
+
+function setLayerPage(name) {
+  layerPage = name;
+  document
+    .querySelectorAll("[data-layer-page]")
+    .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layerPage === name)));
+  document.querySelectorAll("[data-layer-pane]").forEach((b) => {
+    const wasHidden = b.hidden;
+    b.hidden = b.dataset.layerPane !== name;
+    if (wasHidden && !b.hidden) revealUI(b);
+  });
+  if (!desktopInspector()) document.querySelector(".settings-grid").scrollTop = 0;
+}
+function refreshGeometryMaskUI() {
+  const mode = $("layerMaskMode").value;
+  $("layerGeometrySettings").hidden = mode === "none";
+  $("layerMaskRadiusField").hidden = !["convex", "cavity"].includes(mode);
+  for (const k of ["Threshold", "Falloff", "Radius"])
+    $("layerMask" + k + "Out").textContent = $("layerMask" + k).value + (k === "Radius" ? "" : "%");
+}
+function refreshLayers(animate = false) {
+  $("layerCount").textContent = gen.layers.length + "/8";
+  $("layerAdd").disabled = gen.layers.length >= 8;
+  $("layerEmpty").hidden = gen.layers.length > 0;
+  $("baseMaterialName").textContent = materials[gen.type].label;
+  $("baseSwatch").style.background = gen.base;
+  const list = gen.layers.map((l, i) => {
+    const row = document.createElement("div");
+    row.className = "layer-row" + (l.enabled ? "" : " is-hidden");
+    const eye = layerAction((l.enabled ? "Hide " : "Show ") + l.name, "", () => {
+      l.enabled = !l.enabled;
+      refreshLayers();
+      genChange();
+    });
+    eye.innerHTML = eyeIcon(l.enabled);
+    eye.setAttribute("aria-pressed", String(l.enabled));
+    const edit = layerAction("Edit " + l.name, "", () => openLayer(i));
+    edit.className = "layer-open";
+    const dot = document.createElement("span");
+    dot.className = "layer-color-dot";
+    dot.style.background = l.color;
+    const copy = document.createElement("span"),
+      title = document.createElement("strong"),
+      sub = document.createElement("small");
+    copy.className = "layer-text";
+    title.textContent = l.name;
+    sub.textContent = layerDefaults[l.type].name + " · " + l.opacity + "%";
+    copy.append(title, sub);
+    edit.append(dot, copy);
+    const up = layerAction("Move " + l.name + " up", "↑", () => moveLayer(i, 1), i === gen.layers.length - 1),
+      down = layerAction("Move " + l.name + " down", "↓", () => moveLayer(i, -1), i === 0);
+    const duplicate = layerAction(
+        "Duplicate " + l.name,
+        "",
+        () => duplicateLayer(i, false),
+        gen.layers.length >= 8,
+      ),
+      remove = layerAction("Delete " + l.name, "", () => deleteLayer(i));
+    duplicate.innerHTML =
+      '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+    remove.innerHTML =
+      '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 10v7m4-7v7"/></svg>';
+    remove.className = "layer-delete";
+    row.append(eye, edit, up, down, duplicate, remove);
+    return row;
+  });
+  $("layerList").replaceChildren(...list.reverse());
+  const l = gen.layers[selectedLayer];
+  if (!l) editingLayer = false;
+  const layerTools =
+    genSectionHeaders.get("layers")?.tools ||
+    document.querySelector('[data-gen-pane="layers"] .gen-section-tools');
+  layerTools.querySelectorAll("[data-gen-action]").forEach((button) => {
+    const action = button.dataset.genAction === "reset" ? "Reset" : "Shuffle";
+    const label = action + (editingLayer ? " selected layer settings" : " settings for all layers");
+    button.disabled = gen.layers.length === 0;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  });
+  const switchLayer = $("layerEdit").hidden === editingLayer;
+  $("layerEdit").hidden = !editingLayer;
+  $("layerStack").hidden = editingLayer;
+  if (switchLayer) revealUI($(editingLayer ? "layerEdit" : "layerStack"), 0.1, 0, editingLayer ? 16 : -16);
+  if (!l || !editingLayer) return;
+  document.querySelector('label[for="layerScale"]').textContent = l.type === "edge" ? "Edge width" : "Frequency";
+  document.querySelector('label[for="layerCoverage"]').textContent =
+    l.type === "edge" ? "Edge coverage" : "Coverage";
+  document.querySelector('label[for="layerSoftness"]').textContent =
+    l.type === "edge" ? "Edge softness" : "Softness";
+  $("edgeWearHint").hidden = l.type !== "edge";
+  $("layerEditingTitle").textContent = l.name;
+  $("layerEditingPosition").textContent = gen.layers.length - selectedLayer + "/" + gen.layers.length;
+  $("layerName").value = l.name;
+  $("layerColor").value = l.color;
+  $("layerBlend").value = l.blend;
+  $("layerOpacity").value = l.opacity;
+  $("layerScale").value = l.scale;
+  $("layerAngle").value = l.angle;
+  $("layerEnabled").checked = l.enabled;
+  $("layerCoverage").value = l.coverage ?? 55;
+  $("layerSoftness").value = l.softness ?? 45;
+  $("layerGradientMode").value = l.gradientMode || "repeat";
+  $("layerMaskMode").value = l.maskMode || "none";
+  $("layerMaskThreshold").value = l.maskThreshold ?? 50;
+  $("layerMaskFalloff").value = l.maskFalloff ?? 25;
+  $("layerMaskRadius").value = l.maskRadius ?? 5;
+  $("layerMaskInvert").checked = !!l.maskInvert;
+  refreshGeometryMaskUI();
+  for (const key of ["Opacity", "Coverage", "Softness", "Scale", "Angle"])
+    $("layer" + key + "Out").textContent =
+      $("layer" + key).value + (key === "Angle" ? "°" : key === "Scale" ? "" : "%");
+  const patterns = layerPatterns(l.type),
+    pattern = layerPatternValue(l.type, l.pattern),
+    finiteScratch = l.type === "scratches" && pattern !== "parallel";
+  $("layerPatternField").hidden = !pattern;
+  $("layerPattern").replaceChildren(...Object.entries(patterns).map(([value, label]) => new Option(label, value)));
+  $("layerPattern").value = pattern;
+  $("layerMarkSizeField").hidden = !finiteScratch && pattern !== "marks";
+  document.querySelector('label[for="layerMarkSize"]').textContent = finiteScratch
+    ? "Scratch length"
+    : "Mark size";
+  $("layerMarkWidthField").hidden = !finiteScratch;
+  $("layerDetailField").hidden = l.type === "gradient";
+  $("layerPlacement").value = l.placement || "whole";
+  setDisclosure($("layerPlacementSettings"), l.placement === "patch", animate, $("layerPlacement"));
+  for (const [key, value] of Object.entries(layerExtraValues)) {
+    const id = "layer" + key[0].toUpperCase() + key.slice(1);
+    $(id).value = l[key] ?? value;
+    $(id + "Out").textContent = $(id).value + "%";
+  }
+  $("layerAngleField").hidden = l.type !== "gradient" && (l.type !== "scratches" || pattern === "scattered");
+  $("gradientModeField").hidden = l.type !== "gradient";
+  $("layerUp").disabled = selectedLayer === 0;
+  $("layerDown").disabled = selectedLayer === gen.layers.length - 1;
+  $("layerDuplicate").disabled = gen.layers.length >= 8;
+  syncPrecise();
+}
+let fabricPreviewReturn = null;
+function setPreviewOption(id, value, event) {
+  const control = $(id);
+  control.value = value;
+  control.dispatchEvent(new Event(event, { bubbles: true }));
+}
+function normalizeFabricPreviewReturn(value) {
+  if (!value || typeof value !== "object") return null;
+  const result = {};
+  if ([...$("meshSelect").options].some((option) => option.value === value.mesh)) result.mesh = value.mesh;
+  if ([...$("meshDetail").options].some((option) => option.value === value.quality))
+    result.quality = value.quality;
+  const camera = value.camera;
+  if (camera && [camera.yaw, camera.pitch, camera.distance].every(Number.isFinite)) {
+    result.camera = {
+      yaw: clamp(camera.yaw, -10000, 10000),
+      pitch: clamp(camera.pitch, -Math.PI / 2, Math.PI / 2),
+      distance: clamp(camera.distance, 0.3, 30),
+    };
+  }
+  return Object.keys(result).length ? result : null;
+}
+function releaseFabricPreview({ mesh = true, quality = true } = {}) {
+  const saved = fabricPreviewReturn;
+  if (!saved) return;
+  if (quality && saved.quality) {
+    if ($("meshDetail").value === "64") setPreviewOption("meshDetail", saved.quality, "input");
+    delete saved.quality;
+  }
+  if (mesh) {
+    if (meshState.type === "plane") {
+      if (saved.mesh) setPreviewOption("meshSelect", saved.mesh, "change");
+      if (saved.camera) {
+        Object.assign(meshState, saved.camera);
+        syncCameraTools();
+      }
+    }
+    fabricPreviewReturn = null;
+  }
+}
+function foliageMesh(kind) {
+  return kind === "mushrooms" || kind === "fern" ? "upright" : "crossed";
+}
+function isCardMesh(type) {
+  return type === "upright" || type === "crossed";
+}
+function syncGeneratorPreviewMesh(previous, fromPreset = false) {
+  const oldFabric = previous.type === "fabric" ? fabricLayout(previous.surfacePattern) : null;
+  const fabric = gen.type === "fabric" ? fabricLayout(gen.surfacePattern) : null;
+  const wasFlat = ["curtain", "rug"].includes(oldFabric),
+    flat = ["curtain", "rug"].includes(fabric);
+  const enteringRug = fabric === "rug" && oldFabric !== "rug",
+    leavingRug = oldFabric === "rug" && fabric !== "rug";
+  if (wasFlat && !flat) releaseFabricPreview();
+  else if (leavingRug) {
+    releaseFabricPreview({ mesh: false });
+    if (meshState.type === "plane") resetCamera(false);
+  }
+  if (gen.type === "foliage") {
+    const target = foliageMesh(gen.foliageType);
+    if (
+      (fromPreset || previous.type !== "foliage" || previous.foliageType !== gen.foliageType) &&
+      meshState.type !== target
+    )
+      setPreviewOption("meshSelect", target, "change");
+  } else if (previous.type === "foliage" && isCardMesh(meshState.type))
+    setPreviewOption("meshSelect", "cube", "change");
+  const needsPlane = flat && (!wasFlat || fromPreset) && meshState.type !== "plane";
+  if (needsPlane || enteringRug) {
+    const { yaw, pitch, distance } = meshState;
+    const saved = (fabricPreviewReturn ??= {});
+    saved.camera ??= { yaw, pitch, distance };
+    if (needsPlane) {
+      saved.mesh ??= meshState.type;
+      setPreviewOption("meshSelect", "plane", "change");
+    } else if (meshState.type === "plane") resetCamera(false);
+  }
+  if (enteringRug && $("meshDetail").value !== "64") {
+    fabricPreviewReturn.quality = $("meshDetail").value;
+    setPreviewOption("meshDetail", "64", "input");
+  }
+}
+function selectMaterial(t) {
+  window.rememberMaterial?.(t);
+  const group = t.startsWith("decal:") ? t.split(":")[1] : t === "decal" ? "dirt" : null;
+  if (group) t = "decal";
+  if (!materials[t] || (group && !decalGroups[group])) return;
+  const previous = gen,
+    detail = detailDefaults(t);
+  if (t === "glass") {
+    detail[0] = 4;
+    detail[4] = 34;
+  }
+  gen = {
+    ...gen,
+    ...materials[t],
+    type: t,
+    surfacePattern: materials[t].surfacePattern || "classic",
+    decalText: "",
+    decalSubtext: "",
+    detail,
+    ...(group ? decalGroupRecipe(group).settings : {}),
+  };
+  if (group) gen.detail = gen.detail.slice();
+  updateGenControls();
+  genChange();
+  if (t !== previous.type || group) revealUI(document.querySelector("[data-gen-pane=material]"));
+  syncGeneratorPreviewMesh(previous);
+}
+const collapsedGenSections = new Set(),
+  genSectionHeaders = new Map();
+function syncGenSectionTools() {
+  const mobile = $("genTabTools"),
+    desktop = desktopInspector();
+  for (const [name, { row, tools }] of genSectionHeaders) {
+    const parent = !desktop && name === genPage ? mobile : row;
+    if (tools.parentElement !== parent) parent.append(tools);
+  }
+}
+function markGenPage(p) {
+  genPage = p;
+  window.positionDesignMode?.();
+  document
+    .querySelectorAll("[data-gen-page]")
+    .forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.genPage === p)));
+  syncGenSectionTools();
+}
+function desktopInspector() {
+  return !compactMedia.matches;
+}
+function syncGenSections(animate = false) {
+  const desktop = desktopInspector();
+  document.querySelectorAll("[data-gen-pane]").forEach((pane) => {
+    const name = pane.dataset.genPane,
+      open = desktop ? !collapsedGenSections.has(name) : name === genPage;
+    const trigger = desktop
+      ? genSectionHeaders.get(name)?.head
+      : document.querySelector('[data-gen-page="' + name + '"]');
+    setDisclosure(pane, open, desktop && animate, trigger);
+  });
+  document.querySelectorAll("[data-gen-section]").forEach((b) => {
+    b.hidden = !desktop;
+    b.setAttribute("aria-expanded", String(!collapsedGenSections.has(b.dataset.genSection)));
+  });
+}
+function scrollGenSection(name) {
+  const h = document.querySelector('[data-gen-section="' + name + '"]'),
+    grid = document.querySelector(".settings-grid");
+  if (!h || h.hidden) return;
+  const top = grid.querySelector(".gen-top");
+  grid.scrollTop += h.getBoundingClientRect().top - grid.getBoundingClientRect().top - top.offsetHeight;
+}
+function setGenPage(p) {
+  // Older sessions can still request the separate Detail tab.
+  if (p === "detail") p = "pattern";
+  const order = ["material", "pattern", "layers"],
+    dir = Math.sign(order.indexOf(p) - order.indexOf(genPage));
+  const pane = document.querySelector('[data-gen-pane="' + p + '"]'),
+    wasHidden = pane?.hidden;
+  markGenPage(p);
+  if (desktopInspector()) collapsedGenSections.delete(p);
+  syncGenSections();
+  if (p === "layers") refreshLayers();
+  if (desktopInspector()) scrollGenSection(p);
+  else document.querySelector(".settings-grid").scrollTop = 0;
+  if (wasHidden) {
+    revealUI(pane, 0.1, 0, desktopInspector() ? 0 : dir * 18);
+    if (!desktopInspector()) {
+      revealUI(p === "pattern" ? $("designTools") : document.querySelector(".make-header h2"), 0.15, 4);
+      revealUI($("genTabTools"), 0.15, 3);
+      if (p === "pattern") requestAnimationFrame(() => window.revealPartButton?.());
+    }
+  }
+}
+function initDesktopInspector() {
+  const inspector = document.querySelector(".inspector"),
+    grid = inspector.querySelector(".settings-grid"),
+    dock = inspector.querySelector(".dock");
+  const surface = $("surfaceField"),
+    presets = $("materialPresets"),
+    quick = $("makeQuickAccess");
+  const surfaceHome = surface.parentElement,
+    presetsHome = $("generatorActions");
+  document.querySelectorAll("[data-gen-pane]").forEach((pane) => {
+    const name = pane.dataset.genPane,
+      label = { material: "Base material", pattern: "Design", layers: "Layers" }[name],
+      head = document.createElement("button");
+    head.type = "button";
+    head.className = "gen-section-head";
+    head.dataset.genSection = name;
+    head.innerHTML =
+      '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>' +
+      label +
+      "</span>";
+    pane.id = "generator-section-" + name;
+    head.setAttribute("aria-controls", pane.id);
+    const row = document.createElement("div"),
+      tools = pane.querySelector(".gen-section-tools");
+    row.className = "gen-section-row";
+    row.append(head, tools);
+    pane.before(row);
+    genSectionHeaders.set(name, { row, head, tools });
+    head.addEventListener("click", () => {
+      markGenPage(name);
+      if (collapsedGenSections.has(name)) collapsedGenSections.delete(name);
+      else collapsedGenSections.add(name);
+      syncGenSections(true);
+    });
+    pane.addEventListener("focusin", () => {
+      if (desktopInspector()) markGenPage(name);
+    });
+    pane.addEventListener("pointerdown", () => {
+      if (desktopInspector()) markGenPage(name);
+    });
+  });
+  const sync = () => {
+    const desktop = desktopInspector();
+    document.body.classList.toggle("desktop-inspector", desktop);
+    if (desktop) {
+      inspector.insertBefore(dock, grid);
+      surfaceHome.prepend(surface);
+      presetsHome.before(presets);
+    } else {
+      inspector.append(dock);
+      quick.append(surface, presets);
+    }
+    syncGenSections();
+    syncGenSectionTools();
+  };
+  compactMedia.addEventListener?.("change", () => {
+    finishDisclosureAnimations();
+    sync();
+  });
+  sync();
+}
+
+function initGenerator() {
+  $("glassReflection").addEventListener("change", () => {
+    gen.glassReflection = $("glassReflection").value;
+    materialDetailsUI();
+    syncPrecise();
+    genChange();
+  });
+  for (const id of ["glassPaneAspect", "glassCrackReach"])
+    $(id).addEventListener("change", () => {
+      gen[id] = $(id).value;
+      updateGenControls();
+      genChange();
+    });
+  $("facadeACType").addEventListener("change", () => {
+    gen.facadeACType = $("facadeACType").value;
+    updateGenControls();
+    genChange();
+  });
+  for (const id of ["apartmentBayLayout", "facadeACPosition", "facadeACMount"])
+    $(id).addEventListener("change", () => {
+      gen[id] = $(id).value;
+      genChange();
+    });
+  for (const id of ["facadeACCoverage", "facadeACProjection", "facadeACSize"])
+    $(id).addEventListener("input", () => {
+      gen[id] = +$(id).value;
+      $(id + "Out").value = gen[id] + "%";
+      genChange();
+    });
+  $("openingWallMaterial").addEventListener("change", () => {
+    gen.wallMaterial = $("openingWallMaterial").value;
+    updateGenControls();
+    genChange();
+  });
+  for (const id of ["wallScale", "wallRelief"])
+    $(id).addEventListener("input", () => {
+      gen[id] = +$(id).value;
+      $(id + "Out").value = gen[id] + "%";
+      genChange();
+    });
+  $("genwear").addEventListener("input", () => {
+    if (gen.type !== "door") return;
+    const target = $("materialDetail16").closest(".field"),
+      hide = +$("genwear").value === 0;
+    if (target.hidden !== hide) {
+      target.hidden = hide;
+      syncDesignParts("door");
+    }
+  });
+  $("openingPlacement").addEventListener("change", () => {
+    gen.openingPlacement = $("openingPlacement").value;
+    if (gen.type === "door") {
+      materialDetailsUI();
+      syncPrecise();
+    }
+    genChange();
+  });
+  for (const id of [
+    "doorHead",
+    "doorMaterial",
+    "doorFrameMaterial",
+    "doorOuterMaterial",
+    "doorFrameProfile",
+    "doorPane",
+    "doorHardware",
+    "doorKeyhole",
+    "doorStraps",
+    "garageProfile",
+    "doorGlass",
+    "doorHingeStyle",
+    "doorHinge",
+    "doorKick",
+    "doorGlazingShape",
+    "doorDetailStyle",
+    "doorFinish",
+  ])
+    $(id).addEventListener("change", () => {
+      if (id === "doorGlass") updateGlazingDefault(id, $(id).value);
+      gen[id] = $(id).value;
+      materialDetailsUI();
+      syncPrecise();
+      genChange();
+    });
+  $("doorPartsToggle").addEventListener("click", () => {
+    const toggle = $("doorPartsToggle"),
+      open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+    setDisclosure($("doorPartColors"), open, true, toggle);
+  });
+  $("doorLinkColors").addEventListener("click", () => {
+    for (const input of $("doorPartSwatches").querySelectorAll("input")) delete gen[input.id];
+    syncDoorSwatches(doorConfig(gen));
+    genChange();
+  });
+  for (const id of ["doorTrim", "doorWall", "doorMetal", "doorTint"])
+    $(id).addEventListener("input", () => {
+      gen[id] = $(id).value;
+      if (id === "doorMetal") refreshDoorPalette();
+      genChange();
+    });
+
+  initRoadControls();
+  $("materialType").replaceChildren(...Object.entries(materials).map(([value, p]) => new Option(p.label, value)));
+  $("layerType").replaceChildren(...Object.entries(layerDefaults).map(([value, p]) => new Option(p.name, value)));
+  $("surfacePicker").addEventListener("click", showSurfacePicker);
+  $("decalText").addEventListener("change", () => {
+    gen.decalText = $("decalText").value.slice(0, 32);
+    genChange();
+  });
+  $("decalSubtext").addEventListener("change", () => {
+    gen.decalSubtext = $("decalSubtext").value.slice(0, 40);
+    genChange();
+  });
+  for (const k of [
+    "windowHead",
+    "windowFrame",
+    "windowOuterMaterial",
+    "windowGlass",
+    "stainPalette",
+    "stainPattern",
+    "roseMotif",
+    "roseFlower",
+    "windowLight",
+  ])
+    $(k).addEventListener("change", () => {
+      if (k === "roseMotif") gen.stainPattern = $("stainPattern").value = "rose";
+      if (k === "windowGlass") updateGlazingDefault(k, $(k).value);
+      gen[k] = $(k).value;
+      materialDetailsUI();
+      syncPrecise();
+      genChange();
+    });
+  $("stainColors").addEventListener("input", () => {
+    gen.stainColors = Array.from($("stainColors").children, (input) => input.value);
+    gen.stainPalette = $("stainPalette").value = "personal";
+    genChange();
+  });
+  for (const k of ["windowWall", "windowTrim", "balconyColor"])
+    $(k).addEventListener("input", () => {
+      gen[k] = $(k).value;
+      genChange();
+    });
+  $("balconyRecess").addEventListener("input", () => {
+    gen.balconyRecess = +$("balconyRecess").value;
+    $("balconyRecessOut").value = gen.balconyRecess + "%";
+    genChange();
+  });
+  $("surfaceDialog").addEventListener("close", () => {
+    if (!$("surfaceDialog").open) {
+      surfaceRenderVersion++;
+      surfaceThumbnailObserver?.disconnect();
+    }
+  });
+  $("surfaceFamilyFilter").addEventListener("change", () => renderSurfaceGallery(true));
+  $("surfaceSearch").addEventListener("input", () => renderSurfaceGallery());
+  $("surfacePattern").addEventListener("change", () => {
+    const pattern = $("surfacePattern").value;
+    const previousMaterial = { type: gen.type, surfacePattern: gen.surfacePattern };
+    if (gen.type === "window" && facadeProfile(pattern) && !facadeProfile(gen.surfacePattern)) {
+      if (gen.cols === 1 && gen.rows === 1) {
+        gen.cols = 5;
+        gen.rows = 3;
+      }
+      [gen.detail[6], gen.detail[8], gen.detail[9], gen.detail[10], gen.detail[11]] = [
+        0,
+        38,
+        15,
+        facadeProfile(pattern).slab ? 42 : 12,
+        48,
+      ];
+    }
+    if (gen.type === "fabric") {
+      const previous = fabricLayout(gen.surfacePattern),
+        next = fabricLayout(pattern);
+      if (previous !== next) {
+        if (next === "curtain") gen.cols = pattern === "drawnCurtains" ? 5 : 9;
+        else if (next === "pattern" || next === "rug") {
+          gen.cols = 6;
+          gen.rows = next === "rug" ? 9 : 6;
+        }
+      }
+      if (next === "curtain" && pattern !== gen.surfacePattern)
+        gen.curtainEdges = pattern === "drawnCurtains" ? "tile" : "hemmed";
+      if (next === "curtain" || next === "rug" || pattern === "lace") gen.surfaceCutout = true;
+      else gen.surfaceCutout = false;
+    }
+    updateGlazingDefault("surfacePattern", pattern);
+    gen.surfacePattern = pattern;
+    updateGenControls();
+    genChange();
+    if (gen.type === "fabric") syncGeneratorPreviewMesh(previousMaterial);
+  });
+  $("materialType").addEventListener("change", (ev) => selectMaterial(ev.target.value));
+  $("genSeed").addEventListener("change", (ev) => {
+    gen.seed = clamp(Math.floor(Number(ev.target.value) || 0), 0, 999999999);
+    ev.target.value = gen.seed;
+    genChange();
+  });
+  $("grassStyle").replaceChildren(
+    ...Object.entries(grassStyles).map(([key, style]) => new Option(style.label, key)),
+  );
+  $("grassStyle").addEventListener("change", () => {
+    if (gen.type !== "grass") return;
+    gen.grassStyle = $("grassStyle").value;
+    genChange();
+  });
+  $("curtainEdges").addEventListener("change", () => {
+    gen.curtainEdges = $("curtainEdges").value;
+    updateGenControls();
+    genChange();
+  });
+  for (const key of Object.keys(fabricDesignDefaults)) {
+    const control = $(key),
+      range = control.type === "range";
+    control.addEventListener(range ? "input" : "change", () => {
+      gen[key] = range ? +control.value : control.value;
+      if (range) $(key + "Out").textContent = control.value + "%";
+      genChange();
+    });
+  }
+  $("rugAccent").addEventListener("input", () => {
+    gen.rugAccent = $("rugAccent").value;
+    genChange();
+  });
+  $("shuffleMaterialColors").addEventListener("click", () => changeMaterialColors());
+  $("resetMaterialColors").addEventListener("click", () => changeMaterialColors(true));
+  document.querySelectorAll("[data-gen-action]").forEach((button) => {
+    const pane = button.closest("[data-gen-pane]");
+    button.addEventListener("click", () => {
+      markGenPage(pane.dataset.genPane);
+      varyGeneratorSection(pane, button.dataset.genAction === "reset");
+    });
+  });
+  $("leafShape").addEventListener("change", () => {
+    if (gen.type !== "leaves") return;
+    gen.leafShape = $("leafShape").value;
+    genChange();
+  });
+  $("foliageTypeField").after($("flowerTypeField"));
+  $("flowerType").addEventListener("change", () => {
+    gen.flowerType = $("flowerType").value;
+    materialDetailsUI();
+    genChange();
+  });
+  $("foliageType").addEventListener("change", () => {
+    if (gen.type !== "foliage") return;
+    const previous = { type: gen.type, foliageType: gen.foliageType };
+    gen.foliageType = $("foliageType").value;
+    materialDetailsUI();
+    syncPrecise();
+    genChange();
+    syncGeneratorPreviewMesh(previous);
+  });
+  $("genCutout").addEventListener("change", () => {
+    if (gen.type === "road") gen.roadCutout = $("genCutout").checked;
+    else if (["grass", "leaves"].includes(gen.type)) gen.terrainCutout = $("genCutout").checked;
+    else if (["fence", "glass", "window", "door", "plastic", "fabric"].includes(gen.type))
+      gen.surfaceCutout = $("genCutout").checked;
+    else return;
+    updateGenControls();
+    genChange();
+  });
+  $("randomSeed").addEventListener("click", () => {
+    gen.seed = Math.floor(Math.random() * 999999999);
+    $("genSeed").value = gen.seed;
+    genChange();
+  });
+  $("genResume").addEventListener("click", () => {
+    genChange();
+    selectView("converted");
+  });
+  $("compactPreview").addEventListener("click", () =>
+    setPreviewCompact(!document.body.classList.contains("preview-compact")),
+  );
+  for (const key of ["base", "alt", "joint", "cols", "rows", "gap", "wear", "grain"]) {
+    $("gen" + key).addEventListener("input", (ev) => {
+      gen[key] = ["base", "alt", "joint"].includes(key) ? ev.target.value : +ev.target.value;
+      if (gen.type === "wood" && key === "rows") {
+        materialDetailsUI();
+        syncPrecise();
+      }
+      if (gen.type === "road" && ["alt", "joint"].includes(key)) gen.roadColorMode = "custom";
+      const out = $("gen" + key + "Out");
+      if (out) out.textContent = gen[key] + (["cols", "rows"].includes(key) ? "" : "%");
+      genChange();
+    });
+  }
+  document
+    .querySelectorAll("[data-gen-page]")
+    .forEach((b) => b.addEventListener("click", () => setGenPage(b.dataset.genPage)));
+  document
+    .querySelectorAll("[data-layer-page]")
+    .forEach((b) => b.addEventListener("click", () => setLayerPage(b.dataset.layerPage)));
+  $("layerBack").addEventListener("click", closeLayer);
+  $("layerAdd").addEventListener("click", () => {
+    if (gen.layers.length >= 8) return;
+    const type = $("layerType").value;
+    gen.layers.push({
+      ...layerDefaults[type],
+      id: ++layerSerial,
+      type,
+      enabled: true,
+      maskSeed: layerSerial,
+      coverage: 55,
+      softness: 45,
+      gradientMode: "repeat",
+      pattern: layerPatternValue(type, "", true),
+    });
+    openLayer(gen.layers.length - 1);
+    genChange();
+  });
+  $("layerRemove").addEventListener("click", () => deleteLayer(selectedLayer));
+  $("layerDuplicate").addEventListener("click", () => duplicateLayer(selectedLayer, true));
+  $("layerUp").addEventListener("click", () => moveLayer(selectedLayer, -1));
+  $("layerDown").addEventListener("click", () => moveLayer(selectedLayer, 1));
+  $("layerName").addEventListener("change", () => {
+    const l = gen.layers[selectedLayer];
+    if (!l) return;
+    l.name = $("layerName").value.trim().slice(0, 36) || layerDefaults[l.type].name;
+    refreshLayers();
+  });
+  for (const key of [
+    "Color",
+    "Blend",
+    "Opacity",
+    "Scale",
+    "Angle",
+    "Coverage",
+    "Softness",
+    "Enabled",
+    "GradientMode",
+  ]) {
+    const el = $("layer" + key);
+    el.addEventListener("input", () => {
+      const l = gen.layers[selectedLayer];
+      if (!l) return;
+      const k = key === "GradientMode" ? "gradientMode" : key.toLowerCase();
+      l[k] =
+        key === "Enabled"
+          ? el.checked
+          : ["Opacity", "Scale", "Angle", "Coverage", "Softness"].includes(key)
+            ? +el.value
+            : el.value;
+      const out = $("layer" + key + "Out");
+      if (out) out.textContent = el.value + (key === "Angle" ? "°" : key === "Scale" ? "" : "%");
+      genChange();
+    });
+  }
+  for (const key of Object.keys(layerExtraValues)) {
+    const id = "layer" + key[0].toUpperCase() + key.slice(1),
+      el = $(id);
+    el.addEventListener("input", () => {
+      const l = gen.layers[selectedLayer];
+      if (!l) return;
+      l[key] = +el.value;
+      $(id + "Out").textContent = el.value + "%";
+      genChange();
+    });
+  }
+  for (const key of ["Pattern", "Placement"])
+    $("layer" + key).addEventListener("change", (ev) => {
+      const l = gen.layers[selectedLayer];
+      if (!l) return;
+      l[key.toLowerCase()] = ev.target.value;
+      refreshLayers(true);
+      genChange();
+    });
+  for (const key of ["Mode", "Threshold", "Falloff", "Radius", "Invert"]) {
+    const el = $("layerMask" + key);
+    el.addEventListener("input", () => {
+      const l = gen.layers[selectedLayer];
+      if (!l) return;
+      l["mask" + key] = key === "Mode" ? el.value : key === "Invert" ? el.checked : +el.value;
+      refreshGeometryMaskUI();
+      genChange();
+    });
+  }
+  updateGenControls();
+  setGenPage("material");
+  e.resolution.value = "128";
+  selectPanel("generate");
+  selectView("converted");
+  // Session recovery schedules the first texture once the saved source is known.
+  document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+      if (typeof initSessionRecovery === "undefined" && !renderedTarget && !queued) render();
+    },
+    { once: true },
+  );
+}

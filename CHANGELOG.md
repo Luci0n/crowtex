@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0-beta.1
+
+- Save and reopen editable .crowtex projects with layers, masks, palettes, camera and lighting settings, pinned materials and original imported files when available.
+- Learn the editor with an optional interactive tutorial. Find commands, revisit favorites and recent materials, and compare changes with a draggable divider.
+- Preview texture exports directly from the Export dialog. Adjust glass roughness separately from reflection strength on windows and doors.
+- Use the updated mobile controls and faster preview caching. Explore the new workspace, architecture, algorithm and testing guides.
+- Older autosaves that contain only a PNG cannot restore the original imported file. Projects can include private metadata from embedded images. Keep a downloaded backup before clearing browser storage.
+
 ## 0.10.0-beta.1
 
 - Build doors and windows with separate inner and outer frames, expanded hardware and finishes, and new regional and historical presets. Customize stained glass motifs, colors and lighting.

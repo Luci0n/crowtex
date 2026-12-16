@@ -104,9 +104,17 @@ The ZIP can include color, normal, height, roughness, ambient occlusion (AO), me
 
 ## Save and return
 
-CrowTex saves your workspace in the current browser, including imported images at their working resolution. **More options → Session** shows save status. Export presets and download textures or maps for portable backups. Clearing site data removes local work.
+CrowTex saves your workspace in the current browser, including imported images at their working resolution. **More options → Session** shows save status. Use **More options → Save .crowtex** for a portable project with its source, settings and pinned materials. Clearing site data removes local work.
 
-**More options → Check for updates** shows the current version and offers to save before updating. [CrowTex 0.10.0-beta.1](https://luci0n.github.io/crowtex/?v=0.10.0-beta.1)
+**More options → Check for updates** shows the current version and offers to save before updating. [CrowTex 0.11.0-beta.1](https://luci0n.github.io/crowtex/?v=0.11.0-beta.1)
+
+## Documentation
+
+- [Workspace guide](docs/workspace.md) covers portable projects, shortcuts and editor controls.
+- [Development guide](docs/architecture.md) explains startup, rendering and where to change each feature.
+- [Script map](docs/scripts.md) traces an edit through the runtime and lists each script in load order.
+- [Procedural algorithms](docs/algorithms.md) explains how materials, masks and maps are generated.
+- [Testing guide](docs/testing.md) covers `npm test`, browser checks and visual review.
 
 ## Related and credits
 
