@@ -3,7 +3,7 @@
 // Reuse compiled generators across edits. Retire idle previews and release
 // full-resolution workers immediately so their large scratch buffers can go.
 const idleGenerators = [];
-let generatorBlob;
+let generatorBlob, idleLayerWorker;
 // Canvas-dependent generators use the same API on both sides of the worker boundary.
 function createSurfaceCanvas() {
   return typeof document === "undefined" ? new OffscreenCanvas(1, 1) : document.createElement("canvas");
@@ -13,15 +13,22 @@ function createSurfaceCanvas() {
 // dependencies listed in generatorSource. Retain noise fields between requests.
 function startGenerator() {
   const fields = [];
-  self.onmessage = ({ data: { g, W, start, end } }) => {
+  const checkpoints = new Map();
+  self.onmessage = ({ data: { g, W, start, end, incremental } }) => {
     try {
       const surface = makeSurfaceBuffers(W, end - start);
-      const rgba = makeProcedural(g, W, surface, start, end, fields);
+      const checkpoint = incremental ? layerCheckpoint(g, W, checkpoints.get(W)) : null;
+      const rgba = makeProcedural(g, W, surface, start, end, fields, checkpoint);
+      if (checkpoint) {
+        checkpoint.input = null;
+        checkpoints.set(W, checkpoint);
+      }
       const maps = Object.values(surface)
         .filter(ArrayBuffer.isView)
         .map((field) => field.buffer);
       self.postMessage({ rgba, surface }, [rgba.buffer, ...maps]);
     } catch (error) {
+      checkpoints.delete(W);
       self.postMessage({ error: String(error) });
     }
   };
@@ -29,7 +36,7 @@ function startGenerator() {
 
 function generatorSource() {
   const data = { materials, materialDetails, grassStyles, roadLayouts, markerFont, layerExtraValues };
-  const helpers = { clamp, frac, mod, mix, smooth, smoothstep, hexRGB };
+  const helpers = { clamp, frac, mod, mix, smooth, smoothstep, hexRGB, luma };
   const kernels = [
     createSurfaceCanvas,
     hash2,
@@ -37,6 +44,7 @@ function generatorSource() {
     detailDefaults,
     blendChannel,
     roadValue,
+    connectedRoad,
     roadPaintMask,
     fieldBlade,
     leafProfile,
@@ -64,8 +72,13 @@ function generatorSource() {
     layerReliefMeters,
     facadeProfile,
     apartmentBay,
+    stainedPalette,
+    stainedGrid,
+    glassPanelConfig,
+    glassPanelPixel,
     windowConfig,
     stainedRose,
+    glassLace,
     glassMedallion,
     glassSprig,
     stainedHills,
@@ -91,10 +104,16 @@ function generatorSource() {
     glassPaneRatio,
     makeBrokenGlassFracture,
     makeGlassFracture,
+    depositRuns,
     paintBloodDecal,
+    bloodPatch,
+    settleBlood,
+    depositSplatter,
     traceMarkerGlyph,
     paintGraffitiDecal,
     alphaEdgeDistance,
+    paintStreetDecal,
+    weatherDecal,
     makeDecal,
     blurField,
     geometryBase,
@@ -102,6 +121,8 @@ function generatorSource() {
     structuralEdgeSampler,
     makeScratchMask,
     makeLayerMarkMask,
+    layerCheckpoint,
+    saveLayerPixel,
     makeSurfaceBuffers,
     makeAggregateSampler,
     makeProcedural,
@@ -125,13 +146,27 @@ function createGeneratorWorker() {
   }
 }
 
-function renderBand(g, W, start, end) {
+function renderBand(g, W, start, end, incremental = false) {
   return new Promise((resolve, reject) => {
-    const worker = idleGenerators.pop() || createGeneratorWorker();
+    // Reuse the worker holding this strip's intermediate data when possible.
+    const slot = g.type === "grass" ? idleGenerators.findIndex((w) => w.grassStart === start) : -1;
+    const idle = incremental ? idleLayerWorker : slot < 0 ? idleGenerators.pop() : idleGenerators.splice(slot, 1)[0];
+    if (incremental) idleLayerWorker = null;
+    const worker = idle || createGeneratorWorker();
+    worker.grassStart = g.type === "grass" ? start : undefined;
     clearTimeout(worker.retire);
     function finish(error, data) {
       worker.onmessage = worker.onerror = worker.onmessageerror = null;
-      if (error || W > PREVIEW_MAX || idleGenerators.length >= 8) worker.terminate();
+      if (error || W > PREVIEW_MAX) worker.terminate();
+      else if (incremental) {
+        // Pin both draft and settled checkpoints to one worker. Thumbnails and
+        // full renders cannot steal or overwrite them.
+        idleLayerWorker = worker;
+        worker.retire = setTimeout(() => {
+          if (idleLayerWorker === worker) idleLayerWorker = null;
+          worker.terminate();
+        }, 30000);
+      } else if (idleGenerators.length >= 8) worker.terminate();
       else {
         idleGenerators.push(worker);
         worker.retire = setTimeout(() => {
@@ -148,7 +183,7 @@ function renderBand(g, W, start, end) {
     worker.onmessage = ({ data }) => finish(data.error ? new Error(data.error) : null, data);
     worker.onerror = worker.onmessageerror = (ev) => finish(new Error(ev.message || "Worker error"));
     try {
-      worker.postMessage({ g, W, start, end });
+      worker.postMessage({ g, W, start, end, incremental });
     } catch (err) {
       finish(err);
     }
@@ -159,14 +194,20 @@ async function generateInWorker(g, W, stale = null) {
   // once. Independent rows use global coordinates and local output offsets.
   const parallel =
     W >= 256 &&
-    W <= PREVIEW_MAX &&
+    W <= 2048 &&
     !g.layers.some((l) => l.enabled) &&
     !["decal", "leaves", "foliage", "road", "glass"].includes(g.type);
-  const limit = W >= 512 && (g.type === "door" || g.type === "window") ? 8 : 4;
+  // Large renders have an extra assembled output in memory. Bound concurrent
+  // strips and leave one core free for the UI, especially on mobile devices.
+  const full = W > PREVIEW_MAX;
+  const limit = full ? (navigator.deviceMemory <= 4 ? 2 : 6)
+    : (g.type === "door" || g.type === "window") ? 8 : 4;
   const count = parallel ? Math.max(1, Math.min(limit, (navigator.hardwareConcurrency || 2) - 1)) : 1;
   if (stale?.()) return;
+  if (stale && (W === 256 || W === PREVIEW_MAX) && g.layers.length)
+    return renderBand(g, W, 0, W, true);
   if (count === 1) return renderBand(g, W, 0, W);
-  const bands = count * (stale && W >= 512 && g.type !== "grass" ? Math.ceil(16 / count) : 1);
+  const bands = count * (!full && stale && W >= 512 && g.type !== "grass" ? Math.ceil(16 / count) : 1);
   const rows = Math.ceil(W / bands);
   let cursor = 0,
     output;

@@ -49,7 +49,8 @@ function makeAggregateSampler(seed, grid, density) {
     return sample;
   };
 }
-function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fields = null) {
+function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fields = null, checkpoint = null) {
+  const reuse = checkpoint?.input;
   const pixelCount = W * (endRow - startRow);
   const rgba = new Uint8ClampedArray(pixelCount * 4),
     base = hexRGB(g.base),
@@ -67,7 +68,10 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
       : g.rows,
     cols = T === "checker" ? Math.max(2, 2 * Math.round(g.cols / 2)) : g.cols;
   const advanced = !!materials[T].advanced,
-    decalInk = T === "decal" ? makeDecal(g, W) : null,
+    decalFinish = T === "decal" && !reuse ? {} : null,
+    decalInk = decalFinish ? makeDecal(g, W, decalFinish) : null,
+    panel =
+      T === "glass" && P === "stained" && g.stainPattern && g.stainPattern !== "auto" ? glassPanelConfig(g) : null,
     windowCfg = T === "window" ? windowConfig(g) : null,
     doorCfg = T === "door" ? doorConfig(g) : null;
   const architecture = architectureScale(g, windowCfg, doorCfg);
@@ -75,6 +79,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     heightRange = calibration.range;
   const rugPalette =
     T === "fabric" && fabricLayout(P) === "rug" ? [base, alt, joint, hexRGB(g.rugAccent || "#7b8d74")] : null;
+  if (surface && doorCfg?.stain?.lit) surface.emissionGain = Math.max(1, doorCfg.stain.intensity);
   if (surface) surface.heightCalibration = calibration;
   if (windowCfg) windowCfg.calibration = calibration;
   // Keep relative luminance in the byte map and carry excess power to both renderers.
@@ -85,8 +90,17 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     (windowCfg || doorCfg || T === "glass" || (T === "fabric" && (P === "lace" || fabricIsSheer(P) || rugPalette)))
   )
     surface.microHeight = new Float32Array(pixelCount);
+  // Signed tangent slopes, separate from displacement to avoid steps at the lead.
+  const paneTilt = windowCfg?.stained ? params[30] : doorCfg?.stain ? params[37] :
+    T === "glass" && P === "stained" ? params[29] : 0;
+  if (surface && paneTilt) {
+    surface.paneTiltX = new Int8Array(pixelCount);
+    surface.paneTiltY = new Int8Array(pixelCount);
+  }
   if (surface && T === "glass") {
     surface.glassProfile = P;
+    if (P === "stained") surface.glazing = new Uint8Array(pixelCount);
+    if (panel?.lit) surface.emissionGain = Math.max(1, panel.intensity);
     if (P === "broken") surface.glassPaneAspect = g.glassPaneAspect;
     if (P === "cracked" || P === "broken") surface.wrap = false;
   }
@@ -102,7 +116,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     surface.wrap = !doorCfg?.leafAtEdge;
   }
   const glassCracks =
-      T === "glass" && ["cracked", "broken", "tempered"].includes(P) ? makeGlassFracture(g, W) : null,
+      !reuse && T === "glass" && ["cracked", "broken", "tempered"].includes(P) ? makeGlassFracture(g, W) : null,
     glassBake = T === "glass" ? makeGlassBake(g) : null;
   if (surface && g.surfaceCutout && glassCracks?.gaps?.some((value) => value > 127))
     surface.glassCutout = glassCracks.gaps;
@@ -110,18 +124,27 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     glassCracks?.gaps && (g.surfaceCutout || params[13]) && (params[1] ?? 30) > 0 && (params[10] ?? 52) > 0
       ? blurField(glassCracks.gaps, W, W, Math.max(1, Math.round(W * 0.01)), false)
       : null;
+  // Geometry, canopy lighting and blade coverage are independent of color,
+  // grain and cutout. Keep just the latest preview strip in each worker.
+  function grassTerrain() {
+    if (!fields || W > 512) return makeGrassTerrain(g, W, startRow, endRow);
+    const key = JSON.stringify([W, startRow, endRow, seed, P, g.grassStyle, g.wear, g.detail]);
+    if (fields.grass?.key !== key)
+      fields.grass = { key, data: makeGrassTerrain(g, W, startRow, endRow) };
+    return fields.grass.data;
+  }
   const metalSheet = T === "metal" && ["polished", "brushed", "hammered"].includes(P);
   const patterned =
       !advanced &&
       !metalSheet &&
       !["concrete", "asphalt", "road", "dirt", "grass", "leaves", "foliage", "flat"].includes(T),
     gap = g.gap / 200,
-    roadInk = T === "road" ? roadPaintMask(g, W) : null,
+    roadInk = reuse ? null : T === "road" ? roadPaintMask(g, W) : null,
     terrain =
-      T === "grass" ? makeGrassTerrain(g, W, startRow, endRow) : T === "leaves" ? makeTerrainStamps(g, W) : null,
-    cutout = T === "road" ? !!g.roadCutout : !!terrain && !!g.terrainCutout,
+      reuse ? null : T === "grass" ? grassTerrain() : T === "leaves" ? makeTerrainStamps(g, W) : null,
+    cutout = T === "road" ? !!g.roadCutout : (T === "grass" || T === "leaves") && !!g.terrainCutout,
     foliageFields = surface && T === "foliage" ? {} : null,
-    foliageInk = T === "foliage" ? makeFoliageCard(g, W, foliageFields) : null,
+    foliageInk = reuse ? null : T === "foliage" ? makeFoliageCard(g, W, foliageFields) : null,
     plant = foliageFields?.pixels;
   if (plant) {
     surface.wrap = false;
@@ -180,7 +203,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     horizontal = field(9, 5, 33),
     grainField = field(10, 136, 8),
     brush = field(11, 8, 180);
-  const aggregateSize = Math.max(12, Math.round(88 - 58 * p1)),
+  const aggregateSize = T === "moss" ? Math.round(6 + p1 * 14) : Math.max(12, Math.round(88 - 58 * p1)),
     aggregate = field(12, aggregateSize),
     aggregateDetail = field(13, Math.min(160, aggregateSize * 2)),
     crackField = field(14, 13),
@@ -220,7 +243,8 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     }[T] ??
     materials[T].rough ??
     0.72;
-  const needsEdge = g.layers.some((l) => l.enabled && l.type === "edge"),
+  const firstLayer = checkpoint?.start || 0;
+  const needsEdge = g.layers.some((l, i) => i >= firstLayer && l.enabled && l.type === "edge"),
     complexEdges =
       needsEdge &&
       ((advanced &&
@@ -242,12 +266,12 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         (T === "panel" && P === "ribbed") ||
         T === "foliage" ||
         cutout);
-  const geometryMasks = g.layers.some((l) => l.enabled && l.maskMode && l.maskMode !== "none"),
+  const geometryMasks = g.layers.some((l, i) => i >= firstLayer && l.enabled && l.maskMode && l.maskMode !== "none"),
     baseGeometry = complexEdges || geometryMasks ? geometryBase(g, W) : null,
     edgeSample = complexEdges ? structuralEdgeSampler(g, W, baseGeometry) : null;
   const layerFns = g.layers
-    .filter((l) => l.enabled)
-    .map((l) => {
+    .map((l, index) => {
+      if (!l.enabled || index < firstLayer) return null;
       const s = Math.max(1, l.scale),
         freq = l.type === "edge" ? Math.max(8, Math.min(48, Math.max(cols, rows) * 3)) : s,
         salt = seed + 137 + (l.maskSeed ?? l.id) * 31,
@@ -263,12 +287,16 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
       let dx = Math.round(Math.cos(angle) * 3),
         dy = Math.round(Math.sin(angle) * 3);
       if (!dx && !dy) dx = 1;
-      const scratches = l.type === "scratches" && (l.pattern === "scattered" || l.pattern === "directional"),
-        marks = scratches
-          ? makeScratchMask(l, W, salt)
-          : l.pattern === "marks"
-            ? makeLayerMarkMask(l, W, salt)
-            : null;
+      const scratches = l.type === "scratches" && (l.pattern === "scattered" || l.pattern === "directional");
+      let marks = null;
+      if (scratches || l.pattern === "marks") {
+        const draw = scratches ? makeScratchMask : makeLayerMarkMask;
+        if (index === checkpoint?.target) {
+          const key = JSON.stringify({ ...l, opacity: null, color: null, blend: null });
+          if (checkpoint.marks?.key !== key) checkpoint.marks = { key, data: draw(l, W, salt) };
+          marks = checkpoint.marks.data;
+        } else marks = draw(l, W, salt);
+      }
       const patch =
         l.placement === "patch"
           ? {
@@ -301,6 +329,24 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
           baseGeometry && l.maskMode && l.maskMode !== "none" ? geometryLayerSampler(baseGeometry, l) : null,
       };
     });
+  if (reuse) {
+    for (const [name, data] of Object.entries(checkpoint.fixed)) {
+      if (surface[name]) surface[name].set(data);
+      else surface[name] = data.slice();
+    }
+    if (T === "foliage") surface.wrap = false;
+    const c = checkpoint.context;
+    for (let y = 0; y < W; y++)
+      for (let x = 0; x < W; x++) {
+        const k = y * W + x, j = k * 7, i = k * 8;
+        const u = (x + 0.5) / W, v = (y + 0.5) / W,
+          wx = warpX(u, v) - 0.5, uu = u + wx * 0.021, vv = v + (warpY(u, v) - 0.5) * 0.021;
+        composite(k, x, y, u, v, wx, uu, vv, fine(uu, vv), hash2(x, y, seed + 8),
+          c[j], c[j + 1], c[j + 2], c[j + 3], c[j + 4], c[j + 5], c[j + 6],
+          reuse[i], reuse[i + 1], reuse[i + 2], reuse[i + 3], reuse[i + 4], reuse[i + 5], reuse[i + 6], reuse[i + 7]);
+      }
+    return rgba;
+  }
   for (let y = startRow; y < endRow; y++)
     for (let x = 0; x < W; x++) {
       const u = (x + 0.5) / W,
@@ -320,7 +366,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
       const pit = smoothstep(0.76, 0.91, q * 0.64 + f * 0.36),
         flake = smoothstep(0.62, 0.82, a * 0.5 + f * 0.5),
         stain = smoothstep(0.54, 0.78, m * 0.64 + a * 0.36),
-        crack = Math.abs(crackField(uu + wx * 0.016, vv + wy * 0.016) - 0.5);
+        crack = advanced ? 0 : Math.abs(crackField(uu + wx * 0.016, vv + wy * 0.016) - 0.5);
       let t = clamp(0.24 + fb * wear, 0, 1),
         shade = 0,
         mask = 0,
@@ -340,6 +386,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         edgeDist = Infinity,
         edgeFace = 0,
         edgeScale = Math.max(1, cols),
+        paneKey = 0,
         semantic = null,
         emission = 0,
         microHeight = 0,
@@ -385,6 +432,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
             glassBake?.(u, v) ?? 0,
             (glassGapBlur?.[i] ?? 0) / 255,
             rugPalette,
+            panel,
           );
         t = z.t;
         mask = z.mask;
@@ -394,6 +442,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         advancedRough = z.rough;
         emission = z.emission || 0;
         microHeight = z.microHeight;
+        paneKey = z.paneKey;
         fabricThickness = z.thickness;
         surfaceRGB = z.rgb;
       } else if (T === "roof") {
@@ -701,10 +750,13 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
               shapeHeight = mix(0.25 + rise * 0.47 + detail * 0.0015, 0.14, mask * 0.55);
             }
             if (P === "endgrain") {
-              const dx = fx - 0.35 - cell2 * 0.25,
-                dy = fy - 0.35 - cell * 0.25,
-                rad = Math.hypot(dx, dy),
-                rings2 = Math.sin(rad * (27 + p1 * 76) + (a - 0.5) * 3);
+              // Most blocks intersect only an arc of the original log.
+              const dx = fx - 0.5 + (cell2 - 0.5) * 2.8,
+                dy = fy - 0.5 + (cell - 0.5) * 2.8,
+                eccentricity = hash2(ix, row, seed + 31),
+                rad = Math.hypot(dx + dy * (cell - 0.5) * 0.36, dy * (0.77 + eccentricity * 0.46)),
+                rings2 = Math.sin(rad * (27 + p1 * 76) * (0.8 + eccentricity * 0.37) +
+                  Math.sin(rad * 13 + cell * 6) + (a - 0.5) * 1.8 + wx * 3);
               detail = tex * 27 - Math.pow((rings2 + 1) * 0.5, 5) * (16 + p4 * 32);
               t = clamp(0.18 + cell * boardTone * 0.55 + fb * 0.25, 0, 1);
               shapeHeight = mix(0.62 + detail * 0.002, 0.14, mask);
@@ -789,14 +841,17 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
             break;
           }
           case "asphalt":
-            detail = tex * 44 + pebbles * p2 * (32 + 27 * agg2) - pit * 19 - smallCrack * p3 * 46;
+            detail = tex * 44 + pebbles * p2 * (32 + 27 * agg2) - pit * 19 - (P === "cracked" ? 0 : smallCrack * p3 * 46);
             shade -= stain * p4 * 25;
             break;
           case "road": {
             const k = (y * W + x) * 4,
-              damage =
-                1 - smoothstep(0.92 - p3 * 0.5, 1.0 - p3 * 0.22, a * 0.35 + f * 0.31 + q * 0.2 + pix * 0.14) * p3;
-            const abrasion = 1 - p3 * stain * 0.35;
+              // Chips cluster in the aggregate and along cracks. Use periodic
+              // material coordinates so the worn patches survive a resolution change.
+              chips = 0.32 * a + 0.26 * f + 0.25 * agg2 + 0.17 * agg + pit * 0.12,
+              loss = smoothstep(0.79 - p3 * 0.37, 0.89 - p3 * 0.37, chips),
+              damage = (1 - loss * Math.min(1, p3 * 2.4)) * (1 - p4 * smallCrack * 0.78),
+              abrasion = 1 - p3 * (0.08 + stain * 0.36 + pebbles * 0.16);
             roadPrimary = (roadInk[k] / 255) * damage * abrasion;
             roadSecondary = (roadInk[k + 1] / 255) * damage * abrasion;
             t = 0;
@@ -916,14 +971,35 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         if (exposedAggregate) advancedRough = 0.86 - cover * (0.19 + stone.tone * 0.09) + contact * 0.035;
       }
       if (T === "asphalt" && P === "patches") {
-        const patch = cloud(u, v),
-          border = 1 - smoothstep(0.014, 0.055, Math.abs(patch - 0.54)),
-          patchMask = smoothstep(0.51, 0.56, patch);
+        // Saw-cut repairs and narrow trenches, chipped along the aggregate.
+        const px = u + wx * 0.008,
+          py = v + wy * 0.008,
+          row = Math.floor(py * 4),
+          band = mod(row, 4),
+          across = px * 3 + hash2(band, 0, seed + 721),
+          col = mod(Math.floor(across), 3),
+          size = hash2(col, band, seed + 923),
+          offset = (hash2(col, band, seed + 491) - 0.5) * 0.34,
+          box = Math.max((Math.abs(frac(across) - 0.5) - 0.14 - size * 0.3) / 3,
+            (Math.abs(frac(py * 4) - 0.5 + offset) - 0.28 + size * 0.17) / 4),
+          trench = Math.max(Math.abs(frac(px + seed * 0.017) - 0.5) - 0.043,
+            Math.abs(frac(py + seed * 0.023) - 0.5) - 0.38),
+          cut = Math.min(size < 0.45 ? 1 : box, trench) + (f - 0.5) * 0.011 + (q - 0.5) * 0.006,
+          border = 1 - smoothstep(0.001, 0.006, Math.abs(cut)),
+          patchMask = 1 - smoothstep(-0.003, 0.003, cut);
         t = clamp(0.16 + patchMask * 0.58 + fb * 0.36, 0, 1);
         detail -= border * 37;
         shapeHeight = 0.44 + patchMask * 0.1 - border * 0.1 + tex * 0.05;
       }
-      if ((T === "asphalt" || T === "dirt") && P === "cracked") {
+      if (T === "asphalt" && P === "cracked") {
+        const joint = patternCell(T, "random", uu + (f - 0.5) * 0.004, vv + (a - 0.5) * 0.012, 8, 8, seed, 0),
+          stress = smoothstep(0.3, 0.63, m * 0.6 + a * 0.28 + f * 0.12),
+          width = (0.009 + 0.029 * p3) * (0.3 + stress),
+          fissure = (1 - smoothstep(width * 0.22, width, joint.ex)) * stress;
+        detail -= fissure * 69;
+        shapeHeight = 0.5 - fissure * 0.24 + tex * 0.09;
+      }
+      if (T === "dirt" && P === "cracked") {
         const poly = patternCell(T, "random", u + wx * 0.016, v + wy * 0.016, 10, 10, seed, 0),
           cr = 1 - smoothstep(0.012, 0.048, poly.ex);
         detail -= cr * 78;
@@ -958,7 +1034,12 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         gg = mix(gg, accentG, accent);
         b = mix(b, accentB, accent);
       }
-      if (surfaceRGB) {
+      if (panel) {
+        const tint = surfaceRGB;
+        r = mix(tint[0] + shade, joint[0] + detail * 0.38 + tex * 18, mask);
+        gg = mix(tint[1] + shade, joint[1] + detail * 0.38 + tex * 18, mask);
+        b = mix(tint[2] + shade, joint[2] + detail * 0.38 + tex * 18, mask);
+      } else if (surfaceRGB) {
         [r, gg, b] = surfaceRGB;
       }
       let opacity = advancedAlpha,
@@ -969,37 +1050,12 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         r = decalInk[i] + tex * grain * 25;
         gg = decalInk[i + 1] + tex * grain * 25;
         b = decalInk[i + 2] + tex * grain * 25;
-        shapeHeight =
-          0.5 +
-          opacity *
-            (["bullet", "impact", "cracks", "fissure", "scratches"].includes(P)
-              ? -0.09
-              : ["sign", "metalSign", "paintChips"].includes(P)
-                ? 0.11
-                : 0.025);
-        advancedRough = ["oil", "oilDrips"].includes(P)
-          ? 0.3
-          : [
-                "classic",
-                "spray",
-                "smear",
-                "dripping",
-                "bloodPool",
-                "bloodPerimeter",
-                "bloodAbsorb",
-                "bloodSpatter",
-                "bloodArc",
-                "bloodDrops",
-                "bloodTrail",
-                "bloodWipe",
-                "bloodTransfer",
-              ].includes(P)
-            ? mix(0.27, 0.89, (params[16] ?? 45) / 100)
-            : 0.82;
+        shapeHeight = 0.5 + opacity * decalFinish.depth[y * W + x];
+        advancedRough = decalFinish.rough[y * W + x];
       }
       if (T === "road") {
         const col = clamp(roadPrimary + roadSecondary, 0, 1),
-          paintShade = tex * 18 + fb * wear * 22 - stain * p3 * 14,
+          paintShade = tex * (20 + grain * 16) + fb * wear * 34 - stain * p3 * 23 - pit * p3 * 52,
           primary = roadPrimary / Math.max(roadPrimary + roadSecondary, 1e-6),
           blend = cutout ? 1 : col;
         r = mix(r, mix(joint[0], alt[0], primary) + paintShade, blend);
@@ -1007,8 +1063,9 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         b = mix(b, mix(joint[2], alt[2], primary) + paintShade, blend);
         if (cutout) opacity = col;
       }
+      const terrainIndex = (y - startRow) * W + x;
       if (terrain) {
-        const k = y * W + x,
+        const k = terrainIndex,
           leaf = T === "leaves";
         terrainCover = terrain.coverage[k] / 255;
         const tone = terrain.tone[k] / 255,
@@ -1050,7 +1107,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         height = cutout
           ? 0.49 + 0.04 * (roadPrimary + roadSecondary) + tex * 0.018
           : 0.42 + detail * 0.003 + (roadPrimary + roadSecondary) * 0.018;
-      if (terrain) height = mix(0.32 + tex * 0.065, terrain.relief[y * W + x] / 255, terrainCover);
+      if (terrain) height = mix(0.32 + tex * 0.065, terrain.relief[terrainIndex] / 255, terrainCover);
       if (foliageInk) {
         const light = (r * 0.26 + gg * 0.64 + b * 0.1) / 255;
         height = mix(0.5, 0.528 + (light - 0.36) * 0.038 + tex * 0.009, opacity);
@@ -1079,7 +1136,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
               : T === "decal"
                 ? 0.06
                 : 1);
-      if (T === "grass") thickness = mix(cutout ? 0 : 1, terrain.thickness[y * W + x] / 255, terrainCover);
+      if (T === "grass") thickness = mix(cutout ? 0 : 1, terrain.thickness[terrainIndex] / 255, terrainCover);
       if (T === "road" && roadPrimary + roadSecondary > 0.5) materialID = 6;
       if (terrain && terrainCover > 0.5) materialID = 7;
       if (foliageInk) materialID = 7;
@@ -1115,165 +1172,216 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
           thickness = plant[j + 2] / 255;
         }
       }
-      for (const z of layerFns) {
-        const {
-            l,
-            n,
-            n2,
-            wide,
-            dx,
-            dy,
-            color,
-            op,
-            s,
-            coverage,
-            soft,
-            detail: layerDetail,
-            marks,
-            patch,
-            depthAtZero,
-            depthAtOne,
-          } = z,
-          A = n(uu, vv),
-          Q = n2(uu, vv),
-          H = wide(u, v),
-          threshold = 0.84 - coverage * 0.64,
-          softness = 0.025 + soft * 0.25;
-        let alpha = 0,
-          shift = 0;
-        const natural = A * 0.56 + Q * 0.28 + H * 0.16 + (Q - H) * (layerDetail - 0.5) * 0.24;
-        const cov = (z) => smoothstep(threshold, threshold + softness, z);
-        switch (l.type) {
-          case "gradient": {
-            const angle = (l.angle * Math.PI) / 180,
-              cs = Math.cos(angle),
-              sn = Math.sin(angle);
-            let D =
-              l.gradientMode === "linear"
-                ? clamp(0.5 + (u - 0.5) * cs + (v - 0.5) * sn, 0, 1)
-                : (1 - Math.cos(2 * Math.PI * ((u * dx) / 3 + (v * dy) / 3) * Math.max(1, s))) * 0.5; // periodic mode uses integer direction below
-            if (l.gradientMode !== "linear")
-              D = (1 - Math.cos(2 * Math.PI * (u * dx + v * dy) * Math.max(1, Math.round(s / 3)))) * 0.5;
-            alpha = op * cov(D);
-            break;
-          }
-          case "noise":
-            alpha = op * mix(0.2, 1, coverage);
-            shift = (A - 0.5) * 138 + (Q - 0.5) * 65;
-            break;
-          case "stains":
-            alpha = cov(natural) * op;
-            shift = (Q - 0.5) * 25;
-            break;
-          case "scratches": {
-            if (marks) break;
-            const line = frac((u * dx + v * dy) * Math.max(1, Math.round(s / 3)) + Q * 0.1);
-            alpha = (1 - smoothstep(0.006, 0.009 + soft * 0.036, Math.min(line, 1 - line))) * cov(H) * op;
-            break;
-          }
-          case "moss":
-            alpha = cov(natural) * op * (patterned ? 0.53 + 0.47 * mask : 1);
-            shift = (Q - 0.5) * 61;
-            break;
-          case "cracks":
-            alpha = (1 - smoothstep(0.004, 0.007 + soft * 0.035, Math.abs(A - 0.5))) * cov(H) * op;
-            break;
-          case "rust":
-            alpha = cov(natural) * op;
-            shift = (Q - 0.5) * 91 - (f - 0.5) * 23;
-            break;
-          case "dust":
-            alpha = cov(A * 0.44 + Q * 0.56) * op;
-            break;
-          case "speckles":
-            alpha = cov(Q) * op;
-            shift = (pix - 0.5) * 32;
-            break;
-          case "peel":
-            alpha = cov(A * 0.44 + Q * 0.56) * op;
-            shift = (f - 0.5) * 38;
-            break;
-          case "edge": {
-            const width = (0.012 + (s / 48) * 0.14) * (0.52 + Q * 0.94),
-              wearBand = edgeFace * (1 - smoothstep(width * (0.12 + 0.6 * (1 - soft)), width, edgeDist)),
-              geometry = edgeSample
-                ? edgeSample(
-                    u,
-                    v,
-                    Math.max(0.004, Math.min(T === "window" || T === "door" ? 0.022 : 0.05, width / edgeScale)),
-                    soft,
-                    opacity,
-                  )
-                : 0;
-            // Coverage controls the gaps along the actual edge, never its location.
-            const patch =
-              coverage <= 0
-                ? 0
-                : coverage >= 0.995
-                  ? 1
-                  : smoothstep(0.73 - coverage * 0.62, 0.88 - coverage * 0.62, A * 0.65 + Q * 0.35);
-            alpha = op * Math.max(wearBand, geometry) * patch;
-            break;
-          }
-          case "water": {
-            let streak = vertical(u + wx * 0.009, v) * 0.7 + A * 0.3;
-            alpha = cov(streak) * op;
-            shift = (Q - 0.5) * 20;
-            break;
-          }
-          case "gravel":
-            alpha = cov(Q * 0.65 + A * 0.35) * op;
-            shift = (Q - 0.5) * 70;
-            break;
-        }
-        if (marks)
-          alpha = (marks[y * W + x] / 255) * op * (l.type === "moss" && patterned ? 0.53 + 0.47 * mask : 1);
-        if (patch) {
-          const distance = Math.hypot(u - patch.x, v - patch.y) / patch.radius;
-          alpha *= 1 - smoothstep(1 - patch.fade, 1, distance);
-        }
-        if (z.geometryMask) alpha *= z.geometryMask(u, v);
-        if (
-          surface?.materialId &&
-          alpha > 0.5 &&
-          ["rust", "moss", "dust", "gravel", "peel", "stains"].includes(l.type)
-        )
-          materialID = 16 + Math.min(7, g.layers.indexOf(l));
-        if (["rust", "moss", "dust", "peel", "stains"].includes(l.type)) {
-          metallic *= 1 - alpha;
-          emission *= 1 - alpha * 0.8;
-        }
-        if (surface) {
-          height += alpha * mix(depthAtZero, depthAtOne, l.type === "noise" ? A : Q);
-          if (l.type === "water") rough -= alpha * 0.24;
-          else if (["rust", "moss", "dust", "gravel", "peel"].includes(l.type)) rough += alpha * 0.19;
-          else if (l.type === "edge") rough -= alpha * 0.16;
-        }
-        r = blendChannel(r, color[0] + shift, l.blend, alpha);
-        gg = blendChannel(gg, color[1] + shift, l.blend, alpha);
-        b = blendChannel(b, color[2] + shift, l.blend, alpha);
-      }
+      const k = (y - startRow) * W + x;
       if (surface) {
-        const k = (y - startRow) * W + x;
-        surface.height[k] = clamp(0.5 + height / heightRange, 0, 1);
-        if (surface.microHeight) surface.microHeight[k] = microHeight / heightRange;
-        if (surface.fittingHeight) surface.fittingHeight[k] = semantic.fittingHeight / heightRange;
-        if (surface.glazing) surface.glazing[k] = Math.round(255 * clamp(semantic.glazing ?? 0, 0, 1));
+        if (surface.paneTiltX) {
+          const coverage = semantic ? semantic.paneCoverage : 1 - mask;
+          if (coverage > 0) {
+            const key = semantic ? semantic.paneKey : paneKey;
+            const tile = semantic ? Math.floor(u * cols) + cols * Math.floor(v * rows) : 0;
+            const angle = hash2(key, tile, seed + 1747) * Math.PI * 2;
+            const slope = paneTilt * coverage * (0.28 + 0.72 * hash2(key, tile, seed + 1801));
+            surface.paneTiltX[k] = Math.round(slope * Math.cos(angle));
+            surface.paneTiltY[k] = Math.round(slope * Math.sin(angle));
+          }
+        }
+        if (surface.glazing) {
+          const reflectivity = semantic ? semantic.glazing ?? 0 : 0.48 * (1 - mask);
+          surface.glazing[k] = Math.round(255 * clamp(reflectivity, 0, 1));
+        }
         if (surface.contactShadow)
           surface.contactShadow[k] = plant ? plantContact(x, y) : Math.round(255 * (semantic?.contact ?? 0));
-        surface.roughness[k] = clamp(rough, 0, 1);
-        if (surface.materialId) {
-          surface.materialId[k] = opacity > 0.02 ? materialID : 0;
-          surface.metallic[k] = Math.round(clamp(metallic, 0, 1) * 255);
-          surface.emission[k] = Math.round(clamp(emission, 0, 1) * 255);
-          surface.thickness[k] = Math.round(clamp(thickness, 0, 1) * 255);
-        }
+        if (surface.thickness) surface.thickness[k] = Math.round(clamp(thickness, 0, 1) * 255);
       }
-      const i = ((y - startRow) * W + x) * 4;
-      rgba[i] = r;
-      rgba[i + 1] = gg;
-      rgba[i + 2] = b;
-      rgba[i + 3] = Math.round(opacity * 255);
+      const fitting = semantic?.fittingHeight ?? 0;
+      if (checkpoint) {
+        saveLayerPixel(checkpoint.base, k, r, gg, b, height, rough, metallic, emission, materialID);
+        const c = checkpoint.context, j = k * 7;
+        c[j] = opacity;
+        c[j + 1] = mask;
+        c[j + 2] = edgeFace;
+        c[j + 3] = edgeDist;
+        c[j + 4] = edgeScale;
+        c[j + 5] = microHeight;
+        c[j + 6] = fitting;
+      }
+      composite(k, x, y, u, v, wx, uu, vv, f, pix, opacity, mask, edgeFace, edgeDist, edgeScale,
+        microHeight, fitting, r, gg, b, height, rough, metallic, emission, materialID);
     }
+  if (checkpoint && !reuse) {
+    // Worker result buffers are transferred to the UI. Keep independent copies.
+    for (const name of ["glazing", "contactShadow", "thickness", "glassCutout", "paneTiltX", "paneTiltY"])
+      if (surface[name]) checkpoint.fixed[name] = surface[name].slice();
+  }
   return rgba;
+
+  function composite(k, x, y, u, v, wx, uu, vv, f, pix, opacity, mask, edgeFace, edgeDist, edgeScale,
+    microHeight, fitting, r, gg, b, height, rough, metallic, emission, materialID) {
+    for (let index = firstLayer; index < layerFns.length; index++) {
+      if (checkpoint?.prefix && index === checkpoint.target && index !== checkpoint.start)
+        saveLayerPixel(checkpoint.prefix, k, r, gg, b, height, rough, metallic, emission, materialID);
+      const z = layerFns[index];
+      if (!z) continue;
+      // Empty marks leave only blendChannel's input clamp. Avoid sampling
+      // three noise fields and any geometry mask across the unmarked area.
+      if (z.marks && !z.marks[y * W + x]) {
+        r = clamp(r, 0, 255);
+        gg = clamp(gg, 0, 255);
+        b = clamp(b, 0, 255);
+        continue;
+      }
+      const {
+          l,
+          n,
+          n2,
+          wide,
+          dx,
+          dy,
+          color,
+          op,
+          s,
+          coverage,
+          soft,
+          detail: layerDetail,
+          marks,
+          patch,
+          depthAtZero,
+          depthAtOne,
+        } = z,
+        A = n(uu, vv),
+        Q = n2(uu, vv),
+        H = wide(u, v),
+        threshold = 0.84 - coverage * 0.64,
+        softness = 0.025 + soft * 0.25;
+      let alpha = 0,
+        shift = 0;
+      const natural = A * 0.56 + Q * 0.28 + H * 0.16 + (Q - H) * (layerDetail - 0.5) * 0.24;
+      const cov = (z) => smoothstep(threshold, threshold + softness, z);
+      switch (l.type) {
+        case "gradient": {
+          const angle = (l.angle * Math.PI) / 180,
+            cs = Math.cos(angle),
+            sn = Math.sin(angle);
+          let D =
+            l.gradientMode === "linear"
+              ? clamp(0.5 + (u - 0.5) * cs + (v - 0.5) * sn, 0, 1)
+              : (1 - Math.cos(2 * Math.PI * ((u * dx) / 3 + (v * dy) / 3) * Math.max(1, s))) * 0.5; // periodic mode uses integer direction below
+          if (l.gradientMode !== "linear")
+            D = (1 - Math.cos(2 * Math.PI * (u * dx + v * dy) * Math.max(1, Math.round(s / 3)))) * 0.5;
+          alpha = op * cov(D);
+          break;
+        }
+        case "noise":
+          alpha = op * mix(0.2, 1, coverage);
+          shift = (A - 0.5) * 138 + (Q - 0.5) * 65;
+          break;
+        case "stains":
+          alpha = cov(natural) * op;
+          shift = (Q - 0.5) * 25;
+          break;
+        case "scratches": {
+          if (marks) break;
+          const line = frac((u * dx + v * dy) * Math.max(1, Math.round(s / 3)) + Q * 0.1);
+          alpha = (1 - smoothstep(0.006, 0.009 + soft * 0.036, Math.min(line, 1 - line))) * cov(H) * op;
+          break;
+        }
+        case "moss":
+          alpha = cov(natural) * op * (patterned ? 0.53 + 0.47 * mask : 1);
+          shift = (Q - 0.5) * 61;
+          break;
+        case "cracks":
+          alpha = (1 - smoothstep(0.004, 0.007 + soft * 0.035, Math.abs(A - 0.5))) * cov(H) * op;
+          break;
+        case "rust":
+          alpha = cov(natural) * op;
+          shift = (Q - 0.5) * 91 - (f - 0.5) * 23;
+          break;
+        case "dust":
+          alpha = cov(A * 0.44 + Q * 0.56) * op;
+          break;
+        case "speckles":
+          alpha = cov(Q) * op;
+          shift = (pix - 0.5) * 32;
+          break;
+        case "peel":
+          alpha = cov(A * 0.44 + Q * 0.56) * op;
+          shift = (f - 0.5) * 38;
+          break;
+        case "edge": {
+          const width = (0.012 + (s / 48) * 0.14) * (0.52 + Q * 0.94),
+            wearBand = edgeFace * (1 - smoothstep(width * (0.12 + 0.6 * (1 - soft)), width, edgeDist)),
+            geometry = edgeSample
+              ? edgeSample(
+                  u,
+                  v,
+                  Math.max(0.004, Math.min(T === "window" || T === "door" ? 0.022 : 0.05, width / edgeScale)),
+                  soft,
+                  opacity,
+                )
+              : 0;
+          // Coverage controls the gaps along the actual edge, never its location.
+          const patch =
+            coverage <= 0
+              ? 0
+              : coverage >= 0.995
+                ? 1
+                : smoothstep(0.73 - coverage * 0.62, 0.88 - coverage * 0.62, A * 0.65 + Q * 0.35);
+          alpha = op * Math.max(wearBand, geometry) * patch;
+          break;
+        }
+        case "water": {
+          let streak = vertical(u + wx * 0.009, v) * 0.7 + A * 0.3;
+          alpha = cov(streak) * op;
+          shift = (Q - 0.5) * 20;
+          break;
+        }
+        case "gravel":
+          alpha = cov(Q * 0.65 + A * 0.35) * op;
+          shift = (Q - 0.5) * 70;
+          break;
+      }
+      if (marks)
+        alpha = (marks[y * W + x] / 255) * op * (l.type === "moss" && patterned ? 0.53 + 0.47 * mask : 1);
+      if (patch) {
+        const distance = Math.hypot(u - patch.x, v - patch.y) / patch.radius;
+        alpha *= 1 - smoothstep(1 - patch.fade, 1, distance);
+      }
+      if (z.geometryMask) alpha *= z.geometryMask(u, v);
+      if (
+        surface?.materialId &&
+        alpha > 0.5 &&
+        ["rust", "moss", "dust", "gravel", "peel", "stains"].includes(l.type)
+      )
+        materialID = 16 + Math.min(7, index);
+      if (["rust", "moss", "dust", "peel", "stains"].includes(l.type)) {
+        metallic *= 1 - alpha;
+        emission *= 1 - alpha * 0.8;
+      }
+      if (surface) {
+        height += alpha * mix(depthAtZero, depthAtOne, l.type === "noise" ? A : Q);
+        if (l.type === "water") rough -= alpha * 0.24;
+        else if (["rust", "moss", "dust", "gravel", "peel"].includes(l.type)) rough += alpha * 0.19;
+        else if (l.type === "edge") rough -= alpha * 0.16;
+      }
+      r = blendChannel(r, color[0] + shift, l.blend, alpha);
+      gg = blendChannel(gg, color[1] + shift, l.blend, alpha);
+      b = blendChannel(b, color[2] + shift, l.blend, alpha);
+    }
+    if (surface) {
+      surface.height[k] = clamp(0.5 + height / heightRange, 0, 1);
+      if (surface.microHeight) surface.microHeight[k] = microHeight / heightRange;
+      if (surface.fittingHeight) surface.fittingHeight[k] = fitting / heightRange;
+      surface.roughness[k] = clamp(rough, 0, 1);
+      if (surface.materialId) {
+        surface.materialId[k] = opacity > 0.02 ? materialID : 0;
+        surface.metallic[k] = Math.round(clamp(metallic, 0, 1) * 255);
+        surface.emission[k] = Math.round(clamp(emission, 0, 1) * 255);
+      }
+    }
+    const i = k * 4;
+    rgba[i] = r;
+    rgba[i + 1] = gg;
+    rgba[i + 2] = b;
+    rgba[i + 3] = Math.round(opacity * 255);
+  }
 }

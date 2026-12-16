@@ -7328,6 +7328,33 @@ body.desktop-inspector .gen-section-row .gen-section-head {
   border-radius: 8px;
   pointer-events: auto;
 }
+#wallPicker:not([hidden]) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  min-height: 32px;
+  color: inherit;
+  border-left: 1px solid #ffffff26;
+  font-size: 12px;
+}
+#wallPicker.selected, #wallPicker:focus-within {
+  background: #ffffff24;
+  border-radius: 5px;
+}
+#wallPicker:focus-visible, #wallPicker:focus-within {
+  outline: 2px solid currentColor;
+}
+#cameraNavigation #quickWall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 #cameraNavigation .gizmo-actions details > div {
   left: 100%;
   margin-left: 6px;

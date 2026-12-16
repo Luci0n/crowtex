@@ -261,6 +261,11 @@ const presetFolders = new Map(
   [creatorFolder, ...[...presetFoldersByFamily.values()].flat()].map((folder) => [folder.id, folder]),
 );
 const presetSubfolders = {
+  road: [...new Set(Object.values(roadLayouts).map(layout => layout.group))].map(group => {
+    const keys = Object.keys(roadLayouts).filter(key => roadLayouts[key].group === group);
+    const card = builtinMaterials.road.find(card => keys.includes(card.settings.roadLayout));
+    return [group, keys, card.name];
+  }),
   fabric: [
     ["Curtains", ["curtain"], "Burgundy tieback curtains"],
     ["Persian Rugs", ["rug"], "Crimson Persian medallion rug"],
@@ -285,6 +290,7 @@ const presetSubfolders = {
   door: [
     ["Regional Styles", ["regional", "shoji", "koshi", "frenchPair"], "Cedar shoji screens"],
     ["Panelled & Flush", ["classic", "four", "two", "flush", "double"], "Warm oak six-panel entrance"],
+    ["Stained Glass", ["artGlass"], "Chapel rose in oak"],
     ["Glazed Entrances", ["glazed", "fullglass"], "Cottage half-glazed door"],
     ["Arched & Historic", ["plank", "arched", "gothic"], "Arched weathered chapel door"],
     ["Garage Doors & Shutters", ["garage", "shutter"], "Plain galvanized steel garage door"],
@@ -292,9 +298,9 @@ const presetSubfolders = {
   ],
   glass: [
     ["Clear & Tinted", ["clear"], "Clear glass"],
-    ["Stained & Reinforced", ["stained", "wire"], "Stained glass"],
+    ["Stained Glass", ["stained"], "Cobalt cathedral rose"],
     ["Cracked & Shattered", ["cracked", "broken", "tempered"], "Broken storefront pane"],
-    ["Privacy & Textured", null, "Fluted cabinet glass"],
+    ["Privacy, Wired & Textured", null, "Fluted cabinet glass"],
   ],
   grass: [
     ["Tufts & Sparse Grass", ["tufts", "patchy"], "Grass tufts"],
@@ -332,8 +338,8 @@ for (const [id, groups] of Object.entries(presetSubfolders)) {
   for (const recipe of parent.recipes) {
     const settings = recipe.card.settings;
     const layout =
-      id === "window" &&
-      (["stained", "stainedLit"].includes(settings.windowGlass) || settings.surfacePattern === "stained")
+      (id === "door" && settings.doorGlass === "stained") ||
+      (id === "window" && (["stained", "stainedLit"].includes(settings.windowGlass) || settings.surfacePattern === "stained"))
         ? "artGlass"
         : id === "door" && settings.regional
           ? "regional"
@@ -341,7 +347,7 @@ for (const [id, groups] of Object.entries(presetSubfolders)) {
             ? fabricLayout(settings.surfacePattern)
             : id === "foliage"
               ? settings.foliageType
-              : settings.surfacePattern;
+              : id === "road" ? settings.roadLayout : settings.surfacePattern;
     const index = groups.findIndex(([, layouts]) => !layouts || layouts.includes(layout));
     const child = children[index];
     child.recipes.push(recipe);
@@ -358,7 +364,7 @@ const surfaceExamples = {
   fabric: "Woven cloth · Curtains · Persian rugs",
   window: "Sash windows · Arches · Skyscraper façades",
   door: "Panelled · Glazed · Garage doors",
-  glass: "Clear · Frosted · Shattered",
+  glass: "Clear · Stained · Shattered",
   metal: "Brushed metal · Plates · Diamond tread",
   fence: "Chain link · Welded mesh · Grates",
   foliage: "Fern · Ivy · Wildflowers",
@@ -694,7 +700,7 @@ function initMaterialHistory() {
     (ev) => {
       if (historyRestoring) return;
       historyCommit();
-      historyDragging = ev.target.matches("input[type=range]");
+      historyDragging = ev.target.matches("input[type=range]") ? Symbol("slider drag") : false;
     },
     true,
   );

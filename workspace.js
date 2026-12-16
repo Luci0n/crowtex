@@ -118,7 +118,8 @@ function refreshWorkspaceMode() {
     }
   for (const row of rows) if (!primary.includes(row) && !row.hidden) primary.push(row);
   const preferred = {
-    door: ["doorMaterial", "doorHardware", "doorGlass", "materialDetail4", "materialDetail5"],
+    glass: gen.surfacePattern==="stained" ? ["stainPattern","stainPalette","roseMotif","windowLight","materialDetail19"] : [],
+    door: gen.doorGlass === "stained" ? ["doorGlass", "doorGlazingShape", "stainPattern", "stainPalette", "windowLight"] : ["doorMaterial", "doorHardware", "doorGlass", "materialDetail4", "materialDetail5"],
     window: ["windowFrame", "windowGlass", "materialDetail0", "materialDetail2", "materialDetail29"],
   };
   const wanted = (preferred[gen.type] || [])

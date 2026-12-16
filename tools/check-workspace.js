@@ -111,6 +111,27 @@ async function checkWorkspace() {
   const g = surfaceThumbnailRecipe("window"),
     raw = await rawPreview(g, 256, () => false);
   check(raw === (await rawPreview(g, 256, () => false)), "Preview cache");
+  // Compare worker reuse with uncached generation, including Canvas-only
+  // surfaces and transferred channels that must survive an opacity edit.
+  results.layeredSurfaces = 0;
+  for (const type of Object.keys(materials)) {
+    const recipe = validateGenerator({ ...materials[type], type, seed: 8241, layers: [] });
+    recipe.layers = ["dust", "scratches"].map((kind, i) => ({
+      ...layerDefaults[kind], id: i + 1, enabled: true, type: kind,
+      pattern: i ? "scattered" : "classic", coverage: 60, softness: 45,
+    }));
+    await generateInWorker(recipe, 256, () => false);
+    recipe.layers[1].opacity = 28;
+    const edited = await generateInWorker(recipe, 256, () => false);
+    const reference = await generateInWorker(recipe, 256);
+    for (const [key, value] of Object.entries({ rgba: reference.rgba, ...reference.surface })) {
+      const actual = key === "rgba" ? edited.rgba : edited.surface[key];
+      check(ArrayBuffer.isView(value)
+        ? actual?.length === value.length && value.every((v, i) => v === actual[i])
+        : JSON.stringify(actual) === JSON.stringify(value), type + " incremental " + key);
+    }
+    results.layeredSurfaces++;
+  }
   results.probe = await (async function () {
     const gl = exportCanvas(512, 512).getContext("webgl2");
     if (!gl) return "no WebGL2";

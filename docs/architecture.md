@@ -1,6 +1,6 @@
 # Developing CrowTex
 
-[Script connections and responsibilities](scripts.md) · [Procedural algorithms](algorithms.md)
+[Script connections and responsibilities](scripts.md) Ã‚Â· [Procedural algorithms](algorithms.md)
 
 CrowTex runs as a static site. From the repository root, serve the checkout and open [the local editor](http://127.0.0.1:5186/).
 
@@ -112,6 +112,16 @@ sequenceDiagram
         P-->>E: Leave the newer preview intact
     end
 ```
+
+While dragging a generator slider, incoming events share a timer. A draft can finish during the same drag, but the settled preview must match the current revision. A new drag, material switch or full render invalidates the old draft.
+
+Independent rows can run concurrently through 2048 px. Enabled layers and generators that require a whole image stay on one worker. Large renders use at most six workers, or two on devices reporting 4 GB of memory or less. Grass workers retain one preview strip of blade and lighting data for recoloring. Changing the seed, pattern, style, wear, detail or strip coordinates replaces that strip.
+
+### Incremental layer previews
+
+A dedicated worker keeps separate 256 and 512 px snapshots for 30 seconds after its last use. Each size retains one bare recipe and at most one intermediate result below the edited layer. Changing a lower layer replays from the bare snapshot and moves the checkpoint. Reordering, visibility and masks are part of the ordered layer keys. The first layered render and changes to the base recipe require a fresh pass.
+
+The snapshots store unrounded channels and physical depth. Opacity changes can alter the height range of the whole stack, so the compositor normalizes depth again on every edit. The two sizes together use up to 57.5 MiB for pixel data, plus fixed channels and masks. Only the final buffers transfer to the UI. Full exports and thumbnails bypass these snapshots.
 
 This shows one worker-backed request. A draft and a larger preview use separate cache entries. See [the scheduler](../src/render/pipeline.js) for fallback rendering and [the worker pool](../src/render/workers.js) for row splitting.
 

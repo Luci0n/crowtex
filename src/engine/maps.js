@@ -77,6 +77,8 @@ function createMaps(
     luminance,
     geometry,
     microGeometry,
+    paneTiltX,
+    paneTiltY,
     fittingGeometry,
     contactShadow,
     glassProfile,
@@ -126,6 +128,8 @@ function createMaps(
     ["fluted", "hammered", "block", "cracked", "broken", "tempered", "stained"].includes(glassProfile)
       ? Math.max(w, h) * 0.34
       : 6;
+  // At default strength a full-scale tilt of 100 is a slope of 0.16 (~9 degrees).
+  const tilt = input === geometry && paneTiltX && paneTiltY ? (cfg.heightInvert ? -0.0016 : 0.0016) : 0;
   const nxScale = calibration ? (w * calibration.range) / calibration.width : normalScale,
     nyScale = calibration ? (h * calibration.range) / calibration.height : normalScale;
   const fittingDisplacement = fittingInput && encodedStrength ? new Float32Array(w * h) : null,
@@ -195,8 +199,8 @@ function createMaps(
             ),
           );
       }
-      const sx = -gx * normalStrength * nxScale,
-        sy = gy * normalStrength * nyScale * (cfg.normalFormat === "dx" ? -1 : 1),
+      const sx = (-gx * nxScale + (tilt ? paneTiltX[i] * tilt : 0)) * normalStrength,
+        sy = (gy * nyScale + (tilt ? paneTiltY[i] * tilt : 0)) * normalStrength * (cfg.normalFormat === "dx" ? -1 : 1),
         len = Math.hypot(sx, sy, 1);
       normal[k] = Math.round(((sx / len) * 0.5 + 0.5) * 255);
       normal[k + 1] = Math.round(((sy / len) * 0.5 + 0.5) * 255);

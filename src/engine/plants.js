@@ -95,12 +95,12 @@ function makeGrassTerrain(g, W, startRow = 0, endRow = W) {
   const [density, spread, bare, variation, width, lean, detail, shadows, depth, scatter] = detailDefaults(
     "grass",
   ).map((value, i) => (g.detail?.[i] ?? value) / 100);
-  const coverage = new Uint8Array(W * W),
-    tone = new Uint8Array(W * W),
-    shade = new Uint8Array(W * W),
-    relief = new Uint8Array(W * W);
-  const thickness = new Uint8Array(W * W),
-    transmission = scatter ? new Uint8Array(W * W) : null;
+  const coverage = new Uint8Array(W * (endRow - startRow)),
+    tone = new Uint8Array(W * (endRow - startRow)),
+    shade = new Uint8Array(W * (endRow - startRow)),
+    relief = new Uint8Array(W * (endRow - startRow));
+  const thickness = new Uint8Array(W * (endRow - startRow)),
+    transmission = scatter ? new Uint8Array(W * (endRow - startRow)) : null;
   const lightSize = Math.min(W, 160),
     occlusion = shadows ? new Float32Array(lightSize * lightSize) : null;
   const pattern = g.surfacePattern || "classic",
@@ -124,7 +124,7 @@ function makeGrassTerrain(g, W, startRow = 0, endRow = W) {
     growth(u, v) * (sparse ? 0.21 : clustered ? 0.32 : 0.47);
   for (let y = startRow; y < endRow; y++)
     for (let x = 0; x < W; x++) {
-      const i = y * W + x,
+      const i = (y - startRow) * W + x,
         u = (x + 0.5) / W,
         v = (y + 0.5) / W,
         mid = growth(u, v) - 0.5,
@@ -150,7 +150,7 @@ function makeGrassTerrain(g, W, startRow = 0, endRow = W) {
     const extra = pass === 2,
       tall = pass === 1,
       tier = tall ? 1 : 0;
-    const grid = style.grids[tier] + (extra ? 12 : 0),
+    const grid = Math.round(style.grids[tier] * (tall && !wind ? 0.77 : 1)) + (extra ? 12 : 0),
       spacing = W / grid,
       salt = extra ? 1291 : tall ? 1807 : 541;
     const peak = style.rounded ? 0.66 : 0.59;
@@ -169,17 +169,19 @@ function makeGrassTerrain(g, W, startRow = 0, endRow = W) {
         const frequency = tall ? mix(0.19, 0.84, density) : mix(0.24, 0.97, density) * (extra ? detail : 1);
         if (rand(0) > frequency * growing) continue;
         const heading = flow(u, v),
-          turn = wind ? azimuth + (heading - 0.5) * 1.46 : heading * 8;
+          turn = wind ? azimuth + (heading - 0.5) * 1.46 : azimuth + (heading - 0.5) * 5.4;
+        // Upper blades share local wind direction, with shorter undergrowth crossing beneath.
+        const tuft = tall && !wind;
         const angle =
           turn +
-          (rand(3) - 0.5) * mix(wind ? 3.15 : 4.25, wind ? 1.12 : 2.45, lean) * style.alignment +
-          (rand(4) < (wind ? 0.09 : 0.24) ? Math.PI : 0);
+          (rand(3) - 0.5) * mix(wind ? 3.15 : 4.25, wind ? 1.12 : 2.45, lean) * style.alignment * (tuft ? 0.53 : 1) +
+          (rand(4) < (wind || tuft ? 0.09 : 0.24) ? Math.PI : 0);
         const dx = Math.cos(angle),
           dy = Math.sin(angle);
         const length =
-          spacing * (0.61 + spread * 0.75) * mix(0.43, tall ? 1.46 : 1.25, rand(5)) * style.length[tier] * pocket;
+          spacing * (0.61 + spread * 0.75) * mix(0.43, tall ? 1.46 : 1.25, rand(5)) * style.length[tier] * pocket * (tuft ? 1.48 : 1);
         const breadth =
-          spacing * (0.059 + width * 0.131) * mix(0.6, 1.4, rand(6)) * style.width * (extra ? 0.82 : 1);
+          spacing * (0.059 + width * 0.131) * mix(0.6, 1.4, rand(6)) * style.width * (extra ? 0.82 : tuft ? 1.32 : 1);
         const curl = length * (rand(7) - 0.5) * (0.38 + lean * 0.71) * style.curl;
         if (tall && occlusion) {
           // Accumulate canopy occlusion independently of the blade raster and its order.
@@ -220,7 +222,7 @@ function makeGrassTerrain(g, W, startRow = 0, endRow = W) {
             0,
             1,
           );
-        const light = (tall ? 111 : 105) + face * (tall ? 26 : 23) + (faded ? 6 : 0),
+        const light = (tuft ? 99 : tall ? 111 : 105) + face * (tuft ? 45 : tall ? 26 : 23) + (faded ? 6 : 0),
           ink = (tall ? mix(0.56, 0.87, rand(10)) : mix(0.5, 0.77, rand(10))) * growing;
         const backlight = 0.38 + 0.62 * smoothstep(-0.4, 0.85, -dx * 0.8 - dy * 0.6);
         const y0 = Math.floor(cy) - boundY,
@@ -240,13 +242,13 @@ function makeGrassTerrain(g, W, startRow = 0, endRow = W) {
             if (distance > 0.76) continue;
             const rise = smoothstep(0.06, style.exposure[tier], s),
               alpha = (1 - smoothstep(-0.39, 0.58, distance)) * ink * rise;
-            const i = rowIndex * W + mod(x, W);
+            const i = (rowIndex - startRow) * W + mod(x, W);
             if (tall && coverage[i] > 128)
               shade[i] = Math.round(shade[i] - 4 * growing * rise * (1 - smoothstep(0.15, 0.76, distance)));
             if (alpha < 0.025) continue;
             const across = clamp(0.5 + cross / Math.max(0.7, 2 * half), 0, 1),
               ridge = 1 - smoothstep(0.08, 0.57, Math.abs(across - fold));
-            const lit = light - 9 * (1 - rise) + s * 10 + ridge * (tall ? 15 : 8) + (across - 0.5) * slope * 17;
+            const lit = light - 9 * (1 - rise) + s * 10 + ridge * (tuft ? 24 : tall ? 15 : 8) + (across - 0.5) * slope * 17;
             const next = alpha + (coverage[i] / 255) * (1 - alpha),
               weight = alpha / next;
             const thinness = (0.24 + 0.52 * smoothstep(0.3, 0.96, s) + 0.24 * (1 - ridge)) * (faded ? 0.78 : 1);
@@ -283,7 +285,7 @@ function makeGrassTerrain(g, W, startRow = 0, endRow = W) {
           mix(soft[b + c], soft[b + d], frac(px)),
           frac(py),
         );
-        const k = y * W + x,
+        const k = (y - startRow) * W + x,
           canopy = smoothstep(0.08, 0.72, coverage[k] / 255),
           lightness = mix(1, 0.52, smoothstep(123, 157, shade[k]));
         const strength = (1 - Math.exp(-density * 1.27)) * shadows * canopy * lightness;

@@ -182,6 +182,7 @@ function foliageMesh(kind) {
 function isCardMesh(type) {
   return type === "upright" || type === "crossed";
 }
+let decalFromCube = false;
 function syncGeneratorPreviewMesh(previous, fromPreset = false) {
   const oldFabric = previous.type === "fabric" ? fabricLayout(previous.surfacePattern) : null;
   const fabric = gen.type === "fabric" ? fabricLayout(gen.surfacePattern) : null;
@@ -203,6 +204,15 @@ function syncGeneratorPreviewMesh(previous, fromPreset = false) {
       setPreviewOption("meshSelect", target, "change");
   } else if (previous.type === "foliage" && isCardMesh(meshState.type))
     setPreviewOption("meshSelect", "cube", "change");
+  const isSheet = g => g.type === "decal" || (g.type === "glass" && g.surfacePattern === "stained");
+  if (isSheet(previous) && !isSheet(gen)) {
+    if (decalFromCube && meshState.type === "plane") setPreviewOption("meshSelect", "cube", "change");
+    decalFromCube = false;
+  }
+  if (isSheet(gen) && !isSheet(previous)) {
+    decalFromCube = meshState.type === "cube";
+    if (decalFromCube) setPreviewOption("meshSelect", "plane", "change");
+  }
   const needsPlane = flat && (!wasFlat || fromPreset) && meshState.type !== "plane";
   if (needsPlane || enteringRug) {
     const { yaw, pitch, distance } = meshState;
@@ -507,6 +517,7 @@ function initGenerator() {
   $("stainColors").addEventListener("input", () => {
     gen.stainColors = Array.from($("stainColors").children, (input) => input.value);
     gen.stainPalette = $("stainPalette").value = "personal";
+    if(gen.type==="glass") $("genbase").closest("label").hidden=$("genalt").closest("label").hidden=true;
     genChange();
   });
   for (const k of ["windowWall", "windowTrim", "balconyColor"])
@@ -562,7 +573,7 @@ function initGenerator() {
     gen.surfacePattern = pattern;
     updateGenControls();
     genChange();
-    if (gen.type === "fabric") syncGeneratorPreviewMesh(previousMaterial);
+    if (gen.type === "fabric" || gen.type === "glass") syncGeneratorPreviewMesh(previousMaterial);
   });
   $("materialType").addEventListener("change", (ev) => selectMaterial(ev.target.value));
   $("genSeed").addEventListener("change", (ev) => {

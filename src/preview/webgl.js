@@ -171,14 +171,19 @@ void main(){
  vec3 lampDiffuse=vec3(0.0),lampSpec=vec3(0.0);
  for(int i=0;i<3;i++){vec3 d=uLampPos[i]-vPos;float d2=dot(d,d),falloff=uLampPower[i]/(1.0+.85*d2),lv=mix(1.0,vLampVisibility[i],uShadowStrength);vec3 LL=normalize(d),HH=normalize(LL+V);lampDiffuse+=uLampColor[i]*max(dot(N,LL),0.0)*falloff*lv;lampSpec+=uLampColor[i]*pow(max(dot(N,HH),0.0),mix(92.0,5.0,rough))*(1.0-rough)*falloff*lv*.15;}
  vec3 lin=pow(max(base,vec3(.001)),vec3(2.2));vec3 lit=lin*(vec3(uAmbient*occ)+uLightColor*diffuse*.9+vec3(fill*.6,fill*.8,fill)*occ+lampDiffuse)*ao*(1.0-metal*.72)*mix(1.0,.53+.47*albedo.a,pane)+(uLightColor*spec*.37+lampSpec)*mix(vec3(.35),lin*3.0,metal);
+ // Light behind a pane does not replace the front surface reflection.
+ vec3 reflectedGlass=vec3(0.0);
  if(uMode!=5&&uStudio>0.0){
   vec3 studio=environmentLight(reflect(-V,N),rough)*uStudio*ao;
   float glazing=uGlazing*roughTex.g;
   vec3 reflectance=mix(mix(vec3(.04+.36*glazing),lin,metal),vec3(1.0),fresnel);
   lit*=1.0-clamp(glazing*uStudio*(.32+.36*fresnel)*(1.0-rough),0.0,.85);
-  lit+=reflectance*studio*mix((1.0-rough)*(1.0-rough)*mix(.54,1.95,min(1.0,uGlass+sqrt(glazing)))*(1.0+glazing*rough),1.0,metal);
+  vec3 reflected=reflectance*studio*mix((1.0-rough)*(1.0-rough)*mix(.54,1.95,min(1.0,uGlass+sqrt(glazing)))*(1.0+glazing*rough),1.0,metal);
+  lit+=reflected;
+  reflectedGlass=reflected*smoothstep(0.0,.12,glazing);
  }
- vec3 rgb=pow(clamp(lit,0.0,1.0),vec3(1.0/2.2));if(uMode!=5){float emission=max(uEmissive,aux.b*uAuxMask.z);rgb=mix(rgb,albedo.rgb,min(1.0,emission))+albedo.rgb*(max(0.0,emission-1.0)+emission*.82*(uSceneRange-1.0));}
+ vec3 rgb=pow(clamp(lit,0.0,1.0),vec3(1.0/2.2));if(uMode!=5){float emission=max(uEmissive,aux.b*uAuxMask.z);vec3 backlit=pow(min(vec3(1.0),pow(albedo.rgb,vec3(2.2))+reflectedGlass),vec3(1.0/2.2));
+ rgb=mix(rgb,backlit,min(1.0,emission))+albedo.rgb*(max(0.0,emission-1.0)+emission*.82*(uSceneRange-1.0));}
  float fog=1.0-exp(-uFogDensity*max(0.0,length(uEye-vPos)-.8));rgb=mix(rgb,uFogColor,fog);
  float opacity=albedo.a+(1.0-albedo.a)*fresnel*pane*smoothstep(.05,.28,albedo.a)*min(1.0,uStudio);
  gl_FragColor=vec4(rgb/uSceneRange,uMode==5?1.0:opacity);
@@ -648,7 +653,7 @@ function drawMesh(capture = null) {
   if (!capture && $("previews").dataset.view !== "three") return;
   const r = renderer || initRenderer();
   if (!r) return drawSoftwareMesh(capture);
-  const live = getPreviewMaterial();
+  const live = viewportMaterial(capture);
   if (!live) return;
   const canvas = $("meshCanvas");
   if (!capture) {
@@ -707,7 +712,7 @@ function drawMesh(capture = null) {
     light = currentLighting(),
     visibility = getVisibility(mesh, light),
     sky = paintSkybox(camera, w, h, light, capture);
-  if (sky) post.transparent = true;
+  setMeshBackdrop(live, sky, capture, post);
   bindSkyboxTexture(r, light);
   const mode = meshState.mode,
     diagnostic = shadingMaps.has(mode),

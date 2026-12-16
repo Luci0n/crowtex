@@ -47,14 +47,14 @@ node tools/audit-catalog.mjs http://127.0.0.1:5186/ 9234 ../crowtex-review --wor
 ```
 
 - **Smoke** exercises first visit, tutorial input blocking, worker output for each default surface, the road marking reference, and texture export from 3D with a changed aspect ratio.
-- **Workspace** checks recovery of generated and imported projects, truncated files, original image bytes, pinned maps, layers, palettes, camera state, search, comparison, preset controls, shuffle validation and preview caching. It also renders each built-in preset at 64 × 64 and checks the numeric channels for nonfinite values. The timing probe is diagnostic. It has no speed threshold.
+- **Workspace** checks recovery of generated and imported projects, truncated files, original image bytes, pinned maps, layers, palettes, camera state, search, comparison, preset controls, shuffle validation and preview caching. It also renders each built-in preset at 64 Ã— 64 and checks the numeric channels for nonfinite values. For each default surface it also compares an incremental scratch-opacity edit against a fresh worker render, including every generated channel. The timing probe is diagnostic. It has no speed threshold.
 - **Visual catalog** runs when both flags are omitted. It writes a searchable gallery, WebP sheets and metrics into the output directory. Use a dedicated directory because a repeated run replaces report files. See [how to interpret it](workspace.md#reproducing-the-audit).
 
 A browser error or unhandled rejection fails the run. For startup failures, check the first error and the order of the deferred scripts. If only worker output fails, inspect the dependency list in [workers.js](../src/render/workers.js).
 
 ## Reference images and maps
 
-[reference.json](../tests/reference.json) stores four unsigned FNV-1a hashes per material in RGBA, height, normal and roughness order. They were captured before extracting the engine, at 64 × 64 with seed 8241, default settings and no layers. The final three hashes are for encoded map pixels. Node checks seven materials. Chromium covers the eighth because road paint requires Canvas.
+[reference.json](../tests/reference.json) stores four unsigned FNV-1a hashes per material in RGBA, height, normal and roughness order. They were captured before extracting the engine, at 64 Ã— 64 with seed 8241, default settings and no layers. The final three hashes are for encoded map pixels. Node checks seven materials. Chromium covers the eighth because road paint requires Canvas.
 
 These are exact comparisons. If a hash changes, first compare the corresponding images and channels, check the seed and defaults, then verify main-thread and worker output together. Canvas rasterization can vary across browser versions. Update only the reviewed expectations for intentional changes and explain the visual difference.
 

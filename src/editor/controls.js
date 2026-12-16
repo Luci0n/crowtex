@@ -14,6 +14,16 @@ function roadControl(id) {
       : id === "size" && ["hatch", "chevron"].includes(gen.roadLayout) && gen.roadRepeat
         ? "Island width"
         : d.label;
+  const mode = gen.roadLayout;
+  if (id === "spacing") {
+    if (roadLayouts[mode].network) label.textContent = "Shoulder width";
+    if (mode === "crossStop") label.textContent = "Stop setback";
+  }
+  if (id === "size" && roadLayouts[mode].network) label.textContent = "Stop setback";
+  if (id === "count" && roadLayouts[mode].network) label.textContent = "Dashes per tile";
+  if (id === "count" && ["parking","angleParking"].includes(mode)) label.textContent = "Parking spaces";
+  if (id === "size" && ["parking","angleParking"].includes(mode)) label.textContent = "Bay depth";
+  if (id === "width" && mode === "yield") label.textContent = "Triangle width";
   label.htmlFor = "roadControl-" + id;
   input.id = label.htmlFor;
   input.setAttribute("aria-label", label.textContent);
@@ -26,7 +36,10 @@ function roadControl(id) {
   if (d.options) {
     for (const opt of d.options) {
       const [val, txt] = Array.isArray(opt) ? opt : [opt, String(opt)];
-      input.add(new Option(txt, val));
+      const directions = mode === "curve" || mode === "corner" ? ["Bottom + right","Bottom + left","Top + left","Top + right"]
+        : mode === "tJunction" ? ["Branch up","Branch right","Branch down","Branch left"]
+        : mode === "twoLane" || mode === "multiLane" ? ["Vertical","Horizontal","Vertical (180)","Horizontal (270)"] : null;
+      input.add(new Option(id==="rotation" && directions ? directions[val/90] : txt, val));
     }
     group.append(input);
   } else if (d.toggle) {
@@ -43,6 +56,8 @@ function roadControl(id) {
   }
   input.addEventListener(d.options || d.toggle ? "change" : "input", () => {
     gen[d.key] = d.toggle ? input.checked : +input.value;
+    if (id === "divider") updateGenControls();
+    if (id === "edges") $("genjoint").closest("label").hidden = !input.checked;
     show();
     genChange();
   });
@@ -76,11 +91,14 @@ function updateRoadUI() {
     spans.value = gen.roadRepeat ? (layout.full && gen.roadFullSpan ? "full" : "strip") : "standalone";
   }
   const noSize = gen.roadRepeat && ((layout.full && gen.roadFullSpan) || gen.roadLayout === "stopLine");
-  $("roadShape").replaceChildren(...layout.controls.filter((id) => id !== "size" || !noSize).map(roadControl));
+  $("roadShape").replaceChildren(...layout.controls.filter(id => {
+    if(layout.network && ["count","dash"].includes(id)) return [0,3].includes(gen.roadDivider);
+    return id !== "size" || !noSize;
+  }).map(roadControl));
   $("roadPlacement").replaceChildren(...["rotation", "x", "y"].map(roadControl));
   const paint = $("roadPaint");
   paint.replaceChildren();
-  if (!["twoLane", "multiLane"].includes(gen.roadLayout)) paint.append(roadControl("edges"));
+  if (layout.allowEdges) paint.append(roadControl("edges"));
   $("roadHint").textContent = island
     ? gen.roadRepeat
       ? gen.roadFullSpan
@@ -106,15 +124,15 @@ function initRoadControls() {
     groups.get(layout.group).append(new Option(layout.label, value));
   }
   select.addEventListener("change", () => {
+    const previous = gen.roadLayout;
+    const connected = roadLayouts[previous]?.network && roadLayouts[select.value].network;
     gen.roadLayout = select.value;
-    gen.roadCount =
-      { crosswalk: 6, crossStop: 6, ladder: 6, yield: 5, parking: 4, angleParking: 4, chevron: 5, hatch: 5 }[
-        select.value
-      ] ?? 3;
-    gen.roadSize = select.value === "crosswalk" ? 100 : 72;
-    gen.roadRepeat = select.value !== "tJunction";
-    gen.roadFullSpan = false;
-    if (gen.roadColorMode !== "custom") {
+    if (connected) {
+      if (select.value === "twoLane" || previous === "twoLane") gen.roadLanes = 2;
+      if (select.value === "multiLane" && previous === "twoLane") gen.roadLanes = 4;
+      gen.roadRepeat = true;
+    } else Object.assign(gen, roadLayoutDefaults(select.value));
+    if (!connected && gen.roadColorMode !== "custom") {
       Object.assign(gen, roadPaintDefaults(select.value));
       $("genalt").value = gen.alt;
       $("genjoint").value = gen.joint;
@@ -160,13 +178,8 @@ let layerPage = "look",
 let activeValueInput = null;
 const preciseScales = { gamma: 100, lightDistance: 10 };
 function roadDefault(key) {
-  if (key === "roadCount")
-    return (
-      { crosswalk: 6, crossStop: 6, ladder: 6, yield: 5, parking: 4, angleParking: 4, chevron: 5, hatch: 5 }[
-        gen.roadLayout
-      ] ?? 3
-    );
-  if (key === "roadSize") return gen.roadLayout === "crosswalk" ? 100 : 72;
+  const defaults = roadLayoutDefaults(gen.roadLayout);
+  if (Object.hasOwn(defaults,key)) return defaults[key];
   if (key === "roadSpeed") return 30;
   return materials.road[key];
 }

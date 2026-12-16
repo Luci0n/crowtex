@@ -241,6 +241,7 @@ function advancedPixel(
   reflected = 0,
   brokenMargin = 0,
   rugPalette = null,
+  panel = null,
 ) {
   const T = g.type,
     P = g.surfacePattern || "classic",
@@ -264,7 +265,7 @@ function advancedPixel(
     alpha = 1,
     rgh = rough,
     emission = 0,
-    microHeight = 0;
+    rgb, paneKey = 0, microHeight = 0;
   const poly = (nx, ny, jitter = 0.025) =>
     patternCell(T, "random", u + wx * jitter, v + wy * jitter, Math.max(2, nx), Math.max(2, ny), seed, 0);
   const fract = (poly) => 1 - smoothstep(0.012, 0.052, poly.ex);
@@ -576,14 +577,33 @@ function advancedPixel(
         shade += (crown - 0.4) * 76 + band * bar * 24;
         h = 0.16 + bar * crown * 0.6 + band * bar * 0.1;
       } else if (P === "electronic") {
-        const traces = Math.max(
-          ridge(dist(u * cols * 4), 0.045) * smoothstep(0.3, 0.65, wave(v * rows)),
-          ridge(dist(v * rows * 4), 0.045) * smoothstep(0.3, 0.65, wave(u * cols)),
-        );
-        const chip = 1 - smoothstep(0.26, 0.32, Math.max(Math.abs(fx - 0.5), Math.abs(fy - 0.5)));
-        mask = chip * 0.85;
-        shade += traces * 66;
-        h = 0.32 + traces * 0.08 + chip * 0.22;
+        // Keep bus lanes aligned across modules. Each package fans out to plated pads.
+        const aa = Math.min(0.04, Math.max(cols, rows) * 0.55 / W),
+          strip = (d, w) => 1 - smoothstep(w - aa, w + aa, Math.abs(d)),
+          flip = cell < 0.5,
+          x = (flip ? fy : fx) - 0.5,
+          y = (flip ? fx : fy) - 0.5,
+          half = 0.12 + hash2(ix, iy, seed + 14) * 0.17,
+          pitch = 0.105 - p1 * 0.043,
+          pins = 1 + Math.floor(hash2(ix, iy, seed + 28) * 3),
+          end = pitch * (pins + 0.55),
+          side = Math.abs(x) - half,
+          chip = 1 - smoothstep(-aa, aa + 0.019, Math.max(side, Math.abs(y) - end)),
+          lane = Math.round(y / pitch),
+          dy = y - lane * pitch,
+          pad = 0.36 + (lane % 2 ? 0.043 : 0),
+          via = Math.hypot(Math.abs(x) - pad, dy),
+          active = Math.abs(lane) <= pins && side >= 0 && Math.abs(x) <= pad,
+          pin = active && side < 0.058 ? strip(dy, 0.019) : 0,
+          land = Math.abs(lane) <= pins ? strip(via - 0.019, 0.009 + p3 * 0.004) : 0,
+          bus = strip(grid - 0.039, 0.009),
+          jog = clamp(Math.abs(x) - half - 0.055, 0, 0.027) - clamp(Math.abs(x) - pad + 0.04, 0, 0.027),
+          trace = Math.max(bus, active ? strip(dy - jog, 0.009) : 0),
+          solder = Math.max(pin, land);
+        mask = chip * 0.94;
+        shade += trace * 43 + solder * (96 - p4 * 22) - chip * 24;
+        h = 0.29 + trace * 0.038 + solder * 0.087 + chip * (0.12 + p2 * 0.29);
+        rgh = mix(0.58 + chip * 0.14, 0.24, solder);
       } else {
         const panel = smoothstep(0.035, 0.09, grid),
           bolt = dots(u * cols * 2, v * rows * 2, 0.055 + p3 * 0.04);
@@ -645,8 +665,11 @@ function advancedPixel(
     }
     case "moss": {
       const bed = smoothstep(0.45 - p2 * 0.28, 0.67 - p2 * 0.25, m * 0.7 + n * 0.3),
-        c = poly(Math.round(5 + p1 * 10), Math.round(5 + p1 * 10), 0.017),
-        cushion = smoothstep(0.01, 0.34, c.ex);
+        // Fold two scales of growth around the same irregular habitat.
+        x = u + wx * 0.061 + (a - 0.5) * 0.016,
+        y = v + wy * 0.061 + (f - 0.5) * 0.006,
+        lobes = aggregate(x, y) * 0.8 + cloud(x, y) * 0.2,
+        cushion = smoothstep(0.2, 0.78, lobes * 0.7 + a * 0.21 + f * 0.09);
       const cover = P === "carpet" ? Math.max(0.7, bed) : P === "patches" ? bed * 0.8 : bed;
       mask = 1 - cover;
       shade += (cushion - 0.5) * p4 * 52 + (q - 0.5) * p3 * 62;
@@ -730,14 +753,30 @@ function advancedPixel(
           rim * 0.008;
         shade =
           (reflected * (1 - core * 0.38) +
-            crack * (tempered ? 32 : P === "broken" ? 9 : 4) +
-            edge * (tempered ? 34 : 23) +
+            crack * (tempered ? 32 : P === "broken" ? 9 : 49) +
+            edge * (tempered ? 34 : P === "cracked" ? 54 : 23) +
             core * 86) *
             (1 - glassGap) -
           glassGap * 95;
-        alpha = mix(alpha, 0.93, Math.max(crack * (tempered ? 0.73 : P === "broken" ? 0.38 : 0.25), core * 0.74));
-        rgh = mix(rgh * 0.83, 0.46, Math.max(crack * (tempered ? 0.63 : P === "broken" ? 0.17 : 0.27), core));
+        alpha = mix(alpha, 0.93, Math.max(crack * (tempered ? 0.73 : P === "broken" ? 0.38 : 0.76), core * 0.74));
+        rgh = mix(rgh * 0.83, 0.46, Math.max(crack * (tempered ? 0.63 : P === "broken" ? 0.17 : 0.51), core));
         rgh = mix(rgh, 0.22, rim * 0.62);
+      } else if (panel) {
+        const piece = glassPanelPixel(panel, u, v, W);
+        mask = piece.lead;
+        paneKey = piece.paneKey;
+        const cloud = (m - 0.5) * 0.68 + (f - 0.5) * 0.32;
+        const warmth = (panel.warmth - 0.5) * piece.light;
+        const neutral = luma(...piece.color);
+        const tint = 1 + piece.variation * 0.15 + panel.mottle * cloud * 0.95 + piece.light * 0.21;
+        rgb = piece.color.map(
+          (value, k) => mix(neutral, value, panel.strength) * tint * (1 + (1 - k) * warmth * 0.65),
+        );
+        emission = piece.light;
+        h += mask * 0.07;
+        microHeight = glazingRelief(finish, u, v, f, q) * (0.25 + panel.mottle) * (1 - mask);
+        alpha = mix(alpha, 1, mask);
+        rgh = mix(0.09 + 0.4 * p1, 0.53, mask);
       } else if (P === "stained" || P === "wire") {
         const dx = (u + v) * scale,
           dy = (u - v) * scale,
@@ -747,6 +786,7 @@ function advancedPixel(
         mask = 1 - smoothstep(Math.max(0, width - aa), width + aa, trace);
         if (P === "stained") {
           t = mix(0.17, 0.9, hash2(mod(Math.floor(dx), scale), mod(Math.floor(dy), scale), seed + 15));
+          paneKey = Math.floor(t * 0xffffff);
           h += mask * 0.07;
           microHeight = glazingRelief(finish, u, v, f, q) * 0.7 * (1 - mask);
           alpha = mix(alpha, 1, mask);
@@ -792,7 +832,9 @@ function advancedPixel(
         buildup = (g.detail?.[13] ?? 0) / 100;
       if (grime || runoff || buildup) {
         const patches = smoothstep(0.32, 0.83, m * 0.51 + a * 0.33 + f * 0.16);
-        const drip = vertical(u + wx * 0.007, v * 0.64 + 0.13),
+        const tiled = P !== "broken" && P !== "cracked",
+          drip = vertical(u + wx * 0.007, v * (tiled ? 1 : 0.64) + 0.13),
+          gravity = tiled ? 0.65 - 0.26 * Math.sin(2 * Math.PI * v) : mix(0.39, 0.91, v),
           trail = smoothstep(0.53, 0.8, drip) * smoothstep(0.25, 0.74, n * 0.46 + horizontal(u, v) * 0.54);
         const perimeter = 1 - smoothstep(0.006, P === "broken" ? 0.034 : 0.068, Math.min(u, 1 - u, v, 1 - v));
         const deposit =
@@ -800,7 +842,7 @@ function advancedPixel(
             grime * (patches * 0.67 + q * 0.19) +
               runoff * trail * 0.72 +
               buildup *
-                Math.max(perimeter * mix(0.39, 0.91, v), smoothstep(0.01, 0.45, brokenMargin)) *
+                Math.max(perimeter * gravity, smoothstep(0.01, 0.45, brokenMargin)) *
                 (0.24 + patches * 0.76),
             0,
             0.94,
@@ -986,16 +1028,19 @@ function advancedPixel(
         h = 0.3 + slat * 0.43;
         shade += (vertical(u, v) - 0.5) * 32;
       }
-      if (lamp) {
-        shade += 48 * (1 - seam);
-        h = 0.44 + seam * 0.2;
-        rgh = 0.37;
-        emission = (1 - seam) * 0.92;
+      if (P === "fluorescent") {
+        // Adjacent diffusers share the same rail, including its bevel and finish.
+        const face = 1 - seam;
+        shade += (lamp ? 48 + pore * p3 * 52 : 0) * face;
+        h = mix(0.48 + p2 * 0.22, lamp ? 0.44 : 0.48 - pore * 0.065, face);
+        rgh = mix(0.54, lamp ? 0.37 : rough, face);
+        emission = lamp ? face * 0.92 : 0;
       }
       break;
     }
   }
   return {
+    rgb,
     t: clamp(t, 0, 1),
     mask: clamp(mask, 0, 1),
     shade,
@@ -1003,6 +1048,7 @@ function advancedPixel(
     alpha: clamp(alpha, 0, 1),
     rough: clamp(rgh, 0, 1),
     emission,
+    paneKey,
     microHeight,
   };
 }

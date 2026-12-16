@@ -91,6 +91,9 @@ const designGroups = {
   water: { Waves: [0, 1, 2], Surface: [3, ...wear] },
   glass: {
     Pane: ["glassPaneAspect", 0, 2, 4],
+    Stain: ["stainPattern","stainPalette","stainColor0",15,16,17,18,19,29],
+    Motif: ["roseMotif","roseFlower",24,25,26,27,28],
+    Light: ["windowLight",20,21,22,23],
     Reflection: ["glassReflection", 3, 5, 6, 7],
     Impact: ["glassCrackReach", 1, 8, 9, 10, 14],
     Grime: [11, 12, 13, ...wear],
@@ -117,6 +120,9 @@ const designGroups = {
     Leaf: ["doorMaterial", "garageProfile", "doorKick", 2, 3, 13, 15],
     Hardware: ["doorHardware", "doorKeyhole", "doorStraps", "doorHingeStyle", "doorHinge", 8, 9, 17],
     Glass: ["doorGlass", "doorPane", "doorGlazingShape", 18, 21, 22, 10, 11, 12],
+    Stain: ["stainPattern", "stainPalette", "stainColor0", 23, 24, 25, 26, 27, 37],
+    Motif: ["roseMotif", "roseFlower", 32, 33, 34, 35, 36],
+    Light: ["windowLight", 28, 29, 30, 31],
     Finish: ["doorDetailStyle", "doorFinish", "genwear", "gengrain", 16, 19, 20],
   },
   window: {
@@ -125,7 +131,7 @@ const designGroups = {
     Trim: [10, 11, 12],
     Panes: [8, 9, 7],
     Glass: ["windowGlass", 13, 2, 29],
-    Stain: ["stainPalette", "stainColor0", "stainPattern", 16, 17, 18, 19],
+    Stain: ["stainPalette", "stainColor0", "stainPattern", 16, 17, 18, 19, 30],
     Motif: ["roseMotif", "roseFlower", 24, 25, 26, 27, 28],
     Light: ["windowLight", 20, 21, 22, 23],
     Finish: [3, 14, 15],
@@ -465,7 +471,7 @@ function materialDetailsUI() {
   }
   if (gen.type === "decal") {
     const P = gen.surfacePattern || "classic",
-      paint = ["graffiti", "graffitiTag", "graffitiThrow", "stencil"].includes(P),
+      paint = ["graffiti", "graffitiTag", "graffitiThrow", "graffitiFlare", "graffitiHollow", "stencil"].includes(P),
       blood = [
         "classic",
         "spray",
@@ -482,6 +488,12 @@ function materialDetailsUI() {
         "bloodTransfer",
       ].includes(P),
       labels = {
+        bootPrint: ["Lug rows", "Sipe width", "Lug depth"],
+        tireTrack: ["Tread rows", "Sipes", "Tread width"],
+        roller: ["Roller passes", "Paint streaks", "Roller width"],
+        poster: ["Line count", "Wave height", "Line weight"],
+        cupRing: ["Deposits", "Droplets", "Ring thickness"],
+        assetLabel: ["Bar density", "Bar height", "Bar spacing"],
         classic: ["Droplet count", "Droplet elongation", "Droplet size"],
         spray: ["Droplet count", "Droplet stretch", "Droplet size"],
         smear: ["Smear strands", "Drag length", "Strand width"],
@@ -514,6 +526,9 @@ function materialDetailsUI() {
       ds[7][0] = labels[1];
       ds[8][0] = labels[2];
     }
+    const spreadLabel = {bootPrint:"Lug spacing",tireTrack:"Tread columns",roller:"Pass spacing",
+      poster:"Sun radius",cupRing:"Ring radius",assetLabel:"Label height"}[P];
+    if (spreadLabel) ds[4][0] = spreadLabel;
     if (paint) {
       ds[1][0] = "Runoff count";
       ds[4][0] = "Overspray spread";
@@ -547,15 +562,41 @@ function materialDetailsUI() {
     gen.detail = detailDefaults(gen.type).map((v, i) => gen.detail?.[i] ?? v);
   const door = gen.type === "door" ? doorConfig(gen) : null,
     win = gen.type === "window" ? windowConfig(gen) : null;
+  const pane = door?.stain || (gen.type === "glass" && gen.surfacePattern === "stained" ? glassPanelConfig(gen) : null);
+  const panelOffset = door ? 8 : 0;
+  const stain = pane || win,
+    enabled = !!(pane || win?.stained),
+    legacy = pane?.pattern === "auto";
+  const patternSelect = $("stainPattern");
+  patternSelect.options[0].hidden = patternSelect.options[0].disabled = !!door;
+  patternSelect.querySelector("optgroup").label = pane ? "Whole panel" : "Whole window";
+  patternSelect.querySelector('[value="auto"]').textContent = pane ? "Original diamonds" : "Follow layout";
+  patternSelect.querySelector('[value="plain"]').textContent = pane ? "Square panes" : "Existing panes";
+  patternSelect.closest(".field").hidden = !enabled;
+  $("stainPalette").closest(".field").hidden = !enabled || legacy;
+  $("stainColors").hidden = !enabled || legacy;
+  $("roseMotif").closest(".field").hidden = !enabled || (!!pane && !pane.rose);
+  $("roseFlower").closest(".field").hidden =
+    !enabled || !(pane ? pane.rose && pane.roseMotif === "garden" : win?.hasFlowers);
+  $("windowLight").closest(".field").hidden = !pane || legacy;
+  if (pane && !door) {
+    $("genJointLabel").textContent = "Lead";
+    $("genbase").closest("label").hidden = $("genalt").closest("label").hidden =
+      !legacy && gen.stainPalette !== "custom";
+  }
+  $("windowLight").options[0].textContent = pane ? "Unlit" : "Glazing default";
+  $("windowLight").options[4].disabled = $("windowLight").options[4].hidden = !!pane;
+  if (enabled) {
+    patternSelect.value = gen.stainPattern;
+    $("stainPalette").value = gen.stainPalette;
+    $("roseMotif").value = stain.rose ? stain.roseMotif : "";
+    $("roseFlower").value = gen.roseFlower;
+    $("windowLight").value = pane && gen.windowLight === "off" ? "auto" : gen.windowLight;
+    stain.palette.forEach((color, i) => ($("stainColor" + i).value = rgbHex(color)));
+  }
   if (win) {
     layoutOptions("windowHead", gen.windowHead, win.P === "palladian" ? ["circle", "flat"] : []);
     $("windowWall").closest("label").hidden = !win.facade && gen.surfaceCutout;
-    $("roseMotif").closest(".field").hidden = !win.stained;
-    $("roseMotif").value = win.rose ? win.roseMotif : "";
-    $("roseFlower").closest(".field").hidden = !win.hasFlowers;
-    $("stainColors").hidden = !win.stained;
-    if (win.stained) win.palette.forEach((color, i) => ($("stainColor" + i).value = rgbHex(color)));
-    for (const key of ["stainPalette", "stainPattern"]) $(key).closest(".field").hidden = !win.stained;
     $("windowGlass").closest(".field").hidden = !!win.facade || win.glass === "closed";
     $("windowLight").closest(".field").hidden = !!win.facade || win.glass === "boarded" || win.glass === "closed";
   }
@@ -594,8 +635,8 @@ function materialDetailsUI() {
     $("doorPane").closest(".field").hidden = rolling || door.french || glass === "none";
     $("doorFinish").closest(".field").hidden = gen.doorDetailStyle === "stylized";
     $("doorTint").closest("label").hidden = !door.screen && ["none", "boarded", "warm"].includes(glass);
-    $("doorTint").parentElement.firstChild.textContent = door.screen ? "Backing" : "Glass";
-    $("doorTint").setAttribute("aria-label", door.screen ? "Lattice backing color" : "Door glass tint");
+    $("doorTint").parentElement.firstChild.textContent = door.screen ? "Backing" : door.stain ? "Lead" : "Glass";
+    $("doorTint").setAttribute("aria-label", door.screen ? "Lattice backing color" : door.stain ? "Lead color" : "Door glass tint");
     $("doorWall").closest("label").hidden = gen.surfaceCutout;
     $("doorHardwarePalette").hidden = !door.hasMetal;
   }
@@ -654,6 +695,20 @@ function materialDetailsUI() {
         (!gen.glassReflection || gen.glassReflection === "none")
       )
         row.hidden = true;
+      const panelIndex = i - panelOffset;
+      if (gen.type === "glass" || door) {
+        if (!door && i === 2 && pane) row.hidden = !legacy;
+        if (panelIndex >= 15) {
+          const garden = pane?.roseMotif === "garden";
+          row.hidden = !pane || (legacy && panelIndex !== 29);
+          if (pane && !legacy) {
+            if (panelIndex === 18) row.hidden = pane.rose && garden;
+            if (panelIndex >= 20 && panelIndex < 24) row.hidden = !pane.lit || (panelIndex === 22 && pane.mode === "on");
+            if (panelIndex === 29) row.hidden = !pane;
+            else if (panelIndex >= 24) row.hidden = !pane.rose || (panelIndex < 26 ? garden : !garden);
+          }
+        }
+      }
       if (gen.type === "window") {
         const cfg = win;
         if (cfg.facade) {
@@ -678,7 +733,8 @@ function materialDetailsUI() {
           };
           row.hidden = !names[i] || (i === 10 && !!cfg.facade.piers) || (i === 20 && cfg.lit === 0);
           label = names[i] || label;
-        } else if (i === 29) row.hidden = ["boarded", "closed"].includes(cfg.glass);
+        } else if (i === 30) row.hidden = !cfg.stained;
+        else if (i === 29) row.hidden = ["boarded", "closed"].includes(cfg.glass);
         else if (i >= 24) {
           row.hidden = !cfg.rose || (i < 26 ? cfg.roseMotif === "garden" : !cfg.hasFlowers);
         } else if (i >= 20) row.hidden = !cfg.lit;
@@ -795,6 +851,8 @@ function materialDetailsUI() {
             "graffiti",
             "graffitiTag",
             "graffitiThrow",
+            "graffitiFlare",
+            "graffitiHollow",
             "stencil",
           ].includes(P)
         )
@@ -826,11 +884,12 @@ function materialDetailsUI() {
       lab.htmlFor = "materialDetail" + i;
       input.type = "range";
       input.id = lab.htmlFor;
-      const lobes = gen.type === "window" && i === 25;
-      input.min = lobes ? 4 : 0;
-      input.max = lobes ? 12 : gen.type === "window" && i === 20 ? 400 : 100;
+      const lobes = (win || pane) && panelIndex === 25,
+        repeats = (gen.type === "glass" || door) && panelIndex === 15;
+      input.min = lobes ? 4 : repeats ? 1 : 0;
+      input.max = lobes ? 12 : repeats ? 6 : (win || pane) && panelIndex === 20 ? 400 : 100;
       input.value = gen.detail[i];
-      const unit = lobes ? "" : gen.type === "fabric" && i === 19 ? "°" : "%";
+      const unit = lobes || repeats ? "" : gen.type === "fabric" && i === 19 ? "°" : "%";
       const mushroomCount = gen.type === "foliage" && gen.foliageType === "mushrooms" && i === 0;
       if (mushroomCount) {
         input.min = 1;
@@ -1042,7 +1101,7 @@ function updateGenControls() {
   $("glassCrackReach").value = brokenPane ? gen.glassCrackReach || "mixed" : "mixed";
   const textDecal =
     gen.type === "decal" &&
-    ["sign", "graffiti", "graffitiTag", "graffitiThrow", "metalSign", "stencil"].includes(gen.surfacePattern);
+    ["sign", "graffiti", "graffitiTag", "graffitiThrow", "graffitiFlare", "graffitiHollow", "poster", "assetLabel", "metalSign", "stencil"].includes(gen.surfacePattern);
   $("decalTextField").hidden = !textDecal;
   $("decalSubtextField").hidden = !textDecal;
   $("decalText").value = gen.decalText || "";
@@ -1161,6 +1220,7 @@ function updateGenControls() {
           : gen.type === "door"
             ? "Door cutout"
             : "Transparent areas";
+  $("genalt").closest("label").hidden=false;
   $("genbase").closest("label").hidden = road && !!gen.roadCutout;
   const showWall = (gen.type === "window" || gen.type === "door") && (facade ? !!facade.slab : !gen.surfaceCutout);
   const wallMaterial = gen.wallMaterial || openingWallDefaults.wallMaterial;
@@ -1193,7 +1253,9 @@ function updateGenControls() {
       ["corrugated", "ribbed", "tread", "polished", "brushed", "hammered"].includes(gen.surfacePattern)) ||
     (gen.type === "panel" && gen.surfacePattern === "ribbed");
   $("gengap").closest(".field").hidden = flat || advanced || continuousRibs || gen.type === "roof";
-  $("genjoint").closest("label").hidden = flat && !["grass", "leaves", "road", "foliage"].includes(gen.type);
+  $("genjoint").closest("label").hidden = road
+    ? !gen.roadEdges && !roadLayouts[gen.roadLayout]?.network
+    : flat && !["grass", "leaves", "foliage"].includes(gen.type);
   $("genBaseLabel").textContent =
     gen.type === "window"
       ? gen.surfacePattern === "shutter"
@@ -1201,7 +1263,7 @@ function updateGenControls() {
         : "Glass"
       : gen.type === "door"
         ? "Door leaf"
-        : "Base";
+        : road ? "Asphalt" : "Base";
   $("genAltLabel").textContent =
     gen.type === "road"
       ? "Paint"
@@ -1212,7 +1274,7 @@ function updateGenControls() {
         : "Variation";
   $("genJointLabel").textContent =
     gen.type === "road"
-      ? "Secondary paint"
+      ? roadLayouts[gen.roadLayout]?.network ? "Edge & lane" : "Edge lines"
       : terrain
         ? "Ground"
         : gen.type === "foliage"
@@ -1226,6 +1288,12 @@ function updateGenControls() {
             : advanced
               ? "Detail color"
               : "Joints";
+  if (gen.type === "decal" && gen.surfacePattern === "graffitiHollow") {
+    $("genJointLabel").textContent = "Outline ink";
+    $("genAltLabel").textContent = "Subtext";
+    $("genbase").closest("label").hidden = true;
+  }
+
   document.querySelector('label[for="gencols"]').textContent =
     gen.type === "wood"
       ? "Plank count"
