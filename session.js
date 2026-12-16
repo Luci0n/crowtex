@@ -5,6 +5,7 @@
 const APP_VERSION=document.querySelector('meta[name="crowtex-version"]').content,SESSION_KEY="crowtex.session.v1",SESSION_BACKUP_KEY="crowtex.session.backup.v1";
 const sessionInitialState=captureMaterialState();
 let sessionReady=false,sessionWritable=true,sessionTimer=0,sessionLastSignature="",sessionLastSaved=0;
+let originalImport=null;
 let sessionSourceRevision=0,sessionSourceBlob=null,sessionSourcePending=false;
 let sessionAssets=null,sessionAssetWrite=null,sessionDatabase=null,sessionErrorShown=false;
 
@@ -50,7 +51,7 @@ function captureSession(){
  // Number/text fields may not have blurred before the user refreshes.
  if(genActive)state.generator=validateGenerator({...gen,seed:$("genSeed").value,decalText:$("decalText").value,decalSubtext:$("decalSubtext").value});
  if(editingLayer&&state.generator.layers[selectedLayer])state.generator.layers[selectedLayer].name=$("layerName").value.trim().slice(0,36)||layerDefaults[state.generator.layers[selectedLayer].type].name;
- return {version:1,state,source:{name:filename,width:originalW,height:originalH},ui:{panel:activePanel,view:$("previews").dataset.view,tile:e.tile.checked,zoom:e.zoom.value,genPage,previewTab,mapTab,selectedLayer,editingLayer,camera:{yaw:meshState.yaw,pitch:meshState.pitch,distance:meshState.distance,spin:meshState.spin}},assetKey:null};
+ return {version:1,state,source:{name:filename,width:originalW,height:originalH},ui:{panel:activePanel,view:$("previews").dataset.view,tile:e.tile.checked,zoom:e.zoom.value,genPage,previewTab,mapTab,selectedLayer,editingLayer,camera:{pan:panOffset.slice(),mode:meshState.cameraMode,pos:meshState.walkPos.slice(),walkYaw:meshState.walkYaw,walkPitch:meshState.walkPitch,yaw:meshState.yaw,pitch:meshState.pitch,distance:meshState.distance,spin:meshState.spin}},assetKey:null};
 }
 function writeSessionJournal(snapshot){
  const signature=JSON.stringify(snapshot);if(signature===sessionLastSignature)return true;
@@ -74,7 +75,7 @@ function persistSession(){
  if(!genActive&&!sessionSourceBlob){sessionError("Imported image could not be autosaved. Export it before closing.");return Promise.resolve(false);}
  if(sessionAssetWrite)return sessionAssetWrite.then(()=>persistSession());
  sessionStatus("Saving images and materials…","saving");
- const key=crypto.randomUUID?.()||Date.now()+"-"+Math.random(),record={source:genActive?null:sessionSourceBlob,pins:{wall:sessionPinData(scenePins.wall),floor:sessionPinData(scenePins.floor)}};
+ const key=crypto.randomUUID?.()||Date.now()+"-"+Math.random(),record={original:genActive?null:originalImport,source:genActive?null:sessionSourceBlob,pins:{wall:sessionPinData(scenePins.wall),floor:sessionPinData(scenePins.floor)}};
  sessionAssetWrite=sessionAssetTransaction("readwrite",store=>store.put(record,key)).then(()=>{sessionAssets={key,fingerprint};return true;}).catch(()=>{sessionError("Image autosave unavailable. Export your work before closing.");return false;});
  return sessionAssetWrite.then(async ok=>{
   sessionAssetWrite=null;if(!ok)return false;
@@ -110,15 +111,15 @@ async function decodeSessionImage(blob){
  const url=URL.createObjectURL(blob);
  try{return await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error("Imported image could not be read"));image.src=url;});}finally{URL.revokeObjectURL(url);}
 }
-async function restoreSession(saved){
- const assets=saved.assetKey?await sessionAssetTransaction("readonly",store=>store.get(saved.assetKey)):null;
+async function restoreSession(saved,portable=null){
+ const assets=portable??(saved.assetKey?await sessionAssetTransaction("readonly",store=>store.get(saved.assetKey)):null);
  if(saved.assetKey&&!assets)throw Error("Saved images are missing");
  const pins={wall:validSessionPin(assets?.pins?.wall),floor:validSessionPin(assets?.pins?.floor)};
  const image=saved.state.generated?null:await decodeSessionImage(assets?.source);
  if(image){
   if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth>2048||image.naturalHeight>2048)throw Error("Invalid saved image dimensions");
   source.width=image.naturalWidth;source.height=image.naturalHeight;source.getContext("2d").drawImage(image,0,0);
-  sessionSourceBlob=assets.source;sessionSourceRevision++;generatedSurface=null;
+  originalImport=assets.original??null;sessionSourcePending=false;sessionSourceBlob=assets.source;sessionSourceRevision++;generatedSurface=null;
  }
  scenePins=pins;
  originalW=Math.round(safeNum(saved.source?.width,source.width,1,100000));originalH=Math.round(safeNum(saved.source?.height,source.height,1,100000));
@@ -135,6 +136,10 @@ async function restoreSession(saved){
  if(["source","converted","compare","map","three"].includes(ui.view))selectView(ui.view);
  if(ui.editingLayer&&Number.isInteger(ui.selectedLayer)&&ui.selectedLayer>=0&&ui.selectedLayer<gen.layers.length)openLayer(ui.selectedLayer);
  const camera=ui.camera||{};meshState.yaw=safeNum(camera.yaw,.65,-10000,10000);meshState.pitch=safeNum(camera.pitch,.32,-Math.PI/2,Math.PI/2);meshState.distance=safeNum(camera.distance,4.1,.3,30);meshState.spin=camera.spin===true;$("meshSpin").checked=meshState.spin;
+ panOffset=Array.isArray(camera.pan)&&camera.pan.length===3?camera.pan.map(v=>safeNum(v,0,-100,100)):[0,0,0];
+ if(camera.mode==="walk"&&isScene(meshState.type)&&ui.view==="three"&&Array.isArray(camera.pos)&&camera.pos.length===3){
+  setCameraMode("walk");meshState.walkPos=camera.pos.map(v=>safeNum(v,0,-100,100));meshState.walkYaw=safeNum(camera.walkYaw,Math.PI,-10000,10000);meshState.walkPitch=safeNum(camera.walkPitch,0,-1.57,1.57);
+ }else if(meshState.cameraMode==="walk")setCameraMode("orbit");
  syncCameraTools();syncScenePins();resetMaterialHistory();
  sessionAssets=saved.assetKey?{key:saved.assetKey,fingerprint:sessionFingerprint()}:null;
  sessionLastSaved=saved.savedAt;sessionLastSignature=JSON.stringify({...captureSession(),assetKey:saved.assetKey});
@@ -162,7 +167,7 @@ async function startNewSession(){
  if(sessionAssetWrite)await sessionAssetWrite;
  sessionWritable=false;clearTimeout(sessionTimer);sessionSourceRevision++;sessionSourcePending=false;
  try{localStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_BACKUP_KEY);}catch{sessionError("Cannot reset autosave in this browser.");return;}
- sessionAssets=null;sessionSourceBlob=null;scenePins={wall:null,floor:null};sessionLastSignature="";
+ sessionAssets=null;originalImport=null;sessionSourceBlob=null;scenePins={wall:null,floor:null};sessionLastSignature="";
  restoreMaterialState(deepCopy(sessionInitialState),true);e.tile.checked=false;e.zoom.value="fit";meshState.yaw=.65;meshState.pitch=.32;meshState.distance=4.1;meshState.spin=false;$("meshSpin").checked=false;selectPanel("generate");setGenPage("material");selectView("converted");syncCameraTools();syncScenePins();resetMaterialHistory();sessionWritable=true;
  await persistSession();cleanupSessionAssets();$("options").open=false;notify("Started a new session");
 }

@@ -1,0 +1,7 @@
+{
+  "name": "crowtex",
+  "private": true,
+  "scripts": {
+    "test": "node release.mjs --check && node --test tests/engine.test.mjs tests/release.test.mjs"
+  }
+}

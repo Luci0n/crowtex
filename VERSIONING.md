@@ -22,9 +22,9 @@ From this baseline onward, keep published `main` history and release tags intact
 
 ## Prepare a release
 
-1. Run `node release.mjs 0.10.0-beta.1` with the intended version. It updates `version.json`, page metadata, visible labels, the bundled script cache keys, and the README's direct release link.
+1. Run `node release.mjs 0.10.0-beta.1` with the intended version. It updates `version.json`, page metadata, visible labels, the local script and stylesheet cache keys, and the README's direct release link.
 2. Update `CHANGELOG.md` with user-facing changes and known limitations.
-3. Run `node release.mjs --check`, JavaScript syntax checks, and the relevant functional/browser checks. For workspace changes, verify procedural and imported-image recovery after refresh and reopening, on desktop and mobile; test storage failures and palette/map preservation.
+3. Run `npm test` and the relevant [browser checks](docs/testing.md). For workspace changes, verify procedural and imported-image recovery after refresh and reopening, on desktop and mobile; test storage failures and palette/map preservation.
 4. Merge the release changes, wait for GitHub Pages deployment, and verify the live page, recovery script, version manifest, and direct versioned link.
 5. Tag the exact release commit as `v<version>`. Publish alpha, beta, and release-candidate GitHub releases with the **pre-release** flag. Publish stable releases without that flag.
 
