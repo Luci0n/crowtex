@@ -1303,6 +1303,170 @@ function getPreviewMaterial() {
   }
   return materialPreviewCache;
 }
+function generatedPreviewMaps(surface, rgba, w) {
+  const luminance = new Float32Array(w * w),
+    alpha = new Uint8Array(w * w);
+  for (let i = 0; i < alpha.length; i++) {
+    const p = i * 4;
+    luminance[i] = luma(rgba[p], rgba[p + 1], rgba[p + 2]) / 255;
+    alpha[i] = rgba[p + 3];
+  }
+  const source = {
+    w,
+    h: w,
+    luminance,
+    alpha,
+    geometry: surface.height,
+    paneTiltX: surface.paneTiltX,
+    paneTiltY: surface.paneTiltY,
+    microGeometry: surface.microHeight,
+    fittingGeometry: surface.fittingHeight,
+    glazing: surface.glazing,
+    contactShadow: surface.contactShadow,
+    heightCalibration: surface.heightCalibration,
+    emissionGain: surface.emissionGain,
+    glassProfile: surface.glassProfile,
+    glassCutout: surface.glassCutout,
+    glassPaneAspect: surface.glassPaneAspect,
+    planeAspect: surface.planeAspect,
+    roughness: surface.roughness,
+    metallic: surface.metallic,
+    emission: surface.emission,
+    wrap: surface.wrap ?? true,
+  };
+  const cfg = mapDefaults,
+    maps = { ...createMaps(source, cfg), source, cfg, scalars: {} };
+  return {
+    w,
+    h: w,
+    maps,
+    albedo: rgba,
+    normal: maps.normal,
+    height: maps.height,
+    roughness: previewRoughness(maps),
+    hasGlazing: !!maps.source.glazing,
+    aux: previewAux(maps),
+    flip: 1,
+    glassProfile: surface.glassProfile,
+  };
+}
+// Keep the wall independent of the generator, maps, pinned materials and exports.
+// Only the two live viewport draw paths request the combined pixels.
+let decalWall = null,
+  decalWallRequest = null,
+  decalComposite = null;
+
+async function loadDecalWall(key) {
+  const [type] = key.split(":");
+  const label = $("decalWall").querySelector('option[value="' + key + '"]').textContent;
+  const card = builtinMaterials[type].find((item) => item.name === label);
+  if (!card) throw new Error("Missing wall preset " + label);
+  const g = builtinGenerator(type, card);
+  const w = 512;
+  let result;
+  try {
+    result = await generateInWorker(g, w);
+  } catch {
+    const surface = makeSurfaceBuffers(w);
+    result = { rgba: makeProcedural(g, w, surface), surface };
+  }
+  return generatedPreviewMaps(result.surface, result.rgba, w);
+}
+
+function overlayDecal(ink, wall) {
+  const { w, h } = ink,
+    size = w * h * 4;
+  const albedo = new Uint8ClampedArray(size),
+    normal = new Uint8ClampedArray(size),
+    roughness = new Uint8ClampedArray(size),
+    height = new Uint8ClampedArray(size),
+    aux = new Uint8ClampedArray(size);
+  const xs = Int32Array.from({ length: w }, (_, x) => Math.floor(((x + 0.5) * wall.w) / w) * 4);
+  for (let y = 0; y < h; y++) {
+    const row = Math.floor(((y + 0.5) * wall.h) / h) * wall.w * 4;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4,
+        j = row + xs[x],
+        a = ink.aux[i + 3] / 255;
+      // The paint follows the substrate, keeping joints and aggregate visible.
+      const relief = (ink.height[i] - 128) * 0.24;
+      for (let k = 0; k < 3; k++) {
+        albedo[i + k] = mix(wall.albedo[j + k], ink.albedo[i + k], a);
+        height[i + k] = wall.height[j + k] + relief * a;
+        roughness[i + k] = mix(wall.roughness[j + k], ink.roughness[i + k], a);
+      }
+      const nx = wall.normal[j] - 128 + (ink.normal[i] - 128) * a * 0.56,
+        ny = wall.normal[j + 1] - 128 + (ink.normal[i + 1] - 128) * ink.flip * a * 0.56,
+        nz = Math.max(1, wall.normal[j + 2] - 128),
+        scale = 127 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+      normal[i] = 128 + nx * scale;
+      normal[i + 1] = 128 + ny * scale;
+      normal[i + 2] = 128 + nz * scale;
+      aux[i] = wall.aux[j] * (1 - a + (a * ink.aux[i]) / 255);
+      aux[i + 1] = mix(wall.aux[j + 1], ink.aux[i + 1], a);
+      aux[i + 2] = mix(wall.aux[j + 2], ink.aux[i + 2], a);
+      aux[i + 3] = albedo[i + 3] = height[i + 3] = normal[i + 3] = roughness[i + 3] = 255;
+    }
+  }
+  return {
+    w,
+    h,
+    albedo,
+    normal,
+    height,
+    roughness,
+    aux,
+    flip: 1,
+    heightKey: {},
+    maps: wall.maps,
+    wallPreview: true,
+  };
+}
+
+function viewportMaterial(capture) {
+  const ink = getPreviewMaterial();
+  if (capture || !ink) return ink;
+  const active = genActive && gen.type === "decal";
+  $("decalWallField").hidden = !active;
+  const key = active && $("decalWall").value;
+  const picker = $("wallPicker");
+  picker.hidden = !active || !["lit", "unlit"].includes(meshState.mode);
+  if (!picker.hidden && $("quickWall").value !== key) {
+    $("quickWall").value = key;
+  }
+  picker.classList.toggle("selected", active && key !== "none");
+  if (!key || key === "none") {
+    decalComposite = null;
+    decalWallRequest = null;
+    return ink;
+  }
+  if (!["lit", "unlit"].includes(meshState.mode)) return ink;
+  if (decalWall?.key !== key) {
+    if (decalWallRequest !== key) {
+      decalWallRequest = key;
+      loadDecalWall(key)
+        .then((wall) => {
+          if (decalWallRequest !== key) return;
+          decalWall = { key, wall };
+          decalWallRequest = null;
+          drawMesh();
+        })
+        .catch((err) => {
+          if (decalWallRequest !== key) return;
+          decalWallRequest = null;
+          $("decalWall").value = "none";
+          console.warn(err);
+          notify("Could not load the decal surface.");
+        });
+    }
+    return ink;
+  }
+  decalWallRequest = null;
+  const wall = decalWall.wall;
+  if (decalComposite?.ink !== ink || decalComposite.wall !== wall)
+    decalComposite = { ink, wall, result: overlayDecal(ink, wall) };
+  return decalComposite.result;
+}
 function sceneBackdrop(rgb, rough, wall) {
   const w = 64,
     h = 64,

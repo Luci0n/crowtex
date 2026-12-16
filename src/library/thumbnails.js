@@ -2,16 +2,16 @@
 
 // Virtual surface choices organize decals without changing saved generator IDs.
 const decalGroups = {
-  graffiti: { label: "Graffiti & lettering", patterns: ["graffiti", "graffitiTag", "graffitiThrow", "stencil"] },
+  graffiti: { label: "Graffiti & lettering", patterns: ["graffiti", "graffitiTag", "graffitiThrow", "graffitiFlare", "graffitiHollow", "stencil"] },
   signs: {
     label: "Signs & markings",
-    patterns: ["hazard", "hazardTile", "warning", "arrow", "sign", "metalSign"],
+    patterns: ["hazard", "hazardTile", "warning", "arrow", "sign", "metalSign", "poster", "assetLabel", "roller"],
   },
   damage: {
     label: "Surface damage",
     patterns: ["cracks", "fissure", "paintChips", "scratches", "bullet", "impact", "scorch", "blast"],
   },
-  dirt: { label: "Dirt & runoff", patterns: ["grime", "dust", "oil", "oilDrips", "leaks", "rustLeaks"] },
+  dirt: { label: "Dirt & runoff", patterns: ["grime", "dust", "oil", "oilDrips", "leaks", "rustLeaks", "bootPrint", "tireTrack", "cupRing"] },
   blood: {
     label: "Bloodstains",
     patterns: [
@@ -82,49 +82,7 @@ async function renderMaterialThumbnail(g, glassSwatch = false, w = thumbnailSize
     surface = makeSurfaceBuffers(w);
     rgba = makeProcedural(g, w, surface);
   }
-  const luminance = new Float32Array(w * w),
-    alpha = new Uint8Array(w * w);
-  for (let i = 0; i < alpha.length; i++) {
-    const p = i * 4;
-    luminance[i] = luma(rgba[p], rgba[p + 1], rgba[p + 2]) / 255;
-    alpha[i] = rgba[p + 3];
-  }
-  const source = {
-    w,
-    h: w,
-    luminance,
-    alpha,
-    geometry: surface.height,
-    microGeometry: surface.microHeight,
-    fittingGeometry: surface.fittingHeight,
-    glazing: surface.glazing,
-    contactShadow: surface.contactShadow,
-    heightCalibration: surface.heightCalibration,
-    emissionGain: surface.emissionGain,
-    glassProfile: surface.glassProfile,
-    glassCutout: surface.glassCutout,
-    glassPaneAspect: surface.glassPaneAspect,
-    planeAspect: surface.planeAspect,
-    roughness: surface.roughness,
-    metallic: surface.metallic,
-    emission: surface.emission,
-    wrap: surface.wrap ?? true,
-  };
-  const cfg = mapDefaults,
-    maps = { ...createMaps(source, cfg), source, cfg, scalars: {} };
-  const material = {
-    w,
-    h: w,
-    maps,
-    albedo: rgba,
-    normal: maps.normal,
-    height: maps.height,
-    roughness: previewRoughness(maps),
-    hasGlazing: !!maps.source.glazing,
-    aux: previewAux(maps),
-    flip: 1,
-    glassProfile: surface.glassProfile,
-  };
+  const material = generatedPreviewMaps(surface, rgba, w), maps = material.maps;
   const architecture = g.type === "door" || g.type === "window";
   const ground = [
     "grass",

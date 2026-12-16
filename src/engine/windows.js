@@ -84,6 +84,88 @@ function apartmentBay(g, bx, by, spandrel) {
     tenant,
   };
 }
+function stainedPalette(g, colors) {
+  const palettes = {
+    auto: [
+      [143, 49, 42],
+      [54, 82, 124],
+      [203, 163, 64],
+      [53, 106, 79],
+      [108, 76, 122],
+    ],
+    azure: [
+      [23, 44, 109],
+      [37, 112, 154],
+      [242, 183, 64],
+      [158, 211, 202],
+      [71, 60, 139],
+    ],
+    fire: [
+      [127, 16, 45],
+      [212, 69, 24],
+      [255, 192, 62],
+      [245, 145, 69],
+      [88, 27, 54],
+    ],
+    forest: [
+      [27, 81, 61],
+      [116, 150, 68],
+      [236, 202, 110],
+      [56, 131, 125],
+      [112, 49, 77],
+    ],
+    pearl: [
+      [204, 211, 207],
+      [166, 181, 185],
+      [181, 77, 50],
+      [235, 227, 198],
+      [40, 83, 130],
+    ],
+    personal: g.stainColors?.map(hexRGB),
+    custom: [colors[0], colors[1], colors[0].map((v, i) => mix(v, colors[1][i], 0.5)), colors[0], colors[1]],
+  };
+  return palettes[g.stainPalette] || palettes.auto;
+}
+function stainedGrid(pattern, X, Y, seed, period = 0) {
+  const dist = (x) => Math.abs(x - Math.round(x));
+  const sample = (x, y, key) => (period ? hash2(mod(x, period), mod(y, period), key) : hash2(x, y, key));
+  const ix = Math.round(X),
+    iy = Math.round(Y);
+  const dx = Math.abs(X - ix),
+    dy = Math.abs(Y - iy);
+  let edge,
+    cell,
+    accent = -1;
+  if (pattern === "flower") {
+    // Four rounded lobes, a central jewel, and a continuous outer band.
+    const r = Math.hypot(dx, dy),
+      petal = Math.hypot(Math.max(dx, dy) - 0.231, Math.min(dx, dy));
+    edge = Math.min(
+      0.5 - Math.max(dx, dy),
+      Math.abs(r - 0.444),
+      Math.abs(r - 0.093),
+      r < 0.093 ? 1 : Math.abs(petal - 0.158),
+    );
+    accent = r < 0.093 ? 2 : petal < 0.158 ? (dx > dy ? 1 : 0) : r < 0.444 ? 3 : 4;
+    cell = sample(ix, iy, seed + 721);
+  } else {
+    const du = X + Y,
+      dv = X - Y;
+    edge = Math.min(dist(du), dist(dv)) * Math.SQRT1_2;
+    cell = sample(Math.floor(du), Math.floor(dv), seed + 721);
+    if (pattern === "jewel") {
+      const radius = Math.hypot(dist(du), dist(dv)) * Math.SQRT1_2;
+      edge = radius < 0.115 ? 0.115 - radius : Math.min(edge, radius - 0.115);
+      accent = radius < 0.115 ? 2 : (Math.floor(du) + Math.floor(dv)) & 1 ? 0 : 3;
+      if (radius < 0.115) cell = sample(Math.round(du), Math.round(dv), seed + 722);
+    }
+  }
+  // Distinguish the four separate petals without splitting the central jewel.
+  const facet = pattern === "flower" && (accent === 0 || accent === 1)
+    ? (accent === 1 ? (X < ix ? 1 : 2) : (Y < iy ? 3 : 4)) : 0;
+  return [edge, accent, cell, facet];
+}
+
 function windowConfig(g) {
   const P = g.surfacePattern || "classic",
     p = detailDefaults("window").map((v, i) => (g.detail?.[i] ?? v) / 100),
@@ -201,45 +283,6 @@ function windowConfig(g) {
     glass !== "boarded" &&
     (mode === "auto" ? glass === "warm" || glass === "stainedLit" : mode !== "off");
   const [strength, mottle, density, leadWidth, intensity, warmth, coverage, variation] = p.slice(16);
-  const palettes = {
-    auto: [
-      [143, 49, 42],
-      [54, 82, 124],
-      [203, 163, 64],
-      [53, 106, 79],
-      [108, 76, 122],
-    ],
-    azure: [
-      [23, 44, 109],
-      [37, 112, 154],
-      [242, 183, 64],
-      [158, 211, 202],
-      [71, 60, 139],
-    ],
-    fire: [
-      [127, 16, 45],
-      [212, 69, 24],
-      [255, 192, 62],
-      [245, 145, 69],
-      [88, 27, 54],
-    ],
-    forest: [
-      [27, 81, 61],
-      [116, 150, 68],
-      [236, 202, 110],
-      [56, 131, 125],
-      [112, 49, 77],
-    ],
-    pearl: [
-      [204, 211, 207],
-      [166, 181, 185],
-      [181, 77, 50],
-      [235, 227, 198],
-      [40, 83, 130],
-    ],
-    personal: g.stainColors?.map(hexRGB),
-    custom: [colors[0], colors[1], colors[0].map((v, i) => mix(v, colors[1][i], 0.5)), colors[0], colors[1]],
-  };
   const decorated =
     ((P === "stained" || P === "gothic") && head === "pointed") ||
     (P === "picture" && nx === 1 && ny === 1 && head !== "circle");
@@ -270,7 +313,7 @@ function windowConfig(g) {
     bloomScale,
     stemBend,
     foliage,
-    palette: palettes[g.stainPalette] || palettes.auto,
+    palette: stainedPalette(g,colors),
     strength,
     mottle,
     density,
@@ -827,10 +870,51 @@ function stainedFan(c, x, y, sx, arch, count) {
   const detail = Math.min(Math.abs(leaf), Math.abs(gem), border);
   return [detail * unit, gem < 0 ? 2 : leaf < 0 ? (k % 2 ? 0 : 1) : 3, 20 + k];
 }
+// A braid of two scalloped paths. Each crossing is centered halfway between
+// lobes. The rising path passes over the falling one, including at the wrap.
+function glassLace(c, r, phase, count, unit, index) {
+  const lobe = Math.floor(phase + 0.5),
+    offset = phase - lobe,
+    pitch = (2 * Math.PI) / count,
+    hub = 0.125 + 0.08 * c.density,
+    rim = 0.87,
+    spoke = (0.5 - Math.abs(offset)) * pitch * r,
+    id = 20000 + index * 128;
+  if (r <= hub) return [(hub - r) * unit, 2, id];
+  const cell = mod(lobe, count);
+  if (r >= rim) return [Math.min(r - rim, spoke) * unit, cell & 1 ? 2 : 3, id + 1 + cell];
+
+  const mid = 0.535,
+    amplitude = 0.196 - count * 0.002,
+    wave = amplitude * Math.cos(Math.PI * offset),
+    slope = amplitude * count * 0.5 * Math.sin(Math.PI * offset),
+    scale = Math.hypot(1, slope / mid),
+    half = 0.047 * Math.pow(scale, 0.56),
+    outer = r - mid - wave,
+    inner = r - mid + wave,
+    over = offset < 0 ? outer : inner,
+    under = offset < 0 ? inner : outer,
+    onTop = Math.abs(over) < half;
+  let edge = Math.min(r - hub, rim - r, Math.abs(Math.abs(over) - half) / scale);
+  if (!onTop) edge = Math.min(edge, Math.abs(Math.abs(under) - half) / scale);
+  if (onTop || Math.abs(under) < half) {
+    // A single piece runs from one underpass to the next. Keep its ID
+    // through both extrema, even when the lobe count is odd.
+    const run = mod(onTop ? Math.floor(phase) : offset < 0 ? lobe : lobe - 1, count);
+    return [edge * unit, count % 2 || run % 2 ? 2 : 3, id + 20 + run];
+  }
+  if (inner < 0 || outer > 0) {
+    const outside = outer > 0;
+    return [Math.min(edge, spoke) * unit, outside ? 1 : 0, id + (outside ? 40 : 60) + cell];
+  }
+  const bead = Math.hypot(r - mid, offset * pitch * mid) - Math.min(0.078, 0.185 * pitch * mid);
+  return [Math.min(edge, Math.abs(bead)) * unit, bead < 0 ? 2 : 4, id + (bead < 0 ? 80 : 100) + cell];
+}
 // Fold a radial motif into a single sector, with nested rings and colored insets.
 function glassMedallion(c, X, Y, count, unit, index) {
   const radius = Math.hypot(X, Y),
     phase = (Math.atan2(X, -Y) * count) / (2 * Math.PI);
+  if (c.roseMotif === "lace") return glassLace(c, radius, phase, count, unit, index);
   const sector = Math.floor(phase + 0.5),
     t = Math.abs(phase - sector) * 2,
     arc = (Math.PI * radius) / count;
@@ -848,15 +932,6 @@ function glassMedallion(c, X, Y, count, unit, index) {
         inlay = 0.3 + 0.29 * (1 - t);
       edge = Math.min(edge, Math.abs(radius - point) * 0.6, Math.abs(radius - inlay) * 0.65, (1 - t) * arc);
       tone = radius < inlay ? base : radius < point ? 2 : 1;
-    } else if (c.roseMotif === "lace") {
-      const loop = Math.hypot(radius - 0.54, t * arc * 1.24);
-      const cross = Math.hypot(radius - 0.61, (1 - t) * arc * 1.45);
-      const over = sector & 1 ? cross : loop,
-        under = sector & 1 ? loop : cross;
-      const ribbon = Math.abs(over - 0.245) - 0.04,
-        back = Math.abs(under - 0.245) - 0.04;
-      edge = Math.min(edge, Math.abs(ribbon), ribbon < 0 ? 1 : Math.abs(back));
-      tone = ribbon < 0 ? 2 : back < 0 ? 3 : loop < 0.245 ? 0 : cross < 0.245 ? 1 : 4;
     } else {
       const petal = 0.44 + 0.37 * Math.sqrt(1 - t * t);
       const gem = Math.hypot(radius - 0.445, t * arc) - 0.087;
@@ -1051,7 +1126,7 @@ function stainedRose(c, x, y, w, h, rim, anchor, round, twin, aa, rails, railHal
     const rise = h + anchor;
     const arcRadius = (rise * rise + w * w) / (2 * w);
     const fit = twin ? Math.min(h, (rise * rise) / (2 * arcRadius)) : unit;
-    const radius = fit * size;
+    const radius = fit * size * (c.fit ?? 1);
     const center = round ? 0 : twin ? anchor - fit : anchor;
     const dy = y - center,
       r = Math.hypot(x, dy);
@@ -1081,7 +1156,10 @@ function stainedRose(c, x, y, w, h, rim, anchor, round, twin, aa, rails, railHal
       const rib = ((1 - t) * Math.PI * r) / count;
       const arc = r - radius - (0.87 - size) * fit * (1 - t * t);
       const edge = Math.min(r - radius, rib, Math.abs(arc) * 0.68);
-      piece = [edge, arc < 0 ? (k & 1 ? 1 : 4) : 3, 950 + k];
+      // atan2 wraps inside a petal for odd counts. Keep both halves on the same pane.
+      const sector = c.roseMotif === "lace" ? mod(k, count) : k;
+      const pane = 950 + sector + (c.roseMotif === "lace" && arc >= 0 ? 20 : 0);
+      piece = [edge, arc < 0 ? (sector & 1 ? 1 : 4) : 3, pane];
     }
   }
   piece[0] = Math.min(piece[0], border);
@@ -1525,7 +1603,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
   }
   const { stained, pattern } = c,
     structuralBars = clamp(bars, 0, 1);
-  let accent = -1;
+  let accent = -1, facet = 0;
   if ((stained || c.lit) && hardware < 0.5) {
     // Follow the actual panel boundaries. A second lattice over divided lights
     // would slice through the sash and create tiny disconnected pieces of glass.
@@ -1680,35 +1758,9 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
           ? (Math.abs(px) - lancetCenter + lancetHalf) / span - 0.5
           : px / size;
       const Y = grid ? syn * ny * repeatY - 0.5 : floral ? (sy - frame - py) / span - 0.5 : py / size;
-      const ix = Math.round(X),
-        iy = Math.round(Y);
-      const dx = Math.abs(X - ix),
-        dy = Math.abs(Y - iy);
-      let edge, cell;
-      if (pattern === "flower") {
-        // Four rounded lobes, a central jewel, and a continuous outer band.
-        const r = Math.hypot(dx, dy),
-          petal = Math.hypot(Math.max(dx, dy) - 0.231, Math.min(dx, dy));
-        edge = Math.min(
-          0.5 - Math.max(dx, dy),
-          Math.abs(r - 0.444),
-          Math.abs(r - 0.093),
-          r < 0.093 ? 1 : Math.abs(petal - 0.158),
-        );
-        accent = r < 0.093 ? 2 : petal < 0.158 ? (dx > dy ? 1 : 0) : r < 0.444 ? 3 : 4;
-        cell = hash2(ix, iy, g.seed + 721);
-      } else {
-        const du = X + Y,
-          dv = X - Y;
-        edge = Math.min(dist(du), dist(dv)) * Math.SQRT1_2;
-        cell = hash2(Math.floor(du), Math.floor(dv), g.seed + 721);
-        if (pattern === "jewel") {
-          const radius = Math.hypot(dist(du), dist(dv)) * Math.SQRT1_2;
-          edge = radius < 0.115 ? 0.115 - radius : Math.min(edge, radius - 0.115);
-          accent = radius < 0.115 ? 2 : (Math.floor(du) + Math.floor(dv)) & 1 ? 0 : 3;
-          if (radius < 0.115) cell = hash2(Math.round(du), Math.round(dv), g.seed + 722);
-        }
-      }
+      const [edge, gridAccent, cell, petal] = stainedGrid(pattern, X, Y, g.seed);
+      facet = petal;
+      if (gridAccent >= 0) accent = gridAccent;
       const spacing = grid
         ? Math.min(((sx - frame) * 2) / (nx * repeatX), ((sy - frame) * 2) / (ny * repeatY))
         : span;
@@ -1746,6 +1798,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     gloss = gloss * 0.66 + (q - 0.5) * 21 + (f - 0.5) * 8;
   }
   const tinted = stained && (P !== "queen" || form === "circle" || pattern !== "plain" || paneId > 1);
+  const paneKey = tinted ? Math.floor(pane * 0xffffff) + facet * 0x1000000 : 0;
   const relief = glazingRelief(glass, sxn, syn, f, q);
   let paneMicro = relief,
     backlight = 0;
@@ -1819,6 +1872,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       rough: boarded ? 0.78 : c.glassRoughness,
       metallic: 0,
       emission: backlight * (1 - contact * paneContact * 0.54),
+      paneKey, paneCoverage: tinted ? 1 : 0,
       glazing: boarded ? 0 : reflect,
       id: boarded ? 10 : 4,
       thickness: boarded ? 0.74 : 0.18,
@@ -2080,6 +2134,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       ["metal", "steel"].includes(kind) ? (frameMask + glassMask * slatCoverage) * 0.77 : 0,
       (wallMaterial?.metallic ?? 0) * wallMask,
     ),
+    paneKey, paneCoverage: tinted ? visibleGlass * (1 - latch) * (1 - sillMask) : 0,
     glazing: glass === "boarded" ? 0 : reflect * visibleGlass * (1 - latch) * (1 - sillMask),
     emission: backlight * visibleGlass * (1 - latch) * (1 - contact * paneContact * 0.54),
     id:

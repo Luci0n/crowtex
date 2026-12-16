@@ -968,6 +968,7 @@ const materials = {
     roadDash: 58,
     roadSpacing: 8,
     roadLanes: 4,
+    roadDivider: 0,
     roadSize: 72,
     roadRotation: 0,
     roadX: 0,
@@ -1422,6 +1423,10 @@ Object.assign(materials.window, {
   windowLight: "auto",
 });
 Object.assign(materials.decal, { decalText: "", decalSubtext: "" });
+for (const key of ["stainColors","stainPalette","stainPattern","roseMotif","roseFlower","windowLight"])
+  materials.glass[key]=doorDefinitions.material[key]=materials.window[key];
+doorDefinitions.material.stainPattern = "rose";
+materials.glass.stainPattern="diamond";
 materials.glass.glassReflection = "none";
 materials.glass.surfacePattern = "clear";
 materials.glass.glassPaneAspect = "square";
@@ -2081,7 +2086,10 @@ Object.assign(materialDetails, {
     ["Texture scale", 50],
   ],
 });
-materialDetails.door = doorDefinitions.details;
+materialDetails.glass.push(["Panel repeats",1], ...materialDetails.window.slice(16,29));
+materialDetails.glass[22]=["Light reach",60];
+materialDetails.door = [...doorDefinitions.details, ...materialDetails.glass.slice(15,29)];
+for (const type of ["glass", "window", "door"]) materialDetails[type].push(["Pane tilt", 42]);
 const fabricDesignDefaults = {
   fabricMotifWidth: 50,
   fabricMotifHeight: 50,

@@ -75,10 +75,11 @@ function resetCamera(redraw = true) {
       genActive &&
       gen.type === "fabric" &&
       fabricLayout(gen.surfacePattern) === "rug";
-  const upright = meshState.type === "upright";
+  const decal = meshState.type === "plane" && genActive && gen.type === "decal";
+  const upright = meshState.type === "upright" || decal;
   meshState.yaw = upright ? 0 : meshState.type === "corridor" ? 0.22 : rug ? 0.27 : 0.65;
   meshState.pitch = upright ? 0 : room ? 0.48 : rug ? 0.23 : 0.32;
-  meshState.distance = upright ? 2.8 : room ? sceneDefinitions[meshState.type].distance : rug ? 3.25 : 4.1;
+  meshState.distance = decal ? 2.35 : upright ? 2.8 : room ? sceneDefinitions[meshState.type].distance : rug ? 3.25 : 4.1;
   if (redraw) drawMesh();
 }
 function syncLight() {
@@ -226,7 +227,15 @@ function initMeshControls() {
         if (wasHidden && !x.hidden) revealUI(x);
       });
     });
+  const wall = $("decalWall"), quickWall = $("quickWall");
+  quickWall.replaceChildren(...Array.from(wall.options, option => option.cloneNode(true)));
+  quickWall.addEventListener("change", () => {
+    wall.value = quickWall.value;
+    wall.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  wall.addEventListener("change", () => drawMesh());
   $("meshSelect").addEventListener("change", (ev) => {
+    if (ev.isTrusted) decalFromCube = false;
     if (ev.isTrusted && fabricPreviewReturn) {
       delete fabricPreviewReturn.mesh;
       delete fabricPreviewReturn.camera;

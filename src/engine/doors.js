@@ -291,7 +291,16 @@ function prepareDoor(c, g) {
   const hingeRows = c.hasHinges ? [hingeTop, (hingeTop + hingeBottom) * 0.5, hingeBottom] : [];
   const realistic = g.doorDetailStyle !== "stylized",
     finishRough = { matte: 0.76, satin: 0.54, gloss: 0.28 }[g.doorFinish] ?? 0.54;
+  const stain = c.glass === "stained" ? glassPanelConfig(g) : null;
+  if (stain) {
+    stain.aperture = true;
+    stain.head = paneShape;
+    stain.leadColor = hexRGB(g.doorTint || "#494242");
+    if (paneShape === "diamond") stain.fit = Math.SQRT1_2;
+    else if (paneShape === "pointed") stain.fit = Math.min(1, (paneBottom - paneTop) / (2.6 * paneHalf));
+  }
   return Object.assign(c, {
+    stain,
     hingeTop,
     hingeBottom,
     arch,
@@ -432,9 +441,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
   const lx = localX,
     leafX = (lx + leafHalf) / (2 * leafHalf),
     handleX = hingeSide * (leafHalf - handleOffset);
-  const thresholdMask = thresholdDepth
-    ? cover(rect(x, y - B - frame * 0.22, A + casing * 0.7, thresholdDepth))
-    : 0;
+  const thresholdMask = thresholdDepth ? cover(rect(x, y - B - frame * 0.22, A + casing * 0.7, thresholdDepth)) : 0;
   const wall = !g.surfaceCutout && outer < 1 ? openingWallSample(g, u, v, W, n, m, a, f, q) : null;
   let h = 0,
     rough = 0.85,
@@ -453,8 +460,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
   if (!outer && !thresholdMask) {
     const shadow = wallContact * contact;
     rgb = rgb.map(
-      (value) =>
-        (value - (m - 0.5) * g.wear * 0.23 + tex * g.grain * 0.14 - damageMask * 18) * (1 - shadow * 0.26),
+      (value) => (value - (m - 0.5) * g.wear * 0.23 + tex * g.grain * 0.14 - damageMask * 18) * (1 - shadow * 0.26),
     );
     return {
       rgb,
@@ -499,6 +505,9 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     glazingSeal = 0,
     paneContact = 0,
     paneMicro = 0,
+    paneKey = 0,
+    stainLead = 0,
+    stainLight = 0,
     railGrain = 0,
     hardwareMask = 0,
     hardwareContact = 0,
@@ -532,11 +541,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
         0.5) **
       14,
     grainTone = realistic
-      ? ((lateWood - 0.25) * -10 +
-          (f - 0.5) * 7 +
-          (q - 0.5) * 2 -
-          fiber * 4 -
-          Math.exp(-knotR * knotR * 25) * 22) *
+      ? ((lateWood - 0.25) * -10 + (f - 0.5) * 7 + (q - 0.5) * 2 - fiber * 4 - Math.exp(-knotR * knotR * 25) * 22) *
         grain
       : (woodLine - 0.5) * grain * 8 + (f - 0.5) * grain * 8,
     horizontalGrain =
@@ -790,6 +795,36 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
             glassCol.map((value) => value * 0.4),
             reflection,
           );
+    if (c.stain && glassMask > 0) {
+      const s = c.stain,
+        hw = paneShape === "circle" || paneShape === "diamond" ? paneRadius : gw,
+        hh = (actualPaneBottom - actualPaneTop) * 0.5,
+        U = 0.5 + lx / (2 * hw),
+        V = 0.5 + (y - gy) / (2 * hh);
+      // Fit medallions between flat dividing bars. Landscapes span the entire leaf.
+      const split = s.rose && paneShape === "flat",
+        cols = split ? paneWidth : 1,
+        rows = split ? paneHeight : 1,
+        width = hw / cols,
+        height = hh / rows,
+        pixels = (2 * Math.min(width, height) * W) / Math.max(g.cols, g.rows),
+        piece = glassPanelPixel(s, frac(U * cols), frac(V * rows), pixels, width, height, gd, U, V);
+      const lightIndex = Math.floor(U * paneWidth) + paneWidth * Math.floor(V * paneHeight);
+      paneKey = piece.paneKey + (lightIndex + (double && x > 0 ? 32 : 0)) * 0x1000000;
+      stainLead = piece.lead;
+      stainLight = piece.light;
+      const neutral = luma(...piece.color),
+        cloud = (m - 0.5) * 0.68 + (f - 0.5) * 0.32,
+        tint = 1 + piece.variation * 0.15 + s.mottle * cloud * 0.95 + stainLight * 0.21;
+      glassRGB = piece.color.map((value, k) =>
+        mix(
+          mix(neutral, value, s.strength) * tint * (1 + (1 - k) * (s.warmth - 0.5) * stainLight * 0.65),
+          s.leadColor[k] * 0.55,
+          stainLead,
+        ),
+      );
+      paneMicro *= (0.25 + s.mottle) * (1 - stainLead);
+    }
     if (realistic && glass !== "boarded") {
       const reflection =
         glazingReflection(leafX, woodV, m, glass === "frosted" ? 0.18 : 0.02) *
@@ -950,13 +985,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       darkHardware = rose * (1 - hub) * (1 - grip) * (ornate ? 0.31 : 0.17);
       handleRound = grip * crown * 0.74;
       handleGlint = grip * (hy < bend ? 1 : -0.55) * (1 - crown) * 0.85;
-      const shadowD = roundedPlate(
-        hx - length * 0.5 + 2,
-        hy - bend - 5,
-        length * 0.5 + 3,
-        width,
-        ornate ? 3 : 1.2,
-      );
+      const shadowD = roundedPlate(hx - length * 0.5 + 2, hy - bend - 5, length * 0.5 + 3, width, ornate ? 3 : 1.2);
       hardwareContact = 0.84 * (1 - smoothstep(0, 10, -Math.max(plateD, shadowD)));
       if (realistic && rose) {
         score((plateD - 1.7) * unit, 0.48 * unit, 1 - grip);
@@ -976,9 +1005,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       const crown = Math.sqrt(Math.max(0, 1 - (r / 13.5) ** 2));
       const flute =
         realistic && knob
-          ? smoothstep(4, 10, r) *
-            (0.5 + 0.5 * Math.cos(14 * Math.atan2(hy, hx))) *
-            smoothstep(1, 4, unit / fineAA)
+          ? smoothstep(4, 10, r) * (0.5 + 0.5 * Math.cos(14 * Math.atan2(hy, hx))) * smoothstep(1, 4, unit / fineAA)
           : 0;
       hardwareMask = Math.max(hardwareMask, rose, knob);
       gripCoverage = knob;
@@ -1236,20 +1263,21 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     edgeShade = line(d - frame - 0.008, 0.009) * bevel * (slim ? 0.42 : 1);
   leafRGB = leafRGB.map((value) => value - leafShadow * 32 + edgeShade * 11);
   const stop = slim ? line(d - frame * 0.88, Math.max(0.0011, frame * 0.075)) : 0;
-  const frameRGB = frameCol.map(
-    (value) =>
-      value +
-      (slim
-        ? line(d - frame * 0.14, 0.0017) * 15 - stop * 25
-        : (line(d - frame * 0.18, 0.003) - line(d - frame * 0.78, 0.004)) * bevel * 23) +
-      (f - 0.5) * 6,
-  );
+  const frameRGB =
+    frameMask &&
+    frameCol.map(
+      (value) =>
+        value +
+        (slim
+          ? line(d - frame * 0.14, 0.0017) * 15 - stop * 25
+          : (line(d - frame * 0.18, 0.003) - line(d - frame * 0.78, 0.004)) * bevel * 23) +
+        (f - 0.5) * 6,
+    );
   const casingT = clamp(-d / casing, 0, 1);
   const returnLip = 1 - smoothstep(0.035, 0.15, Math.abs(casingT - 0.74));
   const stoneJoint =
     trimKind === "stone"
-      ? 1 -
-        smoothstep(0.01, 0.037, Math.abs(frac((A - Math.abs(x) < B - Math.abs(y) ? y : x) / 0.153 + 0.5) - 0.5))
+      ? 1 - smoothstep(0.01, 0.037, Math.abs(frac((A - Math.abs(x) < B - Math.abs(y) ? y : x) / 0.153 + 0.5) - 0.5))
       : 0;
   const trimShade =
     trimKind === "stone"
@@ -1257,14 +1285,16 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       : trimKind === "metal" || trimKind === "paintedMetal"
         ? returnLip * 24 - casingT * 12
         : 0;
-  const trimRGB = trimCol.map(
-    (value) =>
-      value +
-      trimShade +
-      (slim ? -9 : line(d + casing * 0.38, 0.003) * bevel * 16 - line(d + casing * 0.87, 0.003) * 19),
-  );
-  rgb = mixcol(rgb, trimRGB, casingMask);
-  rgb = mixcol(rgb, frameRGB, frameMask);
+  const trimRGB =
+    casingMask &&
+    trimCol.map(
+      (value) =>
+        value +
+        trimShade +
+        (slim ? -9 : line(d + casing * 0.38, 0.003) * bevel * 16 - line(d + casing * 0.87, 0.003) * 19),
+    );
+  if (casingMask) rgb = mixcol(rgb, trimRGB, casingMask);
+  if (frameMask) rgb = mixcol(rgb, frameRGB, frameMask);
   rgb = mixcol(rgb, leafRGB, leaf);
   const paneMask = Math.max(0, glassMask - mullions) * leaf,
     doorBead = line(d - frame * 0.2, 0.0023) * frameMask,
@@ -1328,12 +1358,14 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       custom = 0;
     }
   }
-  const metalTone = alloy.map((value) => value + brushed * 10 - tarnish * smoothstep(0.42, 0.75, a) * 26);
-  rgb = mixcol(
-    rgb,
-    metalTone.map((value) => mix(value, 29 + value * 0.13, darkHardware * (1 - custom * 0.82))),
-    hardwareAll,
-  );
+  if (hardwareAll) {
+    const metalTone = alloy.map((value) => value + brushed * 10 - tarnish * smoothstep(0.42, 0.75, a) * 26);
+    rgb = mixcol(
+      rgb,
+      metalTone.map((value) => mix(value, 29 + value * 0.13, darkHardware * (1 - custom * 0.82))),
+      hardwareAll,
+    );
+  }
   if (realistic) {
     const barrel = line(lx + hingeSide * (leafHalf - 0.001), 0.0022) * hinges;
     rgb = rgb.map(
@@ -1347,11 +1379,13 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
         leaf * (strapTone + handleRound * 19 + handleGlint * 29 + plateEdge * 17),
     );
   }
-  rgb = mixcol(
-    rgb,
-    mixcol(frameCol, metalCol, 0.24).map((value) => value + line(y - B - frame * 0.22 + 0.005, 0.003) * 14),
-    thresholdMask,
-  );
+  if (thresholdMask) {
+    rgb = mixcol(
+      rgb,
+      mixcol(frameCol, metalCol, 0.24).map((value) => value + line(y - B - frame * 0.22 + 0.005, 0.003) * 14),
+      thresholdMask,
+    );
+  }
 
   const leafWear = damageMask * (1 - fittings);
   rgb = rgb.map(
@@ -1391,7 +1425,11 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
   if (paneMask > 0.001) {
     rough = mix(rough, glass === "boarded" ? 0.77 : c.p[22], paneMask);
     metallic *= 1 - paneMask;
-    emission = glass === "warm" ? paneMask * 0.86 * (1 - hardwareAll) : 0;
+    const leadMask = stainLead * paneMask * (1 - hardwareAll);
+    h += 0.004 * leadMask;
+    rough = mix(rough, 0.53, leadMask);
+    metallic += 0.55 * leadMask;
+    emission = (glass === "warm" ? 0.86 : stainLight) * paneMask * (1 - hardwareAll);
   }
   rough = mix(
     rough,
@@ -1410,7 +1448,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     h -= meeting * 0.01;
   }
   id =
-    hardwareAll > 0.45 || thresholdMask > 0.5
+    hardwareAll > 0.45 || thresholdMask > 0.5 || stainLead * paneMask > 0.5
       ? 8
       : paneMask > 0.5
         ? glass === "boarded"
@@ -1425,7 +1463,9 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
             : 1;
   const alpha = g.surfaceCutout
     ? clamp(
-        outer + thresholdMask - paneMask * (1 - hardwareAll) * (glass === "boarded" ? 0 : 1 - glassOpacity),
+        outer +
+          thresholdMask -
+          paneMask * (1 - hardwareAll) * (glass === "boarded" ? 0 : (1 - glassOpacity) * (1 - stainLead)),
         0,
         1,
       )
@@ -1489,7 +1529,15 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     metallic,
     emission,
     id,
-    glazing: glass === "boarded" ? 0 : c.p[21] * paneMask * (1 - hardwareAll),
-    thickness: paneMask > 0.5 && hardwareAll < 0.5 ? (glass === "boarded" ? 0.7 : 0.18) : leaf > 0.5 ? 0.76 : 1,
+    paneKey, paneCoverage: paneMask * (1 - hardwareAll) * (1 - stainLead),
+    glazing: glass === "boarded" ? 0 : c.p[21] * paneMask * (1 - hardwareAll) * (1 - stainLead),
+    thickness:
+      paneMask > 0.5 && hardwareAll < 0.5
+        ? glass === "boarded"
+          ? 0.7
+          : 0.18 + stainLead * 0.5
+        : leaf > 0.5
+          ? 0.76
+          : 1,
   };
 }

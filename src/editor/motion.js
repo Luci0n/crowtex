@@ -199,8 +199,17 @@ function capturePreviewTransition(canvas, cached = false) {
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = getComputedStyle(stage).backgroundColor;
   ctx.fillRect(0, 0, width, height);
-  // Match the transparency checker behind 2D textures, without modifying their alpha.
-  if (!cached) {
+  // The cached 3D frame contains only the mesh. Composite its separate
+  // sky canvas before the mesh so the fade never exposes the dark stage.
+  if (cached) {
+    const sky = $("meshSkybox");
+    if (!sky.hidden) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(sky, 0, 0, width, height);
+      ctx.imageSmoothingEnabled = false;
+    }
+  } else {
+    // Match the transparency checker behind 2D textures without changing their alpha.
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, rect.width, rect.height);

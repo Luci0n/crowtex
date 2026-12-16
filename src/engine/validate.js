@@ -47,9 +47,7 @@ function validateGenerator(raw) {
     g.glassReflection = ["strips", "softbox", "window"].includes(raw.glassReflection)
       ? raw.glassReflection
       : "none";
-    g.glassPaneAspect = ["portrait2x3", "portrait1x2", "landscape3x2", "landscape2x1"].includes(
-      raw.glassPaneAspect,
-    )
+    g.glassPaneAspect = ["portrait2x3", "portrait1x2", "landscape3x2", "landscape2x1"].includes(raw.glassPaneAspect)
       ? raw.glassPaneAspect
       : "square";
     g.glassCrackReach = ["frame", "release"].includes(raw.glassCrackReach) ? raw.glassCrackReach : "mixed";
@@ -108,7 +106,7 @@ function validateGenerator(raw) {
         "panic",
         "none",
       ],
-      doorGlass: ["auto", "none", "clear", "frosted", "wired", "warm", "boarded"],
+      doorGlass: ["auto", "none", "clear", "frosted", "wired", "warm", "stained", "boarded"],
       doorHingeStyle: ["visible", "hidden"],
       doorHinge: ["left", "right"],
       doorKick: ["auto", "none", "metal"],
@@ -137,19 +135,26 @@ function validateGenerator(raw) {
       g[key] = Math.round(safeNum(raw[key] ?? facadeDefaults[key], facadeDefaults[key], min, max));
     }
   }
-  if (type === "window") {
+  const glazing = type === "window" || type === "glass" || type === "door";
+  const panelOffset = type === "door" ? 8 : 0;
+  if (glazing) {
     g.stainColors = materials.window.stainColors.map((v, i) => safeHex(raw.stainColors?.[i], v));
+    for (const [k, values] of Object.entries({
+      stainPalette: ["auto", "azure", "fire", "forest", "pearl", "custom", "personal"],
+      roseMotif: ["rosette", "star", "lace", "garden"],
+      roseFlower: ["rose", "lily", "poppy"],
+      stainPattern: ["auto", "plain", "diamond", "jewel", "flower", "rose", "dawn", "deco"],
+      windowLight: ["auto", "on", "top", "center", "off"],
+    }))
+      g[k] = values.includes(raw[k]) ? raw[k] : values[0];
+  }
+  if (type === "window") {
     g.windowWall = safeHex(raw.windowWall, g.windowWall);
     g.windowTrim = safeHex(raw.windowTrim, g.windowTrim);
     for (const [k, values] of Object.entries({
       windowHead: ["auto", "flat", "round", "segmental", "pointed", "circle"],
       windowOuterMaterial: ["auto", "plain", "timber", "stone", "brick", "molded", "steel", "metal", "upvc"],
       windowFrame: ["auto", "plain", "timber", "stone", "brick", "molded", "steel", "metal", "upvc"],
-      stainPalette: ["auto", "azure", "fire", "forest", "pearl", "custom", "personal"],
-      roseMotif: ["rosette", "star", "lace", "garden"],
-      roseFlower: ["rose", "lily", "poppy"],
-      stainPattern: ["auto", "plain", "diamond", "jewel", "flower", "rose", "dawn", "deco"],
-      windowLight: ["auto", "on", "top", "center", "off"],
       windowGlass: ["auto", "daylight", "dark", "warm", "frosted", "stained", "stainedLit", "boarded"],
     }))
       g[k] = values.includes(raw[k]) ? raw[k] : values[0];
@@ -158,6 +163,8 @@ function validateGenerator(raw) {
     surfacePatterns[type] && Object.hasOwn(surfacePatterns[type], raw.surfacePattern)
       ? raw.surfacePattern
       : "classic";
+  if (type === "door" && g.stainPattern === "auto") g.stainPattern = "rose";
+  if (type === "glass" && !raw.stainPattern && g.surfacePattern !== "stained") g.stainPattern = "diamond";
   if (type === "fabric") {
     g.curtainEdges = ["tile", "hemmed"].includes(raw.curtainEdges)
       ? raw.curtainEdges
@@ -180,8 +187,14 @@ function validateGenerator(raw) {
       safeNum(
         raw.detail?.[i],
         i === finishIndex ? glazingDefault(g) : v,
-        type === "window" && i === 25 ? 4 : 0,
-        type === "window" && i === 25 ? 12 : type === "window" && i === 20 ? 400 : 100,
+        glazing && i === 25 + panelOffset ? 4 : glazing && i === 15 + panelOffset && type !== "window" ? 1 : 0,
+        glazing && i === 25 + panelOffset
+          ? 12
+          : glazing && i === 20 + panelOffset
+            ? 400
+            : glazing && i === 15 + panelOffset && type !== "window"
+              ? 6
+              : 100,
       ),
     ),
   );
@@ -198,6 +211,7 @@ function validateGenerator(raw) {
       } else if (d.toggle) g[d.key] = typeof raw[d.key] === "boolean" ? raw[d.key] : g[d.key];
       else g[d.key] = safeNum(raw[d.key], g[d.key], d.min, d.max);
     }
+    if (!roadLayouts[g.roadLayout].allowEdges) g.roadEdges = false;
     g.roadColorMode = raw.roadColorMode === "custom" ? "custom" : "auto";
     g.roadCutout = raw.roadCutout === true;
     g.roadFullSpan = raw.roadFullSpan === true;

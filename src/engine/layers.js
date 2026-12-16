@@ -197,3 +197,38 @@ function makeLayerMarkMask(l, W, salt) {
     }
   return mask;
 }
+
+// Preview workers keep the bare pixels plus one movable checkpoint immediately
+// below the edited layer. Never cache normalized height or rounded albedo.
+function layerCheckpoint(g, size, previous) {
+  const key = size + ":" + JSON.stringify({ ...g, layers: [] });
+  const old = previous?.key === key ? previous : null;
+  const keys = g.layers.map((l) => JSON.stringify(l));
+  let changed = 0;
+  while (changed < keys.length && old?.keys[changed] === keys[changed]) changed++;
+  const count = keys.length;
+  const target = Math.max(0, Math.min(count - 1, old ? changed : count - 1));
+  const start = old?.target && old.target <= target ? old.target : 0;
+  const buffer = () => new Float64Array(size * size * 8);
+  const base = old?.base || buffer();
+  const prefix = target ? old?.prefix || buffer() : null;
+  return {
+    key, keys, start, target, base, prefix,
+    input: old ? (start ? old.prefix : base) : null,
+    context: old?.context || new Float64Array(size * size * 7),
+    fixed: old?.fixed || {},
+    marks: old?.marks,
+  };
+}
+
+function saveLayerPixel(buffer, k, r, g, b, height, rough, metallic, emission, id) {
+  const i = k * 8;
+  buffer[i] = r;
+  buffer[i + 1] = g;
+  buffer[i + 2] = b;
+  buffer[i + 3] = height;
+  buffer[i + 4] = rough;
+  buffer[i + 5] = metallic;
+  buffer[i + 6] = emission;
+  buffer[i + 7] = id;
+}

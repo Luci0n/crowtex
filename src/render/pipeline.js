@@ -240,10 +240,19 @@ async function renderScheduled(seq) {
         ["door", "window", "grass", "fabric"].includes(recipe.type) &&
         !previewLRU.has(W + ":" + JSON.stringify(recipe))
       ) {
-        const draft = await rawPreview(recipe, 256, stale);
-        if (stale()) return;
+        // Allow one in-flight draft to finish during a continuous drag. Only
+        // the exact current revision can ever become the settled preview.
+        const drag = historyDragging;
+        const cancelled = () => stale() && (!queued || fullRendering || !genActive ||
+          historyDragging !== drag || gen.type !== recipe.type || gen.seed !== recipe.seed);
+        const draft = await rawPreview(recipe, 256, cancelled);
+        if (cancelled()) return;
         applyGeneratedPreview(draft, 256);
         render(false, 256);
+        if (stale()) {
+          genDirty = true;
+          return;
+        }
         await new Promise((resolve) => afterPaint(resolve));
         if (stale()) return;
       }
@@ -267,8 +276,12 @@ function schedule() {
   historySchedule();
   renderedFull = false;
   queued = true;
+  ++renderSequence;
+  // Sample the latest input once per frame instead of postponing every
+  // preview until the pointer stops. The running worker schedules its successor.
+  const dragging = historyDragging && genActive && genDirty;
+  if (dragging && (renderTimer || previewWorkerBusy)) return;
   clearTimeout(renderTimer);
-  const seq = ++renderSequence;
   const slow =
     (genDirty && gen.type === "door") ||
     lastRenderMs > 85 ||
@@ -277,12 +290,14 @@ function schedule() {
     (genDirty && (gen.type === "foliage" || gen.type === "leaves"));
   renderTimer = setTimeout(
     () => {
-      if (!queued || fullRendering || seq !== renderSequence || previewWorkerBusy) return;
+      renderTimer = null;
+      const seq = renderSequence;
+      if (!queued || fullRendering || previewWorkerBusy) return;
       if (slow && !(genActive && genDirty)) {
         showRenderHint("Updating texture");
         afterPaint(() => renderScheduled(seq));
       } else renderScheduled(seq);
     },
-    genDirty && genActive ? 42 : 16,
+    genDirty && genActive && !dragging ? 42 : 16,
   );
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0-beta.1
+
+- Build connected roads with sweeping curves, tight corners, straights and intersections. Match lane spacing, paint and orientation across tiles.
+- Preview decals on brick or concrete in 3D. Try new graffiti styles, paint runs and bloodstain patterns.
+- Customize stained glass across standalone panels, windows and doors. Vary the angle of individual pieces for more natural reflections.
+- Reuse intermediate results when editing layers and keep the skybox visible while new textures load.
+- For seamless road joins, use matching lane and paint settings and leave both offsets at zero. Select open approaches for modular T-junctions.
+
 ## 0.11.0-beta.1
 
 - Save and reopen editable .crowtex projects with layers, masks, palettes, camera and lighting settings, pinned materials and original imported files when available.

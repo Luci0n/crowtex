@@ -561,6 +561,8 @@ function rasterizeMaterial(
                 key = light.color[channel],
                 ld = channel === 0 ? dr : channel === 1 ? dg : db,
                 ls = channel === 0 ? sr : channel === 1 ? sg : sb;
+              const reflected = (studio?.[channel] ?? 0) * studioScale *
+                mix(mix(0.04 + 0.36 * glazing, Math.pow(base, 2.2), metal), 1, refl);
               let val = Math.pow(
                 clamp(
                   (Math.pow(base, 2.2) *
@@ -570,9 +572,7 @@ function rasterizeMaterial(
                     transmission +
                     (key * sp + ls) * mix(0.35, Math.pow(base, 2.2) * 3, metal)) *
                     paneTransmission +
-                    (studio?.[channel] ?? 0) *
-                      studioScale *
-                      mix(mix(0.04 + 0.36 * glazing, Math.pow(base, 2.2), metal), 1, refl),
+                    reflected,
                   0,
                   1,
                 ),
@@ -580,8 +580,11 @@ function rasterizeMaterial(
               );
               if (mode !== "geometry") {
                 const emit = tex.emissive ? 1 : emission * gain;
+                const backlit = glazing && emit && mask.albedo
+                  ? Math.pow(Math.min(1, Math.pow(source, 2.2) + reflected * smoothstep(0, 0.12, glazing)), 1 / 2.2)
+                  : source;
                 val =
-                  mix(val, source, Math.min(1, emit)) +
+                  mix(val, backlit, Math.min(1, emit)) +
                   source * (Math.max(0, emit - 1) + emit * 0.82 * (sceneRange - 1));
               }
               rgba[out + channel] = mix(val, light.fogColor?.[channel] ?? 0, fog) * 255 * outScale;
@@ -807,6 +810,34 @@ function replaySoftwareGrain(pixels, w, h, p, base) {
       for (let c = 0; c < 3; c++) pixels[k + c] = clamp(rgb[c] * base[k + 3], 0, 1) * 255;
     }
 }
+// A neutral backing keeps dark ink readable on the preview stage. Use
+// processed pixels so palettes, layers and custom ink colors are respected.
+const decalBackingCache = new WeakMap();
+function needsLightBacking(albedo) {
+  if (!decalBackingCache.has(albedo)) {
+    let weight = 0, brightness = 0;
+    const step = 4 * Math.max(1, Math.floor(albedo.length / (4 * 65536)));
+    for (let i = 0; i < albedo.length; i += step) {
+      const alpha = albedo[i + 3];
+      if (alpha < 48) continue;
+      weight += alpha;
+      brightness += alpha * (0.213 * albedo[i] + 0.715 * albedo[i + 1] + 0.072 * albedo[i + 2]);
+    }
+    decalBackingCache.set(albedo, weight > 0 && brightness < 105 * weight);
+  }
+  return decalBackingCache.get(albedo);
+}
+function setMeshBackdrop(live, sky, capture, post) {
+  if (sky) post.transparent = true;
+  if (capture) return;
+  const light = !sky && !live.wallPreview && genActive && gen.type === "decal" && !isScene(meshState.type) &&
+    ["lit", "unlit"].includes(meshState.mode) && needsLightBacking(live.albedo);
+  const stage = $("meshCanvas").parentElement;
+  if (light) {
+    stage.style.background = "#b7b6b1";
+    post.transparent = true;
+  } else if (stage.style.background) stage.style.removeProperty("background");
+}
 function renderPostOptions(capture) {
   const post = getPostSettings();
   if (capture) {
@@ -820,7 +851,7 @@ function renderPostOptions(capture) {
 
 function drawSoftwareMesh(capture = null) {
   const canvas = capture ? exportCanvas(capture.width, capture.height) : $("meshSoftCanvas");
-  const live = getPreviewMaterial();
+  const live = viewportMaterial(capture);
   if (!live) return;
   if (!capture) {
     $("meshCanvas").hidden = true;
@@ -867,7 +898,7 @@ function drawSoftwareMesh(capture = null) {
       false,
       camera.orthoDirection,
     );
-  if (sky) post.transparent = true;
+  setMeshBackdrop(live, sky, capture, post);
   if (capture) {
     if (usePost) applyScreenEffects(pixels, w, h, post, sceneRange);
     if (sky) {

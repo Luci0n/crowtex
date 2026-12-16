@@ -11,6 +11,7 @@ let materialHistory = [],
   historyDragging = false,
   materialPresets = [];
 const environmentControlDefaults = {
+  decalWall: "none",
   skyboxPreset: "studio",
   showSkybox: true,
   reflectionYaw: 0,
@@ -20,6 +21,7 @@ const presetPreviewIds = [
   ...previewMapIds,
   ...Object.keys(postDefaults),
   "meshSelect",
+  "decalWall",
   "meshProjection",
   "meshFov",
   "meshAngleStep",

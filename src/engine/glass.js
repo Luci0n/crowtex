@@ -19,8 +19,7 @@ function makeGlassBake(g) {
         narrow = 1 - smoothstep(0.012, 0.055, Math.abs(x - 0.19));
       return (wide * 46 + narrow * 30) * amount;
     }
-    const rectangle = (px, py, w, h, soft) =>
-      1 - smoothstep(0, soft, Math.max(Math.abs(px) - w, Math.abs(py) - h));
+    const rectangle = (px, py, w, h, soft) => 1 - smoothstep(0, soft, Math.max(Math.abs(px) - w, Math.abs(py) - h));
     if (mode === "softbox") return rectangle(x, y, 0.16, 0.29, 0.115) * 65 * amount;
     const glazing = rectangle(x, y, 0.22, 0.31, 0.028);
     const bars = smoothstep(0.012, 0.033, Math.abs(x)) * smoothstep(0.013, 0.034, Math.abs(y + 0.041));
@@ -33,17 +32,19 @@ function makeTemperedFracture(g, W, energy, scale, lines, edges, facets) {
   for (let y = 0; y < count; y++)
     for (let x = 0; x < count; x++) {
       const i = (y * count + x) * 4;
-      sites[i] = 0.17 + hash2(x, y, g.seed + 491) * 0.66;
-      sites[i + 1] = 0.17 + hash2(x, y, g.seed + 537) * 0.66;
+      sites[i] = 0.04 + hash2(x, y, g.seed + 491) * 0.92;
+      sites[i + 1] = 0.04 + hash2(x, y, g.seed + 537) * 0.92;
       sites[i + 2] = hash2(x, y, g.seed + 611) - 0.5;
       sites[i + 3] = hash2(x, y, g.seed + 751) - 0.5;
     }
   const frequency = count / W,
-    edgeWidth = Math.max(frequency * 0.48, 0.054);
+    edgeWidth = 0.054,
+    filter = Math.max(frequency * 0.5, edgeWidth * 0.6),
+    warp = periodicField(g.seed + 846, Math.round(count / 5));
   for (let y = 0; y < W; y++)
     for (let x = 0; x < W; x++) {
-      const u = (x + 0.5) * frequency + Math.sin(((y + 0.5) / W) * Math.PI * 6) * 0.19,
-        v = (y + 0.5) * frequency + Math.sin(((x + 0.5) / W) * Math.PI * 4) * 0.23;
+      const u = (x + 0.5) * frequency + (warp(x / W, y / W) - 0.5) * 1.52,
+        v = (y + 0.5) * frequency + (warp(y / W, -x / W) - 0.5) * 1.52;
       const ix = Math.floor(u),
         iy = Math.floor(v);
       let first = Infinity,
@@ -75,7 +76,12 @@ function makeTemperedFracture(g, W, energy, scale, lines, edges, facets) {
         }
       const length = Math.hypot(dx - dx2, dy - dy2) || 1,
         dist = (second - first) / (2 * length);
-      const boundary = 1 - smoothstep(edgeWidth * 0.25, edgeWidth * 1.42, dist);
+      // Integrate the thin fracture over a pixel without widening it in low-res previews.
+      const boundary = clamp(
+        (Math.min(dist + filter, edgeWidth) - Math.max(dist - filter, -edgeWidth)) / (2 * filter),
+        0,
+        1,
+      );
       const profile = boundary * (0.3 + energy * 0.38),
         facing = ((dx - dx2) * 0.76 - (dy - dy2) * 0.65) / length,
         i = y * W + x;
@@ -488,4 +494,90 @@ function makeGlassFracture(g, W) {
       core[y * W + x] = Math.round(255 * Math.max(crushed, lip));
     }
   return result;
+}
+
+// Standalone panels use the same ornament coordinates as rectangular window lights.
+function glassPanelConfig(g) {
+  const p = g.type === "door" ? g.detail.slice(8) : g.detail,
+    pattern = g.stainPattern || "auto",
+    mode = g.windowLight || "auto";
+  const rose = pattern === "rose";
+  return {
+    pattern,
+    seed: g.seed,
+    head: "flat",
+    rose,
+    roseMotif: g.roseMotif,
+    roseFlower: g.roseFlower,
+    palette: stainedPalette(g, [hexRGB(g.base), hexRGB(g.alt)]),
+    repeats: p[15],
+    strength: p[16] / 100,
+    mottle: p[17] / 100,
+    density: p[18] / 100,
+    leadWidth: p[19] / 100,
+    mode,
+    lit: mode !== "auto" && mode !== "off",
+    intensity: p[20] / 100,
+    warmth: p[21] / 100,
+    reach: p[22] / 100,
+    variation: p[23] / 100,
+    medallionScale: p[24] / 100,
+    petals: p[25],
+    bloomScale: p[26] / 100,
+    stemBend: p[27] / 100,
+    foliage: p[28] / 100,
+  };
+}
+
+// Measure artwork in units of the shorter half-axis so circles stay circular.
+// The signed aperture distance clips the border to curved and pointed heads.
+function glassPanelPixel(c, u, v, W, halfWidth = 1, halfHeight = 1, distance = Infinity, lightU = u, lightV = v) {
+  const unit = Math.min(halfWidth, halfHeight),
+    w = halfWidth / unit,
+    h = halfHeight / unit,
+    x = (frac(u * c.repeats) * 2 - 1) * w,
+    y = (frac(v * c.repeats) * 2 - 1) * h,
+    aa = (c.repeats * 1.22) / W,
+    rim = Math.min(w - Math.abs(x), h - Math.abs(y), (distance * c.repeats) / unit);
+  let edge, tone, piece, facet = 0;
+  if (c.rose) {
+    [edge, tone, piece] = stainedRose(c, x, y, w, h, rim, 0, false, false, aa, 1, 0);
+  } else if (c.pattern === "dawn" || c.pattern === "deco") {
+    [edge, tone, piece] = stainedPanel(c, x, y, w, h, rim, 0, 0);
+  } else {
+    const count = Math.round(2 + 9 * c.density),
+      X = (x * count + Math.round(w * count) - 1) / 2,
+      Y = (y * count + Math.round(h * count) - 1) / 2;
+    if (c.pattern === "plain") {
+      edge = 0.5 - Math.max(Math.abs(X - Math.round(X)), Math.abs(Y - Math.round(Y)));
+      piece = hash2(Math.round(X), Math.round(Y), c.seed);
+      tone = -1;
+    } else [edge, tone, piece, facet] = stainedGrid(c.pattern, X, Y, c.seed, c.aperture ? 0 : count);
+    if (tone < 0) tone = Math.floor(piece * 5) % 5;
+    piece = Math.floor(piece * 65535);
+    edge *= 2 / count;
+  }
+  const width = Math.max(aa * 0.48, 0.002 + c.leadWidth * 0.022),
+    lead = 1 - smoothstep(Math.max(0, width - aa), width + aa, Math.min(edge, rim)),
+    color = c.palette[mod(tone, 5)],
+    variation = hash2(piece, 11, c.seed) - 0.5;
+  let light = 0;
+  if (c.lit) {
+    const falloff =
+      c.mode === "top"
+        ? c.aperture
+          ? lightV
+          : (y + 1) * 0.5
+        : c.mode === "center"
+          ? (c.aperture ? Math.hypot(2 * lightU - 1, 2 * lightV - 1) : Math.hypot(x, y)) * 0.72
+          : 0;
+    light =
+      Math.min(1, c.intensity) *
+      (1 - smoothstep(0, 0.25 + 1.25 * c.reach, falloff)) *
+      (1 - c.variation * (0.5 + variation)) *
+      (1 - smoothstep(0, 0.96, lead));
+  }
+  const tile = Math.floor(u * c.repeats) + c.repeats * Math.floor(v * c.repeats);
+  const paneKey = Math.floor(hash2(piece, tile * 32 + facet * 5 + tone, c.seed) * 0xffffff);
+  return { lead, color, light, variation, paneKey };
 }

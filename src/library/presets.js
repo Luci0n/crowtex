@@ -89,11 +89,11 @@ const builtinMaterials = {
     }),
     recipe("Zebra crossing", "#4d5050", "#e4e1d5", "#e4e1d5", 2, 4, 0, 32, 52, [32, 50, 25, 16], {
       roadLayout: "crosswalk",
-      roadCount: 6,
-      roadSize: 100,
+      roadCount: 7,
+      roadSize: 53,
       roadStripeWidth: 50,
       roadRepeat: true,
-      roadFullSpan: true,
+      roadFullSpan: false,
     }),
     recipe("Double yellow", "#494d4e", "#ddc264", "#e4e1d5", 2, 4, 0, 25, 50, [32, 50, 20, 16], {
       roadLayout: "doubleSolid",
@@ -103,7 +103,8 @@ const builtinMaterials = {
     recipe("Parking bays", "#555756", "#e4e1d5", "#e4e1d5", 2, 4, 0, 36, 58, [32, 50, 40, 24], {
       roadLayout: "parking",
       roadCount: 4,
-      roadSize: 100,
+      roadSize: 54,
+      roadWidth: 1.6,
     }),
     recipe("Hatched island decal", "#505355", "#e4e1d5", "#e4e1d5", 2, 4, 0, 24, 38, [32, 50, 12, 15], {
       roadLayout: "hatch",
@@ -174,7 +175,7 @@ const builtinMaterials = {
       [100, 38, 0, 78, 36, 55, 46, 27, 58],
       { grassStyle: "coarse" },
     ),
-    recipe("Patchy lawn", "#809349", "#43552a", "#796447", 1, 1, 0, 42, 55, [55, 42, 65, 60, 43, 40]),
+    recipe("Patchy lawn", "#809349", "#43552a", "#796447", 1, 1, 0, 42, 55, [68, 65, 48, 72, 62, 66, 36, 54, 65, 22]),
     recipe(
       "Short dense turf",
       "#688c46",
@@ -211,7 +212,7 @@ const builtinMaterials = {
       0,
       16,
       23,
-      [100, 33, 0, 55, 49, 43, 39, 23, 54, 36],
+      [98, 53, 4, 71, 64, 71, 36, 50, 63, 23],
       { surfacePattern: "classic", grassStyle: "natural" },
     ),
     recipe(
@@ -313,8 +314,8 @@ const builtinMaterials = {
       0,
       41,
       44,
-      [88, 25, 32, 82, 34, 37, 54, 32, 42, 23],
-      { surfacePattern: "tufts", grassStyle: "fine" },
+      [87, 43, 29, 82, 58, 65, 40, 56, 72, 23],
+      { surfacePattern: "tufts", grassStyle: "natural" },
     ),
     recipe(
       "Autumn hillside",
@@ -1115,6 +1116,50 @@ for (const [layout, base, alt, joint, detail] of [
     joint,
     detail,
     surfaceCutout: true,
+  });
+}
+// Unframed stained panels share their leadwork and color vocabulary with Windows.
+for (const [
+  name,
+  stainPattern,
+  stainPalette,
+  roseMotif = "rosette",
+  roseFlower = "rose",
+  windowLight = "off",
+  repeats = 1,
+  count = 8,
+] of [
+  ["Cobalt cathedral rose", "rose", "azure", "rosette", "rose", "center"],
+  ["Amber starburst", "rose", "fire", "star", "rose", "on", 1, 10],
+  ["Grisaille lace", "rose", "pearl", "lace", "rose", "off", 1, 12],
+  ["Wild rose trellis", "rose", "forest", "garden", "rose", "top", 2],
+  ["Botanical lily", "rose", "forest", "garden", "lily", "center"],
+  ["Ruby poppy", "rose", "fire", "garden", "poppy", "on"],
+  ["Sunrise over hills", "dawn", "fire", "rosette", "rose", "top"],
+  ["Deco chevrons", "deco", "forest"],
+  ["Jeweled lattice", "jewel", "azure"],
+  ["Quatrefoil mosaic", "flower", "auto"],
+  ["Colored square panes", "plain", "pearl"],
+]) {
+  const detail = detailDefaults("glass");
+  Object.assign(detail, { 0: 12, 4: 82, 15: repeats, 16: 94, 17: 32, 18: 30, 19: 32, 20: 92, 23: 12, 25: count });
+  builtinMaterials.glass.push({
+    name,
+    settings: {
+      surfacePattern: "stained",
+      stainPalette,
+      stainPattern,
+      roseMotif,
+      roseFlower,
+      windowLight,
+      detail,
+      base: "#6a9da1",
+      alt: "#963340",
+      joint: "#252327",
+      surfaceCutout: true,
+      wear: 7,
+      grain: 8,
+    },
   });
 }
 builtinMaterials.glass.push(
@@ -2094,8 +2139,8 @@ builtinMaterials.decal = [
     name: "Bolted metal sign",
     settings: {
       surfacePattern: "metalSign",
-      base: "#969b92",
-      alt: "#6b7972",
+      base: "#d2d6cf",
+      alt: "#214252",
       joint: "#252e2d",
       surfaceCutout: true,
       detail: [76, 55, 18, 100, 56, 50, 50, 55, 45, 52, 50, 50, 50, 50],
@@ -2594,6 +2639,20 @@ for (const [name, surfacePattern, palette, wallMaterial, doorHardware, extra] of
     },
   });
 }
+for (const [name, surfacePattern, doorPane, doorGlazingShape, stainPattern, stainPalette, base, extra] of [
+  ["Chapel rose in oak", "two", "half", "circle", "rose", "azure", "#805230", {doorMaterial:"wood", windowLight:"on"}],
+  ["Poppy garden entrance", "flush", "full", "pointed", "rose", "forest", "#28433b", {roseMotif:"garden",roseFlower:"poppy",windowLight:"top"}],
+  ["Amber sunrise arch", "arched", "full", "round", "dawn", "fire", "#542e22", {doorStraps:"none",doorHardware:"lever"}],
+  ["Deco double doors", "double", "full", "flat", "deco", "pearl", "#21323c", {windowLight:"center"}],
+  ["Jewel cottage diamond", "four", "half", "diamond", "jewel", "azure", "#522532", {}],
+  ["Leaded French pair", "frenchPair", "full", "flat", "diamond", "forest", "#c2ac88", {}],
+]) {
+  builtinMaterials.door.push({name, settings:{
+    surfacePattern,doorPane,doorGlazingShape,stainPattern,stainPalette,base,
+    alt:"#513926",joint:"#493326",doorWall:"#a89c86",doorTint:"#544945",doorMetal:"#b0915b",
+    doorGlass:"stained",wear:14,wallMaterial:"stucco",...extra,
+  }});
+}
 for (const [type, layout, name, wallMaterial, color, scale] of [
   ["window", "industrial", "Factory window in brick masonry", "brick", "#89614f", 54],
   ["window", "casement", "Casement in cream stucco", "stucco", "#b2a48d", 45],
@@ -2834,7 +2893,7 @@ const bloodLayouts = {
   bloodTransfer: "Contact handprint",
 };
 const graffitiLayouts = { graffitiTag: "Marker handstyle", graffitiThrow: "Painted throw-up" };
-Object.assign(surfacePatterns.decal, bloodLayouts, graffitiLayouts);
+Object.assign(surfacePatterns.decal, bloodLayouts, graffitiLayouts, { graffitiFlare: "Fat cap signature", graffitiHollow: "Hollow throw-up" });
 materialDetails.decal.push(
   ["Satellite droplets", 42],
   ["Surface absorption", 36],
@@ -2842,7 +2901,7 @@ materialDetails.decal.push(
   ["Contour variation", 60],
 );
 const bloodColors = ["#a43430", "#42191a", "#aa6854"],
-  paintColors = ["#78aead", "#436d78", "#24282a"];
+  paintColors = ["#96ead3", "#008695", "#19112b"];
 Object.assign(materials.decal, { base: bloodColors[0], alt: bloodColors[1], joint: bloodColors[2] });
 const bloodSettings = (pattern) => {
   const d = [80, 55, 15, 94, 58, 50, 50, 45, 42, 60, 64, 50, 50, 55, 52, 36, 38, 70];
@@ -2937,7 +2996,7 @@ const graffitiSettings = (pattern) => {
   }
   const cols =
     pattern === "graffitiThrow"
-      ? ["#bb7651", "#865349", "#23272c"]
+      ? ["#ffbb61", "#dc483e", "#281e32"]
       : pattern === "stencil"
         ? ["#d7d3c3", "#9e927a", "#32322e"]
         : paintColors;
@@ -2968,6 +3027,48 @@ for (const [key, name] of Object.entries(bloodLayouts))
   builtinMaterials.decal.push({ name, settings: bloodSettings(key) });
 for (const [key, name] of Object.entries(graffitiLayouts))
   builtinMaterials.decal.push({ name, settings: graffitiSettings(key) });
+
+// Street lettering recipes share editable text, stroke and paint controls.
+for (const [name, surfacePattern, decalText, base, alt, joint, stroke, density, buildup, jitter, rotation] of [
+  ["Silver freight", "graffitiThrow", "RUSH", "#d8d4c9", "#929eae", "#17181a", 54, 23, 32, 79, 49],
+  ["Blackbook", "graffitiTag", "RIFT", "#171221", "#2a1f24", "#292225", 42, 15, 20, 88, 48],
+  ["Chalk white signature", "graffitiFlare", "ECHO", "#fffbec", "#e9dbbb", "#161517", 68, 41, 68, 85, 48],
+  ["Red cap", "graffitiFlare", "JET", "#c62c29", "#792218", "#171518", 88, 64, 87, 99, 53],
+  ["Midnight outline", "graffitiHollow", "VOID", "#1c1923", "#101218", "#1c1923", 48, 15, 26, 90, 50],
+  ["Blue hollow", "graffitiHollow", "LOOP", "#153b7a", "#1a2641", "#153b7a", 72, 27, 55, 63, 49],
+  ["Sunset freight", "graffiti", "WEST", "#ffd98c", "#ea473c", "#321932", 48, 21, 24, 96, 50],
+  ["Night train", "graffiti", "RAIL", "#cfacff", "#8441c6", "#1c1227", 71, 31, 65, 84, 48],
+]) {
+  const settings = graffitiSettings(surfacePattern);
+  Object.assign(settings, { decalText, base, alt, joint });
+  Object.assign(settings.detail, { 1:density, 6:rotation, 8:stroke, 15:buildup, 17:jitter });
+  builtinMaterials.decal.push({ name, settings });
+}
+Object.assign(surfacePatterns.decal, {
+  bootPrint:"Boot print", tireTrack:"Tire tread", roller:"Roller paint",
+  cupRing:"Cup ring", poster:"Torn flyposter", assetLabel:"Inventory label",
+});
+for(const [name,surfacePattern,base,alt,joint,density,wear,spread,rotation,detail,stroke,decalText="",decalSubtext=""] of [
+  ["Muddy work boot","bootPrint","#493827","#9c7955","#473a2e",35,57,35,47,68,65],
+  ["Dusty hiking sole","bootPrint","#c8b794","#634e3b","#d1c0a6",81,72,85,54,98,46],
+  ["Off-road track","tireTrack","#2b2421","#857766","#5c4533",21,60,8,45,48,66],
+  ["Wet asphalt tread","tireTrack","#171719","#68676b","#211f23",78,39,86,52,84,71],
+  ["Coffee on paper","cupRing","#743f24","#915126","#532e20",53,38,45,51,73,48],
+  ["Dried water ring","cupRing","#d7cfb7","#c5c3ba","#aca99d",83,31,25,50,24,20],
+  ["Painted over","roller","#dbd4bc","#918f7e","#9b9784",41,47,18,53,71,42],
+  ["Primer stripe","roller","#783025","#bc5740","#602116",6,52,62,49,37,24],
+  ["Static gig poster","poster","#e9d6ac","#dc4325","#1d2021",44,46,54,49,71,35,"STATIC","LIVE   /   08.24"],
+  ["Night shift flyer","poster","#c7e2cf","#5685ee","#1a1b35",12,71,95,52,28,62,"NIGHT SHIFT","ROOM 02   •   23.00"],
+  ["Warehouse inventory","assetLabel","#f3ead2","#2d4d63","#202120",67,18,65,50,79,51,"WAREHOUSE  04","A  00318  09"],
+  ["Salvage sticker","assetLabel","#edc76a","#922f1b","#252122",14,55,35,48,51,31,"SALVAGE","LOT 07   221-A"],
+]) {
+  const detailValues = detailDefaults("decal");
+  Object.assign(detailValues,{0:87,1:density,2:wear,3:97,4:spread,6:rotation,7:detail,8:stroke});
+  builtinMaterials.decal.push({name,settings:{surfacePattern,base,alt,joint,detail:detailValues,surfaceCutout:true,decalText,decalSubtext}});
+}
+
+
+
 // Creator essentials: complete, editable recipes for common environment and prop work.
 const creatorPresets = {
   brick: [
@@ -3287,3 +3388,21 @@ const creatorPresets = {
   ],
 };
 for (const [type, recipes] of Object.entries(creatorPresets)) builtinMaterials[type].push(...recipes);
+
+// Keep the original preset names and order for existing favorites.
+for (const [roadLayout, layout] of Object.entries(roadLayouts)) {
+  const original = builtinMaterials.road.find(card => card.settings.roadLayout === roadLayout);
+  if (layout.network) {
+    const connected = recipe(original?.name || layout.label, "#464a4b", "#ddc264", "#e4e1d5", 2,4,0,
+      35,58,[36,58,30,20],{roadLayout,...roadLayoutDefaults(roadLayout)});
+    if (original) original.settings = connected.settings;
+    else builtinMaterials.road.push(connected);
+    continue;
+  }
+  if (original) continue;
+  const {alt,joint} = roadPaintDefaults(roadLayout);
+  const worn = ["slowText","busText","angleParking","edge"].includes(roadLayout);
+  builtinMaterials.road.push(recipe(layout.label,worn ? "#55534e" : "#414447",alt,joint,2,4,0,
+    worn ? 58 : 26, 50,[35,54,worn ? 47 : 19,worn ? 40 : 14],
+    {roadLayout,...roadLayoutDefaults(roadLayout)}));
+}

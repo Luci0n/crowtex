@@ -41,6 +41,8 @@ function captureMapSource(data, w, h) {
     emission: geo?.emission ? resizeField(geo.emission, geo.size, geo.size, w, h) : null,
     thickness: geo?.thickness ? resizeField(geo.thickness, geo.size, geo.size, w, h) : null,
     geometry: geo ? resizeField(geo.height, geo.size, geo.size, w, h) : null,
+    paneTiltX: geo?.paneTiltX ? resizeField(geo.paneTiltX, geo.size, geo.size, w, h) : null,
+    paneTiltY: geo?.paneTiltY ? resizeField(geo.paneTiltY, geo.size, geo.size, w, h) : null,
     microGeometry: geo?.microHeight ? resizeField(geo.microHeight, geo.size, geo.size, w, h) : null,
     fittingGeometry: geo?.fittingHeight ? resizeField(geo.fittingHeight, geo.size, geo.size, w, h) : null,
     contactShadow: geo?.contactShadow ? resizeField(geo.contactShadow, geo.size, geo.size, w, h) : null,
