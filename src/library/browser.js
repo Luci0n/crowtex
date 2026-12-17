@@ -11,9 +11,11 @@ const surfaceFamilies = {
     "roof",
     "checker",
     "plaster",
+    "wallpaper",
     "window",
     "door",
     "ceiling",
+    "fixture",
   ],
   industrial: ["metal", "asphalt", "road", "fence", "mechanical", "rubber", "plastic"],
   nature: [
@@ -153,6 +155,8 @@ function renderSurfaceGallery(animate = false) {
         card.settings.base || materials[material].base,
       );
     }
+    const folder = presetFolders.get(type);
+    if (folder?.recipes.length > 1) return paintFolder(c,folder,isCurrent,type);
     return paintThumbnail(
       c,
       "surface:" + type,
@@ -261,6 +265,30 @@ const presetFolders = new Map(
   [creatorFolder, ...[...presetFoldersByFamily.values()].flat()].map((folder) => [folder.id, folder]),
 );
 const presetSubfolders = {
+  wallpaper: [
+    ["Botanical & damask", ["classic","botanical","dahlia"], "Midnight garden"],
+    ["Geometric prints", ["fan","lattice","ogee","zellige"], "Brass scallops"],
+    ["Retro", ["arch","atomic","wave"], "Seventies motel"],
+    ["Stripes & checks", ["stripe","check"], "Sage ticking"],
+  ],
+  plaster: [
+    ["Paint & lime", ["venetian","classic","limewash"], "Burnished terracotta"],
+    ["Stucco & render", ["stucco","drag","skip"], "Ochre courtyard render"],
+    ["Weathered walls", ["peeling","exposed","cracked"], "Faded blue over brick"],
+  ],
+  concrete: [
+    ["Cast & formed", ["classic","boardform","ties"], "Museum formwork"],
+    ["Slabs & precast", ["slabs","fluted","broom"], "Sandstone ribbed precast"],
+    ["Aggregate & wear", ["aggregate","honed","spalled"], "Spalled coastal pier"],
+  ],
+  mechanical: [
+    ["Circuit boards", Object.keys(boardLayouts), "Desktop motherboard"],
+    ["Control panels", ["console","powerRack","driveBay"], "Compressor station"],
+    ["Drives and instruments", ["gear","gauge"], "Brass reduction drive"],
+    ["Airflow and cooling", ["classic","honeycomb","heatsink","turbine"], "Air handler rotor"],
+    ["Pipes and cables", ["pipes","cables"], "Braided signal loom"],
+    ["Electronics and cabinets", ["electronic","breaker","machinery"], "Circuit panel"],
+  ],
   road: [...new Set(Object.values(roadLayouts).map(layout => layout.group))].map(group => {
     const keys = Object.keys(roadLayouts).filter(key => roadLayouts[key].group === group);
     const card = builtinMaterials.road.find(card => keys.includes(card.settings.roadLayout));
@@ -361,6 +389,10 @@ for (const [id, groups] of Object.entries(presetSubfolders)) {
     .filter((child) => child.recipes.length);
 }
 const surfaceExamples = {
+  wallpaper: "Damask · Florals · Geometric prints",
+  plaster: "Limewash · Stucco · Peeling paint",
+  concrete: "Formwork · Precast · Aggregate",
+  mechanical: "Control panels / Drives / Electronics",
   fabric: "Woven cloth · Curtains · Persian rugs",
   window: "Sash windows · Arches · Skyscraper façades",
   door: "Panelled · Glazed · Garage doors",
@@ -408,6 +440,72 @@ function openPresetFolder(folder) {
   $("presetFolderTitle").focus({ preventScroll: true });
 }
 
+// Select separate subfamilies first. Within a family prefer different shapes and finishes.
+function folderCover(folder) {
+  const choices = folder.children?.map(group => group.preview || group.recipes[0]) || folder.recipes;
+  const selected = [folder.preview || choices[0]];
+  const layout = ({type,card:{settings:s}}) => type+":"+(s.roadLayout || s.foliageType || s.surfacePattern);
+  const color = ({type,card}) => hexRGB(card.settings.base || materials[type].base);
+  while (selected.length < Math.min(3,folder.recipes.length)) {
+    const pool = choices.some(item => !selected.includes(item)) ? choices : folder.recipes;
+    let score = -1, best;
+    for (const item of pool) {
+      if (selected.includes(item)) continue;
+      const rgb = color(item);
+      const distance = Math.min(...selected.map(other => {
+        const c = color(other);
+        return (layout(item)===layout(other) ? 0 : 500) + Math.hypot(rgb[0]-c[0],rgb[1]-c[1],rgb[2]-c[2]);
+      }));
+      if (distance>score) { score=distance; best=item; }
+    }
+    selected.push(best);
+  }
+  if (selected.length===3) [selected[0],selected[1]]=[selected[1],selected[0]];
+  return {
+    key:"folder:"+selected.map(item=>item.key).join("|"),
+    recipe:()=>selected.map(({type,card})=>builtinGenerator(type,card)),
+  };
+}
+
+// Keep the gallery quiet at rest. Only request a montage when it is revealed.
+for (const toggle of document.querySelectorAll(".coverToggle")) {
+  toggle.onclick=()=>{
+    const on=toggle.getAttribute("aria-pressed")!=="true";
+    for (const button of document.querySelectorAll(".coverToggle")) {
+      button.setAttribute("aria-pressed",String(on));
+      button.textContent=on ? "Single previews" : "Show variety";
+      button.closest("dialog").classList.toggle("show-variety",on);
+    }
+    if (on) toggle.closest("dialog").querySelectorAll(".has-cover").forEach(card=>card.showVariety());
+  };
+}
+
+function paintFolder(canvas, folder, isCurrent, surfaceId) {
+  const {type,card,key}=folder.preview || folder.recipes[0];
+  const fallback=card.settings.base || materials[type].base;
+  const button=canvas.parentElement;
+  if (folder.recipes.length>1) {
+    button.classList.add("has-cover");
+    button.showVariety=()=>{
+      if (!isCurrent() || button.querySelector(".cover-overlay")) return;
+      const overlay=canvas.cloneNode(false);
+      overlay.className="cover-overlay";
+      delete overlay.dataset.rendered;
+      button.append(overlay);
+      const cover=folderCover(folder);
+      void paintThumbnail(overlay,cover.key,cover.recipe,isCurrent,fallback);
+    };
+    button.addEventListener("pointerenter",event=>{
+      if (event.pointerType!=="touch") button.showVariety();
+    });
+    button.addEventListener("focus",button.showVariety);
+    if (button.closest(".show-variety") || button.matches(":hover,:focus-visible")) button.showVariety();
+  }
+  return surfaceId
+    ? paintThumbnail(canvas,"surface:"+surfaceId,()=>surfaceThumbnailRecipe(surfaceId),isCurrent,fallback)
+    : paintThumbnail(canvas,key,()=>builtinGenerator(type,card),isCurrent,fallback);
+}
+
 function presetFolderCard(folder, pending, size) {
   const button = document.createElement("button");
   button.type = "button";
@@ -422,7 +520,7 @@ function presetFolderCard(folder, pending, size) {
   count.textContent = folder.recipes.length + (folder.recipes.length === 1 ? " preset" : " presets");
   button.append(canvas, title, count);
   button.addEventListener("click", () => openPresetFolder(folder));
-  pending.set(button, { ...(folder.preview || folder.recipes[0]), canvas });
+  pending.set(button, { folder, canvas });
   return button;
 }
 function presetCategoryCards(pending, size) {
@@ -472,6 +570,7 @@ function showPresetLibraryTab(name) {
   document
     .querySelectorAll("[data-preset-library]")
     .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.presetLibrary === name)));
+  $("materialPresetDialog").querySelector(".coverToggle").hidden=true;
   $("builtinPresetPane").hidden = name !== "builtin";
   $("savedPresetPane").hidden = name !== "saved";
   if (name === "builtin") refreshBuiltinPresets();
@@ -527,6 +626,7 @@ function refreshBuiltinPresets() {
   $("builtinPresetCount").textContent =
     browsing && !folder ? "" : recipes.length + (recipes.length === 1 ? " preset" : " presets");
   const pending = new Map();
+  $("materialPresetDialog").querySelector(".coverToggle").hidden=!browsing;
   const folders = browsing
     ? folder
       ? folder.children.map((child) => presetFolderCard(child, pending, W))
@@ -591,8 +691,8 @@ function refreshBuiltinPresets() {
   }
   const dialog = $("materialPresetDialog"),
     isCurrent = () => version === builtinRenderVersion && dialog.open && !$("builtinPresetPane").hidden;
-  builtinThumbnailObserver = observeThumbnails(dialog, pending, isCurrent, ({ type, card, canvas, key }) =>
-    paintThumbnail(
+  builtinThumbnailObserver = observeThumbnails(dialog, pending, isCurrent, ({ type, card, canvas, key, folder }) =>
+    folder ? paintFolder(canvas,folder,isCurrent) : paintThumbnail(
       canvas,
       key,
       () => builtinGenerator(type, card),

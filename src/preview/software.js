@@ -456,9 +456,9 @@ function rasterizeMaterial(
             X /= N;
             Y /= N;
             Z /= N;
-            let vx = eye[0] - interpolate(0),
-              vy = eye[1] - interpolate(1),
-              vz = eye[2] - interpolate(2),
+            let vx = orthoDirection?.[0] ?? (eye[0] - interpolate(0)),
+              vy = orthoDirection?.[1] ?? (eye[1] - interpolate(1)),
+              vz = orthoDirection?.[2] ?? (eye[2] - interpolate(2)),
               vl = Math.hypot(vx, vy, vz) || 1;
             vx /= vl;
             vy /= vl;

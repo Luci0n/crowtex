@@ -821,8 +821,7 @@ function makeMesh(type, quality = 32, materials = null, repeat = 1, paneRatio = 
     );
   } else if (isCardMesh(type)) {
     face([0, 0, 0], [0, 0, 1], [1, 0, 0], [0, 1, 0], 2.45, 2.45, "main", "none", [1, 1], 1);
-    if (type === "crossed")
-      face([0, 0, 0], [1, 0, 0], [0, 0, -1], [0, 1, 0], 2.45, 2.45, "main", "none", [1, 1], 1);
+    face([0, 0, 0], [1, 0, 0], [0, 0, -1], [0, 1, 0], 2.45, 2.45, "main", "none", [1, 1], 1);
   } else if (type === "sphere") {
     grid(
       Math.max(32, q),
@@ -1109,7 +1108,7 @@ function sampleHeight(tex, u, v, repeat = 1, filtered = null, clampPlane = false
   };
   return mix(mix(at(ix, iy), at(ix + 1, iy), tx), mix(at(ix, iy + 1), at(ix + 1, iy + 1), tx), ty);
 }
-function displaceMesh(mesh, materials, amount, repeat, useMappedNormals = false) {
+function displaceMesh(mesh, materials, amount, repeat, mappedInfluence = 0) {
   if (!amount) return mesh;
   const source = mesh.vertices,
     v = new Float32Array(source),
@@ -1173,12 +1172,23 @@ function displaceMesh(mesh, materials, amount, repeat, useMappedNormals = false)
     }
   }
   for (const group of mesh.groups) {
-    if (group.imported || (useMappedNormals && (materials[group.surface] || materials.main).maps?.calibration))
-      continue;
+    if (group.imported) continue;
+    // A calibrated normal map already describes the reference displacement.
+    // Keep only the additional slope from the mesh, or all of it with normals off.
+    const maps = (materials[group.surface] || materials.main).maps;
+    const covered = maps?.calibration
+      ? Math.min(1, (0.16 / amount) * mappedInfluence * Number(maps.cfg?.normalStrength ?? 100) / 100)
+      : 0;
+    if (covered === 1) continue;
     for (let j = group.vertexStart; j < group.vertexStart + group.vertexCount; j++) {
       let i = j * 11,
-        k = j * 3,
-        len = Math.hypot(ns[k], ns[k + 1], ns[k + 2]);
+        k = j * 3;
+      if (covered > 0) {
+        const axial = ns[k]*source[i+3] + ns[k+1]*source[i+4] + ns[k+2]*source[i+5];
+        for (let axis = 0; axis < 3; axis++)
+          ns[k+axis] = mix(ns[k+axis], axial*source[i+3+axis], covered);
+      }
+      const len = Math.hypot(ns[k], ns[k + 1], ns[k + 2]);
       if (len > 1e-7) {
         v[i + 3] = ns[k] / len;
         v[i + 4] = ns[k + 1] / len;
@@ -1276,6 +1286,7 @@ function getPreviewMaterial() {
       maps.cfg.materialPhysicalScale,
       maps.cfg.heightStrength,
       maps.cfg.heightSmooth,
+      maps.cfg.normalStrength,
       maps.cfg.heightInvert,
       maps.w,
       maps.h,
@@ -1601,7 +1612,7 @@ function getDisplacedGeometry(materials) {
     q = amount > 0 ? meshState.quality : isScene(type) ? 16 : 1,
     repeat = meshState.repeat;
   const scale = materials.main.maps?.calibration,
-    useMappedNormals = $("previewUse_normal").checked;
+    mappedInfluence = $("previewUse_normal").checked && meshState.mode !== "geometry" ? meshState.normalInfluence : 0;
   // Depth calibration describes physical feature sizes. The plane follows
   // the texture proportions unless the generator supplies a separate aspect.
   const paneRatio = type === "plane" ? previewPlaneAspect(materials.main) : 1;
@@ -1619,7 +1630,7 @@ function getDisplacedGeometry(materials) {
     cache.amount === amount &&
     cache.repeat === repeat &&
     cache.paneRatio === paneRatio &&
-    cache.useMappedNormals === useMappedNormals &&
+    cache.mappedInfluence === mappedInfluence &&
     (amount === 0 || (cache.main === main && cache.wall === wall && cache.floor === floor))
   )
     return cache.mesh;
@@ -1628,8 +1639,8 @@ function getDisplacedGeometry(materials) {
     materials,
     amount,
     repeat,
-    useMappedNormals,
+    mappedInfluence,
   );
-  geometryCache = { type, q, amount, repeat, paneRatio, useMappedNormals, main, wall, floor, mesh };
+  geometryCache = { type, q, amount, repeat, paneRatio, mappedInfluence, main, wall, floor, mesh };
   return mesh;
 }

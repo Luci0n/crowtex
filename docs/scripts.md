@@ -39,6 +39,8 @@ Here arrows point from the consumer to the code it uses. The worker assembles a 
 ```mermaid
 flowchart LR
     G["generate.js<br/>makeProcedural"] --> MathLib["math.js<br/>Hash and wrapped fields"]
+    G --> ME["mechanical.js<br/>Modular parts and finishes"]
+    ME --> PCB["circuit.js<br/>Board layouts and component footprints"]
     G --> S["surfaces.js<br/>Cells and advanced materials"]
     S --> Fabric["fabric.js<br/>Motifs and yarn"]
     G --> Glass["glass.js<br/>Fracture and reflection fields"]
@@ -71,42 +73,45 @@ Use the directory in the link to distinguish the three files named `maps.js` and
 | 8 | [src/engine/plants.js](../src/engine/plants.js) | Rasterizes terrain blades, fallen leaves and upright foliage | generate |
 | 9 | [src/engine/glass.js](../src/engine/glass.js) | Builds baked highlights and crack networks | generate, surfaces |
 | 10 | [src/engine/fabric.js](../src/engine/fabric.js) | Evaluates cloth motifs, lace, curtains and rug deformation | surfaces |
-| 11 | [src/engine/surfaces.js](../src/engine/surfaces.js) | Selects repeating cells and evaluates specialized materials | generate, fabric |
-| 12 | [src/engine/windows.js](../src/engine/windows.js) | Builds architectural openings, façades, ACs and stained glass | generate, architecture |
-| 13 | [src/engine/decals.js](../src/engine/decals.js) | Draws splashes and marker strokes and measures alpha edges | math, generate |
-| 14 | [src/engine/layers.js](../src/engine/layers.js) | Samples bare geometry and builds wear and scratch masks | generate, editor/generator |
-| 15 | [src/engine/generate.js](../src/engine/generate.js) | Combines fields, material samples and layers into pixels and channels | render/workers |
-| 16 | [src/engine/maps.js](../src/engine/maps.js) | Resizes and filters fields and derives normals, height and roughness | editor/maps |
-| 17 | [src/engine/validate.js](../src/engine/validate.js) | Normalizes generator input and supplies fallback values | definitions, editor/history |
-| 18 | [src/editor/state.js](../src/editor/state.js) | Holds shared editor variables and event state | startup, render/pipeline |
-| 19 | [src/editor/palette.js](../src/editor/palette.js) | Reads processing options and manages custom swatches and picking | engine/processing |
-| 20 | [src/editor/motion.js](../src/editor/motion.js) | Animates disclosures and render feedback | editor/layout, render/pipeline |
-| 21 | [src/render/workers.js](../src/render/workers.js) | Adapts Canvas, serializes generator code and schedules row bands | engine/generate |
-| 22 | [src/render/pipeline.js](../src/render/pipeline.js) | Chooses preview dimensions, caches results and resolves full renders | workers, editor/maps |
-| 23 | [src/editor/navigation.js](../src/editor/navigation.js) | Routes view changes and active effect shortcuts | editor/effects, editor/layout |
-| 24 | [src/export/image.js](../src/export/image.js) | Composes and previews texture and 3D image downloads | render/pipeline, preview/webgl |
-| 25 | [src/editor/controls.js](../src/editor/controls.js) | Translates generator edits into regeneration and binds special inputs | render/pipeline |
-| 26 | [src/editor/design.js](../src/editor/design.js) | Chooses applicable design parts and coordinates part variation | engine/definitions, editor/controls |
-| 27 | [src/editor/generator.js](../src/editor/generator.js) | Manages layer controls, masks and generator-specific preview choices | engine/layers, editor/design |
-| 28 | [src/editor/maps.js](../src/editor/maps.js) | Captures map input, derives display channels and updates the output | engine/maps, export/maps |
-| 29 | [src/export/maps.js](../src/export/maps.js) | Encodes map pixels, packs channels and writes ZIP files | editor/maps |
-| 30 | [src/editor/effects.js](../src/editor/effects.js) | Synchronizes effect controls and animates post effects | engine/processing, preview/webgl |
-| 31 | [src/preview/geometry.js](../src/preview/geometry.js) | Builds meshes and applies sampled displacement | editor/maps, preview/webgl |
-| 32 | [src/preview/lighting.js](../src/preview/lighting.js) | Samples environments and computes mesh shadows and AO | geometry, software |
-| 33 | [src/preview/camera.js](../src/preview/camera.js) | Orbits, zooms and snaps the viewport | preview/controls, webgl |
-| 34 | [src/preview/webgl.js](../src/preview/webgl.js) | Uploads geometry and textures, draws and runs post passes | geometry, lighting, software |
-| 35 | [src/preview/controls.js](../src/preview/controls.js) | Binds mesh, lighting, relief and scene pin controls | camera, lighting |
-| 36 | [src/preview/software.js](../src/preview/software.js) | Clips and rasterizes a CPU fallback with material lighting | webgl, lighting |
-| 37 | [src/editor/history.js](../src/editor/history.js) | Captures and restores undoable material edits | editor/state, editor/controls |
-| 38 | [src/library/presets.js](../src/library/presets.js) | Defines recipes and window preset variants | engine/definitions, library/browser |
-| 39 | [src/library/thumbnails.js](../src/library/thumbnails.js) | Resolves preview assets and renders material thumbnails | presets, browser |
-| 40 | [src/library/browser.js](../src/library/browser.js) | Filters the catalog and handles material selection | presets, thumbnails |
-| 41 | [src/editor/layout.js](../src/editor/layout.js) | Sizes the preview and manages responsive workspace layout | editor/navigation, workspace |
-| 42 | [src/startup.js](../src/startup.js) | Initializes editor bindings and layout | editor/layout, session |
-| 43 | [session.js](../session.js) | Saves and restores browser sessions and handles a fresh start | startup, editor/state |
-| 44 | [src/editor/project.js](../src/editor/project.js) | Reads and writes portable .crowtex projects | session, workspace |
-| 45 | [src/editor/tutorial.js](../src/editor/tutorial.js) | Manages first-visit choices and guided steps | workspace, editor/controls |
-| 46 | [workspace.js](../workspace.js) | Connects commands, favorites, recent materials and comparison gestures | editor/project, editor/tutorial |
+| 11 | [src/engine/circuit.js](../src/engine/circuit.js) | Draws board traces, packages, silkscreen and solder pads | mechanical, workers, editor/panel |
+| 12 | [src/engine/mechanical.js](../src/engine/mechanical.js) | Samples mechanical parts, openings, relief and surface finishes | generate, workers |
+| 13 | [src/engine/surfaces.js](../src/engine/surfaces.js) | Selects repeating cells and evaluates specialized materials | generate, fabric |
+| 14 | [src/engine/windows.js](../src/engine/windows.js) | Builds architectural openings, façades, ACs and stained glass | generate, architecture |
+| 15 | [src/engine/decals.js](../src/engine/decals.js) | Draws splashes and marker strokes and measures alpha edges | math, generate |
+| 16 | [src/engine/layers.js](../src/engine/layers.js) | Samples bare geometry and builds wear and scratch masks | generate, editor/generator |
+| 17 | [src/engine/generate.js](../src/engine/generate.js) | Combines fields, material samples and layers into pixels and channels | render/workers |
+| 18 | [src/engine/maps.js](../src/engine/maps.js) | Resizes and filters fields and derives normals, height and roughness | editor/maps |
+| 19 | [src/engine/validate.js](../src/engine/validate.js) | Normalizes generator input and supplies fallback values | definitions, editor/history |
+| 20 | [src/editor/state.js](../src/editor/state.js) | Holds shared editor variables and event state | startup, render/pipeline |
+| 21 | [src/editor/palette.js](../src/editor/palette.js) | Reads processing options and manages custom swatches and picking | engine/processing |
+| 22 | [src/editor/motion.js](../src/editor/motion.js) | Animates disclosures and render feedback | editor/layout, render/pipeline |
+| 23 | [src/render/workers.js](../src/render/workers.js) | Adapts Canvas, serializes generator code and schedules row bands | engine/generate |
+| 24 | [src/render/pipeline.js](../src/render/pipeline.js) | Chooses preview dimensions, caches results and resolves full renders | workers, editor/maps |
+| 25 | [src/editor/navigation.js](../src/editor/navigation.js) | Routes view changes and active effect shortcuts | editor/effects, editor/layout |
+| 26 | [src/export/image.js](../src/export/image.js) | Composes and previews texture and 3D image downloads | render/pipeline, preview/webgl |
+| 27 | [src/editor/controls.js](../src/editor/controls.js) | Translates generator edits into regeneration and binds special inputs | render/pipeline |
+| 28 | [src/editor/design.js](../src/editor/design.js) | Chooses applicable design parts and coordinates part variation | engine/definitions, editor/controls |
+| 29 | [src/editor/panel.js](../src/editor/panel.js) | Edits mechanical regions and moves shared edges | engine/mechanical, editor/design |
+| 30 | [src/editor/generator.js](../src/editor/generator.js) | Manages layer controls, masks and generator-specific preview choices | engine/layers, editor/design |
+| 31 | [src/editor/maps.js](../src/editor/maps.js) | Captures map input, derives display channels and updates the output | engine/maps, export/maps |
+| 32 | [src/export/maps.js](../src/export/maps.js) | Encodes map pixels, packs channels and writes ZIP files | editor/maps |
+| 33 | [src/editor/effects.js](../src/editor/effects.js) | Synchronizes effect controls and animates post effects | engine/processing, preview/webgl |
+| 34 | [src/preview/geometry.js](../src/preview/geometry.js) | Builds meshes and applies sampled displacement | editor/maps, preview/webgl |
+| 35 | [src/preview/lighting.js](../src/preview/lighting.js) | Samples environments and computes mesh shadows and AO | geometry, software |
+| 36 | [src/preview/camera.js](../src/preview/camera.js) | Orbits, zooms and snaps the viewport | preview/controls, webgl |
+| 37 | [src/preview/webgl.js](../src/preview/webgl.js) | Uploads geometry and textures, draws and runs post passes | geometry, lighting, software |
+| 38 | [src/preview/controls.js](../src/preview/controls.js) | Binds mesh, lighting, relief and scene pin controls | camera, lighting |
+| 39 | [src/preview/software.js](../src/preview/software.js) | Clips and rasterizes a CPU fallback with material lighting | webgl, lighting |
+| 40 | [src/editor/history.js](../src/editor/history.js) | Captures and restores undoable material edits | editor/state, editor/controls |
+| 41 | [src/library/presets.js](../src/library/presets.js) | Defines recipes and window preset variants | engine/definitions, library/browser |
+| 42 | [src/library/thumbnails.js](../src/library/thumbnails.js) | Resolves preview assets and renders material thumbnails | presets, browser |
+| 43 | [src/library/browser.js](../src/library/browser.js) | Filters the catalog and handles material selection | presets, thumbnails |
+| 44 | [src/editor/layout.js](../src/editor/layout.js) | Sizes the preview and manages responsive workspace layout | editor/navigation, workspace |
+| 45 | [src/startup.js](../src/startup.js) | Initializes editor bindings and layout | editor/layout, session |
+| 46 | [session.js](../session.js) | Saves and restores browser sessions and handles a fresh start | startup, editor/state |
+| 47 | [src/editor/project.js](../src/editor/project.js) | Reads and writes portable .crowtex projects | session, workspace |
+| 48 | [src/editor/tutorial.js](../src/editor/tutorial.js) | Manages first-visit choices and guided steps | workspace, editor/controls |
+| 49 | [workspace.js](../workspace.js) | Connects commands, favorites, recent materials and comparison gestures | editor/project, editor/tutorial |
 
 ## Development scripts
 

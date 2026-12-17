@@ -17,7 +17,7 @@ The runtime needs no install or bundler. The [test guide](testing.md) covers Nod
 | Page structure, dialogs, control IDs and script order | [index.html](../index.html) |
 | Layout and responsive editor styles | [styles/editor.css](../styles/editor.css), then [workspace.css](../workspace.css) for workspace features and glass surfaces |
 | Material defaults, pattern choices and parameter indices | [definitions.js](../src/engine/definitions.js) and [validate.js](../src/engine/validate.js) |
-| Shape, color and relief | [generate.js](../src/engine/generate.js) dispatches to [surface routines](../src/engine/surfaces.js), [plants](../src/engine/plants.js), [fabric](../src/engine/fabric.js), [glass](../src/engine/glass.js), [windows](../src/engine/windows.js), [doors](../src/engine/doors.js), [roads](../src/engine/roads.js) and [decals](../src/engine/decals.js) |
+| Shape, color and relief | [generate.js](../src/engine/generate.js) dispatches to [surface routines](../src/engine/surfaces.js), [mechanical parts](../src/engine/mechanical.js), [plants](../src/engine/plants.js), [fabric](../src/engine/fabric.js), [glass](../src/engine/glass.js), [windows](../src/engine/windows.js), [doors](../src/engine/doors.js), [roads](../src/engine/roads.js) and [decals](../src/engine/decals.js) |
 | Shared frame, wall and depth calculations | [architecture.js](../src/engine/architecture.js) |
 | Layers, masks and marks | [layers.js](../src/engine/layers.js) and [generator.js](../src/editor/generator.js) |
 | Make controls, visibility and shuffle | [design.js](../src/editor/design.js), [controls.js](../src/editor/controls.js) and [generator.js](../src/editor/generator.js) |
@@ -118,6 +118,8 @@ While dragging a generator slider, incoming events share a timer. A draft can fi
 Independent rows can run concurrently through 2048 px. Enabled layers and generators that require a whole image stay on one worker. Large renders use at most six workers, or two on devices reporting 4 GB of memory or less. Grass workers retain one preview strip of blade and lighting data for recoloring. Changing the seed, pattern, style, wear, detail or strip coordinates replaces that strip.
 
 ### Incremental layer previews
+
+Above 512 px, a settled preview queues a full-resolution render after 850 ms of inactivity. Active slider drags defer the upgrade. New edits cancel the running worker bands. Export and Render now share an in-flight upgrade.
 
 A dedicated worker keeps separate 256 and 512 px snapshots for 30 seconds after its last use. Each size retains one bare recipe and at most one intermediate result below the edited layer. Changing a lower layer replays from the bare snapshot and moves the checkpoint. Reordering, visibility and masks are part of the ordered layer keys. The first layered render and changes to the base recipe require a fresh pass.
 

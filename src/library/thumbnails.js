@@ -47,7 +47,7 @@ const thumbnailSize = 112,
 function surfaceThumbnailRecipe(type) {
   const [actual, group] = type.split(":");
   if (group) return builtinGenerator(actual, decalGroupRecipe(group));
-  const representative = { glass: "clear", window: "georgian", door: "classic", metal: "brushed" }[type];
+  const representative = { glass: "clear", window: "georgian", door: "classic", metal: "brushed", ceiling: "suspended" }[type];
   const cards = builtinMaterials[actual],
     card = cards?.find((p) => p.settings.surfacePattern === representative) || cards?.[0];
   if (actual === "glass" && card) {
@@ -104,7 +104,7 @@ async function renderMaterialThumbnail(g, glassSwatch = false, w = thumbnailSize
     : curtain ||
       fabric === "rug" ||
       (g.type === "fabric" && g.surfacePattern === "lace") ||
-      ["glass", "decal", "foliage", "fence"].includes(g.type);
+      ["glass", "decal", "fixture", "foliage", "fence"].includes(g.type);
   const sphere =
     !flat && ["metal", "crystal", "organic", "marble", "plastic", "rubber", "fabric", "leather"].includes(g.type);
   const shape = flat && !glassSwatch ? "plane" : sphere ? "sphere" : "cube",
@@ -250,7 +250,7 @@ function warmPresetPreviews(type) {
     if (!catalog || navigator.connection?.saveData) return;
     await previewSheet(catalog, 0);
     if ($("surfaceThumb").dataset.surface !== type) return;
-    // The baker places all the category covers immediately after the surfaces.
+    // The baker packs the folder covers into the leading sheets.
     void previewSheet(catalog, catalog.capacity);
     const folder = presetFolders.get(type);
     for (const item of folder?.recipes.slice(0, 8) ?? []) {
@@ -262,6 +262,34 @@ function warmPresetPreviews(type) {
 // Offline copies and new recipes still have the procedural renderer. Serialize
 // those jobs so fast scrolling cannot flood the generator worker.
 let thumbnailQueue = Promise.resolve();
+// Folder covers share the same renderer in the atlas baker and offline editor.
+async function renderPreviewRecipe(recipe, glassSwatch=false, size=thumbnailSize) {
+  if (!Array.isArray(recipe)) return renderMaterialThumbnail(recipe, glassSwatch, size);
+  if (recipe.length===1) return renderMaterialThumbnail(recipe[0], false, size);
+  const canvas=document.createElement("canvas"), source=document.createElement("canvas");
+  canvas.width=canvas.height=source.width=source.height=size;
+  const ctx=canvas.getContext("2d"), n=recipe.length;
+  ctx.imageSmoothingQuality="high";
+  for (const [i,g] of recipe.entries()) {
+    source.getContext("2d").putImageData(await renderMaterialThumbnail(g,false,size),0,0);
+    const left=i/n, right=(i+1)/n, skew=.105, gap=.009;
+    ctx.save();
+    ctx.scale(size,size);
+    ctx.beginPath();
+    ctx.moveTo(i ? left+skew+gap : 0,0);
+    ctx.lineTo(i===n-1 ? 1 : right+skew-gap,0);
+    ctx.lineTo(i===n-1 ? 1 : right-skew-gap,1);
+    ctx.lineTo(i ? left-skew+gap : 0,1);
+    ctx.closePath();
+    ctx.clip();
+    const zoom = ["foliage","decal","fixture"].includes(g.type) ? .98 : 1.31;
+    const center = g.type==="fabric" && g.surfacePattern==="drawnCurtains" ? .245 : .5;
+    ctx.drawImage(source,(left+right)/2-zoom*center,(1-zoom)/2,zoom,zoom);
+    ctx.restore();
+  }
+  return ctx.getImageData(0,0,size,size);
+}
+
 function thumbnailImage(key, getRecipe, isCurrent) {
   if (renderedThumbnails.has(key)) return renderedThumbnails.get(key);
   const job = thumbnailQueue.then(async () => {
@@ -269,7 +297,7 @@ function thumbnailImage(key, getRecipe, isCurrent) {
     if (renderedThumbnails.has(key)) return renderedThumbnails.get(key);
     await new Promise(requestAnimationFrame);
     if (!isCurrent()) return null;
-    const image = await renderMaterialThumbnail(getRecipe(), key === "surface:glass");
+    const image = await renderPreviewRecipe(getRecipe(), key === "surface:glass");
     if (renderedThumbnails.size >= 256) renderedThumbnails.delete(renderedThumbnails.keys().next().value);
     renderedThumbnails.set(key, image);
     return image;

@@ -76,10 +76,10 @@ function resetCamera(redraw = true) {
       gen.type === "fabric" &&
       fabricLayout(gen.surfacePattern) === "rug";
   const decal = meshState.type === "plane" && genActive && gen.type === "decal";
-  const upright = meshState.type === "upright" || decal;
-  meshState.yaw = upright ? 0 : meshState.type === "corridor" ? 0.22 : rug ? 0.27 : 0.65;
-  meshState.pitch = upright ? 0 : room ? 0.48 : rug ? 0.23 : 0.32;
-  meshState.distance = decal ? 2.35 : upright ? 2.8 : room ? sceneDefinitions[meshState.type].distance : rug ? 3.25 : 4.1;
+  const front = decal || (meshState.type === "plane" && genActive && gen.type === "foliage");
+  meshState.yaw = front ? 0 : meshState.type === "corridor" ? 0.22 : rug ? 0.27 : 0.65;
+  meshState.pitch = front ? 0 : room ? 0.48 : rug ? 0.23 : 0.32;
+  meshState.distance = decal ? 2.35 : front ? 3.2 : room ? sceneDefinitions[meshState.type].distance : rug ? 3.25 : 4.1;
   if (redraw) drawMesh();
 }
 function syncLight() {

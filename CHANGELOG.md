@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0-beta.1
+
+- Design wallpaper, tune paper grain and ink sheen separately, and adjust the removable dust layer on Dusty cinema.
+- Make details metallic on eight surfaces, including embroidery, wallpaper accents, panel trim and marble veins.
+- Explore new brick bonds, plank grain, wall panel profiles and curtain presets. Window dividers now follow glass depth, and stained glass reflects light more smoothly.
+- Place lights and vents independently on ceilings, control individual tubes and generate standalone fixtures.
+- Arrange mechanical components and circuit boards. Customize gauge readings, units, labels and color bands.
+- Preview surface and preset collections with refreshed thumbnails and let high-resolution textures finish automatically after editing.
+
 ## 0.12.0-beta.1
 
 - Build connected roads with sweeping curves, tight corners, straights and intersections. Match lane spacing, paint and orientation across tiles.

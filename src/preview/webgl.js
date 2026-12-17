@@ -138,7 +138,7 @@ void main(){
  if(uWire==1){gl_FragColor=vec4(vec3(.72,.79,.81)/uSceneRange,1.0);return;}vec2 uv=uClampUV>0.5?clamp(vUV,vec2(0.0),vec2(1.0)):fract(vUV*uRepeat);uv=reliefUV(uv);vec4 albedo=mix(vec4(.64,.64,.64,1.0),texture2D(uColor,uv),uMapMask.x);vec4 aux=texture2D(uAux,uv);if(uMode==6){if(uClampUV>.5&&aux.a<.02)discard;gl_FragColor=vec4(aux.rgb,uClampUV>.5?aux.a:1.0);return;}albedo.a=mix(1.0,aux.a,uAuxMask.w);
  vec4 roughTex=texture2D(uRough,uv);
  if(uMode==0&&uGlassTexel.x>0.0&&uAuxMask.w>.5&&roughTex.a>.55){
-  vec3 face=normalize(vN),tangent=normalize(vT-face*dot(vT,face)),bitangent=cross(face,tangent),view=normalize(uEye-vPos);
+  vec3 face=normalize(vN),tangent=normalize(vT-face*dot(vT,face)),bitangent=cross(face,tangent),view=length(uOrthoDirection)>.5?uOrthoDirection:normalize(uEye-vPos);
   vec2 shift=-.0046*vec2(dot(view,tangent),dot(view,bitangent))/max(.30,abs(dot(view,face)));
   vec2 inner=clamp(uv+shift,vec2(0.0),vec2(1.0));
   float wall=smoothstep(.10,.72,roughTex.a-texture2D(uRough,inner).a);
@@ -164,7 +164,7 @@ void main(){
  if(uMode==1){gl_FragColor=vec4(albedo.rgb/uSceneRange,albedo.a);return;}
  vec3 N=normalize(vN),T=normalize(vT-N*dot(vT,N)),B=normalize(cross(N,T));vec3 local=ntex*2.0-1.0;local.y*=uFlipY;
  local.xy*=uMode==5?0.0:uNormalInfluence;N=normalize(T*local.x+B*local.y+N*local.z);
- vec3 delta=uLight*uDistance-vPos;float atten=mix(1.0,1.0/(1.0+.19*dot(delta,delta)),uPoint);vec3 L=normalize(mix(uLight,delta,uPoint)),V=normalize(uEye-vPos),H=normalize(L+V);
+ vec3 delta=uLight*uDistance-vPos;float atten=mix(1.0,1.0/(1.0+.19*dot(delta,delta)),uPoint);vec3 L=normalize(mix(uLight,delta,uPoint)),V=length(uOrthoDirection)>.5?uOrthoDirection:normalize(uEye-vPos),H=normalize(L+V);
  float vis=mix(1.0,vVisibility.x,uShadowStrength),occ=mix(1.0,vVisibility.y,uAOStrength);float diffuse=max(dot(N,L),0.0)*uPower*atten*vis,fill=max(dot(N,normalize(vec3(-L.x,.35,-L.z))),0.0)*uFill,spec=pow(max(dot(N,H),0.0),mix(92.0,5.0,rough))*(1.0-rough)*.44*uPower*atten*vis;
  float ao=uMode==5?1.0:mix(1.0,aux.r,uAuxMask.x);float metal=uMode==5?0.0:aux.g*uAuxMask.y;vec3 base=uMode==5?vec3(.64):albedo.rgb;
  float fresnel=pow(1.0-clamp(dot(N,V),0.0,1.0),5.0),pane=uMode==5?0.0:step(1.5,uGlass);

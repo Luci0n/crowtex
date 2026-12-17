@@ -41,7 +41,13 @@ function fabricLace(x, y, weight, aa) {
     Math.SQRT2 /
     2;
   const ground = stitch(diagonal, 0.009 + weight * 0.009) * 0.58;
-  return Math.max(petals, center, stems, scallops, ground);
+  // Satin-stitched petals and scalloped picots sewn through the diagonal net.
+  const lobe=.203+.093*Math.cos(angle*6);
+  const satin=(1-smoothstep(lobe-aa,lobe+aa,r))*(.42+.34*weight)*
+    (.88+.12*Math.cos(18*angle));
+  const leaf=stitch(Math.abs(Math.abs(dx)-Math.abs(dy)),thread*1.65)*
+    (1-smoothstep(.06,.122,Math.abs(r-.445)));
+  return Math.max(petals, center, stems, scallops, ground,satin,leaf);
 }
 function fabricYarnCoverage(phase, width, footprint) {
   // The integral keeps sub-pixel yarns visible at low resolutions.
@@ -55,63 +61,136 @@ function fabricMotifCoordinate(value, size = 50) {
   const power = 0.57 + size * 0.0086;
   return cell + 0.5 + Math.sign(center) * 0.5 * Math.pow(2 * Math.abs(center), power);
 }
-function fabricPatternPixel(g, u, v, tex, fb, q, p1, p2, p3, p4, W) {
-  const P = g.surfacePattern,
-    d = g.detail || [],
-    curtain = fabricLayout(P) === "curtain",
-    open = P === "drawnCurtains",
-    lace = P === "lace" || P === "laceCurtain";
-  const tile = curtain && g.curtainEdges === "tile",
-    sheer = fabricIsSheer(P);
-  const strength = (d[4] ?? 65) / 100,
-    laceWeight = (d[5] ?? 46) / 100,
-    opacity = (d[9] ?? 38) / 100,
-    aa = 0.8 / W;
-  let x = u,
-    y = v,
-    hem = 0,
-    tie = 0,
-    coverage = 1,
-    fold = 0,
-    foldDepth = 0;
-  if (curtain) {
-    const sweep = (d[7] ?? 36) / 100;
-    foldDepth = (d[6] ?? 60) / 100;
-    const turn = 2 * Math.PI * v;
-    const gather = tile
-      ? 0.5 - 0.5 * Math.cos(turn)
-      : smoothstep(0.05, 0.6, v) * (1 - 0.42 * smoothstep(0.61, 1, v));
-    const gap = open ? (d[8] ?? 53) * 0.00335 * (0.31 + 0.69 * gather) : 0;
-    const outer = tile ? 0.5 : 0.482 - sweep * 0.02 * gather,
-      side = Math.abs(u - 0.5);
-    const panelU = open
-      ? clamp((side - gap) / Math.max(0.08, outer - gap), 0, 1)
-      : tile
-        ? u
-        : clamp((u - 0.5) / (2 * outer) + 0.5, 0, 1);
-    const count = clamp(g.cols, 2, 24);
-    const sway = sweep * (tile ? 0.12 * Math.sin(turn) : 0.16 * Math.sin(v * Math.PI * 1.25));
-    const waveShift = open ? sway * (1 - panelU) : sway * Math.sin(panelU * 2 * Math.PI);
-    const phase = (panelU + waveShift) * count;
-    const scallop = 0.5 + 0.5 * Math.cos(2 * Math.PI * phase);
-    fold = Math.pow(scallop, 1.38);
-    const top = 0.05 + 0.004 * Math.cos(2 * Math.PI * phase),
-      bottom = 0.959 - foldDepth * 0.014 * (1 - scallop) + 0.005 * Math.sin(u * 14);
-    const edge = Math.min(gap > 0 ? side - gap : 1, tile ? 1 : Math.min(outer - side, v - top, bottom - v));
-    coverage = smoothstep(-aa, aa, edge);
-    if (!tile) {
-      const hemWidth = 0.005 + (d[10] ?? 44) * 0.00043;
-      hem = Math.max(
-        1 - smoothstep(0.004, hemWidth, Math.abs(v - bottom)),
-        1 - smoothstep(0.005, hemWidth * 0.57, Math.abs(edge)),
-      );
-      if (open) {
-        const cord = Math.abs(v - (0.574 + 0.047 * panelU + 0.017 * Math.sin(Math.PI * panelU)));
-        tie = (1 - smoothstep(0.005, 0.012, cord)) * coverage;
+// Work in material coordinates. The silhouette, shading, jacquard and yarns
+// use the same deformed panel, including through the gathered waist.
+function curtainDesign(pattern,d) {
+  return d[25]===7 ? 0 : d[25] || ({laceCurtain:1,stripedVoile:2,dotVoile:3}[pattern]||0);
+}
+
+function makeCurtainSampler(g,W,base,alt,trim,d) {
+  const P=g.surfacePattern,open=P==="drawnCurtains",tile=g.curtainEdges==="tile",sheer=fabricIsSheer(P);
+  const tau=Math.PI*2,aa=.65/W,count=clamp(g.cols,2,24);
+  const depth=d[6]/100,sweep=d[7]/100,opacity=d[9]/100,hem=.008+d[10]*.00041;
+  const fullness=(d[22]??63)/100,variation=(d[23]??55)/100,finish=d[24]||0;
+  const design=curtainDesign(P,d);
+  const waist=.39+(d[26]??57)*.0036,band=(d[27]??42)*.00028;
+  const repeats=Math.round(3+(d[28]??48)*.12),across=open?Math.ceil(repeats/2):repeats;
+  const down=2*Math.round(repeats*.78),density=2*Math.round(58+d[0]*1.37),cross=2*Math.round(density*.71);
+  const offsetX=(g.fabricOffsetX-50)*.01||0,offsetY=(g.fabricOffsetY-50)*.01||0;
+  const haze=d[2]/100,contrast=d[3]/100,strength=d[4]/100;
+  const seed=tau*hash2(31,5,g.seed),seed2=tau*hash2(13,1,g.seed);
+  const gloss=[.24,.07,.61,.95][finish],rough=[.79,.93,.84,.39][finish];
+  const cord=(r,width)=>1-smoothstep(width-aa,width+aa,Math.abs(r));
+  return (u,v,tex,fb,q)=>{
+    const side=Math.abs(u-.5),turn=tau*v;
+    const pull=tile?.5+.5*Math.cos(turn-tau*waist):v<waist
+      ? smoothstep(.028,waist,v) : 1-.52*smoothstep(waist,1,v);
+    const tension=open?Math.exp(-(tile?Math.abs(frac(v-waist+.5)-.5):Math.abs(v-waist))*12):0;
+    const edgeSway=sweep*(.008*Math.sin(turn+seed)+.004*Math.sin(turn*2+seed2));
+    const outer=tile?.5:.48+edgeSway-(open?.048*pull:0);
+    const gap=open?d[8]*.00352*(.045+.955*pull)+edgeSway*.24*d[8]/100:0;
+    const width=open?outer-gap:2*outer;
+    const s=clamp(open?(side-gap)/width:.5+(u-.5)/width,0,1);
+    const drop=tile?.5-.5*Math.cos(turn):v;
+    const angle=tau*s,drift=variation*Math.min(1,count/6)*
+      (.18*Math.sin(2*angle+seed)+.105*Math.sin(3*angle+seed2)+.067*Math.sin(5*angle+seed2+turn));
+    const fan=tile?Math.sin(turn):v-.38;
+    const lean=variation*fan*(.24*Math.sin(angle*2+seed2)+.16*Math.sin(angle+seed));
+    const sway=sweep*(open?(1-s)*(.22*pull+.04*Math.sin(turn)):.064*Math.sin(angle+seed)*fan);
+    const phase=count*(s+sway)+drift+lean+.07*variation*Math.sin(angle*2+seed2+turn);
+    const theta=tau*phase,slack=variation*Math.sin(angle*3+turn+seed);
+    const pinch=tile?0:Math.exp(-Math.max(0,v-.045)*6);
+    const pleat=theta+(.25+.36*fullness+.14*slack)*Math.sin(theta)+.24*slack;
+    const hollow=.5+.5*Math.cos(pleat);
+    const ripples=Math.sin(2*theta+.47+slack)*(.07+.11*pinch)+.046*Math.sin(3*theta+turn);
+    const fine=.5+.5*Math.sin(theta*3+slack);
+    // Secondary pleats emerge at the header and fan out from the tie.
+    const crease=tau*(Math.round(count*.62)*s+.44*fan)+seed2;
+    const tuck=(.5+.5*Math.cos(crease))**6;
+    const ridge=(.5-hollow+ripples+pinch*(fine-.5)*.31)*(.8+.24*slack)
+      -variation*(.18+.22*tension)*(tuck-.19);
+    const amplitude=depth*(.58+.33*fullness)*(1-.47*pull*+open);
+    const top=.04+.005*ridge+.003*Math.sin(3*angle);
+    const bottom=.958+.023*depth*ridge+.009*Math.sin(2*angle+seed)+.005*slack;
+    const opening=gap>0?side-gap:1;
+    const boundary=tile?opening:Math.min(opening,outer-side,v-top,bottom-v);
+    const coverage=smoothstep(-aa,aa,boundary);
+    const sideDist=Math.min(opening,outer-side);
+    const hemDist=Math.min(sideDist-hem*.39,bottom-v-hem,v-top-hem*.8);
+    const doubled=tile?0:1-smoothstep(-aa,aa,hemDist);
+    const stitch=tile?0:Math.max(cord(hemDist,.0013),cord(hemDist+.004,.0007));
+    const header=tile?0:cord(v-top-.023,.017);
+    const gather=header*(.5+.5*Math.cos(theta*4))**3;
+    const selvedge=tile?0:cord(bottom-v-hem*1.45,.002)+.65*cord(bottom-v-hem*1.68,.0009);
+    // Increased cloth travel on steep folds compresses the projected print.
+    const x=s+depth*.084*Math.sin(theta)/count+.012*sweep*Math.sin(turn)*Math.sin(angle);
+    const y=v+depth*(.007*ridge+.005*drop*Math.cos(angle*2))+(open?.064*pull*(1-s)**2:0);
+    const steep=Math.abs(Math.sin(pleat))*(1+.55*Math.cos(theta))*depth;
+    const footprint=(1+steep*.35)/Math.max(.085,width);
+    let print=0,accent=0;
+    if(design) {
+      const px=fabricMotifCoordinate(x*across+offsetX,g.fabricMotifWidth);
+      const py=fabricMotifCoordinate(y*down+offsetY,g.fabricMotifHeight);
+      const edge=Math.min(.14,aa*Math.max(across*footprint,down));
+      if(design===1) {
+        print=fabricLace(px,py,d[5]/100,edge);
+        if(!tile) {
+          const edgeDistance=bottom-v-hem;
+          const scallop=.045+.016*Math.cos(tau*px);
+          const border=Math.max(cord(edgeDistance-scallop,.004),cord(edgeDistance-scallop-.009,.0016),
+            cord(edgeDistance-.079,.003),cord(edgeDistance-.088,.0015));
+          print=Math.max(print,border);
+        }
+        accent=.21*print;
+      } else if(design===2) {
+        const dist=Math.abs(frac(px)-.5);
+        print=1-smoothstep(.038,.058+edge,dist);
+        accent=.8*(1-smoothstep(.009,.015+edge,Math.abs(dist-.134)));
+      } else if(design===3) {
+        const dx=frac(px+.5*mod(Math.floor(py),2))-.5,dy=frac(py)-.5;
+        print=1-smoothstep(.075,.112+edge,Math.hypot(dx,dy));
+        accent=.32*print;
+      } else {
+        [print,accent]=wallpaperInk(design===4?"classic":design===5?"botanical":"ogee",px,py,.48,edge);
       }
+      print*=strength; accent*=strength;
     }
-    x = panelU + 0.012 * foldDepth * Math.sin(phase * 2 * Math.PI);
-  }
+    const yarnWidth=.17+d[1]*.0028;
+    const warp=fabricYarnCoverage(x*density+.036*Math.sin(tau*y*4),yarnWidth,density*footprint/W);
+    const weft=fabricYarnCoverage(y*cross+.025*Math.cos(5*angle),yarnWidth*.84,cross/W);
+    const mesh=warp+weft*(1-warp),fibers=(mesh-.49)*contrast;
+    const thickness=1+steep*1.28+hollow*.51*depth+tension*1.1+doubled*1.43;
+    const single=(.08+.88*opacity)*(.31+.69*mesh);
+    let alpha=sheer?1-Math.pow(1-single,thickness):1;
+    const embroidery=Math.max(print,accent);
+    alpha=mix(alpha,.99,Math.max(embroidery,stitch*.73));
+    // Rolled piping and a braided sash follow the compressed panel.
+    const cordY=v-waist-.036*Math.sin(Math.PI*s)+.024*(s-.5);
+    const strap=open&&!tile&&band?cord(cordY,band+.005):0;
+    const braid=strap?Math.cos(tau*(s*34+cordY*61))*smoothstep(100,650,W):0;
+    const piping=strap?cord(Math.abs(cordY)-band-.001,.002):0;
+    const shade=1+depth*((ridge-.09)*.69-hollow*hollow*.32+.12*Math.sin(pleat))-.09*doubled
+      +.13*gather-.085*header-.14*tension*open;
+    const nap=gloss*depth*(.5+.5*Math.sin(pleat+.39))**5*(1-hollow*.58);
+    const grain=tex*(5+g.grain*.17)+fb*g.wear*.31+(q-.5)*haze*17+fibers*(finish===2?11:30);
+    const color=i=>{
+      const cloth=mix(mix(base[i],alt[i],print),trim[i],Math.max(accent,Math.min(1,selvedge)*.53));
+      const lit=cloth*shade+nap*(35+cloth*.23)+grain+stitch*14;
+      const cordLight=.81+.17*braid+.27*piping+.12*Math.sin(theta)-.24*cordY/(band+.005);
+      return mix(trim[i],mix(lit,trim[i]*cordLight,strap),coverage);
+    };
+    return {rgb:[color(0),color(1),color(2)],alpha:g.surfaceCutout?coverage*mix(alpha,1,strap):1,
+      ornament:coverage*(strength ? embroidery/strength : 0)*(1-strap),
+      edging:coverage*Math.max(strap,Math.min(1,selvedge),stitch),
+      h:clamp(.5+amplitude*ridge+doubled*.015+strap*.042+gather*.025,.02,.98),
+      microHeight:fibers*.004+embroidery*.007+stitch*.004+piping*.005,
+      rough:rough-.09*embroidery-.075*nap-.16*strap,thickness:coverage*(sheer?.085:.29)*thickness};
+  };
+}
+
+function fabricPatternPixel(g, x, y, tex, fb, q, p1, p2, p3, p4, W) {
+  const P=g.surfacePattern,d=g.detail || [],lace=P==="lace";
+  const strength=(d[4]??65)/100,laceWeight=(d[5]??46)/100,aa=.8/W;
   const freqX = Math.max(12, 2 * Math.round((20 + p1 * 90) / 2)),
     freqY = Math.max(12, 2 * Math.round((22 + p1 * 86) / 2));
   const yarnX = x * freqX,
@@ -122,15 +201,15 @@ function fabricPatternPixel(g, u, v, tex, fb, q, p1, p2, p3, p4, W) {
   const warp = 1 - smoothstep(width, width + 0.13, dx),
     weft = 1 - smoothstep(width, width + 0.13, dy);
   const weave = mod(Math.floor(yarnX) + Math.floor(yarnY), 2) ? warp : weft;
-  const angle = curtain ? "0" : g.fabricPatternRotation;
+  const angle = g.fabricPatternRotation;
   const rx = angle === "90" ? y : angle === "180" ? 1 - x : angle === "270" ? 1 - y : x;
   const ry = angle === "90" ? 1 - x : angle === "180" ? 1 - y : angle === "270" ? x : y;
   const shiftX = ((g.fabricOffsetX ?? 50) - 50) * 0.01,
     shiftY = ((g.fabricOffsetY ?? 50) - 50) * 0.01;
-  const px = fabricMotifCoordinate(rx * (curtain ? (open ? 5 : 10) : g.cols) + shiftX, g.fabricMotifWidth);
-  const py = fabricMotifCoordinate(ry * (curtain ? 11 : g.rows) + shiftY, g.fabricMotifHeight);
-  const edgeX = Math.min(0.19, aa * (curtain ? 10 : g.cols)),
-    edgeY = Math.min(0.19, aa * (curtain ? 11 : g.rows));
+  const px = fabricMotifCoordinate(rx * g.cols + shiftX, g.fabricMotifWidth);
+  const py = fabricMotifCoordinate(ry * g.rows + shiftY, g.fabricMotifHeight);
+  const edgeX = Math.min(0.19, aa * g.cols),
+    edgeY = Math.min(0.19, aa * g.rows);
   let pattern = 0,
     accent = 0,
     thread = 1,
@@ -147,8 +226,7 @@ function fabricPatternPixel(g, u, v, tex, fb, q, p1, p2, p3, p4, W) {
         (stripes(px + 0.33, 0.047, edgeX) + stripes(py + 0.33, 0.047, edgeY)) * 0.43,
       );
   } else if (P === "herringbone") {
-    const band = mod(Math.floor(px * 2), 2);
-    const offset = (frac(px * 2) - 0.5) * (band ? 0.62 : -0.62) + band * 0.27;
+    const offset = Math.abs(frac(px)-.5)*1.24;
     pattern = (1 - smoothstep(0.22 - edgeY, 0.22 + edgeY, Math.abs(frac(py + offset) - 0.5))) * 0.85;
     designRelief = pattern * 0.038;
   } else if (P === "pinstripe" || P === "seersucker") {
@@ -185,21 +263,6 @@ function fabricPatternPixel(g, u, v, tex, fb, q, p1, p2, p3, p4, W) {
     pattern = 0.7 * ribs;
     accent = (1 - end) * 0.54;
     designRelief = (ribs * 0.11 + 0.047) * end;
-  } else if (P === "stripedVoile" || P === "dotVoile") {
-    if (P === "stripedVoile") {
-      const near = Math.abs(frac(px) - 0.5);
-      thread = Math.max(
-        1 - smoothstep(0.033, 0.053 + edgeX, near),
-        0.65 * (1 - smoothstep(0.015, 0.03 + edgeX, Math.abs(near - 0.128))),
-      );
-    } else {
-      const stagger = mod(Math.floor(py), 2) * 0.5;
-      thread = 1 - smoothstep(0.081, 0.134 + 0.35 * edgeY, Math.hypot(frac(px + stagger) - 0.5, frac(py) - 0.5));
-    }
-    thread *= strength;
-    pattern = thread * 0.35;
-    accent = thread * 0.48;
-    designRelief = thread * 0.07;
   } else if (P === "damask") {
     const cx = frac(px) - 0.5,
       cy = frac(py) - 0.5,
@@ -237,56 +300,19 @@ function fabricPatternPixel(g, u, v, tex, fb, q, p1, p2, p3, p4, W) {
     accent = thread * 0.46;
     designRelief = thread * 0.09;
   }
-  let yarn = 0,
-    clothAlpha = 1;
-  if (sheer) {
-    const density = Math.round(152 + p1 * 188),
-      crossDensity = Math.round(density * 0.83);
-    const fiberWidth = 0.17 + p2 * 0.28,
-      slub = (q - 0.5) * p3 * 0.075;
-    const upright = fabricYarnCoverage(x * density, fiberWidth + slub, density / W);
-    const cross = fabricYarnCoverage(y * crossDensity, fiberWidth * 0.86, crossDensity / W);
-    yarn = upright + cross * (1 - upright);
-    const singleLayer = (0.075 + 0.87 * opacity) * (0.19 + 0.81 * yarn);
-    const folds = 1 + foldDepth * fold * 0.85;
-    clothAlpha = 1 - Math.pow(1 - singleLayer, folds);
-    if (lace || P === "stripedVoile" || P === "dotVoile") clothAlpha += thread * 0.76 * (1 - clothAlpha);
-    clothAlpha = mix(clothAlpha, 0.99, hem * 0.95);
-  } else if (lace) clothAlpha = thread;
-  const alpha = g.surfaceCutout ? coverage * clothAlpha : 1;
-  const backing = g.surfaceCutout ? 0 : Math.max(1 - coverage, lace && !sheer ? (1 - thread) * (1 - hem) : 0);
-  const sideLight = curtain ? foldDepth * ((fold - 0.44) * 66 + (fold - 0.5) * Math.cos(u * 4 * Math.PI) * 8) : 0;
+  // Separate fiber highlights from the broad relief of the woven design.
+  const twist=Math.sin(2*Math.PI*(yarnX*3+yarnY*2))*smoothstep(4,12,W/Math.max(freqX,freqY));
+  const fiber=(weave-.5)*p4;
   return {
-    t: clamp(0.2 + pattern * strength + fb * 0.12, 0, 1),
-    mask: clamp(Math.max(backing, accent * strength, tie * 0.9), 0, 1),
-    shade:
-      (sheer ? (yarn - 0.4) * p4 * 13 : (weave - 0.5) * p4 * 37) +
-      (q - 0.5) * p3 * 18 +
-      tex * 16 +
-      sideLight -
-      hem * 9 +
-      tie * 12,
-    h: clamp(
-      0.5 +
-        foldDepth * (fold - 0.5) * 0.82 +
-        (lace || sheer ? 0 : (weave - 0.5) * 0.057 + designRelief) +
-        hem * 0.051 +
-        tie * 0.06,
-      0,
-      1,
-    ),
-    microHeight: sheer ? (yarn - 0.4) * 0.018 + designRelief : lace ? designRelief + (weave - 0.5) * 0.035 : 0,
-    alpha: clamp(alpha, 0, 1),
-    rough: mix(0.91, 0.7, pattern * 0.55 + fold * 0.3),
-    thickness:
-      coverage *
-      (sheer
-        ? 0.08 + yarn * 0.14 + hem * 0.23 + (lace ? thread * 0.12 : 0)
-        : lace
-          ? thread * 0.29
-          : curtain
-            ? 0.4
-            : 0.29),
+    ornament:lace ? thread : strength ? clamp(Math.max(pattern,accent),0,1) : 0,
+    t:clamp(.2+pattern*strength+fb*.12,0,1),
+    mask:Math.max(lace&&!g.surfaceCutout?1-thread:0,accent*strength),
+    shade:fiber*37+(q-.5)*p3*18+tex*11+twist*p4*4,
+    h:.5+(lace?0:designRelief),
+    microHeight:(lace?designRelief:0)+(weave-.5)*.039+twist*.004,
+    alpha:lace&&g.surfaceCutout?thread:1,
+    rough:.91-pattern*.115-fiber*.06,
+    thickness:lace?thread*.29:.29,
   };
 }
 
@@ -694,6 +720,8 @@ function persianCarpetPixel(g, u, v, tex, fb, q, p1, p2, p3, p4, W, palette) {
     t: 0,
     mask: 0,
     shade: 0,
+    ornament: body * (1 - border) * clamp(Math.max(stem, petal, lining, rim), 0, 1),
+    edging: body * border * clamp(Math.max(borderInner, guard, guardWeave, guardLine, cornerFlower * cornerBlend), 0, 1),
     h: 0.5 + padding + fringeRise + lining * pile * 0.023 * (1 - border) + bend * Math.max(body, fringe),
     rough: clamp(mix(0.8 + (fineKnot - 0.5) * 0.14 + (1 - nap) * 0.13, 0.95, fringe * (1 - body)), 0, 1),
     alpha: g.surfaceCutout ? Math.max(body, fringe) : 1,

@@ -113,6 +113,8 @@ function historySchedule() {
 
 function assignControl(node, value) {
   if (value === undefined || !node) return;
+  // Projects and presets saved before single cards became displacement planes.
+  if (node.id === "meshSelect" && value === "upright") value = "plane";
   if (node.type === "checkbox") {
     if (typeof value === "boolean") node.checked = value;
     return;

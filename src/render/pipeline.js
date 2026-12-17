@@ -63,21 +63,48 @@ function syncResolution() {
     ? "Rendering full resolution…"
     : renderedFull && renderedTarget === size
       ? "Full resolution rendered"
-      : "Render full resolution";
+      : "Render now";
   $("renderFull").disabled = fullRendering || (renderedFull && renderedTarget === size);
 }
 
-async function ensureFullRender() {
-  if (fullRendering) {
-    notify("Full resolution is already rendering");
-    return false;
+// One idle upgrade per settled preview. Exports can join the same promise.
+let upgradeTimer, activeUpgrade;
+function cancelUpgrade() {
+  clearTimeout(upgradeTimer);
+  activeUpgrade?.controller.abort();
+}
+function queueUpgrade() {
+  clearTimeout(upgradeTimer);
+  const seq=renderSequence;
+  function settle() {
+    if (queued || seq!==renderSequence || renderedFull || fullRendering) return;
+    if (historyDragging) {
+      upgradeTimer=setTimeout(settle,200);
+      return;
+    }
+    ensureFullRender(true);
   }
+  upgradeTimer=setTimeout(settle,850);
+}
+function ensureFullRender(automatic=false) {
+  clearTimeout(upgradeTimer);
+  if (activeUpgrade && !activeUpgrade.controller.signal.aborted) return activeUpgrade.promise;
+  const controller=new AbortController();
+  const task={controller};
+  activeUpgrade=task;
+  task.promise=renderNative(controller.signal,automatic).finally(()=>{
+    if(activeUpgrade===task) activeUpgrade=null;
+  });
+  return task.promise;
+}
+async function renderNative(signal,automatic) {
   if (!queued && renderedFull && renderedTarget === +e.resolution.value) return true;
   fullRendering = true;
   syncResolution();
   showRenderHint("Rendering full resolution");
-  await new Promise((r) => afterPaint(r));
   try {
+    await new Promise((r) => afterPaint(r));
+    if (signal.aborted) return false;
     const desired = +e.resolution.value,
       revision = job;
     if (
@@ -88,19 +115,16 @@ async function ensureFullRender() {
       (genDirty || source.width !== desired)
     ) {
       try {
-        const data = await generateInWorker(gen, desired);
+        const data = await generateInWorker(gen, desired, null, signal);
+        if (signal.aborted) return false;
         if (revision !== job || desired !== +e.resolution.value || !genActive) {
           notify("Settings changed. Render again for the new texture.");
           return false;
         }
-        source.width = source.height = desired;
-        generatedSurface = data.surface;
-        source.getContext("2d").putImageData(new ImageData(data.rgba, desired, desired), 0, 0);
-        originalW = originalH = desired;
-        filename = gen.type + "-" + gen.seed;
-        $("fileinfo").textContent = filename + ".png";
-        genDirty = false;
+        applyGeneratedPreview(data,desired);
       } catch (err) {
+        if (signal.aborted) return false;
+        if (automatic) throw err;
         console.warn("Background renderer unavailable; rendering locally.", err);
       }
     }
@@ -112,14 +136,17 @@ async function ensureFullRender() {
     console.error(err);
     return false;
   } finally {
-    fullRendering = false;
-    syncResolution();
-    if (queued) schedule();
-    else finishRenderHint();
+    if (activeUpgrade?.controller.signal===signal) {
+      fullRendering = false;
+      syncResolution();
+      if (queued) schedule();
+      else finishRenderHint();
+    }
   }
 }
 
 function render(full = false, draftSize = 0) {
+  if (!full) cancelUpgrade();
   const start = performance.now();
   try {
     const requested = +e.resolution.value,
@@ -175,6 +202,7 @@ function render(full = false, draftSize = 0) {
     updateMaterialView();
     syncPrecise();
     if (!renderedFull) {
+      if (!draftSize) queueUpgrade();
       const [tw, th] = targetDimensions();
       $("summary").textContent = tw + " × " + th + " · " + size + " px preview";
     }
@@ -273,6 +301,7 @@ async function renderScheduled(seq) {
 }
 let renderTimer;
 function schedule() {
+  cancelUpgrade();
   historySchedule();
   renderedFull = false;
   queued = true;

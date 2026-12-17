@@ -3,11 +3,10 @@
 function glazingRelief(kind, x, y, f, q) {
   if (kind === "frosted") return (f - 0.5) * 0.046 + (q - 0.5) * 0.029;
   if (kind === "stained" || kind === "stainedLit") {
-    return (
-      Math.sin((x * 2.9 + y * 1.7 + Math.sin(y * 12) * 0.31) * Math.PI * 2) * 0.014 +
-      (f - 0.5) * 0.018 +
-      (q - 0.5) * 0.009
-    );
+    // Broad, tileable sheet distortion. Per-piece tilt is applied in createMaps.
+    const u = x * Math.PI * 2, v = y * Math.PI * 2;
+    return Math.sin(2 * u + v + Math.sin(2 * v) * 0.7) * 0.0012 +
+      Math.sin(u - 3 * v + Math.cos(u) * 0.45) * 0.00045;
   }
   if (kind === "boarded") {
     const t = frac(y * 4),
@@ -169,6 +168,7 @@ function materialHeightScale(g, cols, rows, architecture) {
     roof: [0.165, 0.1, 0.052, "xy"],
     checker: [0.28, 0.28, 0.008, "xy"],
     flat: [1, 1, 0.004, ""],
+    wallpaper: [.265, .32, .0024, "xy"],
     plaster: [0.85, 0.85, 0.006, ""],
     fabric: [0.018, 0.018, 0.0018, "xy"],
     fence: [0.061, 0.061, 0.008, "x"],
@@ -189,11 +189,18 @@ function materialHeightScale(g, cols, rows, architecture) {
     marble: [0.95, 0.95, 0.005, ""],
     organic: [0.38, 0.38, 0.043, ""],
     crystal: [0.38, 0.38, 0.13, ""],
+    fixture: [0.6, 0.6, 0.065, ""],
     ceiling: [0.6, 0.6, 0.035, "xy"],
     decal: [0.68, 0.68, 0.005, ""],
   };
   const variants = {
-    brick: { vertical: [0.075, 0.225, 0.024, "xy"], basket: [0.225, 0.225, 0.024, "xx"] },
+    ceiling: {
+      coffer: [1.2, 1.2, 0.23, "xy"],
+      woodslats: [0.45, 1.2, 0.10, "xy"],
+      linear: [0.45, 1.2, 0.12, "xy"],
+      openCell: [0.16, 0.16, 0.08, "xy"],
+    },
+    brick: { herringbone: [0.15, 0.15, 0.024, "xx"], vertical: [0.075, 0.225, 0.024, "xy"], basket: [0.225, 0.225, 0.024, "xx"] },
     wood: {
       horizontal: [1.4, 0.155, 0.012, "yx"],
       lap: [1.4, 0.155, 0.047, "yx"],
@@ -203,6 +210,7 @@ function materialHeightScale(g, cols, rows, architecture) {
       endgrain: [0.1, 0.1, 0.009, "xy"],
     },
     panel: {
+      batten: [0.26, 1.9, 0.032, "x"],
       slats: [0.11, 1.9, 0.026, "x"],
       horizontal: [1.2, 0.23, 0.028, "y"],
       ribbed: [0.39, 1.9, 0.043, "x"],
@@ -219,6 +227,8 @@ function materialHeightScale(g, cols, rows, architecture) {
       slabs: [0.74, 0.74, 0.027, "xy"],
       boardform: [1.45, 0.19, 0.025, "y"],
       aggregate: [0.72, 0.72, 0.019, ""],
+      ties: [1.2, .9, .043, "xy"], fluted: [.085, 1.5, .063, "x"],
+      spalled: [1.1, 1.1, .051, ""], honed: [.8, .8, .004, ""],
     },
     asphalt: { patches: [2.1, 2.1, 0.028, ""], coarse: [1, 1, 0.022, ""] },
     dirt: { furrows: [2, 2, 0.23, ""], gravel: [0.88, 0.88, 0.063, ""] },
@@ -229,7 +239,7 @@ function materialHeightScale(g, cols, rows, architecture) {
     },
     checker: { basket: [0.48, 0.48, 0.01, "xx"] },
     tile: { basket: [0.23, 0.23, 0.011, "xx"] },
-    plaster: { stucco: [0.7, 0.7, 0.015, ""], exposed: [0.225, 0.075, 0.032, "xy"] },
+    plaster: { skip: [.8,.8,.014,""], drag: [.8,.8,.013,""], peeling: [.85,.85,.012,""], stucco: [0.7, 0.7, 0.015, ""], exposed: references.brick },
     fabric: {
       gingham: [0.085, 0.085, 0.0018, "xy"],
       tartan: [0.14, 0.14, 0.0018, "xy"],
@@ -258,7 +268,14 @@ function materialHeightScale(g, cols, rows, architecture) {
     mechanical: {
       pipes: [0.15, 0.29, 0.175, "xy"],
       heatsink: [0.15, 0.23, 0.036, "xy"],
-      electronic: [0.022, 0.022, 0.009, "xy"],
+      ...Object.fromEntries(Object.keys(boardLayouts).map(key=>[key,[.24,.24,.024,"xy"]])),
+      electronic: [0.022, 0.022, 0.006, "xy"],
+      gear: [0.32, 0.32, 0.058, "xy"],
+      turbine: [0.52, 0.52, 0.125, "xy"],
+      gauge: [0.12, 0.12, 0.022, "xy"],
+      cables: [0.19, 0.32, 0.042, "xy"],
+      breaker: [0.28, 0.16, 0.045, "xy"],
+      honeycomb: [0.32, 0.24, 0.018, "xy"],
     },
     sand: { smooth: [0.85, 0.85, 0.008, ""], wet: [0.85, 0.85, 0.014, ""], dunes: [6, 6, 0.9, ""] },
     snow: { packed: [1.1, 1.1, 0.064, ""], drifts: [3, 3, 0.56, ""] },
@@ -296,6 +313,7 @@ function materialHeightScale(g, cols, rows, architecture) {
     cols = Math.max(4, 2 * Math.round(cols * 1.5));
     rows = Math.max(4, 2 * Math.round(rows * 1.5));
   }
+  if (g.type === "plaster" && g.surfacePattern === "exposed") rows = Math.max(2, 2 * Math.round(rows / 2));
   const repeat = { x: cols, y: rows };
   const width = unitWidth * (axes === "y" ? 1 : (repeat[axes[0]] ?? 1));
   const height = unitHeight * (repeat[axes[1]] ?? (axes === "y" ? rows : 1));

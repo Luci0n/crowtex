@@ -1777,6 +1777,8 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       form === "circle"
         ? 0
         : line(py - sy - 0.009, 0.004 + sill * 0.021) * cover(sx + casing * 1.45 - Math.abs(px)) * sill;
+  // Distances in metres. Glazing bars sit on the pane, not on the wall plane.
+  const glassInset = closed ? 0 : 0.004 + 0.042 * inset * inset;
   const paneX = Math.floor(sxn * Math.max(1, nx)),
     paneY = Math.floor(syn * Math.max(1, ny)),
     pane = hash2(paneId === null ? paneX : Math.floor(paneId), paneId === null ? paneY : 0, g.seed + 640),
@@ -1799,16 +1801,14 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
   }
   const tinted = stained && (P !== "queen" || form === "circle" || pattern !== "plain" || paneId > 1);
   const paneKey = tinted ? Math.floor(pane * 0xffffff) + facet * 0x1000000 : 0;
-  const relief = glazingRelief(glass, sxn, syn, f, q);
-  let paneMicro = relief,
-    backlight = 0;
+  const paneMicro = glazingRelief(glass, sxn, syn, f, q);
+  let backlight = 0;
   if (tinted) {
     const color = c.palette[accent < 0 ? Math.floor(pane * c.palette.length) % c.palette.length : accent];
     // Vary absorption within each piece, with softly streaked opalescent patches.
     const swirl = Math.sin(32 * (sxn + syn * 0.48) + pane * 13 + 9 * m + f * 4);
     const fleck = c.mottle * clamp((m - 0.5) * 0.75 + (f - 0.5) * 0.28 + swirl * 0.14, -0.65, 0.65);
     glassRGB = mixcol(glassRGB, color, c.strength).map((v) => v * (1 + fleck * 0.66) + Math.max(0, fleck) * 45);
-    paneMicro += fleck * 0.036;
   }
   if (c.lit && glassMask > 0) {
     const sample = hash2(
@@ -1864,7 +1864,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     const boarded = glass === "boarded";
     return {
       rgb,
-      h: -mix(0.012, 0.128, inset),
+      h: -glassInset,
       microHeight: finishDetail * paneMicro * 0.075,
       fittingHeight: 0,
       contact: shadow,
@@ -2042,14 +2042,16 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       ? clamp(surroundMask + frameMask + sillMask + glassMask * paneOpacity, 0, 1)
       : mix(1, paneOpacity, glassMask * (1 - sillMask)),
     profile = outer * (line(d - frame * 0.24, 0.003) - line(d - frame * 0.65, 0.0028)) * (0.003 + bevel * 0.005),
-    glassInset = closed ? 0 : mix(0.012, 0.128, inset),
+    // A sloped rebate spreads the step around curved openings over the
+    // inside of the jamb. Keep narrow dividers shallow even at maximum inset.
+    rebate = smoothstep(0.66, 1, d / frame),
+    barRise = Math.min(0.016, bar * c.calibration.cellWidth * 0.86),
     frameHeight =
-      structure * faceDepth +
-      outer * (0.014 + bevel * 0.022) +
-      inner * structuralBars * (0.017 + bevel * 0.015) +
-      inner * lead * (0.006 - glassInset),
+      outer * mix(0.006 + bevel * 0.009 + faceDepth * 0.5, 0.003 - glassInset, rebate) +
+      inner * structuralBars * (barRise + faceDepth * 0.44 - glassInset) +
+      inner * lead * (0.003 - glassInset),
     h =
-      surroundMask * (0.024 + surround * 0.043 + trimDepth - mortar * 0.012) +
+      surroundMask * (0.009 + surround * 0.018 + trimDepth * 0.65 - mortar * 0.006) +
       frameHeight -
       glassMask * glassInset +
       profile -
@@ -2057,7 +2059,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
       jointLine * 0.002 +
       (wallMaterial?.height ?? 0) * wallMask,
     fittingHeight =
-      latch * (0.014 + hardware * 0.034 + glassMask * glassInset) + sillMask * (0.023 + sill * 0.074),
+      latch * (0.014 + hardware * 0.034) + sillMask * (0.016 + sill * 0.044),
     microHeight =
       finishDetail *
       (sashMicro * frameMask + trimMicro * Math.max(surroundMask, sillMask) + paneMicro * glassMask),

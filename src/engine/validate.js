@@ -39,7 +39,7 @@ function validateGenerator(raw) {
     ["grain", 0, 100],
   ])
     g[k] = Math.round(safeNum(raw[k], g[k], a, b));
-  if (["fence", "glass", "window", "door", "plastic", "decal", "fabric"].includes(type))
+  if (["fence", "glass", "window", "door", "plastic", "decal", "fabric", "mechanical"].includes(type))
     g.surfaceCutout =
       type === "decal" ||
       (typeof raw.surfaceCutout === "boolean" ? raw.surfaceCutout : !!materials[type].surfaceCutout);
@@ -163,6 +163,16 @@ function validateGenerator(raw) {
     surfacePatterns[type] && Object.hasOwn(surfacePatterns[type], raw.surfacePattern)
       ? raw.surfacePattern
       : "classic";
+  if (type === "ceiling") {
+    g.fixtureFinish = safeHex(raw.fixtureFinish, g.fixtureFinish);
+    const legacy = ["fluorescent", "led", "downlight"].includes(raw.surfacePattern);
+    if (legacy) g.surfacePattern = "suspended";
+    const lamp = legacy ? raw.surfacePattern : raw.ceilingLight ?? (g.surfacePattern === "linear" ? "strip" : "none");
+    g.ceilingLight = ["downlight", "fluorescent", "fluorescentTile", "led", "ledTile", "strip"].includes(lamp) ? lamp : "none";
+    const vent = raw.ceilingVent ?? (g.surfacePattern === "suspended" && lamp !== "downlight" ? "diffuser" : "none");
+    g.ceilingVent = ["diffuser", "grille", "roundVent", "fan", "diffuserTile", "grilleTile", "roundVentTile", "fanTile"].includes(vent) ? vent : "none";
+    if (typeof raw.ceilingPlan === "string" && /^[012]{256}$/.test(raw.ceilingPlan)) g.ceilingPlan = raw.ceilingPlan;
+  }
   if (type === "door" && g.stainPattern === "auto") g.stainPattern = "rose";
   if (type === "glass" && !raw.stainPattern && g.surfacePattern !== "stained") g.stainPattern = "diamond";
   if (type === "fabric") {
@@ -198,6 +208,51 @@ function validateGenerator(raw) {
       ),
     ),
   );
+  if (type === "fabric") {
+    g.detail[24]=Math.min(3,g.detail[24]);
+    g.detail[25]=Math.min(7,g.detail[25]);
+  }
+  if (type === "wallpaper") g.detail[12]=Math.min(5,g.detail[12]);
+  if (type === "mechanical") {
+    if (g.detail[16]===customDialUnit && cleanDialText(raw.dialText)) g.dialText=cleanDialText(raw.dialText);
+    if (validDialBands(raw.dialBands)) g.dialBands=raw.dialBands.map(b=>b.slice());
+    if (validDialRange(raw.dialRange)) g.dialRange=raw.dialRange.slice();
+    if (Object.hasOwn(mechanicalPanels,g.surfacePattern) && validPanelPlan(raw.panelPlan,g.surfacePattern.startsWith("pcb")?boardParts:panelComponents))
+      g.panelPlan=raw.panelPlan.map(rect=>{
+        const copy=rect.slice(0,5), settings=cleanComponent(rect[0],rect[5]);
+        if (Object.keys(settings).length) copy.push(settings);
+        return copy;
+      });
+    for (const i of [4,9,13,14,16,17]) {
+      const [,def,min,max] = materialDetails.mechanical[i];
+      g.detail[i] = Math.round(safeNum(raw.detail?.[i], def, min, max));
+    }
+  }
+  if (type === "fixture" || type === "ceiling") {
+    // Fixed 16-column addresses match ceilingPlan even after the grid is resized.
+    g.lightLevels = {};
+    for (const [key, levels] of Object.entries(raw.lightLevels || {})) {
+      if (!/^(0|[1-9]\d{0,2})$/.test(key) || +key > (type === "fixture" ? 0 : 255) || !Array.isArray(levels)) continue;
+      const values = levels.slice(0, 7).map(n => typeof n === "number" ? Math.round(safeNum(n, 100, 0, 100)) : 100);
+      if (values.some(n => n !== 100)) g.lightLevels[key] = values;
+    }
+    const offset = g.detail.length - fixtureDetails.length;
+    fixtureDetails.forEach(([, def, min, max], index) => {
+      const i = offset + index;
+      g.detail[i] = Math.round(safeNum(raw.detail?.[i], def, min, max));
+    });
+    // Preserve the old density slider when loading standalone vent projects.
+    if (type === "fixture" && raw.detail?.[6] != null) {
+      const key = g.surfacePattern === "grille" ? "slats" : "vanes";
+      const index = offset + fixtureDetails.findIndex(d => d[7] === key);
+      if (raw.detail[index] == null) g.detail[index] = key === "slats"
+        ? Math.round(7 + g.detail[6] * 0.19) : Math.round(2 + g.detail[6] * 0.05);
+    }
+    // Older standalone fans used a 0–100 density control shared with vents.
+    if (type === "fixture" && g.surfacePattern === "fan" && raw.detail?.[offset] == null)
+      g.detail[offset] = Math.round(4 + g.detail[6] * 0.06);
+  }
+  if (type === "ceiling" && raw.surfacePattern === "downlight") g.detail[10] = 22 + g.detail[7] * 0.54;
   if (type === "fabric" && raw.detail?.[21] == null) g.detail[21] = g.detail[13];
   // Old projects ignored pane opacity unless the wall was cut out.
   if (type === "window" && !raw.independentGlassOpacity && !g.surfaceCutout) g.detail[13] = 100;

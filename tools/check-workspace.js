@@ -57,6 +57,18 @@ async function checkWorkspace() {
   $("splitToggle").click();
   check(previews.classList.contains("split"), "Comparison");
   $("expertMode").click();
+  applyBuiltinPreset("ceiling", builtinMaterials.ceiling.find(c=>c.name==="Oak with recessed spots"));
+  selectDesignPart("Placement");
+  $("bayClear").click();
+  $("bayGrid").children[0].click();
+  $("bayGrid").children[1].click();
+  $("bayGrid").children[1].click();
+  check(gen.ceilingPlan.startsWith("12"), "Manual light and vent");
+  const ceilingProject=await projectBlob();
+  $("bayAuto").click();
+  check(!gen.ceilingPlan, "Reset placement");
+  await openProject(ceilingProject);
+  check(gen.ceilingPlan.startsWith("12") && gen.ceilingLight==="downlight" && gen.ceilingVent==="grille", "Fixture project");
   const controls = await (async function () {
     const bad = [],
       missing = [];
