@@ -823,7 +823,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
           stainLead,
         ),
       );
-      paneMicro *= (0.25 + s.mottle) * (1 - stainLead);
+      paneMicro *= 1 - stainLead;
     }
     if (realistic && glass !== "boarded") {
       const reflection =

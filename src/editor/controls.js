@@ -162,6 +162,9 @@ function regenerate(size = +e.resolution.value) {
   genDirty = false;
 }
 function genChange() {
+  if (gen.type==="mechanical" && gen.surfacePattern==="gauge") updateDialReading();
+  if (gen.type === "ceiling") syncCeilingPlan();
+  if (gen.type === "ceiling" || gen.type === "fixture") syncLightPower();
   const wasImported = !genActive;
   genActive = true;
   genDirty = true;
@@ -193,13 +196,28 @@ function mushroomDisplay(density) {
 function mushroomDensity(count) {
   return Math.round(((count - 1) * 100) / 14);
 }
+// Wallpaper layouts share normalized shape controls so swapping patterns preserves proportions.
+function wallpaperCount(input) {
+  if (gen.type!=="wallpaper") return null;
+  const index=gen.surfacePattern==="wave"?9:8;
+  if(input.id!=="materialDetail"+index) return null;
+  return {botanical:[4,12,2],fan:[6,26,2],lattice:[2,6,2],dahlia:[5,16,1],
+    atomic:[6,20,2],wave:[2,6,1],check:[7,26,1],zellige:[6,12,2]}[gen.surfacePattern];
+}
+function wallpaperCountDisplay([min,max,step],percent) {
+  return min+step*Math.round((max-min)/step*percent/100);
+}
 function storedSliderValue(input, value) {
+  const count=wallpaperCount(input);
+  if(count) return Math.round(100*(value-count[0])/(count[1]-count[0]));
   return mushroomSlider(input) ? mushroomDensity(value) : value;
 }
 function sliderDefault(input) {
   const id = input.id;
   if ((gen.type === "door" && id === "materialDetail22") || (gen.type === "window" && id === "materialDetail29"))
     return glazingDefault(gen);
+  const count=wallpaperCount(input);
+  if(count) return wallpaperCountDisplay(count,50);
   if (mushroomSlider(input)) return mushroomDisplay(detailDefaults(gen.type)[0]);
   if (id.startsWith("materialDetail")) return detailDefaults(gen.type)[+id.slice(14)];
   if (id.startsWith("roadControl-")) return roadDefault(roadControlDefs[id.slice(12)].key);

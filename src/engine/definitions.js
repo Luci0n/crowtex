@@ -890,7 +890,7 @@ const materials = {
     label: "Brick wall",
     base: "#a56b50",
     alt: "#754c36",
-    joint: "#514b40",
+    joint: "#958775",
     cols: 4,
     rows: 8,
     gap: 9,
@@ -1097,6 +1097,10 @@ const materials = {
   },
 };
 Object.assign(materials, {
+  wallpaper: {
+    label: "Wallpaper", base: "#e1cfaa", alt: "#425c50", joint: "#b48a45",
+    cols: 4, rows: 4, gap: 0, wear: 15, grain: 29, rough: .76, advanced: true,
+  },
   plaster: {
     label: "Plaster & stucco",
     base: "#b5aea0",
@@ -1374,11 +1378,16 @@ Object.assign(materials, {
     advanced: true,
     surfaceCutout: false,
   },
+  fixture: {
+    label: "Lights & vents", base: "#dbd9d0", alt: "#71787b", joint: "#25282b",
+    cols: 1, rows: 1, gap: 0, wear: 14, grain: 18, rough: 0.36, advanced: true, surfaceCutout: true,
+  },
   ceiling: {
+    ceilingLight: "none", ceilingVent: "none", ceilingPlan: "", fixtureFinish: "#c6c5bf",
     label: "Ceiling systems",
-    base: "#c1c1b6",
-    alt: "#898e86",
-    joint: "#535a55",
+    base: "#e6e1d5",
+    alt: "#a99880",
+    joint: "#a8a49a",
     cols: 4,
     rows: 4,
     gap: 3,
@@ -1453,6 +1462,8 @@ const surfacePatterns = {
     flemish: "Flemish bond",
     vertical: "Vertical bond",
     basket: "Basket weave",
+    english: "English bond",
+    herringbone: "Herringbone pavers",
   },
   wood: {
     classic: "Long planks",
@@ -1472,6 +1483,9 @@ const surfacePatterns = {
     horizontal: "Horizontal panels",
     stagger: "Staggered panels",
     ribbed: "Fluted panels",
+    shaker: "Shaker wainscot",
+    raised: "Raised field",
+    batten: "Board and batten",
   },
   metal: {
     classic: "Riveted plates",
@@ -1488,6 +1502,11 @@ const surfacePatterns = {
     slabs: "Concrete slabs",
     boardform: "Board-formed concrete",
     aggregate: "Exposed aggregate",
+    ties: "Panel forms & tie holes",
+    honed: "Honed concrete",
+    spalled: "Spalled concrete",
+    fluted: "Fluted precast",
+    broom: "Broom finish",
   },
   asphalt: {
     classic: "Uniform asphalt",
@@ -1539,12 +1558,22 @@ const surfacePatterns = {
   },
 };
 Object.assign(surfacePatterns, {
+  wallpaper: {
+    classic: "Damask", botanical: "Flowering vine", fan: "Deco fan",
+    lattice: "Quatrefoil lattice", stripe: "Regency stripe", arch: "Retro arches",
+    ogee: "Ogee trellis", dahlia: "Dahlia bloom", atomic: "Atomic starburst",
+    wave: "Ripple bands", check: "Woven gingham", zellige: "Moorish stars",
+  },
   plaster: {
     classic: "Fine painted plaster",
     stucco: "Coarse stucco",
     peeling: "Peeling plaster",
     exposed: "Exposed brick",
     cracked: "Cracked wall",
+    venetian: "Venetian plaster",
+    skip: "Skip trowel",
+    limewash: "Limewash",
+    drag: "Dragged stucco",
   },
   fabric: {
     classic: "Plain canvas",
@@ -1573,8 +1602,27 @@ Object.assign(surfacePatterns, {
     classic: "Ventilation grille",
     pipes: "Pipe manifold",
     electronic: "Circuit panel",
+    pcbDesktop: "PCB · Desktop motherboard",
+    pcbGraphics: "PCB · Graphics card",
+    pcbProcessor: "PCB · CPU socket module",
+    pcbRadio: "PCB · Transistor radio",
+    pcbDisc: "PCB · DVD player",
+    pcbCamera: "PCB · Digital camera",
+    pcbVehicle: "PCB · Vehicle ECU",
+    pcbPower: "PCB · TV power supply",
+    pcbTV: "PCB · Television mainboard",
+    pcbCustom: "PCB · Blank circuit board",
     heatsink: "Heat sink",
     machinery: "Machine access panel",
+    gear: "Spur gear drive",
+    turbine: "Turbine intake",
+    gauge: "Analog instrument",
+    cables: "Cable harness",
+    breaker: "Breaker bank",
+    honeycomb: "Honeycomb screen",
+    console: "Instrument console",
+    powerRack: "Power cabinet",
+    driveBay: "Drive assembly",
   },
   sand: { classic: "Wind ripples", smooth: "Fine beach sand", dunes: "Desert dunes", wet: "Wet sand" },
   snow: { classic: "Fresh powder", drifts: "Wind drifts", packed: "Packed snow", slush: "Dirty slush" },
@@ -1634,11 +1682,18 @@ Object.assign(surfacePatterns, {
     industrial: "Industrial factory",
     shutter: "Closed shutters",
   },
+  fixture: {
+    classic: "Recessed downlight", led: "LED panel", fluorescent: "Fluorescent troffer", strip: "Light bar",
+    diffuser: "Four-way diffuser", grille: "Return grille", roundVent: "Round diffuser", fan: "Extractor fan",
+  },
   ceiling: {
     classic: "Acoustic tiles",
     suspended: "Suspended grid",
-    fluorescent: "Fluorescent panels",
     woodslats: "Slatted ceiling",
+    linear: "Metal baffles",
+    perforated: "Perforated metal",
+    openCell: "Open-cell grid",
+    coffer: "Coffered beams",
   },
   decal: {
     classic: "Blood splatter",
@@ -1752,6 +1807,11 @@ const materialDetails = {
     ["Chipped edges", 48],
     ["Clay pores", 64],
     ["Kiln variation", 62],
+    ["Mortar recess", 48],
+    ["Corner rounding", 32],
+    ["Face relief", 44],
+    ["Lime deposits", 12],
+    ["Wire cuts", 22],
   ],
   wood: [
     ["Grain density", 53],
@@ -1766,12 +1826,19 @@ const materialDetails = {
     ["Nail heads", 0],
     ["Saw marks", 12],
     ["End wear", 28],
+    ["Cathedral grain", 52],
+    ["Oil finish", 30],
+    ["Pore depth", 42],
   ],
   panel: [
     ["Inset depth", 45],
     ["Edge profile", 36],
     ["Paint wear", 52],
     ["Fasteners", 25],
+    ["Border width", 42],
+    ["Wood grain", 0],
+    ["Finish gloss", 36],
+    ["Panel variation", 42],
   ],
   metal: [
     ["Brush texture", 58],
@@ -1784,6 +1851,8 @@ const materialDetails = {
     ["Pitting", 52],
     ["Hairline cracks", 31],
     ["Water stains", 49],
+    ["Surface relief", 55],
+    ["Stone coverage", 50],
   ],
   asphalt: [
     ["Stone size", 43],
@@ -1886,11 +1955,21 @@ const materialDetails = {
   ],
 };
 Object.assign(materialDetails, {
+  wallpaper: [
+    ["Line weight", 46], ["Embossing", 38], ["Fading", 18], ["Seam depth", 24],
+    ["Paper grain", 46], ["Ink sheen", 38], ["Water stains", 10],
+    ["Motif size",50], ["Shape",50], ["Detail",50], ["Horizontal shift",0], ["Vertical shift",0],
+    ["Overprint",0], ["Stamp size",42], ["Stamp across",50], ["Stamp down",50],
+  ],
   plaster: [
     ["Texture scale", 45],
     ["Pitting", 48],
     ["Damage", 30],
     ["Stains", 42],
+    ["Surface relief", 55],
+    ["Trowel contrast", 50],
+    ["Plaster thickness", 35],
+    ["Mortar depth", 70],
   ],
   fabric: [
     ["Thread density", 64],
@@ -1917,10 +1996,25 @@ Object.assign(materialDetails, {
     ["Layering", 50],
   ],
   mechanical: [
-    ["Spacing", 58],
-    ["Depth", 67],
-    ["Fasteners", 58],
-    ["Wear", 45],
+    ["Width", 58],
+    ["Relief", 67],
+    ["Bolt size", 58],
+    ["Seam grime", 45],
+    ["Count", 8, 3, 24],
+    ["Bevel", 43],
+    ["Frame width", 36],
+    ["Edge wear", 33],
+    ["Metal polish", 58],
+    ["Orientation", 0, 0, 1],
+    ["Indicator power", 72],
+    ["Position", 36],
+    ["Part variation", 48],
+    ["Harness cables", 4, 2, 8],
+    ["Vent slats", 7, 3, 18],
+    ["Active switches", 62],
+    ["Dial label", 0, 0, 11],
+    ["Board shape", 0, 0, 6],
+    ["Edge size", 50],
   ],
   sand: [
     ["Ripple frequency", 58],
@@ -2027,7 +2121,19 @@ Object.assign(materialDetails, {
     ["Grid thickness", 43],
     ["Panel relief", 45],
     ["Acoustic pores", 70],
-    ["Light frequency", 45],
+    ["Light frequency", 25],
+    ["Brightness", 86],
+    ["Light warmth", 36],
+    ["Vent frequency", 15],
+    ["Detail scale", 37],
+    ["Profile relief", 50],
+    ["Panel variation", 34],
+    ["Light size", 85],
+    ["Vent size", 82],
+  ],
+  fixture: [
+    ["Size", 94], ["Aspect", 100], ["Brightness", 85], ["Light warmth", 38],
+    ["Trim width", 42], ["Relief", 55], ["Louver density", 45],
   ],
   decal: [
     ["Size", 65],
@@ -2090,6 +2196,60 @@ materialDetails.glass.push(["Panel repeats",1], ...materialDetails.window.slice(
 materialDetails.glass[22]=["Light reach",60];
 materialDetails.door = [...doorDefinitions.details, ...materialDetails.glass.slice(15,29)];
 for (const type of ["glass", "window", "door"]) materialDetails[type].push(["Pane tilt", 42]);
+// Shared controls are appended so pre-existing project indices stay stable.
+// Label, default, minimum, maximum, display suffix, design tab.
+const fanDetails = [
+  ["Blade count", 7, 3, 16, "", "Rotor"],
+  ["Blade width", 50, 0, 100, "%", "Rotor"],
+  ["Sweep", 21, -55, 55, "°", "Rotor"],
+  ["Blade pitch", 50, 0, 100, "%", "Rotor"],
+  ["Tip rounding", 45, 0, 100, "%", "Rotor"],
+  ["Tip clearance", 8, 3, 25, "%", "Rotor"],
+  ["Rotation", 0, 0, 359, "°", "Rotor"],
+  ["Spokes", 8, 0, 20, "", "Grille"],
+  ["Rings", 7, 0, 14, "", "Grille"],
+  ["Wire thickness", 42, 0, 100, "%", "Grille"],
+  ["Grille rotation", 22, 0, 359, "°", "Grille"],
+  ["Hub diameter", 24, 14, 42, "%", "Hub"],
+  ["Hub bolts", 4, 0, 10, "", "Hub"],
+  ["Rim screws", 2, 0, 12, "", "Hub"],
+  ["Rotor depth", 50, 0, 100, "%", "Hub"],
+];
+// Append only. The last two columns select compatible kinds and the sampler key.
+const fixtureDetails = [
+  ...fanDetails,
+  ["Tube count", 3, 1, 6, "", "Tubes", ["fluorescent"], "tubes"],
+  ["Tube diameter", 44, 0, 100, "%", "Tubes", ["fluorescent"], "diameter"],
+  ["Socket length", 34, 0, 100, "%", "Tubes", ["fluorescent"], "socket"],
+  ["Crossbars", 5, 0, 18, "", "Tubes", ["fluorescent"], "bars"],
+  ["Frosted cover", 12, 0, 100, "%", "Tubes", ["fluorescent"], "frost"],
+  ["Reflector depth", 65, 0, 100, "%", "Tubes", ["fluorescent"], "reflector"],
+  ["Lens diameter", 66, 20, 92, "%", "Optics", ["downlight"], "aperture"],
+  ["Baffle rings", 4, 0, 10, "", "Optics", ["downlight"], "baffles"],
+  ["Reflector depth", 64, 0, 100, "%", "Optics", ["downlight"], "cone"],
+  ["Panel columns", 1, 1, 6, "", "Optics", ["led"], "panelsX"],
+  ["Panel rows", 1, 1, 6, "", "Optics", ["led"], "panelsY"],
+  ["Prismatic texture", 26, 0, 100, "%", "Optics", ["led","ledTile","strip","downlight"], "prism"],
+  ["Bar width", 24, 10, 80, "%", "Optics", ["strip"], "barWidth"],
+  ["Segments", 1, 1, 24, "", "Optics", ["strip"], "segments"],
+  ["End caps", 24, 0, 100, "%", "Optics", ["strip"], "caps"],
+  ["Light direction", 0, 0, 2, "", "Mount", ["strip","fluorescent"], "lightAxis", ["Automatic","Horizontal","Vertical"]],
+  ["Light trim", 45, 0, 100, "%", "Mount", ["led","strip","fluorescent","downlight"], "lightTrim"],
+  ["Vent trim", 45, 0, 100, "%", "Mount", ["diffuser","roundVent","grille","fan"], "ventTrim"],
+  ["Light aspect", 100, 0, 100, "%", "Mount", ["led","fluorescent"], "lightAspect"],
+  ["Vent aspect", 100, 0, 100, "%", "Mount", ["grille","diffuser"], "ventAspect"],
+  ["Louver count", 15, 3, 32, "", "Louvers", ["grille"], "slats"],
+  ["Cross braces", 1, 0, 5, "", "Louvers", ["grille"], "braces"],
+  ["Slat direction", 0, 0, 1, "", "Louvers", ["grille"], "ventAxis", ["Horizontal","Vertical"]],
+  ["Vane count", 4, 1, 10, "", "Louvers", ["diffuser","roundVent"], "vanes"],
+  ["Center size", 30, 10, 80, "%", "Louvers", ["diffuser","roundVent"], "core"],
+  ["Vane angle", 32, 0, 75, "°", "Louvers", ["grille","diffuser","roundVent"], "tilt"],
+  ["Vane depth", 55, 0, 100, "%", "Louvers", ["grille","diffuser","roundVent"], "drop"],
+  ["Opening", 36, 5, 80, "%", "Louvers", ["grille","diffuser","roundVent"], "opening"],
+  ["Light screws", 4, 0, 8, "", "Mount", ["led","downlight","strip","fluorescent"], "lightScrews"],
+  ["Vent screws", 4, 0, 8, "", "Mount", ["grille","diffuser","roundVent"], "ventScrews"],
+];
+for (const type of ["ceiling", "fixture"]) materialDetails[type].push(...fixtureDetails);
 const fabricDesignDefaults = {
   fabricMotifWidth: 50,
   fabricMotifHeight: 50,
@@ -2154,7 +2314,26 @@ materialDetails.fabric.push(
   ["Crease rotation", 50],
   ["Crease position", 50],
   ["Bottom fringe", 40],
+  ["Fullness",63], ["Fold variation",55], ["Cloth finish",0], ["Embroidery",0],
+  ["Tie height",57], ["Sash width",42], ["Pattern density",48],
 );
+// Append finish controls so saved detail indices keep their original meaning.
+const patternMetalSlots = {};
+for (const [type, targets] of Object.entries({
+  brick: ["Mortar"],
+  wood: ["Joints", "Growth rings"],
+  panel: ["Trim", "Joints"],
+  tile: ["Grout"],
+  checker: ["Grout", "Alternate tiles"],
+  wallpaper: ["Ink", "Accent"],
+  fabric: ["Pattern", "Trim"],
+  marble: ["Veins"],
+})) {
+  const controls = materialDetails[type];
+  patternMetalSlots[type] = controls.length;
+  for (const target of targets) controls.push([target, 0]);
+  controls.push(["Metal roughness", 26]);
+}
 function detailDefaults(type) {
   return materialDetails[type].map((p) => p[1]);
 }

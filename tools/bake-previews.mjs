@@ -35,12 +35,18 @@ async function connect(url) {
 // Executed inside CrowTex. Reuse its exact recipes, mesh selection and post effects.
 function inventory(){
   const jobs = new Map();
+  for (const folder of presetFolders.values()) {
+    const cover=folderCover(folder);
+    jobs.set(cover.key,cover.recipe());
+  }
+  for (const folder of presetFolders.values()) {
+    for (const group of folder.children||[]) {
+      const cover=folderCover(group);
+      jobs.set(cover.key,cover.recipe());
+    }
+  }
   for(const id of surfaceDiscovery.keys()) jobs.set('surface:'+id,surfaceThumbnailRecipe(id));
   const add=({key,type,card})=>jobs.set(key,builtinGenerator(type,card));
-  for(const folder of presetFolders.values()) add(folder.recipes[0]);
-  for(const folder of presetFolders.values()){
-    for(const group of folder.children||[]) add(group.preview||group.recipes[0]);
-  }
   for(const entry of builtinPresetCatalog) add(entry);
   window.bakeJobs=jobs;
   return Array.from(jobs,([key,g])=>[key,JSON.stringify([g,key==='surface:glass'])]);
@@ -53,7 +59,7 @@ async function bake(keys,size,columns){
   const ctx=atlas.getContext('2d');
   ctx.imageSmoothingQuality='high';
   for(const [i,key] of keys.entries()){
-    const data=await renderMaterialThumbnail(window.bakeJobs.get(key),key==='surface:glass',tile.width);
+    const data=await renderPreviewRecipe(window.bakeJobs.get(key),key==='surface:glass',tile.width);
     if(!data.data.some((v,k)=>k%4===3 && v))throw Error('Empty preview '+key);
     tile.getContext('2d').putImageData(data,0,0);
     ctx.drawImage(tile,i%columns*size,Math.floor(i/columns)*size,size,size);

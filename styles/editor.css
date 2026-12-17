@@ -7609,3 +7609,164 @@ body.desktop-inspector .gen-section-row .gen-section-head {
   outline: 2px solid #fff;
   outline-offset: 1px;
 }
+
+#bayEditor:not([hidden],.design-away,.basic-away) {display:block; min-width:0; padding:6px 0}
+.bay-actions,.bay-key {display:flex; gap:6px; margin:6px 0}
+.bay-actions button {flex:1;min-height:36px}
+.bay-actions [aria-pressed=true] {background:#eee;color:#151515}
+#bayGrid {display:grid; gap:4px; overflow:auto; max-height:240px; padding:4px; background:#101012; border-radius:8px}
+#bayGrid button {display:grid;place-items:center; padding:0;min-width:32px; height:38px; border-radius:5px}
+.bay-key {font-size:12px; gap:16px}
+.bay-key span {display:flex;align-items:center; gap:6px}
+#bayEditor [data-kind]::before {content:""; width:16px; height:16px}
+#bayEditor [data-kind=Light]::before {background:#ffdc93; border-radius:50%;box-shadow:0 0 8px #ffbd5555}
+#bayEditor [data-kind=Vent]::before {border:1px solid #addcf4; border-radius:2px; background:repeating-linear-gradient(#addcf4 0 2px,transparent 2px 4px)}
+@media(pointer:coarse){#bayGrid button,.bay-actions button {height:44px}}
+
+#fixturePowerEditor:not([hidden],.design-away,.basic-away) {display:block;min-width:0;padding:6px 0}
+#powerGrid:not([hidden]) {display:grid;gap:4px;overflow:auto;max-height:214px;background:#101012;border-radius:8px;padding:5px}
+#powerGrid > * {height:40px;display:grid;place-items:center;padding:0;background:#ffffff08;border-radius:5px}
+#powerGrid button::before {content:"";width:62%;height:12px;border-radius:3px;background:rgba(255,222,161,var(--glow));border:1px solid #ffffff40;box-shadow:0 0 9px rgba(255,204,125,calc(.35 * var(--glow)))}
+#powerGrid button[aria-pressed=true] {border-color:#ffe3ae;background:#ffe3ae1c}
+#powerSliders label {display:grid;grid-template-columns:54px minmax(0,1fr) 40px;align-items:center;gap:6px;min-height:44px}
+#powerSliders input {width:100%;min-width:0}
+#powerSliders output {text-align:right;font-variant-numeric:tabular-nums}
+
+#editPanel, #panelEditor .panel-row :is(button,select), .precision-dialog-head .coverToggle {
+  min-height:40px; border:1px solid #444; background:#242425; border-radius:8px; color:#eee;
+  font-size:13px; padding:6px 8px; width:auto; cursor:pointer;
+}
+#editPanel { width:100%; margin:6px 0; }
+#panelEditor {max-height:95dvh; width:min(410px,96vw); padding:14px;}
+.panel-view {width:min(100%,43dvh); margin:auto; aspect-ratio:1; position:relative; background:#1c1c1d; border-radius:6px; overflow:hidden;}
+#panelRender {width:100%; display:block;}
+#panelBoard {position:absolute; inset:2%;}
+#panelBoard button {position:absolute; background:transparent; border:1px solid #ffffff45; border-radius:3px; cursor:pointer; min-width:0; min-height:0; padding:0;}
+#panelBoard button:hover {background:#fff2;}
+#panelBoard button[aria-pressed=true] {box-shadow:inset 0 0 0 2px white,0 0 0 1px #111; z-index:1; background:#fff1;}
+#panelBoard button:disabled {background:#000a;}
+#panelHint {margin:10px 0; font-size:12px; color:#bbb;}
+.panel-row {display:flex; align-items:center; gap:6px; margin-top:9px;}
+#panelEditor .panel-row :is(button,select) {flex:1; min-width:0; padding:4px;}
+#panelEditor .panel-row button:disabled {opacity:.38; cursor:default;}
+#panelSize {font-variant-numeric:tabular-nums; font-size:13px; min-width:78px; text-align:center;}
+#panelEdges {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; margin-top:9px;}
+#panelEdges label {font-size:12px; color:#ccc;}
+#panelEdges input {width:100%; display:block; height:28px; margin:0;}
+#panelEditor .panel-row #panelApply, #panelEditor .panel-row button[aria-pressed=true],
+.precision-dialog-head .coverToggle[aria-pressed=true] {color:#141414; background:#eee;}
+.precision-dialog-head .coverToggle {margin-left:auto; font-size:12px; padding-inline:10px;}
+.builtin-preset-card.has-cover {position:relative;}
+.builtin-preset-card canvas.cover-overlay {position:absolute; inset:0 0 auto; opacity:0; pointer-events:none; transition:opacity .24s ease;}
+.show-variety .has-cover .cover-overlay[data-rendered],
+.has-cover:focus-visible .cover-overlay[data-rendered] {opacity:1;}
+@media (hover:hover) {
+  .has-cover:hover .cover-overlay[data-rendered] {opacity:1;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .builtin-preset-card canvas.cover-overlay {transition:none;}
+}
+
+#panelSettings label {flex:1; min-width:0; font-size:12px; color:#ccc;}
+#panelSettings label :is(select,input) {display:block; width:100%; margin:3px 0 0;}
+#panelSettings label input[type=color] {height:36px; background:#252525; border:1px solid #444; border-radius:6px; cursor:pointer;}
+#panelSettings .panel-sliders {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px;}
+#panelSettings input[type=range] {height:26px;}
+#panelSettings output {float:right; color:#fff; font-variant-numeric:tabular-nums;}
+
+#panelEditor {
+  width:min(880px,96vw); max-height:96dvh; padding:18px; border-radius:16px;
+  background:linear-gradient(145deg,#202123fa,#111214fa); border-color:#ffffff29;
+}
+#panelEditor .precision-dialog-head {margin:0 0 12px;}
+#panelEditor .precision-dialog-head h2 {font-size:18px; letter-spacing:-.4px;}
+.panel-workspace {display:grid; grid-template-columns:1.18fr 1fr; gap:20px;}
+.panel-stage {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:14px; background:radial-gradient(ellipse at center,#262729,#0c0d0e 80%);
+  border:1px solid #ffffff17; border-radius:12px;
+}
+.panel-stage .panel-view {width:100%; box-shadow:0 8px 22px #0005;}
+#panelHint {margin:12px 0 0; line-height:1.4; text-align:center; color:#c9cace;}
+.panel-inspector {min-width:0; padding-block:2px;}
+#panelEditor .panel-tabs {margin:0; border-radius:11px; padding:4px; background:#0b0c0e; border:1px solid #ffffff16;}
+#panelEditor .panel-tabs button {background:transparent; color:#bdbec2; border:0; font-weight:600;}
+#panelEditor .panel-tabs button[aria-pressed=true] {color:#101114; background:#eeeef0;}
+.panel-selection {margin:12px 0 0; gap:12px;}
+#panelEditor .panel-row select {padding-inline:10px; background:#252629; border-color:#ffffff20;}
+#panelSize {font-size:12px; color:#b5b7bf;}
+.panel-section {
+  display:flex; align-items:center; justify-content:space-between;
+  margin:14px 0 4px; padding-top:10px; border-top:1px solid #ffffff16;
+  font-size:14px; font-weight:600; letter-spacing:-.15px;
+}
+.panel-section button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  background:#ffffff08; border:1px solid #ffffff21; border-radius:8px; padding:0 10px;
+  color:#e7e8ed; cursor:pointer; min-height:34px; font-size:12px;
+}
+.panel-section .icon {width:15px; height:15px;}
+.panel-section button:disabled {opacity:.4;cursor:default;}
+#panelEditor button:not(:disabled):hover {border-color:#ffffff65;}
+#panelSettings .panel-sliders {row-gap:10px;}
+#panelSettings input[type=range],#panelEdges input {accent-color:#e0e1e4;}
+#panelSettings output {background:#ffffff0d; border-radius:4px; padding:1px 5px; font-size:12px;}
+#panelSettings .panel-row {gap:12px;}
+#panelSettings label :is(select,input[type=color]) {width:100%; margin-top:6px; border-radius:7px; height:38px;}
+#panelSettings input[type=color] {padding:3px;}
+#panelSettings input[type=color]::-webkit-color-swatch-wrapper {padding:0;}
+#panelSettings input[type=color]::-webkit-color-swatch {border:none;border-radius:4px;}
+#panelSettings .panel-switches {display:grid; grid-template-columns: .75fr 1fr 1fr;}
+#panelEditor #panelFooter {position:sticky; bottom:-18px; z-index:2; justify-content:flex-end; gap:10px; margin:14px -18px -18px; padding:14px 18px; background:#18191bf7; border-top:1px solid #ffffff18;}
+#panelEditor #panelFooter button {max-width:180px; min-height:44px; font-weight:600;}
+#panelEditor #panelFooter button:not(#panelApply) {background:transparent;}
+@media (max-width:720px) {
+  #panelEditor {width:min(460px,97vw); padding:12px;}
+  #panelEditor .precision-dialog-head {margin-bottom:6px;}
+  #panelEditor .precision-dialog-head h2 {font-size:16px;}
+  .panel-workspace {display:block;}
+  .panel-stage {padding:6px; margin-bottom:8px;}
+  .panel-stage .panel-view {width:min(100%,27dvh);}
+  #panelHint:not(.panel-prompt) {display:none;}
+  #panelEditor .panel-tabs button {min-height:35px;}
+  #panelEditor .panel-inspector {padding:0;}
+  #panelSettings .panel-sliders {row-gap:3px;}
+  #panelEditor #panelSettings label :is(select,input[type=color]) {margin-top:3px; min-height:36px;}
+  #panelEditor #panelSettings input[type=range] {margin:0;height:24px;}
+  #panelHint {margin-top:5px; font-size:11px;}
+  .panel-section {margin-top:8px; padding-top:6px;}
+  .panel-section button {min-height:36px;}
+  #panelSettings .panel-row,.panel-selection {margin-top:6px; gap:8px;}
+  #panelEditor #panelFooter {bottom:-12px; margin:10px -12px -12px; padding:10px 12px;}
+  #panelEditor #panelFooter button {max-width:none;}
+}
+
+#panelEditor .panel-random button {display:flex; align-items:center; justify-content:center; gap:5px; font-size:12px;}
+#panelEditor .panel-random #newPanelPlan {background:#e0e5e8;color:#17181a;font-weight:600;}
+#newPanelPlan .icon {width:14px;height:14px;}
+
+.dial-range {grid-column:1/-1; display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 36px;gap:6px;align-items:end;width:100%;margin-top:6px;}
+.dial-range label {min-width:0; font-size:12px;color:#c9c9c9;}
+.dial-range input[type=number],.dial-range button {display:block;width:100%;min-width:0;height:36px;margin-top:4px;padding:5px 7px;color:#eee;background:#191a1c;border:1px solid #424348;border-radius:7px;font:inherit;}
+.dial-range input[aria-invalid=true] {border-color:#dc886a;}
+.dial-range small {grid-column:1/-1;color:#f4ad98;}
+.dial-range button {cursor:pointer;}
+.dial-range button:disabled {opacity:.4;}
+.dial-range button .icon {width:16px;height:16px;}
+
+.dial-bands {grid-column:1/-1;width:100%;min-width:0;font-size:12px;}
+.dial-bands summary {display:flex;align-items:center;gap:10px;cursor:pointer;min-height:40px;}
+.dial-bands summary::after {content:"+";font-size:16px;}
+.dial-bands[open] summary::after {content:"−";}
+.dial-bands summary>span {position:relative;height:7px;flex:1;background:#424348;overflow:hidden;border-radius:5px;}
+.dial-bands summary span span {position:absolute;inset-block:0;}
+.dial-actions {display:flex;gap:5px;margin-bottom:9px;}
+.dial-actions button {width:auto;flex:auto;margin:0;}
+.dial-zones {display:grid;grid-template-columns:26px 36px repeat(2,minmax(0,1fr));align-items:center;gap:6px;color:#ccc;}
+.dial-zones input[type=number] {margin:0;}
+.dial-zones input[type=color] {width:36px;min-width:0;height:36px;padding:2px;border-radius:6px;cursor:pointer;}
+.dial-zones input[type=checkbox] {width:18px;height:18px;margin:auto;cursor:pointer;}
+.dial-zones input:disabled {opacity:.4;}
+.dial-bands small:not(:empty) {display:block;margin-top:6px;}
+.dial-text {grid-column:1/-1;display:grid;gap:5px;width:100%;min-width:0;font-size:12px;color:#ccc;}
+.dial-text input[type=text] {width:100%;min-width:0;height:38px;background:#191a1c;color:#eee;border:1px solid #424348;border-radius:7px;padding:5px 9px;}

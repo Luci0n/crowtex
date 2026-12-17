@@ -1,6 +1,6 @@
 # Procedural algorithms in CrowTex
 
-[Script map](scripts.md) · [Architecture](architecture.md) · [Visual testing](testing.md)
+[Script map](scripts.md) Â· [Architecture](architecture.md) Â· [Visual testing](testing.md)
 
 A preset is a recipe. Its layout establishes the structure, its seed chooses variations and its parameters control the shapes and surface response. A generator can use several techniques at once. For example, a window combines geometric boundaries, a pane layout, patterns inside each pane and material channels for lighting.
 
@@ -29,7 +29,7 @@ This diagram follows a generated material with surface buffers enabled. Each bra
 
 **Coordinate hashing.** [hash2](../src/engine/math.js) mixes integer coordinates and a salt into a value between 0 and 1. Using a brick's column and row gives the whole brick a stable variation. Using pixel coordinates would produce grain. Different salts let the same brick choose its color and wear independently. Sampling a cell does not require generating all preceding cells.
 
-**Periodic value noise.** [periodicField](../src/engine/math.js) fills a seeded grid with scalar values. It wraps the normalized coordinates, finds four neighboring samples, then interpolates along both axes with the cubic weight `t²(3 − 2t)`. The last cell interpolates back toward the first. This is value noise. There are no gradient vectors at the lattice points.
+**Periodic value noise.** [periodicField](../src/engine/math.js) fills a seeded grid with scalar values. It wraps the normalized coordinates, finds four neighboring samples, then interpolates along both axes with the cubic weight `tÂ²(3 âˆ’ 2t)`. The last cell interpolates back toward the first. This is value noise. There are no gradient vectors at the lattice points.
 
 For example, evaluate this in the editor's developer console. The quarter-tile offsets below are exactly representable in binary.
 
@@ -47,13 +47,99 @@ All three results should agree. A seamless field alone cannot guarantee a seamle
 | Technique | Where to look | How it produces the visible detail |
 | --- | --- | --- |
 | Cell coordinates | [patternCell](../src/engine/surfaces.js) | Split a point into a cell ID and local position. Offset rows for staggered courses or change the local axes for herringbone. Use the ID for piece variation and the local position for joints. |
+| Brick courses | [clayBrick](../src/engine/surfaces.js) | Measure joint widths relative to the short side of each brick. Round corners before adding chips. Mortar recess shapes the height map, while clay pores and wire cuts add detail to the normals. |
+| Sawn timber | [Wood branch](../src/engine/generate.js) | Vary the distance to the heart of the log along the board to draw nested growth rings. Knots bend the nearby grain. Cupping changes the plank profile and oil changes roughness. |
+| Wall joinery | [panelProfile](../src/engine/surfaces.js) | Use distance from the panel edge to shape the frame, bead and center. Grain follows the rails. Fasteners have a recessed slot and a metallic mask. |
 | Voronoi-style partition | [patternCell and advancedPixel](../src/engine/surfaces.js) | Search wrapped neighboring centers. The nearest owns the sample. When the runner-up is almost as close, the sample is near a joint. The distance difference estimates the seam width. |
-| Rotated ellipse sampling | [makeAggregateSampler](../src/engine/generate.js) | Seed a center, radii, rotation, tone and rise in each grid cell. Evaluate the surrounding 3 × 3 cells so a stone can extend across its cell boundary without a square clipping edge. |
+| Rotated ellipse sampling | [makeAggregateSampler](../src/engine/generate.js) | Seed a center, radii, rotation, tone and rise in each grid cell. Evaluate the surrounding 3 Ã— 3 cells so a stone can extend across its cell boundary without a square clipping edge. |
 | Profile and overlap | [Roof branch](../src/engine/generate.js) | Sample an overlapping course and a cross-section along each column. A shingle's lower lip covers the next course. Recessing every edge equally would make it read as a tile. |
 | Interlaced wires | [Fence branch](../src/engine/surfaces.js) | Evaluate staggered wire paths with rounded profiles. The strands exchange depth at bends. Expanded sheet uses solid bridges instead. |
 | Wave interference | [Water branch](../src/engine/surfaces.js) | Combine two distorted waves at weights 0.56 and 0.44. Where their values nearly coincide, the caustic mask brightens. High crests can also collect foam. This is a procedural approximation of light patterns. |
 
 **Try it.** Compare a random stone layout with exposed aggregate. The first divides the entire domain among neighbors. The second places individual inclusions in a continuous base. Check height as well as color to see the difference.
+
+## Concrete, plaster and stucco
+
+[The mineral sampler](../src/engine/generate.js) combines periodic fields at several scales. Broad fields control staining and where the finish releases. Finer fields break up the exposed edges, add pores and roughen the substrate. The last sand layer fades in above 384 pixels. The Surface relief slider scales the height of the finish before layers are applied, so adjusting it leaves the color unchanged.
+
+- Concrete panel joints follow the repeat counts. Four recessed ties sit inside each panel. Board formwork transfers grain and knots from individual boards. Honed stone stays nearly flush while exposed aggregate rises above the binder.
+- Venetian plaster and limewash accumulate overlapping curved trowel strokes. Skip trowel flattens the high spots. Dragged stucco uses elongated grooves.
+- Peeling paint reveals a primer rim and an undercoat. Exposed brick uses the brick face as its reference height. Plaster thickness raises the intact coat and mortar depth lowers the joints independently. The loss mask blends between them. Cracks subdivide a seeded path into irregular segments. Smaller branches share a vertex with their parent. The renderer interpolates crack width between vertices and filters both edges to retain hairlines in a reduced preview. The sampler bins strokes and cracks across tile boundaries so workers can reconstruct them independently.
+
+## Wallpaper
+
+[wallpaperInk](../src/engine/surfaces.js) returns separate ink and accent masks in repeating print coordinates. Curved stems and tapered leaves form the botanical designs. Staggered rows overlap in the Deco fan. The print mask controls embossing and sheen independently of the paper fibers, seams, fading and damp stains. The three shape sliders use a shared 0 to 100 scale so switching layouts preserves their relative values. For discrete shapes the editor converts that scale into counts such as petals and rays. Print offsets move the design independently of the paper seams.
+
+The optional Motif overprint has its own position and size. The sampler wraps the distance to the stamp center in both axes before drawing the silhouette, so a stamp at the corner joins across four tiles. Try a pearl at the center of Ogee trellis or a leaf cluster at the corners. Plain stripes only need a horizontal repeat. Adding an overprint enables vertical repeats as well.
+
+## Mechanical surfaces
+
+[makeMechanicalSampler](../src/engine/mechanical.js) measures each part in units of the shorter side of a module. A circular dial keeps its proportions on a rectangular panel. Repeated angular sectors form gear teeth and swept vanes. Cable sleeves use two crossing waves whose contrast fades when the weave is too fine to resolve.
+
+Each part has a signed distance to its edge. The sampler uses that distance to blend the part into the housing over roughly one pixel. The same coverage drives color, relief, metalness and roughness. Broad profiles drive displacement while small grooves add normal detail. Grille, honeycomb and turbine openings can also write transparency.
+
+**Try it.** Choose Marine instrument and adjust Reading under Parts. Switch to Boiler pressure dials and raise Part variation under Grid to vary the needles across the panel. On Emergency switchboard, Active share sets the probability that each switch is on. Indicator power changes emission without moving the switches.
+
+### Circuit boards
+
+Choose **Mechanical surfaces â†’ Presets â†’ Circuit boards**. Start from a device preset or select **PCB Â· Blank circuit board** in Layout. Open **Arrange board** to split, resize, merge or swap regions. The **Component** tab assigns a footprint to the selected region. For example, replace a slot bank with two relays, or turn a header and change its pin count. Bare board leaves room for traces. Layout edits and per-part overrides travel with the project.
+
+[The PCB generator](../src/engine/circuit.js) draws the entire board in one coordinate system. Each region sizes a package or bank of parts. The generator reserves the occupied footprints, then fills clear spaces with small transistor packages and banks of resistors and capacitors. Passive density controls how many placements it tries. Each lead registers its solder pad position and outward direction. The router pairs nearby facing pads, leaves each pad perpendicularly and uses 45-degree bends to align the ends. Unpaired leads fan out to plated vias. Trace density controls how far the router searches and how far the vias extend. The seed varies component placement and markings. A spatial grid limits pixel sampling to nearby shapes. The same shapes supply color, relief, metalness, roughness and contact shading. Use 1024 or 2048 pixels to inspect the silkscreen and fine pins.
+
+At 2048 pixels, check the socket hinge and retention lever, the paired contacts in a memory slot, and the steps from a chip lead to its solder pad. The generator derives their bevels from the edge of each rotated footprint. Package markings use thin strokes that preserve the height and metalness beneath them. Grain on the molded plastic and brushing on metal affect color and roughness only.
+
+The presets are visual approximations for game art. Traces may cross and have no electrical connectivity model. The layouts cannot be used for manufacturing.
+
+### Control panels
+
+The instrument console, power cabinet and drive assembly divide each repeated panel into unequal bays. Each bay passes local coordinates and its aspect ratio to a component sampler. The seed and Part variation control which side holds the main instrument, the mix of secondary equipment and offsets between needles. Cables follow a smooth bend through a dedicated channel with clamps and end fittings.
+
+Choose **Mechanical surfaces â†’ Control panels â†’ Compressor station**. Under Parts, change Harness cables, Switches or Vent slats to edit a single section. Reading moves the needles. Active switches sets the probability that a switch is on, while Indicator power sets the strength of its glow.
+
+**Arrange panel** opens the first repeat as a working copy. Pick a region to replace its component. Split creates a new blank section. Merge absorbs a neighbor if their union is rectangular. Swap exchanges parts while keeping their dimensions fixed. Moving an edge resizes the connected neighbors and keeps each side at least 12% of the panel. The editor supports up to 32 regions.
+
+Apply layout repeats the chosen arrangement across the material. The seed still varies finishes and readings. Restore automatic and apply to return layout choices to the generator. Closing the editor discards unconfirmed edits.
+
+**Component** edits the selected region. A gauge reading spans the dial from 0% to 100%. A manual reading locks that needle across repeated panels. For a switch bank, choose a switch number from left to right to set its lever color and state. Auto follows the seeded active share. Bank color applies to switches without a local color. Select a vent to change its slat count and width.
+
+Each setting follows its part during a swap. Untouched settings follow the shared panel controls. Reset component clears only the selected regionâ€™s overrides. Apply layout saves the edits to the material and its exported maps.
+
+Under Layout, **Rearrange** moves complete components between occupied regions, carrying their settings and leaving blank plates in place. **New parts** replaces the components and their local overrides within the same boundaries. **New panel** recursively splits larger regions into five to ten bays, then selects hardware based on aspect ratio and variety. **Undo shuffle** restores the previous draft. Apply layout stores the resulting rectangles and parts in the project.
+
+**Color bands** sets three optional printed arcs. Choose Three colors for a green, yellow and red starting point, then set each swatch and its Start and End in dial units. Gaps leave the scale uncolored. Later rows cover earlier rows where bands overlap. Clear hides all bands. Reset returns to the panel colors or the original red arc. Changing the scale preserves the bandsâ€™ relative positions.
+
+The gauge uses a 270-degree sweep. **Parts â†’ Dial label** sets the unit for a standalone dial or the panel default. Auto uses BAR for a standalone gauge, V for power cabinets, RPM for drive assemblies, and a mix of BAR, Â°C and PSI for instrument consoles. Under **Arrange panel â†’ Component**, each gauge can inherit that setting, use a different label or omit it with None. Choose **Custom** to keep the current scale and print up to 12 characters (Aâ€“Z, aâ€“z, digits, spaces and Â° % + . / _ -). An empty custom label reads UNIT. Choose None for an unmarked dial. Selecting a built-in unit loads its default scale. The ranges are 0â€“10 BAR, 0â€“160 PSI, 0â€“6,000 RPM, âˆ’20â€“120 Â°C, 0â€“250 Â°F, 0â€“300 V, 0â€“50 A, 0â€“100% and 0â€“1,000 kPa. None uses 0â€“100 without a unit. Minimum and Maximum accept up to two decimal places. Reset restores the inherited or default range. Changing units preserves the needle position on the sweep. Divisions controls the tick density independently of the endpoints. The needle, printed scale and unit label sit below a smooth lens, so changing the reading leaves the normal and roughness maps stable.
+
+Under Component, **Part settings** shuffles the selected region's detail settings, including switch states. **Colors** chooses a coordinated housing and accents for the selection while preserving its geometry and switch states. Close without applying to discard the draft.
+
+## Ceiling systems
+
+`makeCeilingSampler` in [surfaces.js](../src/engine/surfaces.js) measures distances in units of the shorter side of a grid bay. This keeps downlights round and rail widths consistent when the grid has more rows than columns. Bevel widths account for the pixel footprint.
+
+For modular fixtures the sampler places lights first, then fills the remaining bays with vents. Each new fixture goes into the largest available gap measured across the repeating tile, with seeded tie breaks. Light frequency is a fraction of all bays. Vent frequency is a fraction of unlit bays. A nonzero frequency places at least one fixture if space allows. Manual placement stores a 16 Ã— 16 row-major grid. Each character selects an empty bay (0), the current light (1) or the current vent (2). Changing the grid dimensions keeps the existing bay coordinates. Auto returns to frequency-based placement.
+
+The sampler models recesses, lips, perforations and cavities through surface maps. Dark openings retain a backing surface. Only lamp lenses emit light. The Lights & vents surface uses the same profiles on a single transparent sheet for standalone export.
+
+### Light and vent profiles
+
+Choose a light and vent in **Ceiling systems â†’ Fixtures**, or use **Lights & vents** for an isolated cutout. In Advanced mode, each selected profile exposes its own controls.
+
+- **Tubes** divides a fluorescent housing into reflector channels. Each tube has a cylindrical profile, dark collars and sockets. Crossbars cover the tubes in the height and emission maps. Frost spreads the light across the lens.
+- **Optics** adjusts a downlight aperture and baffles, an LED panel grid or a segmented light bar. The prismatic lens pattern fades out below the pixel footprint.
+- **Louvers** controls the spacing, angle, depth and openings of the vanes. Return grilles use parallel blades and cross braces. Diffusers follow the distance to the inner trim and leave a solid center.
+- **Mount** controls orientation and screws. Ceiling lights and vents have separate trim and aspect controls. For standalone fixtures, use **Shape** for those dimensions.
+
+The shared controls are appended to the original detail arrays to preserve older fan projects. Presets can use named overrides through `fixtureRecipe` in [presets.js](../src/library/presets.js).
+
+### Extractor fans
+
+In Advanced mode, select **Lights & vents â†’ Extractor fan** or choose **Extractor fan** as the ceiling vent. Both paths share the same controls.
+
+- **Rotor** controls blade count, width, sweep, pitch, tip shape, clearance and rotation. Negative sweep reverses the curve. Rotation sets the resting angle.
+- **Grille** controls spokes, rings, wire thickness and orientation. Set spokes to zero to remove the entire guard, or set rings to zero to keep only the spokes.
+- **Hub** adjusts the center cap diameter, bolts, rim screws and rotor depth.
+
+Each blade occupies part of one angular sector. The profile runs from the hub to the inside of the bezel, with the selected clearance reserved at the tip. The guard and hub replace the rotor in the color and material maps. Ceiling installations share the same fan settings across all fan bays.
 
 ## Doors, windows and glass
 
@@ -82,9 +168,11 @@ For an impact, the code divides a full turn using unequal seeded weights and var
 
 **Grass and leaf litter.** [makeGrassTerrain](../src/engine/plants.js) combines a ground field with individually placed blades. The generator accumulates canopy occlusion separately and blurs it twice with wrapping. This softens shadows while keeping blade edges sharp. [makeTerrainStamps](../src/engine/plants.js) uses leaf-local coordinates for the silhouette, fold, midrib and secondary veins.
 
-**Upright plants.** [makeFoliageCard](../src/engine/plants.js) draws articulated parts on a transparent canvas. Some flower elements advance by the golden angle `π(3 − √5)`, approximately 137.5° per step. With a changing radius, successive elements fill gaps instead of lining up in spokes. The [plant contact pass](../src/engine/generate.js) compares nearby heights and ignores empty texels to avoid a shadow outline around the cutout.
+**Upright plants.** [makeFoliageCard](../src/engine/plants.js) draws articulated parts on a transparent canvas. Some flower elements advance by the golden angle `Ï€(3 âˆ’ âˆš5)`, approximately 137.5Â° per step. With a changing radius, successive elements fill gaps instead of lining up in spokes. The [plant contact pass](../src/engine/generate.js) compares nearby heights and ignores empty texels to avoid a shadow outline around the cutout.
 
 **Weaving and lace.** The [basic fabric branch](../src/engine/surfaces.js) tracks crossing threads and combines multiple samples when a thread spans very few pixels. [fabricYarnCoverage](../src/engine/fabric.js) integrates coverage over a pixel footprint. This lets a fine sheer curtain retain partial opacity when a single point sample could miss a thread entirely.
+
+**Curtains.** In [makeCurtainSampler](../src/engine/fabric.js), the pleats, weave and embroidery share cloth coordinates. Increasing fullness packs more cloth into the folds. On drawn curtains the folds converge at the tieback. The height map carries the drape while the normal map adds fine yarn detail. Use seamless mode for repeated lengths of cloth and finished edges for a single hanging panel.
 
 **Persian carpets.** In [fabric.js](../src/engine/fabric.js), follow `carpetDeformation` and `persianCarpetPixel` for waves, borders, field and fringe. Follow `carpetFieldMotif`, `carpetLeaf` and `carpetRosette` for the shapes within the field. Change the motif to alter the drawing. Change the coordinate transform to alter its placement.
 
@@ -101,12 +189,26 @@ For an impact, the code divides a full turn using unequal seeded weights and var
 
 | Result | Computation | What to inspect |
 | --- | --- | --- |
-| Normals | [createMaps](../src/engine/maps.js) uses a 3 × 3 Sobel gradient, scales the slopes and normalizes the vector. DirectX mode reverses the green component's direction. | A flat opaque region should be near RGB (128, 128, 255). Inspect a bevel to check the direction. |
+| Normals | [createMaps](../src/engine/maps.js) uses a 3 Ã— 3 Sobel gradient, scales the slopes and normalizes the vector. DirectX mode reverses the green component's direction. | A flat opaque region should be near RGB (128, 128, 255). Inspect a bevel to check the direction. |
 | Roughness | The same function uses supplied roughness when available and otherwise estimates it from luminance and slope. Variation, bias and inversion adjust the result. | A reflection that looks blurry on a flat normal can come from roughness. |
 | Occlusion map | [sampleScalar](../src/editor/maps.js) compares height with two blurred neighborhoods and combines cavity shading with available contact shadows. Transparent pixels receive white. | Check an inset frame. This map is separate from [mesh AO](../src/preview/lighting.js) in the preview. |
 | Displacement | [Map calibration](../src/engine/maps.js) relates the encoded height range to material dimensions when available. [displaceMesh](../src/preview/geometry.js) samples relief on the mesh. | Compare the silhouette with the height field. Mesh resolution limits the smallest displaced features. |
-| Color reduction | [process](../src/engine/processing.js) supports nearest palette matching, ordered thresholds such as Bayer and error diffusion such as Floyd–Steinberg and Atkinson. | Ordered thresholds repeat in a grid. Diffusion passes residual color error to later samples, so scan order matters. |
+| Color reduction | [process](../src/engine/processing.js) supports nearest palette matching, ordered thresholds such as Bayer and error diffusion such as Floydâ€“Steinberg and Atkinson. | Ordered thresholds repeat in a grid. Diffusion passes residual color error to later samples, so scan order matters. |
 
 ## Checking a change
 
-Keep the seed and layout fixed. Change one parameter, compare at 512 and 2048 pixels, then view a 3 × 3 repetition for tiling materials. Compare the same physical region at both sizes. Fine fibers may average together at 512, but a main seam should stay in place. Use the [testing guide](testing.md) for browser checks and catalog review.
+Keep the seed and layout fixed. Change one parameter, compare at 512 and 2048 pixels, then view a 3 Ã— 3 repetition for tiling materials. Compare the same physical region at both sizes. Fine fibers may average together at 512, but a main seam should stay in place. Use the [testing guide](testing.md) for browser checks and catalog review.
+
+### Individual lights and fan relief
+
+In Advanced mode, open Design â†’ Power. On a ceiling, select a lit bay in the grid to set its output. Fluorescent lights also have one slider per tube, ordered from top to bottom or left to right. Each level multiplies the fixture brightness. Zero disables emission while retaining the glass. Age lights generates a mixture of worn and failed lamps. Restore all clears all local overrides. Overrides follow grid coordinates when placement changes.
+
+Fan displacement follows the bezel, recessed bowl, hub and broad blade curves. Rotor depth sets the depth of the bowl. Blade lift tapers with chord width and is limited under a grille to keep the rings smooth. Wire profiles and fine blade edges go into the normal map. The mesh, parallax preview and height exports share one depth field, so an orbit cannot reveal hidden parts of the blades behind the wires.
+
+### Office LED tiles
+
+Under Ceiling systems â†’ Design â†’ Fixtures, choose Full-tile LED to replace the field of each selected bay with one continuous diffuser. Its dimensions follow the bay and rail widths. Use Placement to choose bays and Power to dim each tile. Inset LED panel retains adjustable size, trim and subdivisions.
+
+Full-tile fluorescent lights, return grilles and four-way diffusers use the same rail boundaries. Round diffusers and fans occupy a circular cutout in a full rectangular mounting plate. Full-tile fittings follow the bay dimensions automatically. Tube count, orientation, individual lamp power and vent controls still apply.
+
+Fan roughness, metallic, contact occlusion and thickness use separate coverage for the cavity, pitched blades, guard and hub. The foremost visible part determines the finish at each pixel.

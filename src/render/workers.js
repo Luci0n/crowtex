@@ -35,7 +35,7 @@ function startGenerator() {
 }
 
 function generatorSource() {
-  const data = { materials, materialDetails, grassStyles, roadLayouts, markerFont, layerExtraValues };
+  const data = { boardLayouts, customDialUnit, dialBands, dialRanges, gaugeUnits, mechanicalPanels, materials, patternMetalSlots, materialDetails, fixtureDetails, grassStyles, roadLayouts, markerFont, layerExtraValues };
   const helpers = { clamp, frac, mod, mix, smooth, smoothstep, hexRGB, luma };
   const kernels = [
     createSurfaceCanvas,
@@ -52,12 +52,28 @@ function generatorSource() {
     makeTerrainStamps,
     makeFoliageCard,
     patternCell,
+    clayBrick,
+    panelProfile,
+    ceilingBays,
+    makeCeilingSampler,
+    cleanDialText,
+    dialLabels,
+    makeDialPrint,
+    boardCount,
+    makeBoardSampler,
+    makeMechanicalSampler,
+    componentParams,
+    panelLayout,
+    makePanelSampler,
+    wallpaperInk,
     advancedPixel,
     fabricLayout,
     fabricIsSheer,
     fabricLace,
     fabricYarnCoverage,
     fabricMotifCoordinate,
+    curtainDesign,
+    makeCurtainSampler,
     fabricPatternPixel,
     carpetRosette,
     carpetStroke,
@@ -125,6 +141,8 @@ function generatorSource() {
     saveLayerPixel,
     makeSurfaceBuffers,
     makeAggregateSampler,
+    mineralMarks,
+    makeMineralFinish,
     makeProcedural,
   ];
   return [
@@ -146,7 +164,7 @@ function createGeneratorWorker() {
   }
 }
 
-function renderBand(g, W, start, end, incremental = false) {
+function renderBand(g, W, start, end, incremental = false, signal) {
   return new Promise((resolve, reject) => {
     // Reuse the worker holding this strip's intermediate data when possible.
     const slot = g.type === "grass" ? idleGenerators.findIndex((w) => w.grassStart === start) : -1;
@@ -155,7 +173,10 @@ function renderBand(g, W, start, end, incremental = false) {
     const worker = idle || createGeneratorWorker();
     worker.grassStart = g.type === "grass" ? start : undefined;
     clearTimeout(worker.retire);
+    const abort=()=>finish(signal.reason);
+    signal?.addEventListener("abort",abort,{once:true});
     function finish(error, data) {
+      signal?.removeEventListener("abort",abort);
       worker.onmessage = worker.onerror = worker.onmessageerror = null;
       if (error || W > PREVIEW_MAX) worker.terminate();
       else if (incremental) {
@@ -189,7 +210,7 @@ function renderBand(g, W, start, end, incremental = false) {
     }
   });
 }
-async function generateInWorker(g, W, stale = null) {
+async function generateInWorker(g, W, stale = null, signal) {
   // Stamp, fracture and layer passes require whole-image buffers. Run them
   // once. Independent rows use global coordinates and local output offsets.
   const parallel =
@@ -206,7 +227,7 @@ async function generateInWorker(g, W, stale = null) {
   if (stale?.()) return;
   if (stale && (W === 256 || W === PREVIEW_MAX) && g.layers.length)
     return renderBand(g, W, 0, W, true);
-  if (count === 1) return renderBand(g, W, 0, W);
+  if (count === 1) return renderBand(g, W, 0, W, false, signal);
   const bands = count * (!full && stale && W >= 512 && g.type !== "grass" ? Math.ceil(16 / count) : 1);
   const rows = Math.ceil(W / bands);
   let cursor = 0,
@@ -217,7 +238,8 @@ async function generateInWorker(g, W, stale = null) {
       const start = cursor,
         end = Math.min(W, start + rows);
       cursor = end;
-      const { rgba, surface } = await renderBand(g, W, start, end);
+      signal?.throwIfAborted();
+      const { rgba, surface } = await renderBand(g, W, start, end, false, signal);
       if (stale?.()) return;
       if (!output) {
         const maps = { ...surface };

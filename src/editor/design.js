@@ -3,7 +3,8 @@
 // Detail indices stay stable because saved presets store their values as arrays.
 const detailLayouts = {
   metal: { 1: ["classic", "stagger"] },
-  plaster: { 0: ["stucco"], 2: ["peeling", "exposed", "cracked"] },
+  concrete: { 5: ["ties", "aggregate", "honed", "spalled"] },
+  plaster: { 2: ["peeling", "exposed", "cracked"], 5: ["venetian","skip","limewash"], 6: ["exposed"], 7: ["exposed"] },
   bark: {
     0: ["classic", "pine", "stripped"],
     1: ["classic", "pine", "stripped"],
@@ -11,7 +12,16 @@ const detailLayouts = {
     3: ["classic", "pine"],
   },
   rock: { 3: ["slate", "sandstone", "limestone"] },
-  mechanical: { 0: ["classic", "heatsink"], 1: ["pipes"], 2: ["machinery"] },
+  mechanical: {
+    9: ["classic","heatsink","pipes","electronic","breaker","machinery","cables","honeycomb"],
+    10: ["machinery","electronic","breaker","console","powerRack","driveBay"],
+    11: ["gear","turbine","gauge","breaker","console","powerRack","driveBay"],
+    13: ["console","powerRack","driveBay"],
+    14: ["console","powerRack","driveBay"],
+    15: ["console","powerRack","driveBay"],
+    16: ["gauge","console","powerRack","driveBay"],
+    17: Object.keys(boardLayouts), 18: Object.keys(boardLayouts),
+  },
   sand: { 0: ["classic", "dunes", "wet"], 3: ["classic", "wet"] },
   snow: { 0: ["drifts"], 3: ["classic", "drifts"] },
   lava: { 0: ["classic", "flow", "cooled"], 1: ["classic", "flow", "cooled"] },
@@ -33,7 +43,16 @@ const detailLayouts = {
   plastic: { 0: ["classic"], 2: ["scratch"] },
   fence: { 0: ["classic", "mesh", "expanded", "grate"] },
   organic: { 0: ["scales", "chitin"], 1: ["scales", "chitin", "bone"] },
-  ceiling: { 0: ["classic", "suspended", "fluorescent"], 1: ["classic", "fluorescent"], 3: ["fluorescent"] },
+  ceiling: {
+    2: ["classic", "suspended", "fluorescent", "led", "downlight", "perforated"],
+    7: ["woodslats", "linear", "perforated"],
+  },
+  fixture: {
+    1: ["led", "fluorescent", "grille", "diffuser"],
+    2: ["classic", "led", "strip", "fluorescent"],
+    3: ["classic", "led", "strip", "fluorescent"],
+    6: [], // Replaced by count controls. Keep the saved density slot.
+  },
 };
 
 // Each part combines its style selectors with the matching detail sliders.
@@ -41,11 +60,11 @@ const detailLayouts = {
 const repeats = ["gencols", "genrows", "gengap"],
   wear = ["genwear", "gengrain"];
 const designGroups = {
-  brick: { Bond: [...repeats, 0], Clay: [2, 3], Wear: [1, ...wear] },
-  wood: { Boards: [...repeats, 4, 5, 6], Grain: [0, 1, 3, 7], Joinery: [8, 9, 10], Wear: [2, 11, ...wear] },
-  panel: { Panels: [...repeats, 0, 1, 3], Wear: [2, ...wear] },
+  brick: { Bond: [...repeats, 0, 4, 5], Clay: [2, 3, 6, 8], Wear: [1, 7, ...wear] },
+  wood: { Boards: [...repeats, 4, 5, 6], Grain: [0, 1, 3, 7, 12, 14], Joinery: [8, 9, 10], Wear: [2, 11, 13, ...wear] },
+  panel: { Panels: [...repeats, 0, 1, 4, 3], Finish: [5, 6, 7], Wear: [2, ...wear] },
   metal: { Plates: [...repeats, 1], Finish: [0, 2, 3, ...wear] },
-  concrete: { Forms: [...repeats, 0, 1], Wear: [2, 3, ...wear] },
+  concrete: { Forms: [...repeats, 0, 5, 1, 4], Wear: [2, 3, ...wear] },
   asphalt: { Aggregate: [0, 1], Wear: [2, 3, ...wear] },
   cobble: { Stones: [...repeats, 0, 1, 2], Wear: [3, ...wear] },
   tile: { Tiles: [...repeats, 0, 1], Wear: [2, 3, ...wear] },
@@ -62,10 +81,13 @@ const designGroups = {
   roof: { Courses: [...repeats, 0, 6], Tiles: [4, 5], Wear: [1, 2, 3, ...wear] },
   checker: { Tiles: [...repeats, 0, 1], Wear: [2, 3, ...wear] },
   flat: { Clouds: [0, 1, 2, 3], Finish: wear },
-  plaster: { Plaster: [...repeats, 0, 1], Wear: [2, 3, ...wear] },
+  wallpaper: {
+    Print: [0,7,8,9,1,5], Tiling: [...repeats,10,11], Motif: [12,13,14,15], Paper: [3,4,2,6,...wear],
+  },
+  plaster: { Plaster: [...repeats, 6, 7, 0, 5, 1, 4], Wear: [2, 3, ...wear] },
   fabric: {
-    Weave: [0, 1, 2, 3, 5],
-    Motif: ["rugFieldLayout", "rugFieldMotif", "rugMedallionShape", 4, 12, 15],
+    Weave: [0, 1, 2, 3, 5, 24],
+    Motif: ["rugFieldLayout", "rugFieldMotif", "rugMedallionShape", 4, 12, 15, 25, 28],
     Tiling: [
       ...repeats,
       "fabricMotifWidth",
@@ -74,7 +96,7 @@ const designGroups = {
       "fabricOffsetX",
       "fabricOffsetY",
     ],
-    Drape: ["curtainEdges", 6, 7, 8, 9, 10],
+    Drape: ["curtainEdges", 6, 7, 8, 9, 10, 22, 23, 26, 27],
     Border: ["rugBorderMotif", 11, 13, 21, 14],
     Folds: [16, 17, 18, 19, 20],
     Wear: wear,
@@ -82,7 +104,7 @@ const designGroups = {
   fence: { Mesh: [...repeats, 0, 1, 2], Finish: [3, ...wear] },
   bark: { Bark: [...repeats, 0, 1, 2], Wear: [3, ...wear] },
   rock: { Formation: [0, 1, 3], Finish: [2, ...wear] },
-  mechanical: { Parts: [...repeats, 0, 1, 2], Wear: [3, ...wear] },
+  mechanical: { Grid: [...repeats, 9, 12], Parts: [0,4,13,14,11,16,15,10], Housing: [17,18,1,2,5,6], Finish: [3,7,8,...wear] },
   sand: { Ripples: [0, 1], Surface: [2, 3, ...wear] },
   snow: { Drifts: [0, 1], Surface: [2, 3, ...wear] },
   ice: { Cracks: [0, 1], Surface: [2, 3, ...wear] },
@@ -105,7 +127,8 @@ const designGroups = {
   marble: { Veins: [0, 1, 2], Finish: [3, ...wear] },
   organic: { Shape: [0, 1], Surface: [2, 3, ...wear] },
   crystal: { Facets: [0, 1], Finish: [2, 3, ...wear] },
-  ceiling: { Grid: [...repeats, 0, 1, 3], Surface: [2, ...wear] },
+  fixture: { Shape: [0,1,4,5,6], Light: [2,3], Power: ["fixturePowerEditor"], Surface: [...wear] },
+  ceiling: { Grid: [...repeats, 0, 1, 7], Fixtures: ["ceilingLight","ceilingVent","fixtureFinish",3,10,4,5,6,11], Placement: ["bayEditor"], Power: ["fixturePowerEditor"], Surface: [2, 8, 9, ...wear] },
   decal: {
     Size: [0, 5, 13],
     Position: [6, 11, 12],
@@ -152,7 +175,20 @@ const designGroups = {
     Finish: [3, 14, 15],
   },
 };
+for (const type of ["fixture", "ceiling"]) {
+  const offset = materialDetails[type].length - fixtureDetails.length;
+  fixtureDetails.forEach(([, , , , , part], index) => (designGroups[type][part] ??= []).push(offset + index));
+}
+for (const [type, start] of Object.entries(patternMetalSlots))
+  designGroups[type].Metallic = materialDetails[type].slice(start).map((_, j) => start + j);
 const partIcons = {
+  Tubes: "M2 5h20v4H2zM2 15h20v4H2zM5 5v4m14-4v4M5 15v4m14-4v4",
+  Louvers: "M2 4h20v16H2zM5 8h14M5 12h14M5 16h14",
+  Optics: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10",
+  Mount: "M3 4h18v16H3zM6 7h1m10 0h1M6 17h1m10 0h1",
+  Rotor: "M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4M10 10Q3 1 12 2q5 0 1 8m1 1q12-4 7 4-2 4-8-1m-2 0q-2 12-8 5-3-4 7-7",
+  Grille: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12M2 12h20M12 2v20",
+  Hub: "M12 2 21 7v10l-9 5-9-5V7zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
   Size: "M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M5 5l14 14",
   Frame: "M4 21V3h16v18M8 21V7h8v14",
   Trim: "M3 19h18v3H3zM6 16V3h12v13M9 16V6h6v10",
@@ -185,7 +221,7 @@ for (const [icon, names] of Object.entries({
   weave: "Weave Mesh",
   target: "Impact Position",
   wave: "Folds Drape Waves Ripples Drifts",
-  sun: "Light Reflection",
+  sun: "Light Reflection Fixtures",
   gem: "Facets",
   border: "Border Panels Plates Mold",
   boards: "Boards Courses",
@@ -193,10 +229,12 @@ for (const [icon, names] of Object.entries({
   motif: "Motif Shape Parts Joinery",
 }))
   for (const name of names.split(" ")) partIcons[name] = designIcons[icon];
+partIcons.Metallic = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM6 17 17 6M10 19l9-9M5 13l8-8";
 partIcons.Paint = partIcons.Finish;
 partIcons.Stain = "M12 2 22 12 12 22 2 12Z M7 7 17 17 M17 7 7 17 M12 2V22 M2 12H22";
 partIcons.Light =
   "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0";
+partIcons.Power = partIcons.Light;
 partIcons.Pane = partIcons.Glass;
 partIcons.Blades = "M3 21Q5 13 3 7q6 4 7 14M10 21Q8 10 14 3q-1 9 0 18m0 0q1-10 8-12-4 6-4 12";
 partIcons.Aggregate = "M4 5h4v4H4zM14 4h5v5h-5zM8 14h5v6H8zM18 14h2v3h-2z";
@@ -354,6 +392,29 @@ function varyDesignPart(reset, defaults) {
       : ".field[data-design-part]:not(.design-away)",
   )) {
     const input = row.querySelector("select,input[type=range],input[type=checkbox]");
+    if(row=== $("fixtureFinish").closest(".field")){
+      gen.fixtureFinish=reset?defaults.fixtureFinish:varyColor(gen.fixtureFinish,35);
+      continue;
+    }
+    if (row.id === "fixturePowerEditor") {
+      if (!row.hidden) changeLightAge(reset);
+      continue;
+    }
+    if (row.id === "bayEditor") {
+      if (reset) gen.ceilingPlan = "";
+      else {
+        // Shuffle only visible bays. Preserve fixture counts and the material seed.
+        const slots = ceilingBays(gen).map(b => b.y * 16 + b.x);
+        const cells = Array.from(gen.ceilingPlan || "0".repeat(256));
+        if (!gen.ceilingPlan) ceilingBays(gen).forEach((b,i) => cells[slots[i]] = b.lit ? "1" : b.duct ? "2" : "0");
+        for (let i = slots.length - 1; i > 0; i--) {
+          const a = slots[i], b = slots[Math.floor(Math.random() * (i + 1))];
+          [cells[a],cells[b]] = [cells[b],cells[a]];
+        }
+        gen.ceilingPlan = cells.join("");
+      }
+      continue;
+    }
     if (row.id === "stainColors") {
       if (reset) gen.stainColors = defaults.stainColors.slice();
       else if (gen.stainPalette === "personal") gen.stainColors = gen.stainColors.map((v) => varyColor(v, 40));
@@ -368,6 +429,7 @@ function varyDesignPart(reset, defaults) {
     const detail = input.id.startsWith("materialDetail");
     const key = detail ? Number(input.id.slice("materialDetail".length)) : input.id.replace(/^gen/, "");
     if (key === "roseMotif" && !reset) gen.stainPattern = "rose";
+    if (gen.type==="mechanical" && detail && key===16) delete gen.dialRange;
     const target = detail ? gen.detail : gen;
     if (reset && key === "curtainEdges") target[key] = gen.surfacePattern === "drawnCurtains" ? "hemmed" : "tile";
     else if (reset) target[key] = (detail ? defaults.detail : defaults)[key];
@@ -378,7 +440,8 @@ function varyDesignPart(reset, defaults) {
     ) {
       const limit = gen.type === "window" && facadeProfile(gen.surfacePattern) ? 8 : 3;
       target[key] = shuffledRange(1, limit, 1, +input.value);
-    } else target[key] = storedSliderValue(input, varySectionControl(input));
+    } else if (detail && input.tagName === "SELECT") target[key] = +varySectionControl(input);
+    else target[key] = storedSliderValue(input, varySectionControl(input));
   }
 }
 function windowHasBars({ P, head, nx, ny }) {
@@ -411,10 +474,204 @@ function layoutOptions(id, selected, blocked) {
   for (const option of input.options) option.disabled = option.hidden = blocked.includes(option.value);
   input.value = blocked.includes(selected) ? "auto" : selected;
 }
+function syncCeilingPlan() {
+  if (gen.type !== "ceiling") return;
+  const manual = !!gen.ceilingPlan,
+    grid = $("bayGrid");
+  $("bayAuto").setAttribute("aria-pressed", String(!manual));
+  $("bayManual").setAttribute("aria-pressed", String(manual));
+  $("bayHint").textContent = manual
+    ? "Tap a bay to cycle through the enabled fixtures and empty space."
+    : "Tap a bay to customize this arrangement.";
+  const bays = ceilingBays(gen);
+  grid.style.gridTemplateColumns = "repeat(" + gen.cols + ", minmax(32px,1fr))";
+  while (grid.children.length > bays.length) grid.lastElementChild.remove();
+  for (const [i, bay] of bays.entries()) {
+    let btn = grid.children[i];
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.onclick = () => editCeilingPlan(i);
+      grid.append(btn);
+    }
+    const kind = bay.lit ? "Light" : bay.duct ? "Vent" : "Empty";
+    btn.dataset.kind = kind;
+    btn.title = "Row " + (bay.y + 1) + ", column " + (bay.x + 1) + ", " + kind;
+    btn.setAttribute("aria-label", btn.title);
+  }
+}
+function editCeilingPlan(index) {
+  const cells = Array.from(gen.ceilingPlan || "0".repeat(256));
+  if (!gen.ceilingPlan)
+    for (const bay of ceilingBays(gen)) cells[bay.y * 16 + bay.x] = bay.lit ? "1" : bay.duct ? "2" : "0";
+  if (index === "clear") cells.fill("0");
+  if (typeof index === "number") {
+    const k = Math.floor(index / gen.cols) * 16 + (index % gen.cols);
+    const cycle = ["0"];
+    if (gen.ceilingLight !== "none") cycle.push("1");
+    if (gen.ceilingVent !== "none") cycle.push("2");
+    cells[k] = cycle[(cycle.indexOf(cells[k]) + 1) % cycle.length];
+  }
+  gen.ceilingPlan = index === "auto" ? "" : cells.join("");
+  materialDetailsUI();
+  syncPrecise();
+  genChange();
+}
+// Power overrides stay attached to grid coordinates, independently of placement.
+let selectedLight = 0;
+function lightSlots() {
+  return gen.type === "fixture" ? [0] : ceilingBays(gen).filter(b => b.lit).map(b => b.y * 16 + b.x);
+}
+function lightTubeCount() {
+  if ((gen.type === "fixture" ? gen.surfacePattern : gen.ceilingLight.replace(/Tile$/, "")) !== "fluorescent") return 0;
+  return gen.detail[gen.detail.length - fixtureDetails.length + fixtureDetails.findIndex(d => d[7] === "tubes")];
+}
+function changeLightAge(reset) {
+  gen.lightLevels = {};
+  if (reset) return;
+  const slots = lightSlots(), count = lightTubeCount();
+  const failed = Math.floor(Math.random() * slots.length * (count || 1));
+  for (const [i, slot] of slots.entries()) {
+    const total = slots.length * (count || 1);
+    const level = j => {
+      if (total > 1 && j === failed) return 0;
+      return Math.random() < 0.4 || total === 1 ? 18 + Math.floor(Math.random() * 45) : 80 + Math.floor(Math.random() * 21);
+    };
+    gen.lightLevels[slot] = count ? [100, ...Array.from({length:count}, (_, k) => level(i * count + k))] : [level(i)];
+  }
+}
+function syncLightPower() {
+  const panel = $("fixturePowerEditor"), grid = $("powerGrid"), sliders = $("powerSliders");
+  const mounted = gen.type === "ceiling";
+  panel.hidden = mounted ? gen.ceilingLight === "none" : gen.type !== "fixture" || gen.surfacePattern !== "fluorescent";
+  if (panel.hidden) return;
+  const slots = lightSlots(), count = lightTubeCount();
+  if (!slots.includes(selectedLight)) selectedLight = slots[0] ?? 0;
+  const levels = gen.lightLevels || {};
+  const address = id => "Row " + (1 + Math.floor(id / 16)) + ", column " + (1 + id % 16);
+  grid.hidden = !mounted || !slots.length;
+  const signature = [gen.type,gen.cols,gen.rows, ...slots].join("-");
+  if (grid.dataset.layout !== signature) {
+    grid.dataset.layout = signature;
+    grid.replaceChildren();
+    if (!grid.hidden) {
+      grid.style.gridTemplateColumns = "repeat(" + gen.cols + ", minmax(32px,1fr))";
+      for (let i = 0; i < gen.rows * gen.cols; i++) {
+        const id = Math.floor(i / gen.cols) * 16 + i % gen.cols;
+        const lit = slots.includes(id);
+        const cell = document.createElement(lit ? "button" : "span");
+        if (lit) {
+          cell.type = "button";
+          cell.dataset.slot = id;
+          cell.title = address(id);
+          cell.onclick = () => { selectedLight = id; syncLightPower(); };
+        }
+        grid.append(cell);
+      }
+    }
+  }
+  for (const b of grid.querySelectorAll("button")) {
+    const id = +b.dataset.slot, values = levels[id] || [];
+    let sum = 0;
+    for (let i = 1; i <= count; i++) sum += values[i] ?? 100;
+    const pct = Math.round((values[0] ?? 100) * (count ? sum / (count * 100) : 1));
+    b.style.setProperty("--glow", pct / 100);
+    b.setAttribute("aria-pressed", String(selectedLight === id));
+    b.setAttribute("aria-label", address(id) + ", " + pct + "%");
+  }
+  $("powerHint").textContent = !slots.length ? "Add a light in Placement or raise Light frequency." :
+    (mounted ? address(selectedLight) + ". " : "") + (count ? "Tubes in order from the top or left. " : "") + "0% turns the light off.";
+  $("ageLights").disabled = !slots.length;
+  $("ageLights").onclick = () => { changeLightAge(false); genChange(); };
+  $("restoreLights").onclick = () => { changeLightAge(true); genChange(); };
+  const n = slots.length ? count + Number(mounted) : 0;
+  if (sliders.dataset.layout !== gen.type + n) {
+    sliders.dataset.layout = gen.type + n;
+    sliders.replaceChildren();
+    for (let k = 0; k < n; k++) {
+      const j = mounted ? k : k + 1;
+      const row = document.createElement("label");
+      const name = j ? "Tube " + j : "Fixture";
+      row.textContent = name;
+      const input = document.createElement("input"), out = document.createElement("output");
+      input.type = "range";
+      input.dataset.channel = j;
+      input.setAttribute("aria-label", name + " power");
+      input.oninput = () => {
+        const values = Array.from({length:7}, (_, i) => gen.lightLevels?.[selectedLight]?.[i] ?? 100);
+        values[j] = +input.value;
+        gen.lightLevels = {...gen.lightLevels, [selectedLight]:values};
+        genChange();
+      };
+      row.append(input,out);
+      sliders.append(row);
+    }
+  }
+  for (const input of sliders.querySelectorAll("input")) {
+    const value = levels[selectedLight]?.[input.dataset.channel] ?? 100;
+    input.value = value;
+    input.nextElementSibling.textContent = value ? value + "%" : "Off";
+  }
+}
+function ceilingControls() {
+  syncLightPower();
+  const visible = gen.type === "ceiling";
+  for (const key of ["ceilingLight", "ceilingVent"]) {
+    const el = $(key);
+    el.closest(".field").hidden = !visible;
+    if (!visible) continue;
+    el.value = gen[key];
+    el.onchange = () => {
+      const freq = key === "ceilingLight" ? 3 : 6;
+      if (!gen.ceilingPlan && gen[key] === "none" && el.value !== "none" && !gen.detail[freq])
+        gen.detail[freq] = detailDefaults("ceiling")[freq];
+      gen[key] = el.value;
+      updateGenControls();
+      genChange();
+    };
+  }
+  $("bayEditor").hidden = !visible || (gen.ceilingLight === "none" && gen.ceilingVent === "none");
+  const finish = $("fixtureFinish");
+  finish.closest(".field").hidden = $("bayEditor").hidden;
+  if (!visible) return;
+  finish.value = gen.fixtureFinish;
+  finish.oninput = () => {
+    gen.fixtureFinish = finish.value;
+    genChange();
+  };
+  $("bayAuto").onclick = () => editCeilingPlan("auto");
+  $("bayManual").onclick = () => editCeilingPlan("manual");
+  $("bayClear").onclick = () => editCeilingPlan("clear");
+  syncCeilingPlan();
+}
+function updateDialReading() {
+  if (gen.type!=="mechanical" || gen.surfacePattern!=="gauge") return;
+  const input=$("materialDetail11");
+  if (!input) return;
+  const unit=gen.detail[16], range=gen.dialRange || dialRanges[unit];
+  const multiple=gen.cols*gen.rows>1;
+  const offset=multiple ? 0 : (hash2(0,0,gen.seed+41)-.5)*gen.detail[12]*.4;
+  const value=dialReadout(range,clamp(gen.detail[11]+offset,0,100),unit,gen.dialText);
+  input.closest(".field").querySelector("label").textContent=(multiple?"Base reading":"Reading")+" · "+value;
+  input.setAttribute("aria-valuetext",value);
+}
 function materialDetailsUI() {
+  ceilingControls();
   $("flowerTypeField").hidden = gen.type !== "foliage" || gen.foliageType !== "wildflower";
   $("flowerType").value = gen.flowerType || "daisy";
   const ds = materialDetails[gen.type].map((row) => row.slice());
+  if (gen.type === "wallpaper") {
+    const names = {
+      classic:["Leaf width","Vine bend","Jewel size"], botanical:["Bloom size","Petal count","Leaf width"],
+      fan:["Fan height","Rib count","Inner arc"], stripe:["Band width","Rail spacing","Pinstripe width"],
+      arch:["Bend height","Band width","Border spacing"], lattice:["Flower size","Lobes","Diamond width"],
+      ogee:["Waist","Curve tension","Twin line spacing"], dahlia:["Bloom size","Petal count","Petal depth"],
+      atomic:["Ray length","Ray count","Satellite size"], wave:["Wave height","Band width","Ripples"],
+      check:["Band width","Thread density","Ink overlap"], zellige:["Star size","Points","Star depth"],
+    }[gen.surfacePattern || "classic"];
+    if (names) names.forEach((label,i)=>ds[7+i][0]=label);
+  }
+  if (gen.type === "concrete" && gen.surfacePattern === "ties") ds[5][0] = "Tie size";
   if (gen.type === "foliage") {
     const k = gen.foliageType;
     ds[3][0] = k === "grass" || k === "reeds" ? "Blade width" : "Leaf width";
@@ -648,15 +905,154 @@ function materialDetailsUI() {
         input = document.createElement("input"),
         out = document.createElement("output");
       row.className = "field";
+      if (gen.type === "wallpaper") {
+        if (i === 12) {
+          const select=document.createElement("select");
+          select.id=lab.htmlFor="materialDetail12";
+          lab.textContent=label;
+          ["None","Rosette","Diamond","Sun","Four leaves","Pearl"].forEach((name,j)=>select.add(new Option(name,j)));
+          select.value=gen.detail[i];
+          select.onchange=()=>{gen.detail[i]=+select.value; updateGenControls(); genChange();};
+          row.append(lab,select);
+          return row;
+        }
+        if ((i>12 && i<16) || (i===11 && gen.surfacePattern==="stripe")) row.hidden=!gen.detail[12];
+      }
+      const mechanical = gen.type === "mechanical";
+      if (mechanical) {
+        const names = {
+          ...Object.fromEntries(Object.keys(boardLayouts).map(key=>[key,["Trace width","Trace density"]])),
+          classic:["Slat width","Slats"], heatsink:["Fin width","Fins"],
+          pipes:["Pipe diameter","Collar density"], cables:["Cable diameter","Cables"],
+          electronic:["Chip width","Pins per side"], machinery:["Vent width","Vent slots"],
+          gear:["Tooth depth","Tooth pairs","Rotation"], turbine:["Vane width","Vanes","Rotation"],
+          gauge:["Needle width","Major divisions","Reading"], breaker:["Switch width","Switches","Active share"],
+          honeycomb:["Opening size","Cells across"],
+          console:["Part width","Switches","Reading"],
+          powerRack:["Part width","Switches","Reading"],
+          driveBay:["Part width","Switches","Reading"],
+        }[gen.surfacePattern];
+        if (gen.surfacePattern.startsWith("pcb")) label=({2:"Mounting holes",3:"Contact shadows",6:"Package size",7:"Surface grain",12:"Passive density"})[i] || label;
+        if (i === 0) label = names[0];
+        if (i === 4) label = names[1];
+        if (i === 11) label = names[2] || label;
+        if (i === 9 || i === 16 || i === 17) {
+          const select = document.createElement("select");
+          select.id = lab.htmlFor = "materialDetail"+i;
+          lab.textContent = label;
+          const choices=i===9 ? ["Original","Quarter turn"] : i===17 ? ["Layout default","Rectangle","Rounded","Chamfered","Side notches","Stepped","Slotted"] : gaugeUnits;
+          choices.forEach((name,j)=>select.add(new Option(name,j)));
+          select.value = gen.detail[i];
+          select.onchange = () => {
+            const previous=gen.detail[i];
+            gen.detail[i] = +select.value;
+            if (i===17) materialDetailsUI();
+            if (i===16) {
+              if (+select.value===customDialUnit) {
+                const fallback=gen.surfacePattern==="powerRack"?7:gen.surfacePattern==="driveBay"?4:2;
+                gen.dialRange ??= dialRanges[previous || fallback].slice();
+              } else delete gen.dialRange;
+              materialDetailsUI();
+            }
+            genChange();
+          };
+          row.hidden = !detailLayouts.mechanical[i].includes(gen.surfacePattern) ||
+            (i===16 && !!gen.panelPlan && !gen.panelPlan.some(([part])=>part==="gauge"));
+          row.append(lab,select);
+          if (i===16 && !row.hidden) {
+            if (gen.detail[16]===customDialUnit) row.append(dialTextEditor(gen.dialText,text=>{
+              gen.dialText=text;
+              genChange();
+            }));
+            const auto=gen.surfacePattern==="powerRack"?7:gen.surfacePattern==="driveBay"?4:2;
+            if (gen.surfacePattern==="console" && !gen.detail[16]) {
+              const hint=document.createElement("small");
+              hint.className="hinttext";
+              hint.style.gridColumn="1 / -1";
+              hint.textContent="Automatic scales vary by gauge. Choose a unit here or edit a gauge in Arrange panel.";
+              row.append(hint);
+            } else row.append(dialRangeEditor(dialRanges[gen.detail[16] || auto],gen.dialRange,next=>{
+              if (next) gen.dialRange=next;
+              else delete gen.dialRange;
+              genChange();
+            },[dialBands,gen.dialBands,next=>{
+              if (next) gen.dialBands=next;
+              else delete gen.dialBands;
+              genChange();
+            }]));
+          }
+          return row;
+        }
+      }
+      const fixtureControl = (gen.type === "fixture" || gen.type === "ceiling") && i >= ds.length - fixtureDetails.length;
+      const fixtureStart = ds.length - fixtureDetails.length;
+      if (fixtureControl) {
+        const [, , , , , part, kinds = ["fan"], key, options] = ds[i];
+        const standalone = gen.type === "fixture";
+        const kind = gen.surfacePattern === "classic" ? "downlight" : gen.surfacePattern;
+        if (standalone) row.hidden = !kinds.includes(kind);
+        else {
+          const light = gen.ceilingLight === "ledTile" ? "ledTile" : gen.ceilingLight.replace(/Tile$/, "");
+          const vent = gen.ceilingVent.replace(/Tile$/, "");
+          row.hidden = !kinds.includes(light) && !kinds.includes(vent);
+          if (key === "lightAspect" && gen.ceilingLight.endsWith("Tile")) row.hidden = true;
+          if (key === "ventAspect" && gen.ceilingVent.endsWith("Tile")) row.hidden = true;
+        }
+        if (standalone && part === "Mount" && /Trim|Aspect/.test(key)) row.hidden = true;
+        if (i > fixtureStart + 7 && i <= fixtureStart + 10 && !gen.detail[fixtureStart + 7]) row.hidden = true;
+        if (i === fixtureStart + 7) label = "Spokes (0 = off)";
+        if (options) {
+          const select = document.createElement("select");
+          select.id = lab.htmlFor = "materialDetail" + i;
+          lab.textContent = label;
+          options.forEach((name, value) => select.add(new Option(name, value)));
+          select.value = gen.detail[i];
+          select.onchange = () => { gen.detail[i] = +select.value; genChange(); };
+          row.append(lab, select);
+          return row;
+        }
+      }
+      if (gen.type === "ceiling") {
+        const style = gen.surfacePattern;
+        if ([3,4,5,10].includes(i)) row.hidden=gen.ceilingLight==="none" || (i===3 && !!gen.ceilingPlan) || (i===10 && gen.ceilingLight.endsWith("Tile"));
+        if ([6,11].includes(i)) row.hidden=gen.ceilingVent==="none" || (i===6 && !!gen.ceilingPlan) || (i===11 && gen.ceilingVent.endsWith("Tile"));
+        const slats = ["woodslats", "linear"].includes(style);
+        if (i === 0) label = slats ? "Slat gap" : style === "coffer" ? "Beam width" : "Grid thickness";
+        if (i === 1) label = slats || ["coffer", "openCell"].includes(style) ? "Cavity depth" : "Panel recess";
+        if (i === 2 && style === "perforated") label = "Hole diameter";
+        if (i === 7) label = slats ? "Slats per bay" : style === "downlight" ? "Light diameter" : "Hole density";
+      }
       const allowedLayouts = detailLayouts[gen.type]?.[i];
-      row.hidden = !!allowedLayouts && !allowedLayouts.includes(gen.surfacePattern || "classic");
+      if (allowedLayouts) row.hidden = !allowedLayouts.includes(gen.surfacePattern || "classic");
+      if (mechanical && i===18 && (gen.detail[17]===1 || (!gen.detail[17] && ["pcbDesktop","pcbCustom"].includes(gen.surfacePattern)))) row.hidden=true;
+      if (mechanical && gen.panelPlan && !gen.surfacePattern.startsWith("pcb")) {
+        const requires = {
+          4:["breaker"],10:["breaker","machinery","electronic"],11:["gear","gauge","turbine"],
+          13:["loom","cables"],14:["classic"],15:["breaker"],
+        }[i];
+        if (requires && !gen.panelPlan.some(([part])=>requires.includes(part))) row.hidden=true;
+        if (i===11 && !gen.panelPlan.some(([part])=>part==="gauge")) label="Rotation";
+      }
       if (gen.type === "fabric") {
         const pattern = gen.surfacePattern,
           kind = fabricLayout(pattern),
-          lace = ["lace", "laceCurtain"].includes(pattern);
+          design=kind==="curtain"?curtainDesign(pattern,gen.detail):0,
+          lace = pattern==="lace" || design===1;
+        if (kind==="curtain" && (i===24 || i===25)) {
+          const select=document.createElement("select");
+          select.id=lab.htmlFor="materialDetail"+i;
+          lab.textContent=label;
+          const options=i===24?["Cotton","Linen","Velvet","Satin"]:
+            ["Layout default","Lace","Pinstripes","Swiss dots","Damask","Flowering vine","Ogee","Plain"];
+          options.forEach((name,index)=>select.add(new Option(name,index)));
+          select.value=gen.detail[i];
+          select.onchange=()=>{gen.detail[i]=+select.value;updateGenControls();genChange();};
+          row.append(lab,select);
+          return row;
+        }
         if (i === 4)
           row.hidden =
-            kind === "weave" || (kind === "curtain" && !lace && !["dotVoile", "stripedVoile"].includes(pattern));
+            kind === "weave" || (kind === "curtain" && !design);
         if (i === 5) row.hidden = !lace;
         if (i >= 6 && i <= 10)
           row.hidden =
@@ -664,21 +1060,44 @@ function materialDetailsUI() {
             (i === 8 && pattern !== "drawnCurtains") ||
             (i === 9 && (!gen.surfaceCutout || !fabricIsSheer(pattern))) ||
             (i === 10 && gen.curtainEdges === "tile");
-        if (i >= 11)
+        if (i >= patternMetalSlots.fabric) {
+          const first = i === patternMetalSlots.fabric;
+          const second = i === patternMetalSlots.fabric + 1;
+          if (first && kind === "weave") label = "Yarn";
+          if (first && kind === "curtain") {
+            label = "Embroidery";
+            row.hidden = !design;
+          }
+          if (second) {
+            if (kind === "rug") label = "Border thread";
+            if (kind === "curtain") row.hidden = gen.curtainEdges === "tile";
+            if (kind === "pattern" || kind === "weave") row.hidden = true;
+          }
+          if (kind === "curtain" && !design && gen.curtainEdges === "tile") row.hidden = true;
+        } else if (i>=22) row.hidden=kind!=="curtain" || (i===28 && !design) ||
+          ((i===26 || i===27) && pattern!=="drawnCurtains") || (i===27 && gen.curtainEdges==="tile");
+        else if (i >= 11)
           row.hidden =
             kind !== "rug" ||
             (i === 12 && pattern !== "persianMedallion") ||
             (i === 17 && !gen.detail[16]) ||
             ([19, 20].includes(i) && !gen.detail[18]);
       }
-      if (gen.type === "brick" && i === 0 && ["stack", "basket", "flemish"].includes(gen.surfacePattern))
+      if (gen.type === "marble" && gen.surfacePattern === "terrazzo" && i === patternMetalSlots.marble)
+        label = "Chips";
+      if (gen.type === "panel" && ["ribbed", "batten"].includes(gen.surfacePattern) && i === patternMetalSlots.panel + 1)
+        row.hidden = true;
+      if (gen.type === "panel" && i === patternMetalSlots.panel)
+        label = ({ribbed:"Ribs",batten:"Battens",slats:"Slat edges"})[gen.surfacePattern] || "Trim";
+      if (gen.type === "panel" && i === 4 && gen.surfacePattern === "ribbed") label = "Rib width";
+      if (gen.type === "brick" && i === 0 && ["stack", "basket", "flemish", "herringbone", "english"].includes(gen.surfacePattern))
         row.hidden = true;
       if (gen.type === "wood") {
         const p = gen.surfacePattern;
         if ([4, 5].includes(i) && ["basket", "chevron", "herringbone", "endgrain"].includes(p)) row.hidden = true;
         if ([5, 11].includes(i) && (p === "lap" || (gen.rows === 1 && !["basket", "herringbone"].includes(p))))
           row.hidden = true;
-        if (p === "endgrain" && [1, 9, 10, 11].includes(i)) row.hidden = true;
+        if (p === "endgrain" && [1, 2, 9, 10, 11, 12].includes(i)) row.hidden = true;
       }
       if (gen.type === "flat") {
         if (i === 0 && (gen.surfacePattern === "gradient" || (gen.surfacePattern === "classic" && !gen.detail[1])))
@@ -888,8 +1307,17 @@ function materialDetailsUI() {
         repeats = (gen.type === "glass" || door) && panelIndex === 15;
       input.min = lobes ? 4 : repeats ? 1 : 0;
       input.max = lobes ? 12 : repeats ? 6 : (win || pane) && panelIndex === 20 ? 400 : 100;
+      if (fixtureControl || (mechanical && [4,13,14].includes(i))) {
+        input.min = ds[i][2];
+        input.max = ds[i][3];
+      }
       input.value = gen.detail[i];
-      const unit = lobes || repeats ? "" : gen.type === "fabric" && i === 19 ? "°" : "%";
+      const unit = lobes || repeats || (mechanical && [4,13,14].includes(i)) ? "" : gen.type === "fabric" && i === 19 ? "°" : "%";
+      const printCount=wallpaperCount(input);
+      if(printCount) {
+        [input.min,input.max,input.step]=printCount;
+        input.value=wallpaperCountDisplay(printCount,gen.detail[i]);
+      }
       const mushroomCount = gen.type === "foliage" && gen.foliageType === "mushrooms" && i === 0;
       if (mushroomCount) {
         input.min = 1;
@@ -897,11 +1325,16 @@ function materialDetailsUI() {
         input.value = mushroomDisplay(gen.detail[i]);
       }
       const readout = () =>
-        mushroomCount ? input.value : unit === "°" ? Math.round(+input.value * 1.8) + unit : input.value + unit;
+        fixtureControl ? input.value + ds[i][4] : mushroomCount || printCount ? input.value : unit === "°" ? Math.round(+input.value * 1.8) + unit : input.value + unit;
       out.textContent = readout();
       input.setAttribute("aria-label", label);
       input.addEventListener("input", () => {
         gen.detail[i] = storedSliderValue(input, +input.value);
+        if (fixtureControl && i === fixtureStart + 7) {
+          for (let j = i + 1; j <= i + 3; j++)
+            $("materialDetail" + j).closest(".field").hidden = !gen.detail[i];
+          syncDesignParts(gen.type);
+        }
         if (gen.type === "flat" && gen.surfacePattern === "classic" && i === 1) {
           $("materialDetail0").closest(".field").hidden = !+input.value;
           syncDesignParts("flat");
@@ -938,6 +1371,7 @@ function materialDetailsUI() {
     $("materialDetail13").closest(".field").after($("materialDetail21").closest(".field"));
   }
   if (gen.type === "road") $("materialDetailControls").append(roadControl("wear"), roadControl("grain"));
+  updateDialReading();
   syncDesignParts(win?.facade ? "facade" : gen.type);
 }
 // Grid counts are only useful on layouts with repeated geometry or a directional weave.
@@ -1016,15 +1450,16 @@ const repeatingSurfaces = new Set([
 ]);
 
 function generatorShowsRepeat(type, layout, axis) {
-  if (type === "concrete") return layout === "slabs" || (axis === "rows" && layout === "boardform");
+  if (type === "wallpaper") return axis === "cols" || layout !== "stripe" || !!gen.detail[12];
+  if (type === "concrete") return ["slabs","ties"].includes(layout) || (axis === "cols" && layout === "fluted") || (axis === "rows" && layout === "boardform");
   if (type === "metal" && ["polished", "brushed", "hammered"].includes(layout)) return false;
   if (type === "metal" && ["corrugated", "ribbed", "tread"].includes(layout))
     return axis === "cols" || layout === "tread";
-  if (type === "panel" && ["slats", "ribbed"].includes(layout)) return axis === "cols";
+  if (type === "panel" && ["slats", "ribbed", "batten"].includes(layout)) return axis === "cols";
+  if (type === "brick" && layout === "herringbone") return axis === "cols";
   if (
     axis === "rows" &&
-    ((["brick", "checker", "tile"].includes(type) && layout === "basket") ||
-      (type === "ceiling" && layout === "woodslats"))
+    ["brick", "checker", "tile"].includes(type) && layout === "basket"
   )
     return false;
   const layouts = repeatLayouts[type];
@@ -1033,10 +1468,10 @@ function generatorShowsRepeat(type, layout, axis) {
 
 function syncFabricDesign(kind, pattern) {
   const controls = $("fabricDesign"),
-    narrow = ["pinstripe", "stripedVoile"].includes(pattern);
+    narrow = pattern==="pinstripe" || (kind==="curtain" && curtainDesign(pattern,gen.detail)===2);
   const repeats = kind === "pattern",
     rug = kind === "rug";
-  const printCurtain = kind === "curtain" && ["laceCurtain", "stripedVoile", "dotVoile"].includes(pattern);
+  const printCurtain = kind === "curtain" && !!curtainDesign(pattern,gen.detail);
   controls.hidden = !repeats && !rug && !printCurtain;
   for (const [key, value] of Object.entries(fabricDesignDefaults)) {
     const input = $(key);
@@ -1065,6 +1500,8 @@ function updateGenControls() {
         )
       : surfacePatterns[gen.type];
   $("surfacePatternField").hidden = !layouts;
+  $("editPanel").textContent=gen.type==="mechanical" && gen.surfacePattern.startsWith("pcb")?"Arrange board":"Arrange panel";
+  $("editPanel").hidden = gen.type!=="mechanical" || !Object.hasOwn(mechanicalPanels,gen.surfacePattern);
   $("surfacePattern").replaceChildren(...Object.entries(layouts || {}).map(([k, label]) => new Option(label, k)));
   const facade = gen.type === "window" ? facadeProfile(gen.surfacePattern) : null;
   $("surfacePattern").value = gen.surfacePattern || "classic";
@@ -1183,13 +1620,14 @@ function updateGenControls() {
   $("rugAccent").value = gen.rugAccent || materials.fabric.rugAccent;
   $("curtainEdges").value = gen.curtainEdges === "tile" ? "tile" : "hemmed";
   const advanced = !!materials[gen.type].advanced,
-    structuredConcrete = gen.type === "concrete" && ["slabs", "boardform"].includes(gen.surfacePattern),
+    structuredConcrete = gen.type === "concrete" && ["slabs", "boardform", "ties"].includes(gen.surfacePattern),
     flat =
       ["concrete", "asphalt", "road", "dirt", "grass", "leaves", "foliage", "flat"].includes(gen.type) &&
       !structuredConcrete,
     terrain = ["grass", "leaves"].includes(gen.type),
     road = gen.type === "road",
     cutoutSurface =
+      (gen.type === "mechanical" && (["classic","honeycomb","turbine"].includes(gen.surfacePattern) || gen.surfacePattern.startsWith("pcb"))) ||
       ["fence", "glass", "window", "door", "plastic", "decal"].includes(gen.type) ||
       fabric === "curtain" ||
       fabric === "rug" ||
@@ -1251,7 +1689,7 @@ function updateGenControls() {
   const continuousRibs =
     (gen.type === "metal" &&
       ["corrugated", "ribbed", "tread", "polished", "brushed", "hammered"].includes(gen.surfacePattern)) ||
-    (gen.type === "panel" && gen.surfacePattern === "ribbed");
+    (gen.type === "panel" && ["ribbed", "batten"].includes(gen.surfacePattern));
   $("gengap").closest(".field").hidden = flat || advanced || continuousRibs || gen.type === "roof";
   $("genjoint").closest("label").hidden = road
     ? !gen.roadEdges && !roadLayouts[gen.roadLayout]?.network
@@ -1288,6 +1726,21 @@ function updateGenControls() {
             : advanced
               ? "Detail color"
               : "Joints";
+  if (gen.type === "wallpaper") {
+    $("genBaseLabel").textContent = "Paper";
+    $("genAltLabel").textContent = "Ink";
+    $("genJointLabel").textContent = "Accent";
+  }
+  if (gen.type === "plaster" || gen.type === "concrete") {
+    const substrate = ["exposed","peeling","spalled"].includes(gen.surfacePattern);
+    $("genjoint").closest("label").hidden = !substrate && !structuredConcrete;
+    $("genJointLabel").textContent = substrate ? (gen.surfacePattern==="exposed" ? "Brick" : "Undercoat") : "Joints";
+  }
+  if (gen.type === "mechanical") {
+    $("genAltLabel").textContent = "Accent";
+    $("genJointLabel").textContent = "Recess";
+    $("cutoutModeText").textContent = gen.surfacePattern.startsWith("pcb") ? "Board cutout" : "Open gaps";
+  }
   if (gen.type === "decal" && gen.surfacePattern === "graffitiHollow") {
     $("genJointLabel").textContent = "Outline ink";
     $("genAltLabel").textContent = "Subtext";
@@ -1320,7 +1773,7 @@ function updateGenControls() {
             : "Rows";
   $("genPatternHint").textContent =
     gen.type === "foliage"
-      ? "Choose a single upright card or crossed cards in 3D Settings."
+      ? "Choose Plane for height displacement or Crossed foliage cards for grass in 3D Settings."
       : ["brick", "checker", "cobble", "roof", "stone"].includes(gen.type)
         ? "Even repeats preserve the pattern when tiled."
         : "";

@@ -113,6 +113,7 @@ function patternCell(T, P, u, v, cols, rows, seed, stagger, widthVar = 0, length
     return { ix, row, fx, fy, ex: edge, ey: edge, flip: false, x: u, y: v, parity: mod(ix + row, 2) };
   }
   if (P === "endgrain") rn = Math.max(2, rows === 1 ? cols : rows);
+  if (P === "batten" || P === "ribbed") rn = 1;
   if (P === "slats") {
     cn = Math.min(48, cols * 3);
     rn = 1;
@@ -172,6 +173,10 @@ function patternCell(T, P, u, v, cols, rows, seed, stagger, widthVar = 0, length
     row = mod(Math.floor(py), rn),
     fy = frac(py);
   let shift = P === "stack" ? 0 : P === "stagger" ? 0.5 : stagger;
+  if (P === "english") {
+    if (row % 2) cn *= 2;
+    shift = 0.5;
+  }
   if (P === "flemish") {
     const groups = Math.max(1, Math.round(cn / 2)),
       p = x * groups + mod(row, 2) * 0.5,
@@ -205,12 +210,268 @@ function patternCell(T, P, u, v, cols, rows, seed, stagger, widthVar = 0, length
     fx,
     fy,
     ex: Math.min(fx, 1 - fx),
-    ey: rn === 1 && P === "slats" ? 1 : Math.min(fy, 1 - fy),
+    ey: rn === 1 && (P === "slats" || P === "batten" || P === "ribbed") ? 1 : Math.min(fy, 1 - fy),
     flip,
     x,
     y,
     parity: mod(ix + row, 2),
   };
+}
+
+// Measure both joints in units of the short side, including rotated pavers.
+function clayBrick(tile, layout, cols, rows, gap, p, W, cell, kiln, a, f, q, tex, fb, grain, wear) {
+  const basket = layout === "basket", paving = layout === "herringbone";
+  const size = basket ? 4 * Math.round(cols / 2) : paving ? 6 * Math.max(1, Math.round(cols / 3)) : Math.max(rows, cols);
+  const aa = Math.min(0.045, size * 0.48 / W);
+  const aspect = layout === "english" && tile.row % 2 ? rows / (2 * cols) : rows / cols;
+  const sx = basket ? 2 : paving ? 1 : Math.max(1, aspect);
+  const sy = basket ? 2 : paving ? 1 : Math.max(1, 1 / aspect);
+  const x = tile.ex * sx, y = tile.ey * sy;
+  const chips = p[1] / 100, pores = p[2] / 100, depth = p[4] / 100, face = p[6] / 100;
+  const radius = gap + 0.008 + p[5] * 0.00145;
+  const corner = Math.hypot(Math.max(0, radius - x), Math.max(0, radius - y));
+  const fracture = smoothstep(0.58, 0.86, f * 0.67 + a * 0.33) * (0.032 + q * 0.058);
+  const edge = (corner ? radius - corner : Math.min(x, y)) -
+    chips * (fracture + (q - 0.5) * 0.014 + (f - 0.5) * 0.024);
+  const bed = gap * 1.08;
+  const mask = gap ? 1 - smoothstep(bed - aa - 0.004, bed + aa + 0.004, edge) : 0;
+  const bevel = smoothstep(bed - 0.006, bed + 0.026 + chips * 0.034, edge);
+  const pinholes = smoothstep(0.66, 0.86, q * 0.74 + f * 0.26) * pores;
+  const cutAxis = paving || basket ? tile.fx : tile.fy;
+  const cuts = Math.sin(cutAxis * 145 + f * 3 + kiln * 25) * p[8] * 0.01 * (1 - mask);
+  const salt = smoothstep(0.61, 0.82, a * 0.34 + f * 0.22 + fb * 0.6 + 0.29) * p[7] * 0.01;
+  const clay = (a - 0.5) * 0.066 + (f - 0.5) * 0.039 + (kiln - 0.5) * 0.096;
+  return {
+    edge, mask,
+    tone: clamp(0.06 + (cell * 0.8 + kiln * 0.11) * p[3] / 100 + fb * 0.32, 0, 1),
+    detail: tex * (11 + grain * 31) + (a - 0.5) * 14 + cuts * 6 - pinholes * 48 +
+      salt * 72 - (1 - bevel) * (9 + 12 * wear),
+    height: 0.54 + mix(-depth * (0.49 + 0.16 * (1 - smoothstep(0, bed + 0.001, edge))),
+      clay * face - fracture * chips, bevel),
+    micro: mix(tex * 0.028, (tex * grain * 0.041 - pinholes * 0.045 + cuts * 0.003), bevel),
+    rough: 0.72 + pores * 0.09 + pinholes * 0.17 - kiln * 0.055,
+  };
+}
+
+// Profile the rails and the field independently. A continuous slat has no end joint.
+function panelProfile(tile, layout, cols, rows, gap, p, cell, f, a, tex, vertical, grainField, seed) {
+  const {fx, fy, ex, ey} = tile;
+  const batten = layout === "batten", fluted = layout === "ribbed", slat = layout === "slats";
+  const strip = batten || fluted || slat;
+  const ratio = strip ? 1 : cols / rows;
+  const dx = ex * Math.max(1, 1 / ratio), dy = ey * Math.max(1, ratio);
+  const edge = Math.min(dx, dy), depth = p[0] / 100, bevel = p[1] / 100;
+  const border = 0.055 + p[4] * 0.0017;
+  const seam = gap * 0.53;
+  const mask = gap && !fluted && !batten ? 1 - smoothstep(seam * 0.45, seam + 0.004, edge) : 0;
+  const lip = 1 - smoothstep(seam, seam + 0.008 + bevel * 0.044, edge);
+  const d = edge - border, width = 0.009 + bevel * 0.053;
+  const field = smoothstep(-width, width, d);
+  const groove = 1 - smoothstep(0, 0.007 + bevel * 0.009, Math.abs(d));
+  let profile = -field * 0.26 - groove * 0.09, contour = -groove * 22 - field * 6;
+  if (layout === "raised") {
+    const crown = smoothstep(0.019, 0.065 + width, d);
+    const bead = 1 - smoothstep(0, 0.017, Math.abs(d + 0.029));
+    profile += crown * 0.37 + bead * 0.064;
+    contour += crown * 13 + bead * 11;
+  } else if (layout === "shaker") {
+    profile = -field * 0.41;
+    contour = -field * 11 - groove * 25;
+  } else if (fluted) {
+    const t = Math.abs(frac(fx * 3) - 0.5);
+    const rib = 1 - smoothstep(border * 0.6, border + 0.04 + bevel * 0.17, t);
+    profile = (rib - 0.5) * 0.72;
+    contour = 27 * (rib - 0.5);
+  } else if (batten || slat) {
+    const rail = 1 - smoothstep(border - width * 0.5, border + width * 0.5, edge);
+    profile = batten ? rail * 0.51 : -rail * 0.18;
+    contour = (batten ? 9 : -12) * rail - groove * 17;
+  }
+  const across = layout === "horizontal" || (!strip && dy < dx && dy < border && dx > border);
+  const gu = across ? tile.y : tile.x, gv = across ? tile.x : tile.y;
+  const timber = p[5] ? ((vertical(gu, gv) - 0.5) * 0.62 +
+    (grainField(gu + cell + f * 0.002, gv) - 0.5) * 0.78) * p[5] / 100 : 0;
+  const sx = strip ? fx - 0.5 : dx - border * 0.48;
+  const sy = strip ? Math.min(fy, 1 - fy) - 0.09 : dy - border * 0.48;
+  const x = batten ? (fx > 0.5 ? fx - 1 : fx) : sx, y = strip ? sy * Math.min(cols, 10) : sy;
+  const r = Math.hypot(x, y), radius = 0.009 + p[3] * 0.00018;
+  const screw = p[3] ? 1 - smoothstep(radius * 0.74, radius, r) : 0;
+  const rim = p[3] ? 1 - smoothstep(0, 0.005, Math.abs(r - radius)) : 0;
+  const anchor = batten ? mod(tile.ix + Number(fx > 0.5), cols) : tile.ix * 2 + Number(fx > 0.5);
+  const angle = screw ? hash2(anchor, tile.row * 2 + Number(fy > 0.5), seed) * Math.PI : 0;
+  const slot = screw * (1 - smoothstep(0.001, 0.003, Math.abs(x * Math.cos(angle) + y * Math.sin(angle))));
+  const erosion = smoothstep(0.63, 0.8, a * 0.28 + f * 0.72 + Math.abs(contour) * 0.005) * p[2] * 0.01;
+  const joint = fluted || batten ? 0 : lip;
+  return {
+    mask, edge, screw, erosion,
+    trim: (fluted || batten ? Math.max(0, profile / (fluted ? 0.36 : 0.51)) :
+      slat ? 1 - field : groove) * (1 - mask) * (1 - erosion) * (1 - screw),
+    tone: 0.07 + cell * p[7] * 0.007,
+    height: 0.57 + depth * profile - joint * 0.15 - mask * 0.1 + screw * 0.035,
+    micro: timber * 0.012 - slot * 0.018 - rim * 0.009 - erosion * 0.011,
+    detail: contour * depth - joint * 14 + timber * 56 + tex * 6 - rim * 46 + screw * 52 - slot * 83,
+    rough: mix(0.79 - p[6] * 0.006, 0.33, screw),
+  };
+}
+
+// One repeat in paper coordinates. Mirror paired foliage around the stem,
+// and wrap secondary motifs onto the opposite edges of the repeat.
+function wallpaperInk(P,u,v,weight,aa,params) {
+  const a=(params?.[7]??50)/100,b=(params?.[8]??50)/100,c=(params?.[9]??50)/100;
+  u+=(params?.[10]??0)/100;
+  v+=(params?.[11]??0)/100;
+  const x=frac(u)-.5,y=frac(v)-.5,X=Math.abs(x),Y=Math.abs(y);
+  const w=.005+.017*weight;
+  const fill=d=>1-smoothstep(-aa,aa,d);
+  const line=(d,k=1)=>fill(Math.abs(d)-w*k);
+  let ink=0,accent=0;
+  const tau=2*Math.PI;
+  if(P==="ogee") {
+    const t=Math.cos(y*tau);
+    const curve=.25+(.08+.153*a)*t*(1+b*(1-t*t)*.46);
+    const d=Math.abs(X-curve);
+    ink=Math.max(line(d,1.25),line(d-.031-.043*c,.48));
+    accent=line(d-.0155-.0215*c,.62);
+  } else if(P==="dahlia") {
+    const radius=.25+.217*a,n=5+Math.round(11*b),depth=.055+.15*c;
+    const r=Math.hypot(x,y),theta=Math.atan2(y,x);
+    for(let j=0;j<4;j++) {
+      const size=radius*(1-.211*j);
+      const edge=r-size*(1-depth+depth*Math.cos(theta*n+j*Math.PI));
+      const inside=fill(edge);
+      ink=mix(ink,j%2?.08:.96,inside);
+      accent=Math.max(accent*(1-inside),line(edge,.72));
+    }
+    accent=Math.max(accent,fill(r-radius*.108));
+    const corner=Math.hypot(.5-X,.5-Y);
+    ink=Math.max(ink,line(corner-.082,.6),fill(corner-.046));
+  } else if(P==="atomic") {
+    const n=3+Math.round(7*b),angle=Math.atan2(y,x)+.31;
+    const r=Math.hypot(x,y),arc=Math.round(angle*n/Math.PI);
+    const along=(angle-arc*Math.PI/n);
+    const length=(.23+.18*a)*(arc%2?.61:1);
+    const dx=r*Math.sin(along),dy=r*Math.cos(along);
+    ink=Math.max(line(dx,.72)*fill(dy-length),fill(r-.069),line(r-.11,.45));
+    accent=Math.max(fill(Math.hypot(dx,dy-length)-(.015+.039*c)),fill(r-.037),
+      line(Math.hypot(.5-X,.5-Y)-.045,.7));
+  } else if(P==="wave") {
+    const offset=(.03+.29*a)*(Math.sin(tau*x)+.32*Math.sin(tau*x*(2+Math.round(c*4))+.78));
+    const d=Math.abs(frac(y+offset+.5)-.5);
+    const width=.06+b*.21;
+    ink=Math.max(fill(d-width),line(d-width-.104,.75));
+    accent=Math.max(line(d-width-.051,1.36),line(d-.035,.51));
+  } else if(P==="check") {
+    const width=.07+.24*a,threads=7+Math.round(19*b);
+    const warp=fill(X-width),weft=fill(Y-width);
+    const weave=.5+.5*Math.cos(tau*threads*(x+y))*(1-smoothstep(.18,.42,threads*aa));
+    ink=clamp((warp+weft)*(.33+.22*c)+warp*weft*.24,0,1)*(.87+.13*weave);
+    accent=Math.max(line(X-width-.04,.69),line(Y-width-.04,.69),line(X-.45,.36),line(Y-.45,.36));
+  } else if(P==="zellige") {
+    const n=6+2*Math.round(3*b),r=Math.hypot(x,y);
+    const outer=.272+.175*a,inner=outer*(.85-.41*c);
+    const angle=Math.abs(frac(Math.atan2(y,x)*n/tau+.5)-.5)*tau/n;
+    const edge=r*(Math.cos(angle)+Math.sin(angle)*(outer/inner-Math.cos(Math.PI/n))/Math.sin(Math.PI/n))-outer;
+    ink=Math.max(fill(edge)*(1-fill(edge+outer*.49)),line(X+Y-.75,1.32));
+    accent=Math.max(line(edge,.65),line(edge+outer*.49,.68),line(X+Y-.82,.71),fill(r-.053));
+  } else if(P==="stripe") {
+    ink=Math.max(fill(X-.085-weight*.086-(a-.5)*.145),line(X-.312-(b-.5)*.145,1.6));
+    accent=Math.max(line(X-.204),line(X-.418,.25+.7*c),line(X-.058,.18+.7*c));
+  } else if(P==="fan") {
+    // Overlapping scallops. Each fan occludes the ribs of the row behind it.
+    for(let i=-1;i<=2;i++) {
+      const dx=frac(u+i*.5)-.5,dy=(y-i*.5-.25)*(.59+.12*a);
+      if(dy>0) continue;
+      const r=Math.hypot(dx,dy);
+      if(r>.61+aa) continue;
+      // Measure the distance to the nearest ray in paper coordinates.
+      // A sine of the multiplied angle made each stroke shrink with rib count.
+      const count=6+2*Math.round(b*10), pitch=Math.PI/count;
+      const distance=r*Math.abs(Math.sin((frac(Math.atan2(dx,-dy)/pitch+.5)-.5)*pitch));
+      const half=Math.min(w*.37,r*pitch*.21);
+      const filter=Math.max(aa,.00001);
+      const rib=clamp((half+filter-distance)/(2*filter),0,Math.min(1,half/filter));
+      const rim=fill(r-.61);
+      ink=mix(ink,.24+.76*rib,rim);
+      accent=mix(accent,Math.max(line(r-.594,1.13),line(r-.55,.44),
+        line(r-.322-.18*c,.51),rib*.32),rim);
+    }
+  } else if(P==="arch") {
+    const turn=.12+.26*a, rise=.5/(.5-turn);
+    const r=y<0?Math.hypot(X,Math.min(0,y+turn)*rise):Math.hypot(.5-X,Math.max(0,y-turn)*rise);
+    const band=Math.abs(r-.25);
+    ink=fill(band-w*(1+4*b));
+    accent=Math.max(fill(Math.abs(band-.09-.076*c)-w*2.7),line(band-.212,.47));
+  } else if(P==="lattice") {
+    const d=Math.abs(X+Y-.5);
+    ink=fill(d-w*(1.1+3.6*c));
+    accent=Math.max(line(d-.057,.48),fill(Math.hypot(X-.5,Y)-.046),fill(Math.hypot(X,Y-.5)-.046));
+    const r=Math.hypot(x,y);
+    ink=Math.max(ink,line(r-(.06+.09*a)-.033*Math.cos((2+2*Math.round(2*b))*Math.atan2(y,x)),.86));
+    accent=Math.max(accent,fill(r-.026));
+  } else {
+    const floral=P==="botanical";
+    const vine=.257-(floral?.15:.10+.10*b)*Math.cos(Math.PI*2*(y+.42));
+    ink=line(X-vine,.66);
+    if(!floral) accent=line(X-vine-.037,.43);
+    // Tapered leaves with a curved vein and a printed secondary color.
+    function leaf(a,b,dx,dy,span) {
+      span*=leafWidth;
+      const l2=dx*dx+dy*dy;
+      const t=((X-a)*dx+(y-b)*dy)/l2;
+      if(t<=0 || t>=1) return;
+      const side=((X-a)*dy-(y-b)*dx)/Math.sqrt(l2);
+      const bell=4*t*(1-t), axis=side+span*bell*.32;
+      const blade=fill(Math.abs(axis)-span*bell*(.77+weight*.46));
+      ink=Math.max(ink,blade);
+      accent=Math.max(accent,blade*line(axis,.37)*(1-smoothstep(.5,.93,t)));
+    }
+    const leafWidth=.55+.9*(floral?c:a);
+    leaf(.112,.018,.017,-.238,.042);
+    leaf(.126,.157,.16,-.134,.044);
+    leaf(.225,.298,.23,-.155,.052);
+    leaf(.356,.433,.122,-.079,.027);
+    leaf(.31,-.225,-.101,-.161,.039);
+    leaf(.24,-.146,.191,-.128,.045);
+    if(floral) {
+      const flower=(dx,dy,r,n)=>{
+        r*=.77+.46*a;
+        n+=2*Math.round((b-.5)*4);
+        const d=Math.hypot(dx,dy)/r,theta=Math.atan2(dy,dx);
+        const petal=fill((d-.78-.19*Math.cos(theta*n))*r);
+        accent=Math.max(accent,petal);
+        if(petal) ink=mix(ink,fill((d-.27)*r),petal);
+        accent*=1-fill((d-.27)*r);
+      };
+      flower(x,y+.303,.151,8);
+      flower(x,y-.209,.102,6);
+      flower(.5-X,y+.039,.114,8);
+      ink=Math.max(ink,line(x,.55));
+    } else {
+      leaf(0,.015,.054,-.369,.049);
+      leaf(.003,-.038,.176,-.223,.036);
+      leaf(0,.361,.136,-.157,.051);
+      const r=Math.hypot(x,y-.105);
+      accent=Math.max(accent,line(r-.039-.052*c,.72),fill(r-.012-.028*c),fill(Math.hypot(X-.5,y+.036)-.031));
+      ink=Math.max(ink,line(Math.hypot(x,.5-Y)-.076,.72),line(Math.hypot(X-.5,y+.036)-.068,.85));
+    }
+  }
+  // The second plate can straddle any boundary of the repeat.
+  const stamp=params?.[12];
+  if(stamp) {
+    const dx=frac(u-(params[14]??50)/100+.5)-.5,dy=frac(v-(params[15]??50)/100+.5)-.5;
+    const size=.039+.184*(params[13]??42)/100,r=Math.hypot(dx,dy);
+    if(r<size+3*w+aa) {
+      const angle=Math.atan2(dy,dx);
+      const edge=stamp===2 ? Math.abs(dx)+Math.abs(dy)-size :
+        r-size*(stamp===1?.76+.24*Math.cos(angle*8):stamp===3?.7+.3*Math.cos(angle*12):
+          stamp===4?.65-.35*Math.cos(angle*4):1);
+      const plate=fill(edge+w*.6);
+      ink=mix(ink,fill(edge+w*2),plate);
+      accent=mix(accent,fill(r-size*.26),plate);
+      accent=Math.max(accent,line(edge,.72));
+    }
+  }
+  return [ink,accent];
 }
 
 function advancedPixel(
@@ -265,43 +526,13 @@ function advancedPixel(
     alpha = 1,
     rgh = rough,
     emission = 0,
-    rgb, paneKey = 0, microHeight = 0;
+    rgb, paneKey = 0, microHeight = 0, ornament = 0;
   const poly = (nx, ny, jitter = 0.025) =>
     patternCell(T, "random", u + wx * jitter, v + wy * jitter, Math.max(2, nx), Math.max(2, ny), seed, 0);
   const fract = (poly) => 1 - smoothstep(0.012, 0.052, poly.ex);
   const ridge = (val, th) => 1 - smoothstep(th * 0.65, th, val);
   const dots = (x, y, r) => 1 - smoothstep(r * 0.78, r, Math.hypot(frac(x) - 0.5, frac(y) - 0.5));
   switch (T) {
-    case "plaster": {
-      const peel = smoothstep(0.52 - p3 * 0.17, 0.6 - p3 * 0.17, noise),
-        edge = 1 - smoothstep(0.012, 0.045, Math.abs(noise - (0.56 - p3 * 0.17))),
-        pore = smoothstep(0.65, 0.9, q * 0.5 + f * 0.5);
-      const stucco = P === "stucco" ? smoothstep(0.28, 0.8, aggregate(u, v)) : 0;
-      shade +=
-        stucco * (32 + p1 * 28) -
-        pore * p2 * 45 -
-        smoothstep(0.48, 0.82, vertical(u, v) * 0.5 + m * 0.5) * p4 * 32;
-      h = 0.59 + stucco * 0.18 - pore * p2 * 0.12 + tex * 0.07;
-      if (P === "peeling" || P === "exposed") {
-        mask = peel * 0.95;
-        shade -= edge * 31;
-        h -= peel * 0.27;
-        if (P === "exposed") {
-          const b = patternCell("brick", "classic", u, v, cols, Math.max(2, 2 * Math.round(rows / 2)), seed, 0.5),
-            j = 1 - smoothstep(0.025, 0.08, Math.min(b.ex, b.ey));
-          mask = peel * (0.65 + 0.15 * hash2(b.ix, b.row, seed));
-          shade -= peel * j * 48;
-          h -= peel * j * 0.095;
-        }
-      }
-      if (P === "cracked") {
-        const c = fract(poly(6, 7, 0.035));
-        shade -= c * (28 + p3 * 75);
-        h -= c * 0.19;
-      }
-      t = clamp(0.12 + fb * 0.8, 0, 1);
-      break;
-    }
     case "fabric": {
       const layout = fabricLayout(P);
       if (layout === "rug") return persianCarpetPixel(g, u, v, tex, fb, q, p1, p2, p3, p4, W, rugPalette);
@@ -347,8 +578,23 @@ function advancedPixel(
         rgh = 0.93 - 0.08 * pile;
       }
       if (P === "upholstery") weave = weave * 0.7 + 0.3 * wave(u * cols + v * rows) * wave(u * cols - v * rows);
+      if (P==="knit" || P==="twill" || P==="burlap" || P==="upholstery") {
+        // Curved yarn sections catch light along their length. Filter the
+        // finer spun strands independently from the over-under pattern.
+        const samples=W/Math.max(freq,f2);
+        const over=P==="twill"?mod(Math.floor(x)+Math.floor(y),4)<3:par;
+        const strand=over?x:y, along=over?y:x;
+        const yarn=wave(strand+.038*Math.sin(Math.PI*2*along));
+        const twist=wave(along*4+strand*2);
+        const slub=P==="burlap"?.24*(q-.5):0;
+        const crown=P==="knit"?weave*(.58+.42*wave(y)):Math.sqrt(yarn)*weave;
+        weave=mix(weave, .46*weave+.54*crown+slub+.095*(twist-.5)*smoothstep(6,15,samples),
+          smoothstep(2,6,samples));
+        rgh=.91-.115*weave;
+      }
       t = clamp(0.15 + (0.65 - weave) * p4 * 0.85 + fb * 0.33, 0, 1);
       shade += (weave - 0.5) * 55 + (q - 0.5) * p3 * 35;
+      ornament = clamp(weave, 0, 1);
       h = 0.35 + weave * 0.28 + tex * 0.045;
       break;
     }
@@ -551,69 +797,6 @@ function advancedPixel(
       }
       break;
     }
-    case "mechanical": {
-      shade = tex * 7;
-      const th = 0.025 + p2 * 0.09;
-      if (P === "classic" || P === "heatsink") {
-        const slots = frac(v * Math.round(rows * (2 + p1 * 5))),
-          bar = smoothstep(0.12, 0.23, slots) * (1 - smoothstep(0.68, 0.82, slots)),
-          end = smoothstep(0.02, 0.11, fx) * (1 - smoothstep(0.89, 0.98, fx));
-        mask = (1 - bar * end) * 0.92;
-        shade += bar * end * 42;
-        h = 0.12 + bar * end * 0.69;
-        if (P === "heatsink") {
-          const fin = wave(u * cols * 3);
-          h = 0.35 + fin * 0.4;
-          mask = (1 - fin) * 0.6;
-          shade += (fin - 0.5) * 60;
-        }
-      } else if (P === "pipes") {
-        const w = frac(u * Math.max(2, cols)),
-          c = Math.abs(w - 0.5),
-          bar = 1 - smoothstep(0.3, 0.37, c),
-          crown = Math.sqrt(clamp(1 - (c / 0.37) ** 2, 0, 1)),
-          band = ridge(dist(v * Math.max(2, rows)), th);
-        mask = 1 - bar;
-        shade += (crown - 0.4) * 76 + band * bar * 24;
-        h = 0.16 + bar * crown * 0.6 + band * bar * 0.1;
-      } else if (P === "electronic") {
-        // Keep bus lanes aligned across modules. Each package fans out to plated pads.
-        const aa = Math.min(0.04, Math.max(cols, rows) * 0.55 / W),
-          strip = (d, w) => 1 - smoothstep(w - aa, w + aa, Math.abs(d)),
-          flip = cell < 0.5,
-          x = (flip ? fy : fx) - 0.5,
-          y = (flip ? fx : fy) - 0.5,
-          half = 0.12 + hash2(ix, iy, seed + 14) * 0.17,
-          pitch = 0.105 - p1 * 0.043,
-          pins = 1 + Math.floor(hash2(ix, iy, seed + 28) * 3),
-          end = pitch * (pins + 0.55),
-          side = Math.abs(x) - half,
-          chip = 1 - smoothstep(-aa, aa + 0.019, Math.max(side, Math.abs(y) - end)),
-          lane = Math.round(y / pitch),
-          dy = y - lane * pitch,
-          pad = 0.36 + (lane % 2 ? 0.043 : 0),
-          via = Math.hypot(Math.abs(x) - pad, dy),
-          active = Math.abs(lane) <= pins && side >= 0 && Math.abs(x) <= pad,
-          pin = active && side < 0.058 ? strip(dy, 0.019) : 0,
-          land = Math.abs(lane) <= pins ? strip(via - 0.019, 0.009 + p3 * 0.004) : 0,
-          bus = strip(grid - 0.039, 0.009),
-          jog = clamp(Math.abs(x) - half - 0.055, 0, 0.027) - clamp(Math.abs(x) - pad + 0.04, 0, 0.027),
-          trace = Math.max(bus, active ? strip(dy - jog, 0.009) : 0),
-          solder = Math.max(pin, land);
-        mask = chip * 0.94;
-        shade += trace * 43 + solder * (96 - p4 * 22) - chip * 24;
-        h = 0.29 + trace * 0.038 + solder * 0.087 + chip * (0.12 + p2 * 0.29);
-        rgh = mix(0.58 + chip * 0.14, 0.24, solder);
-      } else {
-        const panel = smoothstep(0.035, 0.09, grid),
-          bolt = dots(u * cols * 2, v * rows * 2, 0.055 + p3 * 0.04);
-        mask = (1 - panel) * 0.85;
-        shade += panel * 16 + bolt * 35;
-        h = 0.2 + panel * 0.4 + bolt * 0.13;
-      }
-      shade -= p4 * smoothstep(0.5, 0.78, noise) * 28;
-      break;
-    }
     case "sand": {
       const frequency = Math.round(3 + p1 * 21),
         r = wave(v * frequency + cloud(u, v) * (0.2 + p4 * 0.55)),
@@ -774,7 +957,7 @@ function advancedPixel(
         );
         emission = piece.light;
         h += mask * 0.07;
-        microHeight = glazingRelief(finish, u, v, f, q) * (0.25 + panel.mottle) * (1 - mask);
+        microHeight = glazingRelief(finish, u, v, f, q) * (1 - mask);
         alpha = mix(alpha, 1, mask);
         rgh = mix(0.09 + 0.4 * p1, 0.53, mask);
       } else if (P === "stained" || P === "wire") {
@@ -917,6 +1100,26 @@ function advancedPixel(
       }
       break;
     }
+    case "wallpaper": {
+      const [ink,trim]=wallpaperInk(P,u*cols,v*rows,p1,.55*Math.max(cols,rows)/W,g.detail);
+      const fiber=g.detail[4]/100, sheen=g.detail[5]/100, water=g.detail[6]/100;
+      const seam=1-smoothstep(0,.006+.6*cols/W,dist(u*cols+(a-.5)*.002));
+      const edge=seam*p4;
+      const pulp=(q-.5)*.56+tex*.42+(horizontal(u,v)-.5)*.14;
+      const damp=water*smoothstep(.48,.79,n*.41+m*.33+vertical(u,v)*.26+tex*.13);
+      const fade=clamp(1-p3*(.43+.57*smoothstep(.22,.74,noise+tex*.25)),0,1);
+      // The light wash behind Deco ribs and dahlia petals is paper tint.
+      const wash = P === "fan" ? 0.24 : P === "dahlia" ? 0.08 : 0;
+      ornament = clamp((ink - wash) / (1 - wash), 0, 1) * fade;
+      t=ink*fade;
+      mask=trim*fade;
+      // Ink wash and age stains change pigment, not the paper's profile.
+      const print=Math.max(ornament,mask);
+      shade=pulp*fiber*19-edge*25-damp*26+fb*7;
+      h=.49+print*p2*p2*.14-edge*.074;
+      rgh=.88-print*sheen*sheen*.51+fiber*pulp*.028-damp*.024;
+      break;
+    }
     case "paper": {
       const fibers = vertical(u, v) * 0.6 + horizontal(u, v) * 0.4,
         crease = 1 - smoothstep(0.008, 0.029, Math.abs(mid(u + wx * 0.025, v + wy * 0.025) - 0.5));
@@ -1011,33 +1214,6 @@ function advancedPixel(
       }
       break;
     }
-    case "ceiling": {
-      const seam = ridge(grid, 0.015 + p1 * 0.07),
-        pore = smoothstep(0.6, 0.83, q * 0.65 + f * 0.35),
-        lamp = P === "fluorescent" && hash2(ix, iy, seed + 81) < p4 * 0.65;
-      mask = seam * 0.98;
-      shade -= pore * p3 * 52;
-      h = 0.48 + seam * p2 * 0.22 - pore * 0.065;
-      if (P === "suspended") {
-        shade -= seam * 24;
-        h = 0.39 + seam * 0.26;
-      }
-      if (P === "woodslats") {
-        const slat = wave(u * cols * 3);
-        mask = 1 - slat;
-        h = 0.3 + slat * 0.43;
-        shade += (vertical(u, v) - 0.5) * 32;
-      }
-      if (P === "fluorescent") {
-        // Adjacent diffusers share the same rail, including its bevel and finish.
-        const face = 1 - seam;
-        shade += (lamp ? 48 + pore * p3 * 52 : 0) * face;
-        h = mix(0.48 + p2 * 0.22, lamp ? 0.44 : 0.48 - pore * 0.065, face);
-        rgh = mix(0.54, lamp ? 0.37 : rough, face);
-        emission = lamp ? face * 0.92 : 0;
-      }
-      break;
-    }
   }
   return {
     rgb,
@@ -1049,6 +1225,641 @@ function advancedPixel(
     rough: clamp(rgh, 0, 1),
     emission,
     paneKey,
+    ornament,
     microHeight,
+  };
+}
+
+// Measure profiles in units of the shorter bay side. A rectangular bay
+// gets longer rails and fixtures, never elliptical downlights or wider seams.
+function ceilingBays(g) {
+  const { cols, rows, seed } = g,
+    sx = Math.max(cols, rows) / cols,
+    sy = Math.max(cols, rows) / rows;
+  const lamps = g.ceilingLight !== "none",
+    ducts = g.ceilingVent !== "none";
+  const frequency = g.detail[3] / 100,
+    air = g.detail[6] / 100;
+  // Spread fixtures across a repeating grid. Use a separate rank for air
+  // returns so changing ventilation never moves the lights.
+  const bays = Array.from({ length: cols * rows }, (_, i) => {
+    const x = i % cols,
+      y = Math.floor(i / cols);
+    return {
+      x,
+      y,
+      tone: hash2(x, y, seed + 27),
+      rank: hash2(x, y, seed + 81),
+      vent: hash2(x, y, seed + 233),
+      distance: Infinity,
+    };
+  });
+  // Greedily fill the largest remaining gaps, measuring across tile seams.
+  function distribute(pool, amount, flag, key) {
+    const count = amount > 0 && pool.length ? Math.max(1, Math.round(amount * pool.length)) : 0;
+    for (let i = 0; i < count; i++) {
+      const next = pool.reduce((a, b) =>
+        a.distance > b.distance || (a.distance === b.distance && a[key] > b[key]) ? a : b,
+      );
+      next[flag] = true;
+      for (const bay of pool) {
+        const x = Math.abs(next.x - bay.x),
+          y = Math.abs(next.y - bay.y);
+        bay.distance = Math.min(
+          bay.distance,
+          (Math.min(x, cols - x) * sx) ** 2 + (Math.min(y, rows - y) * sy) ** 2,
+        );
+      }
+    }
+  }
+  if (g.ceilingPlan) {
+    for (const b of bays) {
+      const mark = g.ceilingPlan[b.y * 16 + b.x];
+      b.lit = mark === "1" && lamps;
+      b.duct = mark === "2" && ducts;
+    }
+    return bays;
+  }
+  if (lamps) distribute(bays, frequency, "lit", "rank");
+  if (ducts)
+    distribute(
+      bays.filter((b) => !b.lit),
+      air,
+      "duct",
+      "vent",
+    );
+
+  return bays;
+}
+
+function makeCeilingSampler(g, W, base, alt, trim, params) {
+  const standalone = g.type === "fixture";
+  const fixtureFinish = standalone ? base : hexRGB(g.fixtureFinish || "#c6c5bf");
+  const { seed, surfacePattern: style } = g,
+    cols = standalone ? 1 : g.cols,
+    rows = standalone ? 1 : g.rows;
+  const [width, depth, pores, , power, temperature, , scale, profileRelief, variation] = detailDefaults(
+    "ceiling",
+  ).map((value, i) => (params[i] ?? value) / 100);
+  const span = Math.max(cols, rows),
+    sx = span / cols,
+    sy = span / rows;
+  const pixel = span / W,
+    wear = g.wear / 100,
+    grain = g.grain / 100;
+  const step = (d, bevel = 0) => {
+    const r = Math.max(pixel * 0.55, bevel);
+    return smoothstep(-r, r, d);
+  };
+  const brightness = standalone ? params[2] / 100 : power,
+    warmth = standalone ? params[3] / 100 : temperature,
+    relief = standalone ? params[5] / 100 : profileRelief;
+  const lampColor = [mix(204, 255, warmth), mix(231, 195, warmth), mix(255, 120, warmth)];
+  const offset = materialDetails[g.type].length - fixtureDetails.length;
+  const opt = {};
+  const controls = fixtureDetails.map(([, def, min, max, , , , key], i) => {
+    const value = clamp(Math.round(params[offset + i] ?? def), min, max);
+    if (key) opt[key] = value;
+    return value;
+  });
+  const [
+    count,
+    chordWidth,
+    sweepAngle,
+    pitchAmount,
+    tipRound,
+    clearancePct,
+    rotation,
+    spokes,
+    rings,
+    wireWidth,
+    guardAngle,
+    hubSize,
+    hubBolts,
+    rimScrews,
+    depthPct,
+  ] = controls;
+  const rad = Math.PI / 180,
+    tau = Math.PI * 2;
+  const hubRadius = hubSize / 100,
+    tipRadius = 1 - clearancePct / 100;
+  const ringSpacing = (0.97 - hubRadius) / Math.max(1, rings);
+  const wireRadius = Math.min(0.003 + wireWidth * 0.00012, ringSpacing * 0.33);
+  // Nearest fastener in a circular array, measured in the same units as r.
+  const boltDistance = (r, angle, n, orbit) => {
+    if (!n) return Infinity;
+    const delta = ((frac((angle * n) / tau + 0.5) - 0.5) * tau) / n;
+    return Math.hypot(r - orbit, 2 * Math.sqrt(r * orbit) * Math.sin(delta / 2));
+  };
+  // Tile fixtures share their grid seat and preserve the layout's trim.
+  const lampKind = g.ceilingLight === "fluorescentTile" ? "fluorescent" : g.ceilingLight;
+  const ventKind = g.ceilingVent?.replace(/Tile$/, "");
+  const coffer = style === "coffer", slatted = style === "woodslats" || style === "linear";
+  const railWidth = coffer ? 0.033 + width * 0.13 + 0.14 :
+    style === "openCell" ? 0.025 + width * 0.112 : slatted ? 0.036 : 0.007 + width * 0.05;
+  const railLevel = coffer ? 0.72 - depth * 0.54 : slatted ? 0.65 :
+    style === "openCell" ? 0.63 : 0.55 + depth * 0.11;
+  const bays = standalone ? [{ tone: 0.4, x: 0, y: 0 }] : ceilingBays(g);
+  for (const bay of bays) {
+    bay.fullTile = !standalone && (bay.lit ? g.ceilingLight : g.ceilingVent)?.endsWith("Tile");
+    bay.levels = g.lightLevels?.[bay.y * 16 + bay.x];
+    bay.power = (bay.levels?.[0] ?? 100) / 100;
+  }
+  return (u, v, tex, fb, q, f, vertical) => {
+    const ix = Math.floor(u * cols),
+      iy = Math.floor(v * rows),
+      bay = bays[iy * cols + ix];
+    const x = (frac(u * cols) - 0.5) * sx,
+      y = (frac(v * rows) - 0.5) * sy;
+    const dx = sx / 2 - Math.abs(x),
+      dy = sy / 2 - Math.abs(y),
+      d = Math.min(dx, dy);
+    const dirt = wear * (smoothstep(0.045, 0.27, fb) * 32 + bay.tone * 10);
+    let tone = 0.06 + variation * bay.tone * 0.72,
+      shade = tex * grain * 59 - dirt,
+      h = 0.5,
+      rough = 0.82,
+      metal = 0,
+      edge = 0,
+      light = 0,
+      lens = 0;
+    if (standalone) {
+      h = 0.5;
+      shade = 0;
+    } else if (style === "woodslats" || style === "linear") {
+      const pitch = 2 + Math.round(5 * scale),
+        pos = u * cols * pitch,
+        slat = Math.floor(pos),
+        across = frac(pos),
+        side = Math.min(across, 1 - across) / pitch,
+        gap = (0.05 + 0.24 * width) / pitch,
+        face = step(side - gap, 0.009),
+        lip = step(side - gap - 0.012, 0.01),
+        timber = style === "woodslats";
+      const carrier = 1 - step(dy - 0.036);
+      edge = 1 - face;
+      h = mix(0.36 - depth * 0.27 + carrier * 0.08, 0.55 + 0.1 * lip, face);
+      shade = mix(
+        22 * carrier - 13 + tex * 10,
+        shade + 17 * (1 - lip) - 12 * (1 - face) + wear * bay.tone * 10,
+        face,
+      );
+      tone = 0.12 + variation * hash2(slat, 1, seed) * 0.78;
+      rough = mix(0.9, timber ? 0.54 : 0.34, face);
+      if (timber) {
+        const flow = vertical(u, v) - 0.5,
+          rings = Math.sin(48 * across + flow * 19 + fb * 4);
+        shade += face * grain * (flow * 58 + rings * 11 + Math.sin(across * 137 + flow * 34) * 5);
+        h += grain * face * rings * 0.006;
+      } else {
+        metal = face * 0.74;
+      }
+    } else if (style === "coffer") {
+      const rim = 0.033 + width * 0.13,
+        t = d - rim;
+      // Raised beam, bead, cove and a second fillet around the recessed field.
+      const bead = step(t) - step(t - 0.025),
+        fillet = step(t - 0.1) - step(t - 0.121),
+        inset = step(t - 0.07, 0.041),
+        field = step(t - 0.14, 0.015);
+      h = 0.72 + bead * 0.06 - depth * (inset * 0.4 + field * 0.14) + fillet * 0.067;
+      edge = 0.8 * bead + 0.62 * fillet;
+      tone *= 0.2 + 0.8 * field;
+      shade +=
+        bead * 10 + fillet * 12 - depth * (step(t - 0.024) * 36 - 25 * inset + 22 * (step(t - 0.12) - field));
+      const miter = 1 - step(Math.abs(dx - dy) - 0.003);
+      const grainAxis = dx < dy ? dx : dy;
+      shade += (1 - field) * (Math.sin(grainAxis * 322 + fb * 11) * grain * 12 - 33 * miter);
+      h -= miter * (1 - field) * 0.017;
+      rough = 0.58;
+    } else if (style === "openCell") {
+      const bar = 0.025 + width * 0.112,
+        face = 1 - step(d - bar),
+        bevel = 1 - step(d - bar + 0.014);
+      h = mix(0.39 - 0.33 * depth, 0.63 + bevel * 0.038, face);
+      edge = 1 - face;
+      shade = mix(-depth * 26 * (1 - step(d - bar - 0.13, 0.13)) + tex * 7, shade + 12 * (1 - bevel), face);
+      metal = face * 0.75;
+      rough = mix(0.89, 0.32, face);
+    } else {
+      const rail = 0.007 + width * 0.05,
+        rim = d - rail;
+      const flange = 1 - step(rim),
+        groove = step(rim) - step(rim - 0.014),
+        bevel = step(rim - 0.016, 0.014),
+        shadow = 1 - step(rim - 0.044, 0.048);
+      const reveal = style === "classic" ? 0.065 : 0.19;
+      const speck = smoothstep(0.63, 0.86, q * 0.7 + f * 0.3) * pores;
+      h = 0.52 - depth * reveal - speck * 0.039;
+      if (style !== "perforated") shade -= speck * 68;
+      if (style === "perforated") {
+        const nx = Math.round(sx * (7 + scale * 20)),
+          ny = Math.round(sy * (7 + scale * 20));
+        const hole = Math.hypot(((frac(u * cols * nx) - 0.5) * sx) / nx, ((frac(v * rows * ny) - 0.5) * sy) / ny);
+        const puncture = (1 - step(hole - ((0.11 + pores * 0.23) * sx) / nx)) * step(rim - 0.049);
+        edge = puncture;
+        h = 0.54 - depth * 0.1 - puncture * 0.086;
+        shade -= 24 * puncture;
+        rough = 0.36 + puncture * 0.48;
+        metal = 0.76 * (1 - puncture);
+      }
+      shade =
+        shade * (1 - flange) -
+        shadow * (13 + depth * 27) * (1 - flange) -
+        groove * 48 +
+        flange * (9 * (1 - step(d - rail * 0.6)) + tex * 5);
+      edge = mix(edge, 1, flange);
+      h = mix(h, 0.55 + depth * 0.11, flange) - groove * 0.078 - (1 - bevel) * (1 - flange) * 0.043;
+      rough = mix(rough, 0.42, flange);
+      metal = mix(metal, 0.48, flange);
+    }
+    const kind = standalone
+      ? style === "classic"
+        ? "downlight"
+        : style
+      : bay.lit
+        ? lampKind
+        : bay.duct
+          ? ventKind
+          : "none";
+    let output = bay.power, fanDetail = 0, contact = 0, thickness = 1;
+    let alpha = standalone ? 0 : 1,
+      hardware = 0;
+    if (kind === "ledTile") {
+      // A lay-in diffuser replaces the whole field between the existing
+      // rails. Use distances in bay units so rectangular panels fit too.
+      const inside = d - railWidth;
+      const seat = step(inside - 0.002);
+      const diffuser = step(inside - 0.012);
+      const edgeLight = step(inside - 0.038, 0.032);
+      const prism = opt.prism / 100 * clamp(1 / (pixel * 68) - 0.45, 0, 1) *
+        Math.sin(tau * x * 34) * Math.sin(tau * y * 34);
+      const level = railLevel;
+      hardware = seat;
+      tone *= 1 - seat;
+      edge = mix(edge, 0.045, seat);
+      shade = mix(shade, -27 + diffuser * (39 + prism * 9) - dirt * 0.3, seat);
+      h = mix(h, level - 0.016 - diffuser * 0.012 + prism * 0.001, seat);
+      metal = mix(metal, 0.55 * (1 - diffuser), seat);
+      rough = mix(rough, 0.33 + 0.09 * opt.prism / 100, seat);
+      lens = diffuser * (0.79 + 0.18 * edgeLight + prism * 0.035);
+    } else if (kind && kind !== "none") {
+      // Fit the mounting plate inside the clear opening, leaving beams and tees intact.
+      const clearance = bay.fullTile ? railWidth + 0.004 : standalone
+        ? 0.028
+        : style === "coffer"
+          ? 0.19 + width * 0.13
+          : style === "openCell"
+            ? 0.045 + width * 0.112
+            : style === "woodslats" || style === "linear"
+              ? 0.055
+              : 0.044 + width * 0.05;
+      const round = ["downlight", "roundVent", "fan"].includes(kind);
+      const size = bay.fullTile ? 1 : 0.18 + 0.82 * (standalone ? params[0] / 100 : (params[bay.lit ? 10 : 11] ?? 80) / 100);
+      const halfX = (sx / 2 - clearance) * size,
+        halfY = (sy / 2 - clearance) * size;
+      const aspect = bay.fullTile ? 1 : 0.24 + 0.0076 * (standalone ? params[1] : bay.lit ? opt.lightAspect : opt.ventAspect);
+      const strip = kind === "strip",
+        radius = Math.min(halfX, halfY);
+      const horizontal = opt.lightAxis === 1 || (!opt.lightAxis && sx > sy);
+      const rx = strip && !horizontal ? (radius * opt.barWidth) / 100 : halfX;
+      const ry = strip ? (horizontal ? (radius * opt.barWidth) / 100 : halfY) : round ? halfY : halfY * aspect;
+      const short = round ? radius : Math.min(rx, ry);
+      const scaleAt = Math.max(0.001, short * 2);
+      const inset = round ? radius - Math.hypot(x, y) : Math.min(rx - Math.abs(x), ry - Math.abs(y));
+      const border =
+        (0.025 + 0.078 * ((standalone ? params[4] : bay.lit ? opt.lightTrim : opt.ventTrim) / 100)) * scaleAt;
+      const cover = step(inset),
+        inner = step(inset - border);
+      const rim = step(inset - border * 0.27) - step(inset - border * 0.62);
+      const mounting =
+        style === "coffer"
+          ? 0.72 - 0.54 * depth
+          : style === "woodslats" || style === "linear" || style === "openCell"
+            ? 0.65
+            : 0.52;
+      const plate = bay.fullTile ? railLevel - 0.008 : standalone ? 0.64 : mounting + 0.044;
+      // Round terminals sit on a solid rectangular replacement tile.
+      if (round && bay.fullTile) {
+        const seat = step(d - clearance);
+        hardware = seat;
+        edge = mix(edge, 0.085, seat);
+        shade = mix(shade, tex * grain * 14 - dirt * 0.4, seat);
+        h = mix(h, plate - 0.018, seat);
+        metal = mix(metal, 0.36, seat);
+        rough = mix(rough, 0.44, seat);
+      }
+      const center = Math.hypot(x, y) / radius;
+      let fanRough = 0, fanMetal = 0, ventFace = 0;
+      let recess = 0.13,
+        body = 0.82,
+        value = -32;
+      // All distances below are measured inside the trim. Inset the light
+      // sources separately so the frame, sockets and dividers never glow.
+      const ax = rx - border,
+        ay = ry - border,
+        boreSize = short - border;
+      const axEdge = ax - Math.abs(x),
+        ayEdge = ay - Math.abs(y);
+      const alongX = opt.lightAxis === 1 || (!opt.lightAxis && rx > ry);
+      const along = alongX ? x : y,
+        across = alongX ? y : x;
+      const length = alongX ? ax : ay,
+        breadth = alongX ? ay : ax;
+      const lensEdge = inset - border;
+      let glass = 0;
+      if (kind === "downlight") {
+        const aperture = (boreSize * opt.aperture) / 100;
+        const ring = boreSize - aperture;
+        const radial = clamp(lensEdge / ring, 0, 1);
+        const groove = opt.baffles
+          ? Math.sin(radial * tau * opt.baffles) * clamp(ring / (2 * pixel * opt.baffles) - 0.4, 0, 1)
+          : 0;
+        const depth = opt.cone / 100;
+        const lip = step(lensEdge - ring * 0.08) - step(lensEdge - ring * 0.17);
+        glass = step(lensEdge - ring);
+        lens = glass * (0.79 + 0.21 * step(lensEdge - ring - aperture * 0.08, aperture * 0.1));
+        value = (-14 + (26 * y) / radius + 19 * groove - radial * depth * 41 + lip * 38) * (1 - glass);
+        body = mix(0.43 + depth * 0.32 - lip * 0.24, 0.2, glass);
+        recess = 0.035 + radial * depth * 0.19 + (groove * 0.009 - lip * 0.018) * (1 - glass);
+      } else if (kind === "fluorescent") {
+        // One parabolic reflector per tube, with a cylindrical lamp and
+        // non-emitting porcelain sockets at both ends.
+        const lane = breadth / opt.tubes;
+        const position = across / (2 * lane) + opt.tubes / 2;
+        const lateral = Math.abs(frac(position) - 0.5) * 2;
+        const tubeIndex = clamp(Math.floor(position), 0, opt.tubes - 1);
+        output *= (bay.levels?.[tubeIndex + 1] ?? 100) / 100;
+        const tubeRadius = Math.min(lane * (0.14 + opt.diameter * 0.0055), length * 0.32);
+        const fromEnd = length - Math.abs(along);
+        const socket = Math.min(length * 0.32, (0.05 + opt.socket * 0.0024) * boreSize);
+        const tube = step(tubeRadius - lateral * lane);
+        const socketBody = step(tubeRadius * 1.26 - lateral * lane) * step(socket - fromEnd);
+        const collar = tube * (step(fromEnd - socket) - step(fromEnd - socket - 0.034 * boreSize));
+        const active = tube * step(fromEnd - socket - 0.034 * boreSize);
+        const crown = Math.sqrt(1 - clamp((lateral * lane) / tubeRadius, 0, 1) ** 2);
+        const reflector = 1 - lateral * lateral,
+          depth = opt.reflector / 100;
+        const divider = 1 - step(lane * (1 - lateral) - 0.014 * boreSize);
+        const endShadow = 1 - step(fromEnd - socket, socket);
+        const back = 0.087 + depth * (0.06 + 0.118 * reflector);
+        const bayTone = 0.16 + depth * (0.4 * reflector + 0.16 * endShadow);
+        value = mix(19 - reflector * 41 - endShadow * 31, 10 - 47 * collar, Math.max(socketBody, tube));
+        body = mix(bayTone, 0.12 + 0.46 * collar, Math.max(socketBody, tube));
+        recess = mix(back, 0.094 - crown * 0.037, tube);
+        recess = mix(recess, 0.051, socketBody);
+        const spacing = (2 * length) / (opt.bars + 1);
+        const ribDist = Math.abs(
+          along + length - spacing * clamp(Math.round((along + length) / spacing), 1, opt.bars),
+        );
+        const crossbar = opt.bars ? 1 - step(ribDist - Math.min(spacing * 0.12, boreSize * 0.022)) : 0;
+        const grille = Math.max(divider, crossbar);
+        const frost = opt.frost / 100;
+        body = mix(mix(body, 0.18, frost), 0.26, grille);
+        // A failed lamp keeps its curved glass and darkened electrode ends.
+        const aging = (1 - output) * (1 - frost);
+        value -= aging * active * (32 + 60 * (1 - step(fromEnd - socket - boreSize * 0.12, boreSize * 0.09)));
+        value = mix(value * (1 - frost), 10, grille);
+        recess = mix(mix(recess, 0.038, frost), 0.017, grille);
+        glass = inner * mix(active, 1, frost) * (1 - grille);
+        lens =
+          inner *
+          mix(
+            active * (0.47 + crown * 0.49) * (1 - 0.36 * endShadow),
+            0.64 + 0.26 * reflector - 0.13 * endShadow,
+            frost,
+          ) *
+          (1 - grille);
+      } else if (kind === "led" || strip) {
+        const cap = strip ? length * (0.025 + opt.caps * 0.0026) : 0;
+        const ex = ax - (strip && alongX ? cap : 0),
+          ey = ay - (strip && !alongX ? cap : 0);
+        const nx = strip ? (alongX ? opt.segments : 1) : opt.panelsX;
+        const ny = strip ? (alongX ? 1 : opt.segments) : opt.panelsY;
+        const w = (2 * ex) / nx,
+          hCell = (2 * ey) / ny;
+        const px = Math.abs(frac((x + ex) / w) - 0.5),
+          py = Math.abs(frac((y + ey) / hCell) - 0.5);
+        const dist = Math.min((0.5 - px) * w, (0.5 - py) * hCell, ex - Math.abs(x), ey - Math.abs(y));
+        const lip = Math.min(0.07 * Math.min(w, hCell), 0.035 * boreSize);
+        glass = step(dist - lip);
+        const falloff = Math.min(w, hCell) * 0.11;
+        const scatter = 0.87 - 0.23 * (px * px + py * py);
+        lens = glass * scatter * (0.59 + 0.41 * step(dist - falloff, falloff));
+        value = mix(-27, 14, step(dist)) + tex * 3;
+        body = mix(0.38, 0.12, glass);
+        recess = 0.013 + glass * 0.05;
+      } else if (kind === "fan") {
+        // Work inside the bezel, so trim changes cannot clip the rotor or cage.
+        const bore = radius - border,
+          r = Math.hypot(x, y) / bore;
+        const angle = Math.atan2(y, x);
+        const aa = (d) => step(d * bore);
+        const wireProfile = (distance, width) => {
+          const z = Math.min(1, distance / width);
+          return Math.sqrt(1 - z * z);
+        };
+
+        // Swept paddles have narrow roots, a pitched face and rounded tips.
+        const t = clamp((r - hubRadius) / (tipRadius - hubRadius), 0, 1);
+        const sweep = sweepAngle * rad * (1.33 * t * t - 0.33 * t);
+        const phase = frac(((angle - rotation * rad - sweep) * count) / tau + 0.5) - 0.5;
+        // A fraction of one blade sector keeps even wide blades from overlapping.
+        const halfChord = (0.16 + chordWidth * 0.0031) * (0.524 + 0.476 * Math.sin(2.45 * t));
+        const chord = phase / halfChord;
+        const side = ((halfChord - Math.abs(phase)) * 2 * Math.PI * r) / count;
+        const tip = tipRadius - r - 0.00094 * tipRound * chord * chord;
+        const blade = aa(Math.min(side, tip) - 0.42 * Math.max(0, 0.0021 * tipRound - side - tip));
+        const pitch = clamp(chord, -1, 1) * pitchAmount * 0.02;
+        const lip = 1 - aa(Math.min(side, tip) - 0.013);
+        const shroud = smoothstep(0.93, 1, r);
+        body = mix(0.98 - 0.46 * shroud, 0.46, blade);
+        value = mix(-12 + 10 * shroud, 27 * pitch + 13 * lip - 22 * (1 - t), blade);
+        recess = mix(
+          0.33 + 0.001 * depthPct - 0.1 * shroud,
+          0.111 + depthPct * 0.001 + pitch * 0.028 + 0.006 * pitch * pitch,
+          blade,
+        );
+
+        // The radial stays sit behind the concentric wires. Each foreground
+        // part replaces the underlying color and height, including at the hub.
+        const delta = frac(((angle - guardAngle * rad) * spokes) / tau + 0.5) - 0.5;
+        const stayDist = spokes ? (Math.abs(delta) * tau * r) / spokes : Infinity;
+        const ringIndex = clamp(Math.floor((r - hubRadius) / ringSpacing), 0, rings - 1);
+        const ringDist = spokes && rings ? Math.abs(r - hubRadius - (ringIndex + 0.5) * ringSpacing) : Infinity;
+        const stay = aa(wireRadius * 1.5 - stayDist),
+          ring = aa(wireRadius - ringDist);
+        const guard = Math.max(stay, ring);
+        const crown = mix(wireProfile(stayDist, wireRadius * 1.5), wireProfile(ringDist, wireRadius), ring);
+        const shadow = 1 - smoothstep(wireRadius, wireRadius + 0.026, Math.min(stayDist, ringDist));
+        body = mix(body, 0.19, guard);
+        value = mix(value - shadow * 24, -21 + crown * 46, guard);
+        recess = mix(recess, 0.048 - 0.014 * crown - 0.009 * ring, guard);
+
+        const hub = aa(hubRadius - r),
+          hr = r / hubRadius;
+        const rimBand = smoothstep(0.79, 0.86, hr) - smoothstep(0.915, 0.98, hr);
+        const seam = aa(0.006 - Math.abs(r - hubRadius * 0.775));
+        const bevel = smoothstep(0.64, 0.775, hr);
+        const bolt = aa(
+          Math.min(0.016, 0.055 * hubRadius) - boltDistance(r, angle - Math.PI / 4, hubBolts, hubRadius * 0.65),
+        );
+        body = mix(body, 0.22 + 0.25 * bevel, hub);
+        value = mix(value, 9 - 10 * hr ** 2 + rimBand * 39 - seam * 44 - bolt * 57, hub);
+        recess = mix(recess, 0.008 + bevel * 0.031 - rimBand * 0.022 + seam * 0.014 + bolt * 0.013, hub);
+        // Blend in occlusion order, so hidden blades cannot change the
+        // finish of a wire or the front of the hub.
+        const bladeRough = 0.42 + 0.12 * wear - 0.09 * lip;
+        fanRough = mix(mix(mix(0.93, bladeRough, blade), 0.25 + 0.08 * wear, guard),
+          0.34 + 0.07 * bevel - 0.13 * rimBand + 0.14 * seam, hub);
+        fanMetal = mix(mix(mix(0.025, 0.43 + 0.09 * lip, blade), 0.82, guard),
+          0.62 + 0.23 * rimBand + 0.12 * bolt, hub);
+        contact = inner * mix(mix(mix(0.87, 0.10 + 0.24 * (1 - t), blade)
+          + 0.3 * shadow, 0.04, guard), 0.21 * seam + 0.13 * bolt, hub);
+        thickness = mix(1, mix(mix(mix(0.04, 0.32, blade), 0.14, guard), 0.86, hub), inner);
+        // Flare the recess into the bezel and hub. Limit the relief of
+        // narrow blades by local chord width so they cannot form spikes.
+        // The wire profile goes into the normal map only.
+        const bowl = smoothstep(hubRadius, hubRadius + 0.16, r) *
+          (1 - smoothstep(0.77, 1, r));
+        const depth = 0.095 + 0.0017 * depthPct;
+        const chordWidthAtR = halfChord * tau * r / count;
+        const shoulder = Math.min(0.12, chordWidthAtR * 0.9);
+        const bladeFace = smoothstep(-0.012, shoulder, Math.min(side, tip));
+        const lift = Math.min(spokes ? 0.023 : 0.062, chordWidthAtR * 0.27) * (1 - 0.28 * pitch);
+        const housing = mix(0.009 * (1 - smoothstep(0.84, 1, r)), depth - bladeFace * lift, bowl);
+        fanDetail = (housing - recess) * inner * 0.34;
+        recess = housing;
+      } else {
+        const grille = kind === "grille";
+        const verticalSlats = opt.ventAxis === 1;
+        const cross = verticalSlats ? x : y,
+          run = verticalSlats ? y : x;
+        const crossSize = verticalSlats ? ax : ay,
+          runSize = verticalSlats ? ay : ax;
+        const centerSize = (boreSize * opt.core) / 100;
+        const activeWidth = boreSize - centerSize;
+        const period = grille ? (2 * crossSize) / opt.slats : activeWidth / opt.vanes;
+        const coord = grille ? cross + crossSize : lensEdge;
+        const phase = frac(coord / period);
+        const gap = opt.opening / 100;
+        const mid = (phase - gap) / (1 - gap);
+        const edgeDist = Math.min(phase - gap, 1 - phase) * period;
+        // Average very fine vanes when they fall below the pixel footprint.
+        const resolved = clamp(period / pixel - 1, 0, 1);
+        const fin = mix(1 - gap, step(edgeDist), resolved);
+        const tilt = Math.sin(opt.tilt * rad),
+          depth = opt.drop / 100;
+        const hub = grille ? 0 : step(lensEdge - activeWidth);
+        const fold = grille ? 0.25 : round ? y / radius : axEdge < ayEdge ? Math.sign(x) : 0.55 * Math.sign(y);
+        const pitch = 2 * clamp(mid, 0, 1) - 1;
+        const bevel = 1 - step(edgeDist - period * 0.08);
+        const spacing = (2 * runSize) / (opt.braces + 1);
+        const supportDist = Math.abs(
+          run + runSize - spacing * clamp(Math.round((run + runSize) / spacing), 1, opt.braces),
+        );
+        const brace = grille && opt.braces ? 1 - step(supportDist - 0.032 * boreSize) : 0;
+        const face = Math.max(brace, hub);
+        ventFace = mix(fin, 1, face);
+        thickness = mix(1, mix(0.05, 0.42, ventFace) + 0.25 * face, inner);
+        body = mix(0.96 - 0.83 * fin, 0.14, face);
+        value = mix(-49 + fin * (32 + tilt * fold * 33 + resolved * (pitch * tilt * 32 + 18 * bevel)), 2, face);
+        recess = mix(
+          0.15 + depth * 0.17 - fin * (0.09 + depth * 0.14 + resolved * pitch * tilt * 0.034),
+          0.038,
+          face,
+        );
+      }
+      if (glass && kind !== "fluorescent") {
+        const cells = 24;
+        const freq = (Math.PI * cells) / boreSize;
+        const visibility = clamp(boreSize / (cells * pixel) - 0.6, 0, 1);
+        const prism =
+          ((1 - 2 * Math.max(Math.abs(Math.sin(x * freq)), Math.abs(Math.sin(y * freq)))) *
+            opt.prism *
+            visibility) /
+          100;
+        lens *= 1 - 0.12 * (prism + opt.prism / 100);
+        recess += glass * prism * 0.004;
+      }
+      const screws = (standalone ? ["grille", "roundVent", "diffuser"].includes(kind) : bay.duct)
+        ? opt.ventScrews
+        : opt.lightScrews;
+      // Evenly space the fasteners along the perimeter rather than stretching
+      // a corner pattern when the fixture aspect changes.
+      const bx = rx - border / 2,
+        by = ry - border / 2;
+      const perimeter = 4 * (bx + by);
+      const side = Math.abs(x) - bx > Math.abs(y) - by;
+      const path = side ? (x > 0 ? 2 * bx + by + y : perimeter - by - y) : y < 0 ? bx + x : 3 * bx + 2 * by - x;
+      const alongRim = Math.min(bx - Math.abs(x), by - Math.abs(y));
+      const rectangularDistance =
+        screws === 4
+          ? Math.hypot(bx - Math.abs(x), by - Math.abs(y))
+          : screws
+            ? Math.hypot(alongRim, ((frac(((path - bx) * screws) / perimeter + 0.5) - 0.5) * perimeter) / screws)
+            : Infinity;
+      const screwDistance = round
+        ? boltDistance(
+            center * radius,
+            Math.atan2(y, x),
+            kind === "fan" ? rimScrews : screws,
+            radius - border * 0.5,
+          )
+        : rectangularDistance;
+      const screw = 1 - step(screwDistance - border * 0.19);
+      hardware = Math.max(hardware, cover);
+      const frameTone = 0.07;
+      const fill = inner / Math.max(cover, 0.00001);
+      if (!bay.fullTile || round) shade -= (step(inset + 0.018) - cover) * 42;
+      shade = mix(shade, mix(11 + rim * 28 - screw * 106, value, fill) + tex * grain * 22 - dirt * 0.4, cover);
+      tone = mix(tone, 0.14, cover);
+      edge = mix(edge, mix(frameTone, body, fill), cover);
+      const trimDetail = rim * 0.023 - screw * 0.02;
+      if (kind === "fan") {
+        fanDetail += trimDetail * cover;
+        // Extend the mounting plane under the transparent margin so mesh
+        // triangles don't pull the silhouette backwards at the alpha edge.
+        h = mix(standalone ? plate : h, plate - recess * fill, cover);
+      } else h = mix(h, plate + trimDetail - recess * fill, cover);
+      if (kind === "fan") {
+        rough = mix(rough, mix(0.36, fanRough, fill), cover);
+        metal = mix(metal, mix(0.66, fanMetal, fill), cover);
+      } else if (kind === "grille" || kind === "diffuser" || kind === "roundVent") {
+        rough = mix(rough, mix(0.36, mix(0.86, 0.41 + wear * 0.12, ventFace), fill), cover);
+        metal = mix(metal, mix(0.66, mix(0.04, 0.52, ventFace), fill), cover);
+      } else {
+        rough = mix(rough, mix(0.34 + 0.12 * body, 0.28, glass), cover);
+        metal = mix(metal, 0.66 * (1 - glass), cover);
+      }
+      if (standalone) alpha = cover;
+    }
+    light = lens * brightness * output;
+    // Unpowered lenses still reflect the housing and ambient light.
+    shade -= lens * (1 - output) * 49;
+    lens *= Math.sqrt(output);
+    const rgb = base.map((value, i) =>
+      mix(
+        mix(
+          mix(mix(value, alt[i], tone), trim[i], edge),
+          mix(fixtureFinish[i], 27, edge),
+          standalone ? 0 : hardware,
+        ) + shade,
+        lampColor[i] * (0.49 + 0.51 * brightness * output) + tex * 4,
+        lens,
+      ),
+    );
+    return {
+      rgb,
+      h: 0.5 + (h - 0.5) * (0.4 + relief * 1.2),
+      alpha,
+      rough,
+      metallic: metal,
+      emission: light,
+      id: metal > 0.55 ? 8 : edge > 0.55 ? 2 : 1,
+      contact: clamp(contact, 0, 1), thickness,
+      microHeight: fanDetail * (0.4 + relief * 1.2),
+      fittings: 0.86,
+    };
   };
 }

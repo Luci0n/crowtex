@@ -17,10 +17,10 @@ const presetLayer = (type, color, opacity, scale, coverage = 55) => ({
 });
 const builtinMaterials = {
   brick: [
-    recipe("Old red brick", "#ad6f50", "#704633", "#534e43", 4, 8, 7, 48, 42, [50, 45, 65, 70]),
+    recipe("Old red brick", "#ad6f50", "#704633", "#938774", 4, 8, 7, 48, 42, [50, 45, 65, 70]),
     recipe("Painted white brick", "#c8c5b9", "#a19d8b", "#66645a", 5, 10, 5, 19, 20, [50, 18, 42, 25]),
     recipe("Dark clinker", "#694641", "#392c2b", "#302b29", 4, 8, 5, 35, 50, [50, 33, 72, 85]),
-    recipe("Mossy masonry", "#9b6950", "#614d3a", "#494337", 4, 8, 10, 75, 60, [50, 75, 66, 74], {
+    recipe("Mossy masonry", "#a46142", "#634235", "#887e69", 4, 8, 8, 54, 46, [50, 42, 64, 70, 32, 28, 45, 21, 9], {
       layers: [presetLayer("moss", "#565e37", 65, 6, 53)],
     }),
   ],
@@ -59,11 +59,11 @@ const builtinMaterials = {
     }),
   ],
   concrete: [
-    recipe("Cast concrete", "#a49f96", "#757670", "#55534d", 1, 1, 0, 25, 40, [45, 35, 12, 25]),
-    recipe("Weathered bunker", "#81877d", "#50594e", "#434a43", 1, 3, 1, 39, 43, [66, 61, 27, 56], {
+    recipe("Cast concrete", "#a49f96", "#757670", "#55534d", 1, 1, 0, 39, 47, [52, 62, 9, 32, 63]),
+    recipe("Weathered bunker", "#81877d", "#50594e", "#434a43", 1, 2, 1, 45, 45, [66, 61, 27, 49, 73], {
       layers: [presetLayer("water", "#4d5648", 16, 11, 34)],
     }),
-    recipe("Pitted cement", "#a29c8d", "#6e6557", "#554e45", 1, 1, 0, 28, 45, [76, 53, 14, 36]),
+    recipe("Pitted cement", "#a29c8d", "#6e6557", "#554e45", 1, 1, 0, 28, 47, [68, 58, 14, 24, 74]),
     recipe("Fine plaster", "#b6b3a9", "#8c887b", "#615d54", 3, 3, 2, 18, 25, [31, 30, 9, 26]),
   ],
   asphalt: [
@@ -531,27 +531,41 @@ for (const [type, items] of Object.entries(extraPatterns))
     builtinMaterials[type].push({ name, settings });
   }
 Object.assign(builtinMaterials, {
+  wallpaper: [
+    recipe("Olive silk damask","#e5d7b8","#475e4c","#b49151",4,4,0,14,17,[48,62,9,20,31,67,4],{surfacePattern:"classic"}),
+    recipe("Claret flock","#6d2736","#3a1124","#bb8e59",3,3,0,18,26,[60,86,6,25,54,21,7],{surfacePattern:"classic"}),
+    recipe("Cottage rose","#ece3cf","#637252","#b85c65",4,4,0,20,31,[42,25,16,18,46,15,12],{surfacePattern:"botanical"}),
+    recipe("Midnight garden","#1e353a","#789788","#e4c08e",5,5,0,17,19,[53,32,8,16,29,44,8],{surfacePattern:"botanical"}),
+    recipe("Brass scallops","#123943","#277177","#d4ad69",4,4,0,8,14,[42,46,7,14,24,65,0],{surfacePattern:"fan"}),
+    recipe("Dusty cinema", "#603b3d", "#955745", "#d6b281", 6, 6, 0, 42, 22, [57, 19, 44, 26, 35, 8, 28], {
+      surfacePattern: "fan",
+      layers: [{ ...presetLayer("dust", "#c9b394", 9, 4, 71), softness: 92, detail: 24 }],
+    }),
+    recipe("Porcelain trellis","#f2e9d6","#476880","#c3955b",5,5,0,9,18,[38,45,8,17,26,47,3],{surfacePattern:"lattice"}),
+    recipe("Faded foyer","#ab9874","#5a604d","#ead7ab",4,5,0,68,47,[51,26,51,76,78,14,78],{surfacePattern:"lattice"}),
+    recipe("Sage ticking","#dfd3b9","#849173","#a38968",7,2,0,21,33,[34,18,19,18,63,14,9],{surfacePattern:"stripe"}),
+    recipe("Smoky parlour","#a5896b","#69433e","#dbbe8a",5,2,0,67,38,[69,33,33,62,69,37,73],{surfacePattern:"stripe"}),
+    recipe("Seventies motel","#ebc888","#a65325","#5c3927",4,4,0,28,27,[57,37,14,24,38,39,8],{surfacePattern:"arch"}),
+    recipe("Peacock silk","#143e43","#3b8580","#e5ba70",5,4,0,8,17,[37,65,6,14,27,63,2,71,23,40,0,0,1,54,50,50],{surfacePattern:"ogee"}),
+    recipe("Pearl brocade","#e4dbca","#857b70","#b79860",6,4,0,10,15,[54,72,4,14,37,59,4,38,72,62,0,0,5,15,0,0],{surfacePattern:"ogee"}),
+    recipe("Marigold linen","#efe4c6","#b04c26","#e59a36",4,4,0,12,22,[48,36,5,18,56,16,4,83,31,53],{surfacePattern:"dahlia"}),
+    recipe("Indigo chrysanthemum","#1c2942","#516992","#dfd1ab",3,3,0,6,13,[22,49,5,12,39,48,2,96,94,24,0,0,3,47,0,0],{surfacePattern:"dahlia"}),
+    recipe("Palm Springs","#ece1bf","#274c50","#c9542d",5,5,0,14,20,[36,15,9,24,28,14,4,88,18,85],{surfacePattern:"atomic"}),
+    recipe("Sputnik lounge","#203142","#e0bd89","#72b5b1",4,4,0,12,15,[25,41,5,22,29,61,4,69,81,31,0,0,2,29,0,0],{surfacePattern:"atomic"}),
+    recipe("Tangerine surf","#f7d694","#b54922","#693333",3,7,0,19,25,[57,25,9,9,37,32,6,66,70,0],{surfacePattern:"wave"}),
+    recipe("Sea glass waves","#e4ebde","#448b8e","#204f60",3,6,0,6,15,[31,48,5,8,21,62,2,42,16,51],{surfacePattern:"wave"}),
+    recipe("Cherry gingham","#fff1db","#aa3032","#a1583f",7,7,0,14,19,[25,23,11,14,72,7,3,79,27,59],{surfacePattern:"check"}),
+    recipe("Blue kitchen check","#f0eddf","#537c9d","#233852",4,4,0,8,17,[33,22,8,10,64,15,2,34,65,35,0,0,4,33,0,0],{surfacePattern:"check"}),
+    recipe("Cobalt courtyard","#f4e5c9","#204f82","#c28d3e",4,4,0,10,13,[35,54,4,11,32,67,3,84,28,63],{surfacePattern:"zellige"}),
+    recipe("Emerald salon","#123534","#518073","#d3b169",5,5,0,6,16,[27,68,7,12,29,58,2,77,89,40,0,0,1,32,50,50],{surfacePattern:"zellige"}),
+    recipe("Poolside vinyl","#d5e0cc","#427576","#88aba1",6,6,0,12,13,[59,68,5,18,17,72,4],{surfacePattern:"arch"}),
+  ],
   plaster: [
-    {
-      name: "Fine painted plaster",
-      settings: { base: "#b5aea0", alt: "#7d7567", joint: "#795a46", surfacePattern: "classic" },
-    },
-    {
-      name: "Coarse stucco",
-      settings: { base: "#b5aea0", alt: "#7d7567", joint: "#795a46", surfacePattern: "stucco" },
-    },
-    {
-      name: "Peeling plaster",
-      settings: { base: "#b5aea0", alt: "#7d7567", joint: "#795a46", surfacePattern: "peeling" },
-    },
-    {
-      name: "Exposed brick",
-      settings: { base: "#b5aea0", alt: "#7d7567", joint: "#795a46", surfacePattern: "exposed" },
-    },
-    {
-      name: "Cracked wall",
-      settings: { base: "#b5aea0", alt: "#7d7567", joint: "#795a46", surfacePattern: "cracked" },
-    },
+    recipe("Fine painted plaster", "#d8cdbb", "#a29680", "#786555", 4, 8, 0, 14, 21, [28, 17, 0, 12, 33], {surfacePattern:"classic"}),
+    recipe("Coarse stucco", "#c49c76", "#957452", "#896345", 4, 8, 0, 35, 61, [69, 58, 0, 21, 78], {surfacePattern:"stucco"}),
+    recipe("Peeling plaster", "#c4c8bd", "#827a6a", "#9f7551", 4, 8, 0, 62, 48, [38, 53, 47, 65, 79], {surfacePattern:"peeling"}),
+    recipe("Exposed brick", "#d3cabc", "#a2927f", "#9b5237", 4, 10, 0, 58, 58, [61, 66, 59, 52, 69], {surfacePattern:"exposed"}),
+    recipe("Cracked wall", "#c5b8a4", "#786955", "#5c5043", 4, 8, 0, 43, 39, [44, 42, 49, 45, 67], {surfacePattern:"cracked"}),
   ],
   fabric: [
     {
@@ -979,20 +993,147 @@ Object.assign(builtinMaterials, {
   ceiling: [
     {
       name: "Acoustic tiles",
-      settings: { base: "#c1c1b6", alt: "#898e86", joint: "#535a55", surfacePattern: "classic" },
+      settings: {
+        surfacePattern: "classic", base: "#e6e1d5", alt: "#a99880", joint: "#a8a49a",
+        cols: 4, rows: 4, wear: 15, grain: 31, detail: [23, 32, 88, 0, 86, 36, 0, 37, 46, 29],
+      },
     },
     {
       name: "Suspended grid",
-      settings: { base: "#c1c1b6", alt: "#898e86", joint: "#535a55", surfacePattern: "suspended" },
+      settings: {
+        surfacePattern: "suspended", base: "#d9dcd9", alt: "#798582", joint: "#f3f1e9",
+        cols: 3, rows: 6, wear: 15, grain: 31, detail: [51, 72, 46, 0, 86, 36, 18, 37, 62, 40],
+      },
     },
     {
       name: "Fluorescent panels",
-      settings: { base: "#c1c1b6", alt: "#898e86", joint: "#535a55", surfacePattern: "fluorescent" },
+      settings: {
+        surfacePattern: "suspended", ceilingLight: "fluorescent", ceilingVent: "diffuser", base: "#bbbfb8", alt: "#736854", joint: "#d6d5cd",
+        cols: 3, rows: 5, wear: 15, grain: 31, detail: [48, 66, 58, 26, 93, 16, 9, 37, 58, 48],
+      },
     },
     {
       name: "Slatted ceiling",
-      settings: { base: "#c1c1b6", alt: "#898e86", joint: "#535a55", surfacePattern: "woodslats" },
+      settings: {
+        surfacePattern: "woodslats", base: "#be8a59", alt: "#61371d", joint: "#241e1b",
+        cols: 4, rows: 3, wear: 15, grain: 72, detail: [49, 81, 0, 0, 86, 36, 0, 28, 65, 85],
+      },
     },
+    {
+      name: "Gallery spotlights",
+      settings: {
+        surfacePattern: "suspended", ceilingLight: "downlight", ceilingVent: "none", base: "#f5efe1", alt: "#c7b9ac", joint: "#948878",
+        cols: 3, rows: 3, wear: 15, grain: 31, detail: [9, 13, 9, 45, 96, 82, 0, 43, 44, 16, 40],
+      },
+    },
+    {
+      name: "Daylight office",
+      settings: {
+        surfacePattern: "suspended", ceilingLight: "led", ceilingVent: "diffuser", base: "#cdd3d4", alt: "#7e868b", joint: "#e2e6ea",
+        cols: 4, rows: 4, wear: 15, grain: 31, detail: [36, 48, 43, 25, 94, 24, 17, 30, 56, 33],
+      },
+    },
+    {
+      name: "Bronze light fins",
+      settings: {
+        surfacePattern: "linear", ceilingLight: "strip", base: "#b48b60", alt: "#604938", joint: "#201d1a",
+        cols: 3, rows: 2, wear: 15, grain: 31, detail: [61, 77, 0, 100, 95, 89, 0, 60, 63, 69],
+      },
+    },
+    {
+      name: "Perforated aluminum",
+      settings: {
+        surfacePattern: "perforated", base: "#c4c6c3", alt: "#898e8e", joint: "#363838",
+        cols: 3, rows: 3, wear: 15, grain: 31, detail: [14, 60, 70, 0, 86, 36, 0, 35, 45, 25],
+      },
+    },
+    {
+      name: "Graphite eggcrate",
+      settings: {
+        surfacePattern: "openCell", base: "#787875", alt: "#404044", joint: "#1b191a",
+        cols: 12, rows: 12, wear: 15, grain: 31, detail: [46, 76, 0, 0, 86, 36, 0, 37, 54, 38],
+      },
+    },
+    {
+      name: "Plaster coffers",
+      settings: {
+        surfacePattern: "coffer", base: "#f1ebde", alt: "#b8a68e", joint: "#d6c5aa",
+        cols: 3, rows: 3, wear: 15, grain: 31, detail: [51, 89, 0, 0, 86, 36, 0, 37, 73, 28],
+      },
+    },
+    {
+      name: "Walnut library",
+      settings: {
+        surfacePattern: "coffer", base: "#926140", alt: "#492819", joint: "#c59858",
+        cols: 3, rows: 4, wear: 15, grain: 31, detail: [65, 76, 0, 0, 86, 36, 0, 37, 65, 65],
+      },
+    },
+    {
+      name: "Mechanical return bank",
+      settings: {
+        surfacePattern: "suspended", base: "#959590", alt: "#5b6265", joint: "#292e31",
+        cols: 4, rows: 4, wear: 15, grain: 31, detail: [55, 78, 36, 0, 86, 36, 50, 37, 65, 50],
+      },
+    },
+    {
+      name: "Night shift",
+      settings: {
+        surfacePattern: "suspended", ceilingLight: "fluorescent", ceilingVent: "diffuser", base: "#777970", alt: "#53534b", joint: "#3f4444",
+        cols: 4, rows: 3, wear: 73, grain: 31, detail: [36, 83, 62, 17, 81, 34, 21, 37, 66, 68],
+      },
+    },
+    {
+      name: "Black acoustic steel",
+      settings: {
+        surfacePattern: "perforated", base: "#49494a", alt: "#242732", joint: "#101010",
+        cols: 2, rows: 4, wear: 15, grain: 31, detail: [24, 46, 89, 0, 86, 36, 0, 64, 59, 48],
+      },
+    },
+    {
+      name: "Pale oak battens",
+      settings: {
+        surfacePattern: "woodslats", base: "#dfbb88", alt: "#ae7d4c", joint: "#463525",
+        cols: 3, rows: 2, wear: 15, grain: 72, detail: [18, 56, 0, 0, 86, 36, 0, 78, 58, 72],
+      },
+    },
+    {
+      name: "Warm lobby",
+      settings: {
+        surfacePattern: "suspended", ceilingLight: "downlight", ceilingVent: "none", base: "#b4a38f", alt: "#7b674f", joint: "#473c31",
+        cols: 4, rows: 4, wear: 15, grain: 31, detail: [20, 58, 17, 25, 88, 96, 0, 24, 54, 46, 22],
+      },
+    },
+    {
+      name: "Oak with recessed spots",
+      settings: {surfacePattern:"woodslats", ceilingLight:"downlight", ceilingVent:"grille", cols:3,rows:3,
+        base:"#c8986b",alt:"#69442b",joint:"#241e1d",grain:69,detail:[42,70,0,44,92,79,20,64,57,68,36,54]},
+    },
+    {
+      name: "Library reading room",
+      settings: {surfacePattern:"coffer", ceilingLight:"downlight", ceilingVent:"roundVent", cols:3,rows:3,
+        base:"#925d3b",alt:"#51341c",joint:"#c09454",detail:[52,71,0,45,77,85,22,30,65,58,52,62]},
+    },
+    {
+      name: "Workshop extraction",
+      settings: {surfacePattern:"perforated", ceilingLight:"strip", ceilingVent:"fan", cols:3,rows:2,
+        base:"#9eaaad",alt:"#727e84",joint:"#242628",detail:[35,65,61,33,85,15,49,27,59,43,88,61]},
+    },
+  ],
+  fixture: [
+    { name:"Warm recessed spot", settings:{surfacePattern:"classic",detail:[91,100,88,85,61,54,45]} },
+    { name:"Frosted LED panel", settings:{surfacePattern:"led"} },
+    { name:"Fluorescent troffer", settings:{surfacePattern:"fluorescent",detail:[95,37,74,20,28,70,45]} },
+    { name:"Amber light bar", settings:{surfacePattern:"strip",detail:[94,100,86,94,53,52,45]} },
+    { name:"Four-way diffuser", settings:{surfacePattern:"diffuser"} },
+    { name:"Aluminum return grille", settings:{surfacePattern:"grille",detail:[91,39,0,0,45,58,39]} },
+    { name:"Round air diffuser", settings:{surfacePattern:"roundVent",detail:[90,100,0,0,49,67,29]} },
+    { name:"Guarded extractor", settings:{surfacePattern:"fan",base:"#adb3b5",alt:"#5e6567",joint:"#181b1c"} },
+    { name:"Three-blade workshop fan", settings:{surfacePattern:"fan",base:"#bec5bc",alt:"#637570",joint:"#1b2525",
+      detail:[95,100,0,0,65,57,45, 3,38,-17,74,70,7,34, 0,0,38,0, 19,3,6,62]} },
+    { name:"Brass cage fan", settings:{surfacePattern:"fan",base:"#c59b61",alt:"#885f39",joint:"#221d18",
+      detail:[91,100,0,0,28,61,45, 5,78,28,53,86,10,16, 12,10,27,15, 28,5,4,51]} },
+    { name:"Graphite turbine", settings:{surfacePattern:"fan",base:"#8d969e",alt:"#414c54",joint:"#121519",
+      detail:[93,100,0,0,58,60,45, 13,56,-38,79,25,5,0, 5,2,62,18, 34,8,8,70]} },
   ],
   decal: [
     {
@@ -1085,6 +1226,154 @@ Object.assign(builtinMaterials, {
     },
   ],
 });
+// Use named fixture settings so presets do not depend on the order of the controls.
+function fixtureRecipe(type, name, settings, overrides) {
+  const detail = Object.assign(detailDefaults(type), settings.detail);
+  const start = detail.length - fixtureDetails.length;
+  for (const [key, value] of Object.entries(overrides)) {
+    const i = fixtureDetails.findIndex((d) => d[7] === key);
+    if (i < 0) throw Error("Unknown fixture control " + key);
+    detail[start + i] = value;
+  }
+  builtinMaterials[type].push({ name, settings: { ...settings, detail } });
+}
+fixtureRecipe(
+  "fixture",
+  "Failing ballast",
+  { surfacePattern: "fluorescent", base: "#8c8c7e", joint: "#282724", wear: 65,
+    detail: [94, 40, 83, 26, 35, 62], lightLevels: {0: [100, 100, 0, 27, 84]} },
+  { tubes: 4, diameter: 37, bars: 2, frost: 4, reflector: 76 },
+);
+fixtureRecipe(
+  "fixture",
+  "Twin workshop tubes",
+  { surfacePattern: "fluorescent", base: "#a0aaa9", joint: "#262e2b", detail: [96, 11, 68, 19, 34, 70] },
+  { tubes: 2, diameter: 28, socket: 53, bars: 0, frost: 0, reflector: 83 },
+);
+fixtureRecipe(
+  "fixture",
+  "Four-lamp office louver",
+  { surfacePattern: "fluorescent", base: "#bec5ca", detail: [96, 50, 63, 38, 23, 68] },
+  { tubes: 4, diameter: 25, bars: 10, reflector: 98, frost: 0 },
+);
+fixtureRecipe(
+  "fixture",
+  "Opal corridor light",
+  { surfacePattern: "fluorescent", base: "#727a78", detail: [93, 6, 67, 79, 56, 72] },
+  { tubes: 2, diameter: 52, bars: 2, frost: 93, lightScrews: 6 },
+);
+fixtureRecipe(
+  "fixture",
+  "Prismatic LED array",
+  { surfacePattern: "led", base: "#636a72", detail: [94, 74, 63, 14, 24, 75] },
+  { panelsX: 3, panelsY: 2, prism: 82 },
+);
+fixtureRecipe(
+  "fixture",
+  "Segmented task bar",
+  { surfacePattern: "strip", base: "#5a6268", detail: [96, 100, 72, 21, 60, 62] },
+  { barWidth: 15, segments: 12, caps: 37, lightAxis: 1, lightScrews: 2 },
+);
+fixtureRecipe(
+  "fixture",
+  "Black deep baffle",
+  { surfacePattern: "classic", base: "#4a4c4d", joint: "#191817", detail: [93, 100, 84, 84, 31, 68] },
+  { baffles: 7, aperture: 40, cone: 92, lightScrews: 0 },
+);
+fixtureRecipe(
+  "fixture",
+  "Triple slot return",
+  { surfacePattern: "grille", base: "#a8aeac", joint: "#111315", detail: [93, 2, 0, 0, 34, 80] },
+  { slats: 3, braces: 0, tilt: 62, opening: 68, drop: 85 },
+);
+fixtureRecipe(
+  "fixture",
+  "Vertical register",
+  { surfacePattern: "grille", base: "#6a747a", joint: "#191d20", detail: [93, 54, 0, 0, 28, 74] },
+  { slats: 22, braces: 2, ventAxis: 1, opening: 43, tilt: 58 },
+);
+fixtureRecipe(
+  "fixture",
+  "Concentric supply valve",
+  { surfacePattern: "roundVent", base: "#e7e3d8", joint: "#44413c", detail: [92, 100, 0, 0, 64, 59] },
+  { vanes: 2, core: 63, tilt: 70, opening: 32, ventScrews: 0 },
+);
+fixtureRecipe(
+  "fixture",
+  "Deep square register",
+  { surfacePattern: "diffuser", base: "#9fa9ad", joint: "#343a39", detail: [94, 88, 0, 0, 36, 72] },
+  { vanes: 6, core: 15, opening: 24, tilt: 55, drop: 92 },
+);
+fixtureRecipe(
+  "ceiling",
+  "Office troffers and returns",
+  { surfacePattern: "suspended", ceilingLight: "fluorescentTile", ceilingVent: "grilleTile",
+    cols: 2, rows: 4, base: "#c7c9c0", alt: "#88857c", joint: "#e1e2db", fixtureFinish: "#bfc3bf",
+    ceilingPlan: ["10", "02", "20", "01"].map(row => row.padEnd(16, "0")).join("").padEnd(256, "0"),
+    detail: [29, 38, 58, 25, 79, 28, 24, 45, 56, 25], wear: 14 },
+  { tubes: 3, diameter: 35, bars: 6, frost: 9, lightTrim: 17, ventTrim: 20, slats: 13, braces: 2 },
+);
+fixtureRecipe(
+  "ceiling",
+  "Extraction tiles",
+  { surfacePattern: "perforated", ceilingLight: "fluorescentTile", ceilingVent: "fanTile",
+    cols: 3, rows: 3, base: "#969997", alt: "#555954", joint: "#c5c7c0", fixtureFinish: "#afb4af",
+    ceilingPlan: ["010", "202", "010"].map(row => row.padEnd(16, "0")).join("").padEnd(256, "0"),
+    detail: [30, 58, 44, 31, 73, 25, 24, 26, 66, 38] },
+  { tubes: 2, diameter: 23, bars: 0, frost: 18, lightTrim: 28, ventTrim: 22 },
+);
+fixtureRecipe(
+  "ceiling",
+  "Office LED tiles",
+  { surfacePattern: "suspended", ceilingLight: "ledTile", ceilingVent: "diffuser",
+    cols: 3, rows: 4, base: "#bbbdb8", alt: "#88908c", joint: "#e0e2dc", fixtureFinish: "#e0e1de",
+    ceilingPlan: ["010", "202", "101", "000"].map(row => row.padEnd(16, "0")).join("").padEnd(256, "0"),
+    detail: [30, 40, 63, 25, 80, 32, 22, 48, 62, 31, 100, 83], wear: 9 },
+  { prism: 22, vanes: 4 },
+);
+fixtureRecipe(
+  "ceiling",
+  "Aging tube bank",
+  { surfacePattern: "suspended", ceilingLight: "fluorescent", ceilingVent: "grille",
+    cols: 2, rows: 4, base: "#8e8d80", alt: "#373832", joint: "#515149", fixtureFinish: "#979686",
+    ceilingPlan: ["12", "01", "10", "21"].map(row => row.padEnd(16, "0")).join("").padEnd(256, "0"),
+    lightLevels: {0: [100, 92, 0, 30], 17: [100, 73, 95, 86], 32: [0], 49: [100, 0, 32, 100]},
+    detail: [40, 58, 46, 50, 85, 34, 25], wear: 58 },
+  { tubes: 3, diameter: 34, bars: 1, frost: 0, slats: 9 },
+);
+fixtureRecipe(
+  "ceiling",
+  "Transit hall",
+  {
+    surfacePattern: "suspended",
+    ceilingLight: "fluorescent",
+    ceilingVent: "grille",
+    cols: 2,
+    rows: 4,
+    base: "#abb6ba",
+    alt: "#646766",
+    joint: "#676d70",
+    fixtureFinish: "#b7bfc2",
+    detail: [42, 59, 28, 38, 68, 23, 40],
+  },
+  { tubes: 2, diameter: 31, bars: 0, frost: 0, slats: 7, braces: 2, ventAspect: 66, lightTrim: 27 },
+);
+fixtureRecipe(
+  "ceiling",
+  "Coffered light wells",
+  {
+    surfacePattern: "coffer",
+    ceilingLight: "led",
+    ceilingVent: "diffuser",
+    cols: 3,
+    rows: 3,
+    base: "#d5c3ac",
+    alt: "#655649",
+    joint: "#978368",
+    detail: [25, 73, 0, 45, 55, 77, 40],
+  },
+  { panelsX: 2, panelsY: 2, vanes: 3, core: 43, drop: 70, lightTrim: 15 },
+);
 for (const [name, kind, pal] of [
   ["Ivy", "ivy", ["#668443", "#314d32", "#8b7952"]],
   ["Woodland shrub", "bush", ["#7b994b", "#3c5e32", "#8c7753"]],
@@ -1297,7 +1586,7 @@ builtinMaterials.fabric.push(
     0,
     8,
     28,
-    [66, 70, 40, 47, 61, 48, 78, 28, 55, 100, 57],
+    [66,70,40,47,61,48,88,28,55,100,57,...detailDefaults("fabric").slice(11,22),83,76,2],
     { surfacePattern: "drapes", surfaceCutout: true },
   ),
   recipe(
@@ -1323,7 +1612,7 @@ builtinMaterials.fabric.push(
     0,
     8,
     26,
-    [68, 66, 22, 51, 60, 48, 76, 32, 60, 100, 40],
+    [68,66,22,51,60,48,88,32,60,100,40,...detailDefaults("fabric").slice(11,22),84,61,2],
     { surfacePattern: "drawnCurtains", surfaceCutout: true, curtainEdges: "hemmed" },
   ),
   recipe(
@@ -1349,7 +1638,7 @@ builtinMaterials.fabric.push(
     0,
     6,
     17,
-    [78, 53, 15, 37, 60, 48, 46, 27, 52, 62, 56],
+    [78,53,15,37,92,63,49,27,52,55,56,...detailDefaults("fabric").slice(11,22),59,43,1,1,57,42,23],
     { surfacePattern: "laceCurtain", surfaceCutout: true },
   ),
   recipe("Navy chalk-stripe wool", "#233347", "#152131", "#d3cabb", 11, 1, 0, 6, 26, [68, 48, 15, 36, 100], {
@@ -1393,6 +1682,18 @@ builtinMaterials.fabric.push(
     [80, 54, 14, 36, 96, 48, 39, 27, 52, 56, 45],
     { surfacePattern: "dotVoile", surfaceCutout: true },
   ),
+  ...[
+    ["Palace damask","drawnCurtains","#47192b","#a66047","#e6bb6d",5,83,65,2,4,28,100],
+    ["Indigo linen","drapes","#254258","#a2bdc0","#ddc7a5",8,64,79,1,2,24,100],
+    ["Champagne satin","drapes","#d2b78e","#f9e2bc","#a9804e",7,86,68,3,0,40,100],
+    ["Sage botanical sheer","sheerCurtain","#f5ecda","#628062","#c18256",7,48,61,1,5,14,42],
+    ["Art Deco velvet","drawnCurtains","#143739","#397270","#cfac6b",5,80,69,2,6,33,100],
+    ["Porcelain lace","laceCurtain","#d9d8cf","#f9f6ef","#fcf4db",9,52,52,0,1,8,34],
+    ["Tiling olive jacquard","drapes","#505338","#a59868","#d9c08b",6,71,42,0,4,29,100],
+  ].map(([name,surfacePattern,cloth,ink,trim,folds,depth,variation,finish,pattern,density,opacity])=>
+    recipe(name,cloth,ink,trim,folds,1,0,5,17,
+      [76,52,21,44,87,58,depth,34,64,opacity,53,...detailDefaults("fabric").slice(11,22),74,variation,finish,pattern,53,42,density],
+      {surfacePattern,surfaceCutout:true,curtainEdges:name.startsWith("Tiling")?"tile":"hemmed"})),
   recipe(
     "Crimson Persian medallion rug",
     "#872e35",
@@ -2480,7 +2781,7 @@ builtinMaterials.foliage.push(
     { foliageType: "wildflower", flowerType: "foxglove" },
   ),
   recipe(
-    "Queen Anne’s lace",
+    "Queen Anneâ€™s lace",
     "#83954c",
     "#395425",
     "#fffbe6",
@@ -2816,7 +3117,7 @@ for (const [name, surfacePattern, finish, windowGlass, shape, options] of [
     { stainPattern: "rose", stainPalette: "fire", roseMotif: "lace" },
   ],
   [
-    "Pearl bull’s-eye",
+    "Pearl bullâ€™s-eye",
     "oculus",
     "stucco molded 9caaac 4c5754 e8e2d2",
     "stained",
@@ -3058,7 +3359,7 @@ for(const [name,surfacePattern,base,alt,joint,density,wear,spread,rotation,detai
   ["Painted over","roller","#dbd4bc","#918f7e","#9b9784",41,47,18,53,71,42],
   ["Primer stripe","roller","#783025","#bc5740","#602116",6,52,62,49,37,24],
   ["Static gig poster","poster","#e9d6ac","#dc4325","#1d2021",44,46,54,49,71,35,"STATIC","LIVE   /   08.24"],
-  ["Night shift flyer","poster","#c7e2cf","#5685ee","#1a1b35",12,71,95,52,28,62,"NIGHT SHIFT","ROOM 02   •   23.00"],
+  ["Night shift flyer","poster","#c7e2cf","#5685ee","#1a1b35",12,71,95,52,28,62,"NIGHT SHIFT","ROOM 02   â€¢   23.00"],
   ["Warehouse inventory","assetLabel","#f3ead2","#2d4d63","#202120",67,18,65,50,79,51,"WAREHOUSE  04","A  00318  09"],
   ["Salvage sticker","assetLabel","#edc76a","#922f1b","#252122",14,55,35,48,51,31,"SALVAGE","LOT 07   221-A"],
 ]) {
@@ -3072,6 +3373,11 @@ for(const [name,surfacePattern,base,alt,joint,density,wear,spread,rotation,detai
 // Creator essentials: complete, editable recipes for common environment and prop work.
 const creatorPresets = {
   brick: [
+    recipe("London stock and lime", "#c59b64", "#856244", "#c5b99f", 5, 14, 10, 47, 48, [50,63,65,74,35,43,76,48,8], {surfacePattern:"english"}),
+    recipe("Kiln-fired herringbone", "#a95032", "#59372f", "#988470", 6, 6, 6, 24, 32, [50,25,54,84,26,22,39,18,52], {surfacePattern:"herringbone"}),
+    recipe("Roman terracotta", "#c47b57", "#9a4935", "#c9bba9", 3, 16, 9, 26, 41, [33,37,58,68,31,20,54,35,17], {surfacePattern:"classic"}),
+    recipe("Wire-cut charcoal", "#57514b", "#272729", "#89837a", 5, 12, 7, 12, 32, [50,10,43,62,38,6,18,7,96], {surfacePattern:"stack"}),
+    recipe("Reclaimed courtyard pavers", "#a76a50", "#593c39", "#796a59", 6, 6, 7, 44, 54, [50,74,71,91,33,76,75,35,6], {surfacePattern:"basket"}),
     recipe("Yellow stock warehouse brick", "#b49b68", "#807044", "#625e4e", 4, 8, 6, 35, 28, [50, 32, 54, 48], {
       surfacePattern: "classic",
     }),
@@ -3092,6 +3398,10 @@ const creatorPresets = {
     }),
   ],
   wood: [
+    recipe("Oiled cathedral oak", "#c29663", "#865433", "#50311e", 5, 2, 2, 16, 44, [44,25,9,71,13,41,21,57,13,0,3,16,96,82,59], {surfacePattern:"classic"}),
+    recipe("Quarter-sawn maple", "#e1c096", "#bc8f62", "#977753", 7, 3, 2, 10, 27, [69,5,4,28,4,35,14,42,6,0,0,8,3,69,16], {surfacePattern:"horizontal"}),
+    recipe("Smoked walnut parquet", "#916047", "#3c2119", "#2b1915", 6, 2, 2, 13, 32, [36,12,5,48,0,0,14,89,5,0,0,8,76,84,32], {surfacePattern:"herringbone"}),
+    recipe("Rough-sawn cedar", "#ac744c", "#653f28", "#49372c", 6, 1, 4, 60, 71, [39,87,63,62,38,0,40,79,39,72,74,0,84,8,85], {surfacePattern:"horizontal"}),
     recipe(
       "Shipping crate boards",
       "#ac8b57",
@@ -3175,6 +3485,13 @@ const creatorPresets = {
     ),
   ],
   concrete: [
+    recipe("Museum formwork", "#b9b6ab", "#777872", "#514e49", 2, 3, 1, 21, 30, [43, 41, 0, 23, 60], {surfacePattern:"ties"}),
+    recipe("Rain-darkened underpass", "#898982", "#494f49", "#393930", 2, 2, 4, 69, 47, [70, 66, 35, 94, 67], {surfacePattern:"ties",seed:3788}),
+    recipe("Ivory ground aggregate", "#e8dec7", "#837b6f", "#706d62", 1, 1, 0, 9, 19, [78, 16, 0, 5, 31], {surfacePattern:"honed"}),
+    recipe("Charcoal polished screed", "#676866", "#2e3334", "#393935", 1, 1, 0, 17, 17, [32, 26, 4, 8, 37], {surfacePattern:"honed"}),
+    recipe("Spalled coastal pier", "#aca89d", "#696a65", "#625d54", 1, 1, 0, 68, 58, [77, 72, 49, 71, 87], {surfacePattern:"spalled",seed:3045}),
+    recipe("Sandstone ribbed precast", "#c8b08e", "#8e775e", "#675044", 14, 1, 0, 26, 29, [32, 37, 0, 17, 81], {surfacePattern:"fluted"}),
+    recipe("Broomed sidewalk", "#a8a498", "#716c5e", "#545249", 1, 1, 0, 37, 53, [64, 45, 22, 23, 72], {surfacePattern:"broom"}),
     recipe("Parking-garage expansion slabs", "#a09f94", "#787a70", "#50574e", 4, 4, 3, 34, 37, [38, 40, 20, 27], {
       surfacePattern: "slabs",
     }),
@@ -3221,11 +3538,23 @@ const creatorPresets = {
       [30, 35, 23, 58],
       { surfacePattern: "classic", layers: [presetLayer("stains", "#7e7148", 22, 3, 35)] },
     ),
+    recipe("Burnished terracotta", "#c87e5e", "#80392b", "#643b27", 4, 8, 0, 18, 18, [75, 16, 0, 9, 38], {surfacePattern:"venetian"}),
+    recipe("Deep teal marmorino", "#508181", "#173737", "#202825", 4, 8, 0, 23, 12, [39, 11, 0, 5, 42], {surfacePattern:"venetian",seed:1605}),
+    recipe("Chalk limewash", "#efe4cf", "#bda88f", "#958571", 4, 8, 0, 24, 28, [94, 24, 0, 15, 34], {surfacePattern:"limewash"}),
+    recipe("Ochre courtyard render", "#d5a050", "#98562c", "#76472c", 4, 8, 0, 52, 54, [42, 61, 0, 54, 84], {surfacePattern:"skip"}),
+    recipe("White knockdown stucco", "#d9d6cb", "#9e9a8b", "#786856", 4, 8, 0, 23, 25, [86, 29, 0, 12, 77], {surfacePattern:"skip"}),
+    recipe("Dragged sand finish", "#b3a18d", "#85725d", "#695039", 4, 8, 0, 36, 54, [52, 58, 0, 29, 68], {surfacePattern:"drag"}),
+    recipe("Faded blue over brick", "#8ba7ae", "#74746a", "#9d553e", 3, 8, 0, 67, 57, [47, 61, 51, 65, 82], {surfacePattern:"exposed",seed:1903}),
     recipe("Chipped mint-painted plaster", "#9db3a0", "#6b8a78", "#9c8067", 4, 8, 3, 48, 29, [40, 38, 62, 29], {
-      surfacePattern: "peeling",
+      surfacePattern: "peeling", seed: 35882,
     }),
   ],
   panel: [
+    recipe("Sage Shaker wainscot", "#899283", "#626f65", "#485649", 4, 2, 0, 8, 7, [70,24,4,0,47,8,34,20], {surfacePattern:"shaker"}),
+    recipe("Library walnut", "#916248", "#4f2e20", "#402517", 3, 2, 1, 20, 23, [82,69,9,0,53,94,63,62], {surfacePattern:"raised"}),
+    recipe("Ivory boiserie", "#e1d5bc", "#b9ab99", "#a89d87", 3, 3, 1, 7, 8, [88,46,3,0,35,4,42,19], {surfacePattern:"raised"}),
+    recipe("Charred cedar battens", "#494440", "#23211e", "#1e1916", 8, 1, 0, 16, 28, [82,21,7,45,42,78,17,57], {surfacePattern:"batten"}),
+    recipe("Fluted honey oak", "#c89560", "#875534", "#594233", 5, 1, 0, 9, 19, [65,85,0,0,73,68,48,32], {surfacePattern:"ribbed"}),
     recipe("Worn cargo-bay wall panels", "#637f7e", "#3e5d5c", "#283d3c", 3, 3, 5, 39, 25, [62, 42, 42, 74], {
       surfacePattern: "stagger",
       layers: [presetLayer("edge", "#b0ab8d", 17, 9, 30)],
@@ -3388,6 +3717,62 @@ const creatorPresets = {
   ],
 };
 for (const [type, recipes] of Object.entries(creatorPresets)) builtinMaterials[type].push(...recipes);
+
+// The first five mechanical names retain their favorite keys.
+for (const [name, surfacePattern, palette, cols, rows, detail, wear=24, grain=27] of [
+  ["Ventilation grille","classic","91999a 4b5659 161c1c",2,3,[62,48,42,33,6,33,44]],
+  ["Pipe manifold","pipes","788889 b28759 20292c",4,2,[75,57,54,43,4,51,50]],
+  ["Desktop motherboard","pcbDesktop","194937 bda77e 101716",1,1,[48,61,58,28,12,39,46,18,75,0,0,0,64],14,13],
+  ["Graphics card","pcbGraphics","233437 d6ae56 0f1113",1,1,[48,61,58,28,18,39,46,18,75,0,0,0,64],14,13],
+  ["CPU socket module","pcbProcessor","255440 c8ad68 151919",1,1,[48,61,58,28,20,39,46,18,75,0,0,0,64],14,13],
+  ["Transistor radio","pcbRadio","837132 dea036 201710",1,1,[48,61,58,28,5,39,46,18,75,0,0,0,64],14,13],
+  ["DVD player","pcbDisc","226349 d6a14d 141b17",1,1,[48,61,58,28,12,39,46,18,75,0,0,0,64],14,13],
+  ["Digital camera","pcbCamera","214b41 da8731 101612",1,1,[48,61,58,28,15,39,46,18,75,0,0,0,64],14,13],
+  ["Vehicle ECU","pcbVehicle","305d48 9aa8ab 151b19",1,1,[48,61,58,28,11,39,46,18,75,0,0,0,64],14,13],
+  ["TV power supply","pcbPower","996b32 ecb933 221917",1,1,[48,61,58,28,5,39,46,18,75,0,0,0,64],14,13],
+  ["Television mainboard","pcbTV","24533a c5ad6e 181c19",1,1,[48,61,58,28,10,39,46,18,75,0,0,0,64],14,13],
+  ["Circuit panel","electronic","28604c c69d49 101616",3,3,[52,54,31,23,8,28,22,11,72,0,94]],
+  ["Heat sink","heatsink","9da8ac 37414a 191e23",2,2,[46,64,44,25,11,23,36]],
+  ["Machine access panel","machinery","647d85 394954 151b20",2,2,[44,62,70,34,5,38,32]],
+  ["Compressor station","console","547573 b44327 151c20",1,1,[66,60,69,47,6,43,50,48,62,0,86,64,68,4,7,68]],
+  ["Submarine controls","console","394954 edab48 11151c",1,1,[56,63,48,55,9,51,26,63,47,0,91,35,91,6,12,36],64,57],
+  ["Auxiliary power rack","powerRack","c5c1ad 99372a 1b252b",1,1,[59,51,67,41,4,23,37,32,59,0,78,56,47,3,6,62]],
+  ["Server room wall","powerRack","566374 52bdba 131920",2,2,[68,61,44,39,6,34,43,21,60,0,100,46,99,5,4,80]],
+  ["Mill drive","driveBay","53605c c59650 171a19",1,1,[62,66,68,62,5,51,57,69,70,0,91,37,60,4,9,45],64,51],
+  ["Foundry machinery","driveBay","865738 dba04c 271d18",2,1,[83,69,76,66,4,48,44,73,46,0,56,62,91,3,6,72],76,61],
+  ["Brass reduction drive","gear","455355 bd8442 171816",2,2,[80,63,76,43,11,33,36,54,70,0,0,22,78]],
+  ["Pitted iron gears","gear","574339 807669 1d1917",3,3,[59,78,80,89,7,53,71,86,31,0,0,48,95],87,82],
+  ["Precision watch wheel","gear","6f5140 d6b677 231e1a",1,1,[43,49,32,14,23,16,24,16,91,0,0,9,12],9,14],
+  ["Air handler rotor","turbine","909c9e b56833 171d22",1,1,[75,72,72,46,17,36,57,30,71,0,0,33,0]],
+  ["Cooling cartridge","turbine","526068 889496 161b22",3,3,[42,46,29,17,9,28,28,19,52,0,0,9,91]],
+  ["Boiler pressure dials","gauge","5c6963 b03019 1e2320",2,2,[50,55,74,47,10,37,48,38,68,0,0,59,92,4,7,62,2],54,36],
+  ["Marine instrument","gauge","ae8253 952c22 20272a",1,1,[77,69,61,37,12,39,64,39,77,0,0,68,0,4,7,62,4]],
+  ["Tank level","gauge","55675e 963b23 181c1b",1,1,[53,62,54,33,10,35,39,21,65,0,0,73,0,4,7,62,9]],
+  ["Air line pressure","gauge","434950 b12b16 181b20",1,1,[61,50,56,41,8,46,42,28,68,0,0,55,0,4,7,62,3]],
+  ["Coolant temperature","gauge","50697a b12d24 161e23",1,1,[44,53,57,22,14,41,54,30,71,0,0,77,0,4,7,62,5]],
+  ["Switchboard voltmeter","gauge","353734 96291c 171911",1,1,[58,56,31,34,12,49,50,45,66,0,0,74,0,4,7,62,7]],
+  ["Service disconnects","breaker","d3cec0 a83b24 232426",1,3,[62,46,36,23,8,27,47,16,67,0,78,70,44]],
+  ["Emergency switchboard","breaker","4f565b ec9c22 0f1619",2,2,[73,61,39,49,5,44,32,40,63,0,95,55,80]],
+  ["Braided signal loom","cables","667781 c57836 1a2327",2,2,[72,62,64,31,9,33,36,23,54,0,0,0,87]],
+  ["Insulated power runs","cables","9f3825 d8bf8a 2a2721",2,3,[84,73,68,50,5,52,63,33,52,1,0,0,86]],
+  ["Oxidized copper lines","pipes","9b6340 527d73 2e2622",2,4,[89,54,81,68,4,59,81,63,44,1],72,59],
+  ["Stainless coolant lines","pipes","abb3b6 304760 12181b",6,1,[81,49,34,15,12,19,39,21,89],11,14],
+  ["Black honeycomb intake","honeycomb","3e4548 837e73 121617",2,2,[86,42,42,33,13,18,23,24,61]],
+  ["Perforated safety screen","honeycomb","c98a33 6b5041 161e20",3,2,[64,51,76,58,8,52,55,62,53],61,54],
+  ["Copper cooling fins","heatsink","a56a47 b29a79 2a211d",2,3,[63,71,52,51,16,14,31,40,66,1]],
+  ["Relay logic board","electronic","253748 d47c34 10161c",2,2,[34,53,0,19,13,23,38,10,75,1,89],15,17],
+  ["Yellow service hatches","machinery","bc852e 50524b 26221c",3,2,[64,65,88,74,4,52,64,88,51],72,62],
+]) {
+  const [base,alt,joint]=palette.split(" ").map(s=>"#"+s);
+  const card=recipe(name,base,alt,joint,cols,rows,3,wear,grain,detail,{surfacePattern});
+  if (surfacePattern==="powerRack") card.settings.detail[16]=name==="Server room wall"?8:7;
+  if (surfacePattern==="driveBay") card.settings.detail[16]=4;
+  if (surfacePattern.startsWith("pcb")) card.settings.surfaceCutout=true;
+  if (name==="Compressor station") card.settings.seed=8242;
+  const existing=builtinMaterials.mechanical.find(c=>c.name===name);
+  if (existing) existing.settings=card.settings;
+  else builtinMaterials.mechanical.push(card);
+}
 
 // Keep the original preset names and order for existing favorites.
 for (const [roadLayout, layout] of Object.entries(roadLayouts)) {

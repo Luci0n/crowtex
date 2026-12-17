@@ -145,7 +145,8 @@ function setPreviewOption(id, value, event) {
 function normalizeFabricPreviewReturn(value) {
   if (!value || typeof value !== "object") return null;
   const result = {};
-  if ([...$("meshSelect").options].some((option) => option.value === value.mesh)) result.mesh = value.mesh;
+  const mesh = value.mesh === "upright" ? "plane" : value.mesh;
+  if ([...$("meshSelect").options].some((option) => option.value === mesh)) result.mesh = mesh;
   if ([...$("meshDetail").options].some((option) => option.value === value.quality))
     result.quality = value.quality;
   const camera = value.camera;
@@ -177,10 +178,10 @@ function releaseFabricPreview({ mesh = true, quality = true } = {}) {
   }
 }
 function foliageMesh(kind) {
-  return kind === "mushrooms" || kind === "fern" ? "upright" : "crossed";
+  return kind === "mushrooms" || kind === "fern" ? "plane" : "crossed";
 }
 function isCardMesh(type) {
-  return type === "upright" || type === "crossed";
+  return type === "crossed";
 }
 let decalFromCube = false;
 function syncGeneratorPreviewMesh(previous, fromPreset = false) {
@@ -195,16 +196,19 @@ function syncGeneratorPreviewMesh(previous, fromPreset = false) {
     releaseFabricPreview({ mesh: false });
     if (meshState.type === "plane") resetCamera(false);
   }
+  if (previous.type === "foliage" && gen.type !== "foliage" &&
+      (isCardMesh(meshState.type) || meshState.type === foliageMesh(previous.foliageType)))
+    setPreviewOption("meshSelect", "cube", "change");
   if (gen.type === "foliage") {
+    decalFromCube = false;
     const target = foliageMesh(gen.foliageType);
     if (
       (fromPreset || previous.type !== "foliage" || previous.foliageType !== gen.foliageType) &&
       meshState.type !== target
     )
       setPreviewOption("meshSelect", target, "change");
-  } else if (previous.type === "foliage" && isCardMesh(meshState.type))
-    setPreviewOption("meshSelect", "cube", "change");
-  const isSheet = g => g.type === "decal" || (g.type === "glass" && g.surfacePattern === "stained");
+  }
+  const isSheet = g => (g.type==="mechanical" && g.surfacePattern?.startsWith("pcb")) || g.type === "fixture" || g.type === "decal" || (g.type === "glass" && g.surfacePattern === "stained");
   if (isSheet(previous) && !isSheet(gen)) {
     if (decalFromCube && meshState.type === "plane") setPreviewOption("meshSelect", "cube", "change");
     decalFromCube = false;
@@ -541,6 +545,11 @@ function initGenerator() {
   $("surfacePattern").addEventListener("change", () => {
     const pattern = $("surfacePattern").value;
     const previousMaterial = { type: gen.type, surfacePattern: gen.surfacePattern };
+    if (gen.type==="mechanical" && pattern.startsWith("pcb") && !gen.surfacePattern.startsWith("pcb")) { gen.cols=gen.rows=1; gen.surfaceCutout=true; }
+    if (gen.type === "mechanical" && Object.hasOwn(mechanicalPanels, pattern) &&
+        !Object.hasOwn(mechanicalPanels, gen.surfacePattern) && gen.cols === 4 && gen.rows === 4) {
+      gen.cols = gen.rows = 1;
+    }
     if (gen.type === "window" && facadeProfile(pattern) && !facadeProfile(gen.surfacePattern)) {
       if (gen.cols === 1 && gen.rows === 1) {
         gen.cols = 5;
@@ -569,11 +578,12 @@ function initGenerator() {
       if (next === "curtain" || next === "rug" || pattern === "lace") gen.surfaceCutout = true;
       else gen.surfaceCutout = false;
     }
+    if (gen.type==="mechanical" && pattern!==gen.surfacePattern) delete gen.panelPlan;
     updateGlazingDefault("surfacePattern", pattern);
     gen.surfacePattern = pattern;
     updateGenControls();
     genChange();
-    if (gen.type === "fabric" || gen.type === "glass") syncGeneratorPreviewMesh(previousMaterial);
+    if (["fabric","glass","fixture","mechanical"].includes(gen.type)) syncGeneratorPreviewMesh(previousMaterial);
   });
   $("materialType").addEventListener("change", (ev) => selectMaterial(ev.target.value));
   $("genSeed").addEventListener("change", (ev) => {
@@ -639,7 +649,7 @@ function initGenerator() {
   $("genCutout").addEventListener("change", () => {
     if (gen.type === "road") gen.roadCutout = $("genCutout").checked;
     else if (["grass", "leaves"].includes(gen.type)) gen.terrainCutout = $("genCutout").checked;
-    else if (["fence", "glass", "window", "door", "plastic", "fabric"].includes(gen.type))
+    else if (["fence", "glass", "window", "door", "plastic", "fabric", "mechanical"].includes(gen.type))
       gen.surfaceCutout = $("genCutout").checked;
     else return;
     updateGenControls();

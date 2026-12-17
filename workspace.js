@@ -118,6 +118,9 @@ function refreshWorkspaceMode() {
     }
   for (const row of rows) if (!primary.includes(row) && !row.hidden) primary.push(row);
   const preferred = {
+    wallpaper: ["gencols","genrows","materialDetail7","materialDetail8","materialDetail12","materialDetail0"],
+    mechanical: ["gencols","genrows","materialDetail4","materialDetail0","materialDetail1"],
+    ceiling: ["ceilingLight","ceilingVent","gencols","genrows","materialDetail4"],
     glass: gen.surfacePattern==="stained" ? ["stainPattern","stainPalette","roseMotif","windowLight","materialDetail19"] : [],
     door: gen.doorGlass === "stained" ? ["doorGlass", "doorGlazingShape", "stainPattern", "stainPalette", "windowLight"] : ["doorMaterial", "doorHardware", "doorGlass", "materialDetail4", "materialDetail5"],
     window: ["windowFrame", "windowGlass", "materialDetail0", "materialDetail2", "materialDetail29"],

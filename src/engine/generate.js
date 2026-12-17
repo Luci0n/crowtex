@@ -49,6 +49,266 @@ function makeAggregateSampler(seed, grid, density) {
     return sample;
   };
 }
+// Trowel passes and branching fissures live in periodic material space.
+// Bin the primitives once so each worker can sample arbitrary row ranges.
+function mineralMarks(seed, strokes, damage, scale) {
+  const N=32, bins=Array.from({length:N*N},()=>[]);
+  let index=0;
+  const rand=()=>hash2(index++,83,seed+313);
+  function place(x,y,angle,a,b,tone) {
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const dx=Math.abs(a*c)+Math.abs(b*s)+.008,dy=Math.abs(a*s)+Math.abs(b*c)+.008;
+    const mark={x:frac(x),y:frac(y),a,b,c,s,tone};
+    for(let j=Math.floor((y-dy)*N);j<=Math.floor((y+dy)*N);j++)
+      for(let i=Math.floor((x-dx)*N);i<=Math.floor((x+dx)*N);i++)
+        bins[mod(j,N)*N+mod(i,N)].push(mark);
+  }
+  if(strokes) {
+    const size=.55+scale;
+    for(let i=0;i<210/(size*size);i++) {
+      const a=(.047+.12*rand())*size;
+      place(rand(),rand(),(rand()-.5)*2.4,a,a*(.18+.31*rand()),rand()-.5);
+    }
+  } else {
+    // Subdivide between fixed endpoints. Every fork shares a displaced vertex
+    // with its parent, including across a tile boundary.
+    function fracture(x,y,dx,dy,width,level,depth) {
+      const length=Math.hypot(dx,dy);
+      const vertices=[[x,y]];
+      function divide(x,y,X,Y,depth) {
+        if(!depth) { vertices.push([X,Y]); return; }
+        const t=.36+rand()*.28;
+        const offset=(rand()-.5)*(depth>4 ? .43 : .28);
+        const u=x+(X-x)*t-(Y-y)*offset, v=y+(Y-y)*t+(X-x)*offset;
+        divide(x,y,u,v,depth-1);
+        divide(u,v,X,Y,depth-1);
+      }
+      // Fixed subdivision per generation keeps the same path as damage grows.
+      divide(x,y,x+dx,y+dy,depth);
+      const last=vertices.length-1;
+      let radius=level ? width : 0;
+      let fork=Math.floor(last*(.14+.27*rand()));
+      for(let i=1;i<=last;i++) {
+        const [a,b]=vertices[i-1], [u,v]=vertices[i];
+        const t=i/last;
+        const taper=level ? 1-t : Math.min(1,t*3.7,(1-t)*2.7);
+        const next=width*Math.sqrt(taper)*(.72+rand()*.42);
+        place((a+u)/2,(b+v)/2,Math.atan2(v-b,u-a),Math.hypot(u-a,v-b)/2,radius,next);
+        radius=next;
+        if(i===fork && level<2 && t<.88) {
+          const [px,py]=vertices[Math.max(0,i-6)];
+          const angle=Math.atan2(v-py,u-px)+(rand()<.5?-1:1)*(.68+rand()*.81);
+          const reach=length*(.1+.32*rand());
+          fracture(u,v,Math.cos(angle)*reach,Math.sin(angle)*reach,radius*(.41+.29*rand()),level+1,depth-2);
+          fork+=Math.max(2,Math.round(last*(.19+.34*rand())));
+        }
+      }
+    }
+    for(let i=0;i<Math.ceil(damage*3);i++) {
+      index=i*10000;
+      const angle=rand()*Math.PI*2;
+      const length=(.19+damage*1.19)*(i ? .51+rand()*.42 : 1);
+      const cx=frac(rand()+i*.38),cy=frac(rand()+i*.21);
+      fracture(cx-Math.cos(angle)*length*.5,cy-Math.sin(angle)*length*.5,
+        Math.cos(angle)*length,Math.sin(angle)*length,
+        (.00046+damage*.00168)*(i ? .78 : 1)*smoothstep(0,.16,damage-i/3),0,i ? 7 : 8);
+    }
+  }
+  return (u,v,aa,grit)=>{
+    u=frac(u);v=frac(v);
+    let value=0;
+    const filter=aa*1.34;
+    for(const m of bins[Math.floor(v*N)*N+Math.floor(u*N)]) {
+      const x=u-m.x-Math.round(u-m.x),y=v-m.y-Math.round(v-m.y);
+      const along=x*m.c+y*m.s,across=y*m.c-x*m.s;
+      if(strokes) {
+        const t=along/m.a, z=across/m.b+.32*t*t;
+        const d=1-t**4-z*z+grit*.34;
+        if(d>0) value=mix(value,m.tone+Math.exp(-d*12)*.37,smoothstep(0,.68,d)*.64);
+      } else {
+        const tail=Math.max(0,Math.abs(along)-m.a);
+        if(Math.abs(across)>filter+.003 || tail>filter+.003) continue;
+        const d=Math.sqrt(tail*tail+across*across);
+        // Interpolate the aperture along each segment. Integrate both sides
+        // of narrow fissures so subpixel branches fade without dotted gaps.
+        const radius=mix(m.b,m.tone,clamp(.5+along/(2*m.a),0,1))*(1+grit*.45);
+        const coverage=smoothstep(-filter,filter,d+radius)-smoothstep(-filter,filter,d-radius);
+        value=Math.max(value,coverage);
+      }
+    }
+    return value;
+  };
+}
+
+function makeMineralFinish(g,W,field) {
+  const {type,seed,cols,rows,surfacePattern:P}=g, plaster=type==="plaster";
+  const [size,pores,damage,water,,strength=.5,coat=.35,rake=.7]=(g.detail || detailDefaults(type)).map(x=>x/100);
+  const aa=.58/W, scale=Math.round(136-99*size);
+  const courses=Math.max(2,2*Math.round(rows/2));
+  const sand=field(50,scale),dust=field(51,237),wash=field(52,72,5),grain=field(53,159,147);
+  const streak=field(54,22,Math.round(55+size*199));
+  const polished=P==="honed" || P==="venetian";
+  const stroke=P==="venetian" || P==="skip" || P==="limewash";
+  const passes=stroke?mineralMarks(seed,true,0,size):null;
+  const fractures=damage && (!plaster || P==="cracked")?mineralMarks(seed+(plaster?192:0),false,damage,size):null;
+  const stones=P==="honed"?makeAggregateSampler(seed+327,Math.round(69-size*45),.98):null;
+  const spalled=P==="spalled";
+  const grid=Math.round(128-78*size);
+  const gravel=spalled?makeAggregateSampler(seed+327,grid,1.07):null;
+  const chips=spalled?makeAggregateSampler(seed+842,grid*2+3,.95):null;
+  const fractureField=spalled?field(56,42,39):null;
+  // Fade in sand below the pore scale as texel spacing permits. Keep both
+  // grids fixed in UV space so a 2K export preserves the 1K pattern.
+  const resolve=smoothstep(384,1100,W);
+  const fines=resolve ? field(55,529,503) : null;
+  const result={};
+  return (u,v,n,m,a,f,wx,wy,tex,fb,pix)=>{
+    const x=u+wx*.035+(a-.5)*.009, y=v+wy*.035+(m-.5)*.009;
+    const fine=dust(u,v)-.5, grit=grain(x,y)-.5;
+    const fleck=fines ? resolve*((fines(u+grit*.001,v+fine*.001)-.5)*.75+(pix-.5)*.41) : 0;
+    const chip=sand(x+fine*.004,y+grit*.004)-.5;
+    const mineral=chip*.51+grit*.34+fine*.38+(f-.5)*.3;
+    const voids=smoothstep(.48-pores*.22,.61-pores*.22,grit*.55+fine*.4+chip*.38+fb*.25)*Math.min(1,pores*5);
+    const runoff=smoothstep(.53,.86,n*.35+m*.31+wash(u+wx*.014,v)*.34+mineral*.11)*water;
+    const patina=fb*.79+mineral*.28;
+    let t=.22+patina*.51+runoff*.42, mask=0, shade=patina*13+tex*12-runoff*32;
+    let h=.53+mineral*(plaster?.026:.043)+fb*.035;
+    let rough=polished ? .32 : .78;
+    const surfaceTooth=fleck*(.24+g.grain*.012)*(polished ? .58 : 1);
+    shade+=surfaceTooth*29;
+    h+=surfaceTooth*.022;
+    rough+=surfaceTooth*.11;
+    if(passes) {
+      const pass=passes(x,y,aa,mineral)*strength*(P==="limewash" ? .91 : 1.78);
+      t+=pass*.61;
+      shade-=pass*13;
+      rough+=pass*.2;
+      h+=pass*.038;
+    }
+    if(P==="skip" || P==="stucco" || P==="drag") {
+      const cut=P==="drag"?streak(v+wy*.009,u+wx*.006)-.5:0;
+      const tooth=P==="drag"?cut*.67+mineral*.44:chip*.65+grit*.39+fine*.31+(a-.5)*.23;
+      const top=smoothstep(-.27,.32,tooth);
+      const ledge=smoothstep(-.19,-.04,tooth)*(1-smoothstep(-.035,.025,tooth));
+      const knock=P==="skip"?smoothstep(-.02,.13,fb*.42+tooth*.67+(m-.5)*.22):0;
+      const relief=mix(top*.72+tooth*.31,.83+fine*.04,knock);
+      h+=relief*.22-.09;
+      shade+=(relief-.45)*27-ledge*7*(1-knock)+fine*11;
+      rough+=.125-relief*.065;
+    }
+    let crackVisibility=1;
+    if(spalled) {
+      // Fractured paste recedes in stages. Coarse grains remain embedded
+      // below the intact face, with small chips and pits between them.
+      const weather=(n-.5)*.71+(m-.5)*.34+(a-.5)*.16;
+      const fault=fractureField(x,y)-.5;
+      const d=weather-.57+damage*.895+mineral*.11+fault*.083+fleck*.045;
+      const loss=smoothstep(-.016,.009,d);
+      const recess=smoothstep(-.018,.145,d);
+      const rim=1-smoothstep(.002,.021,Math.abs(d-.003));
+      const fade=Math.min(1,damage*6);
+      crackVisibility=fade*(1-smoothstep(-.038,.024,d))*(.18+.82*smoothstep(-.25,-.05,weather-.57+damage*.895));
+      if(d>-.019 && fade>0) {
+        const stone=gravel(x,y),small=chips(u+wy*.018,v+wx*.021);
+        const threshold=.16+strength*.86+fault*.68;
+        const r=stone.distance+grit*.61+fine*.39+fleck*.39;
+        const s=small.distance+fine*.42+fleck*.23;
+        const large=1-smoothstep(threshold-.23,threshold+.21,r);
+        const little=(1-large)*(1-smoothstep(threshold-.26,threshold+.33,s));
+        const raised=large*stone.rise+little*small.rise*.42;
+        const cavity=1-large-little;
+        const tone=(stone.tone-.52)*large+(small.tone-.52)*little*.77;
+        const cut=loss*fade;
+        t+=cut*(.27+recess*.13+tone*.09);
+        mask=cut*(.26+.16*cavity);
+        shade+=cut*(-6-recess*12+tone*29+raised*12-cavity*13+mineral*35+fleck*35)
+          +fade*rim*(-29+49*grit);
+        h-=cut*(.125+recess*.163-raised*.103+cavity*.037-grit*.036)+fade*rim*.019;
+        rough+=cut*(.151-raised*.17);
+      }
+    }
+    if(P==="peeling" || P==="exposed") {
+      const zone=(n-.5)*.71+(m-.5)*.34+(a-.5)*.16+mineral*.094+fine*.035+grit*.031;
+      const d=zone-.57+damage*.895+fleck*.039;
+      const lost=smoothstep(-.023,.02,d)*Math.min(1,damage*7);
+      const lip=(1-smoothstep(.004,.043,Math.abs(d+.02)))*Math.min(1,damage*7);
+      const primer=smoothstep(-.064,-.035,d)*(1-lost)*Math.min(1,damage*7);
+      t+=primer*.69;
+      shade+=lip*15-primer*13-lost*mineral*25;
+      mask=lost;
+      if(P==="peeling") h+=lip*.067-lost*.16+lost*grit*.049;
+      rough+=lost*.115;
+      if(P==="exposed") {
+        // Use the brick generator's 225 x 75 mm module. Keep mortar width
+        // and edge wear in physical units when changing the repeat counts.
+        const cell=patternCell("brick","classic",u+(grit*2+wx*4)/(225*cols),
+          v+(fine*2+wy*3)/(75*courses),cols,courses,seed,.5);
+        const edge=Math.min(cell.ex*225,cell.ey*75)+mineral*1.8;
+        const joint=1-smoothstep(3.2,5.7,edge);
+        const bevel=1-smoothstep(3,9.5,edge);
+        const tone=hash2(cell.ix,cell.row,seed+326);
+        mask=lost*(1-joint)*(.68+tone*.32);
+        t=mix(t,.81,joint*lost);
+        // The brick face is the datum. Blend the worn coat into the masonry
+        // instead of carving out the entire patch before cutting the joints.
+        const face=(tone-.5)*.095+grit*.041+mineral*.055;
+        const masonry=mix(face,-.52*rake+grit*.024,bevel);
+        const plasterTop=coat*(.4+lip*.045);
+        h+=mix(plasterTop,masonry,lost)-.08;
+        shade-=joint*lost*22;
+      }
+    }
+    if(P==="ties") {
+      const px=frac(u*cols),py=frac(v*rows);
+      const d=Math.min(Math.min(px,1-px)/cols,Math.min(py,1-py)/rows);
+      const seam=1-smoothstep(0,.0015+g.gap*.00045+aa,d+mineral*.001);
+      const r=Math.hypot((Math.abs(px-.5)-.28)/cols,(Math.abs(py-.5)-.26)/rows);
+      const radius=Math.min(.005+strength*.014,.11/Math.max(cols,rows));
+      const bore=1-smoothstep(radius*.66-aa,radius+aa,r+mineral*.001);
+      const ring=1-smoothstep(0,.0018+aa,Math.abs(r-radius));
+      const plug=1-smoothstep(radius*.32-aa,radius*.47+aa,r);
+      t+=(hash2(mod(Math.floor(u*cols),cols),mod(Math.floor(v*rows),rows),seed+991)-.5)*.23;
+      mask=Math.max(bore*.4+plug*.46,seam*.47);
+      shade-=seam*21+bore*24+plug*45-ring*21;
+      h+=ring*.021-bore*.095-plug*.16-seam*.082;
+    }
+    if(P==="fluted") {
+      const rib=Math.abs(frac(u*cols)-.5);
+      const rise=smoothstep(.068,.32,rib);
+      h+=rise*.35-.2;
+      shade+=(rise-1)*34;
+      rough+=(1-rise)*.083;
+    }
+    if(P==="broom") {
+      const rake=streak(u,v+(a-.5)*.006+wy*.012)-.5;
+      h+=rake*.106;
+      shade+=rake*33;
+    }
+    if(stones) {
+      const stone=stones(x,y),d=stone.distance+grit*.49+fine*.28+fleck*.23;
+      const cover=1-smoothstep(.36+strength*.57,.68+strength*.57,d);
+      const tone=stone.tone;
+      t=mix(t,.06+tone*.86,cover);
+      shade+=cover*((.5-tone)*47+4);
+      h=.5+(h-.5)*.19+cover*.002;
+      rough-=cover*.13;
+    }
+    const split=fractures ? fractures(u+grit*.00065,
+      v+fine*.00065,aa,fleck)*Math.min(1,damage*8)*crackVisibility : 0;
+    // At close range the broken edge catches light and the center is recessed.
+    const brokenEdge=split*(1-split)*resolve;
+    const groove=split*(1-fleck*.38)-brokenEdge*.27;
+    const pit=voids*(polished?.32:.84);
+    result.t=clamp(t,0,1);
+    result.shade=shade-pit*62-groove*(50+damage*49)+brokenEdge*29;
+    result.mask=mask;
+    result.fleck=fleck;
+    result.h=h-pit*.092-groove*.13+brokenEdge*.026;
+    result.rough=rough+pit*.13+split*.12+mineral*.12-runoff*.16;
+    return result;
+  };
+}
+
 function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fields = null, checkpoint = null) {
   const reuse = checkpoint?.input;
   const pixelCount = W * (endRow - startRow);
@@ -63,6 +323,12 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     P = g.surfacePattern || "classic",
     params = g.detail || detailDefaults(T),
     [p1, p2, p3, p4] = params.map((v) => v / 100);
+  // Follow the design masks, independent of the chosen palette or output quantization.
+  const metalStart = patternMetalSlots[T],
+    metalCount = metalStart === undefined ? 0 : materialDetails[T].length - metalStart - 1,
+    metalA = metalCount ? (params[metalStart] ?? 0) / 100 : 0,
+    metalB = metalCount === 2 ? (params[metalStart + 1] || 0) / 100 : 0,
+    metalRough = metalCount ? (params[metalStart + metalCount] ?? 26) / 100 : 0;
   const rows = ["brick", "cobble", "roof", "checker", "stone"].includes(T)
       ? Math.max(2, 2 * Math.round(g.rows / 2))
       : g.rows,
@@ -72,6 +338,9 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     decalInk = decalFinish ? makeDecal(g, W, decalFinish) : null,
     panel =
       T === "glass" && P === "stained" && g.stainPattern && g.stainPattern !== "auto" ? glassPanelConfig(g) : null,
+    mechanical = T === "mechanical" ? makeMechanicalSampler(g, W, base, alt, joint, params) : null,
+    curtain = T === "fabric" && fabricLayout(P)==="curtain" ? makeCurtainSampler(g,W,base,alt,joint,params) : null,
+    ceiling = T === "ceiling" || T === "fixture" ? makeCeilingSampler(g, W, base, alt, joint, params) : null,
     windowCfg = T === "window" ? windowConfig(g) : null,
     doorCfg = T === "door" ? doorConfig(g) : null;
   const architecture = architectureScale(g, windowCfg, doorCfg);
@@ -79,6 +348,20 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     heightRange = calibration.range;
   const rugPalette =
     T === "fabric" && fabricLayout(P) === "rug" ? [base, alt, joint, hexRGB(g.rugAccent || "#7b8d74")] : null;
+  if (surface && mechanical) {
+    surface.contactShadow = new Uint8Array(pixelCount);
+    surface.microHeight = new Float32Array(pixelCount);
+    calibration.structuralHeight = true;
+  }
+  if (surface && ceiling) {
+    surface.emissionGain = Math.max(1, (params[T === "fixture" ? 2 : 4] ?? 86) / 50);
+    if (T === "fixture") surface.wrap = false;
+    if (T === "fixture" ? P === "fan" : ["fan","fanTile"].includes(g.ceilingVent)) {
+      surface.contactShadow = new Uint8Array(pixelCount);
+      calibration.structuralHeight = true;
+      surface.microHeight = new Float32Array(pixelCount);
+    }
+  }
   if (surface && doorCfg?.stain?.lit) surface.emissionGain = Math.max(1, doorCfg.stain.intensity);
   if (surface) surface.heightCalibration = calibration;
   if (windowCfg) windowCfg.calibration = calibration;
@@ -87,7 +370,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     surface.emissionGain = Math.max(1, windowCfg.intensity);
   if (
     surface &&
-    (windowCfg || doorCfg || T === "glass" || (T === "fabric" && (P === "lace" || fabricIsSheer(P) || rugPalette)))
+    (windowCfg || doorCfg || T === "brick" || T === "wood" || T === "panel" || T === "glass" || (T === "fabric" && (curtain || fabricLayout(P)==="pattern" || rugPalette)))
   )
     surface.microHeight = new Float32Array(pixelCount);
   // Signed tangent slopes, separate from displacement to avoid steps at the lead.
@@ -209,6 +492,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
     crackField = field(14, 13),
     knots = field(15, cols * 2, rows * 3),
     flatCloud = field(16, Math.max(2, Math.round(2 + p1 * 22)));
+  const mineralFinish = !reuse && (T === "plaster" || T === "concrete") ? makeMineralFinish(g,W,field) : null;
   const boardGrain = T === "concrete" && P === "boardform" ? field(31, 12, 244) : null;
   const exposedAggregate = T === "concrete" && P === "aggregate",
     coarseAsphalt = T === "asphalt" && P === "coarse",
@@ -218,7 +502,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
       ? makeAggregateSampler(
           seed + 174,
           Math.round(exposedAggregate ? mix(76, 34, p1) : coarseAsphalt ? mix(110, 51, p1) : mix(71, 30, p1)),
-          exposedAggregate ? 1.24 : coarseAsphalt ? 1.06 : mix(0.72, 1.13, p2),
+          exposedAggregate ? 1.12 : coarseAsphalt ? 1.06 : mix(0.72, 1.13, p2),
         )
       : null;
   const roughBase =
@@ -382,6 +666,9 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         shapeHeight = null,
         advancedAlpha = 1,
         advancedRough = null,
+        fastener = 0,
+        inlay = 0,
+        mineralFleck = 0,
         surfaceRGB = null,
         edgeDist = Infinity,
         edgeFace = 0,
@@ -391,8 +678,25 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         emission = 0,
         microHeight = 0,
         fabricThickness = null;
-      if (windowCfg || doorCfg) {
-        const z = doorCfg
+      if (curtain) {
+        const z=curtain(u,v,tex,fb,q);
+        surfaceRGB=z.rgb;
+        shapeHeight=z.h;
+        advancedAlpha=z.alpha;
+        advancedRough=z.rough;
+        microHeight=z.microHeight;
+        fabricThickness=z.thickness;
+        inlay = z.ornament * metalA + z.edging * metalB;
+      } else if (mineralFinish) {
+        const z = mineralFinish(u,v,n,m,a,f,wx,wy,tex,fb,pix);
+        mineralFleck = z.fleck;
+        t = z.t;
+        mask = z.mask;
+        detail = z.shade;
+        shapeHeight = z.h;
+        advancedRough = z.rough;
+      } else if (mechanical || ceiling || windowCfg || doorCfg) {
+        const z = mechanical ? mechanical(u, v, tex, fb, q) : ceiling ? ceiling(u, v, tex, fb, q, f, vertical) : doorCfg
           ? doorPixel(g, doorCfg, u, v, W, n, m, a, f, q, tex, fb)
           : windowPixel(g, windowCfg, u, v, W, n, m, a, f, q, tex, fb);
         surfaceRGB = z.rgb;
@@ -444,6 +748,8 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         microHeight = z.microHeight;
         paneKey = z.paneKey;
         fabricThickness = z.thickness;
+        if (T === "wallpaper") inlay = z.ornament * (1 - mask) * metalA + mask * metalB;
+        if (T === "fabric") inlay = z.ornament * metalA + (z.edging || 0) * metalB;
         surfaceRGB = z.rgb;
       } else if (T === "roof") {
         // Each course is a separate overlapping sheet. Its lower edge covers part
@@ -537,10 +843,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         accentG = 86;
         accentB = 52;
         advancedRough = mix(advancedRough, 0.79, accent);
-      } else if (
-        (T === "metal" && ["corrugated", "ribbed", "tread"].includes(P)) ||
-        (T === "panel" && P === "ribbed")
-      ) {
+      } else if (T === "metal" && ["corrugated", "ribbed", "tread"].includes(P)) {
         const wave = frac(u * Math.max(2, cols * 3)),
           ridge =
             P === "ribbed"
@@ -565,16 +868,6 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         detail = tex * (18 + grain * 33) + (brush(u, v) - 0.5) * p1 * 32;
         relief = (h - 0.38) * 62;
         shapeHeight = 0.28 + h * 0.48 + detail * (T === "metal" ? 0.00006 : 0.002);
-        if (T === "panel") {
-          const lip = smoothstep(0.02, 0.34, h) * (1 - smoothstep(0.68, 0.99, h));
-          const fix = (1 - smoothstep(0.014, 0.032, Math.hypot(wave - 0.5, frac(v * rows) - 0.5))) * p4;
-          shapeHeight += lip * (p2 - 0.5) * 0.14 + fix * 0.12;
-          detail += fix * 32 + lip * (p2 - 0.5) * 16;
-          accent = smoothstep(0.53, 0.84, a * 0.6 + f * 0.4) * p3 * (0.25 + lip * 0.5);
-          accentR = joint[0];
-          accentG = joint[1];
-          accentB = joint[2];
-        }
         if (T === "metal") {
           const dent = smoothstep(0.64, 0.93, m * 0.72 + a * 0.28) * p4;
           shapeHeight -= dent * 0.085;
@@ -601,7 +894,8 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
                       : 0.1;
         // Warp the seam coordinates before looking up a cell. Periodic fields and wrapped
         // cell indices prevent the geometry from jumping at either texture boundary.
-        const edgeWarp = irregular * (T === "wood" ? 0.012 : T === "metal" || T === "panel" ? 0.006 : 0.03);
+        const edgeWarp = T === "panel" ? 0 : T === "brick" ? irregular * 0.028 / Math.max(cols, rows) :
+          irregular * (T === "wood" ? 0.018 / cols : T === "metal" ? 0.006 : 0.03);
         const pu = u + wx * edgeWarp + (f - 0.5) * edgeWarp * 0.13,
           pv = v + wy * edgeWarp + (f - 0.5) * edgeWarp * 0.11;
         // Wood uses fixed long columns. End joints are independently staggered per board,
@@ -632,6 +926,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
           if (ex < radius && ey < radius) edge = Math.min(edge, radius - Math.hypot(radius - ex, radius - ey));
         }
         if (T === "wood") {
+          if (P === "basket") { ex *= 2; ey *= 2; }
           ey =
             rows === 1 && !["basket", "herringbone", "endgrain"].includes(P)
               ? 1
@@ -670,12 +965,19 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         const tone = T === "checker" ? tile.parity : clamp(0.16 + (cell - 0.28) * 0.52 + fb * 0.34 * wear, 0, 1);
         t = tone;
         switch (T) {
-          case "brick":
-            t = clamp(0.16 + cell * p4 * 0.78 + fb * 0.54, 0, 1);
-            detail = tex * (22 + grain * 32) - pit * (14 + p3 * 44) + flake * p3 * 9;
-            relief *= 0.8 + p2 * 0.4;
-            shade -= (1 - smoothstep(gap, gap + 0.045, edge)) * stain * 13 * wear;
+          case "brick": {
+            const z = clayBrick(tile, P, cols, rows, gap, params, W, cell, cell2, a, f, q, tex, fb, grain, wear);
+            t = z.tone;
+            mask = z.mask;
+            edgeDist = Math.max(0, z.edge - gap * 1.08);
+            edgeFace = 1 - mask;
+            relief = 0;
+            detail = z.detail;
+            shapeHeight = z.height;
+            microHeight = z.micro;
+            advancedRough = z.rough;
             break;
+          }
           case "wood": {
             // Longitudinal grain follows each ply, with eccentric growth lines, fine
             // open pores and occasional spindle-shaped knots that bend the fibres.
@@ -683,24 +985,33 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
               knotY = 0.18 + 0.64 * hash2(ix, row, seed + 34),
               hasKnot = hash2(ix, row, seed + 35) < p2 * 0.92;
             const dy0 = fy - knotY,
-              dy = ((rows === 1 ? mod(dy0 + 0.5, 1) - 0.5 : dy0) * cols) / rows,
+              parquet = P === "basket" || P === "herringbone",
+              lengthRatio = parquet ? (P === "basket" ? 2 : 3) : cols / rows,
+              dy = (rows === 1 && !parquet ? mod(dy0 + 0.5, 1) - 0.5 : dy0) * lengthRatio,
               dx = fx - knotX,
               knotRadius = Math.hypot(dx * 1.2, dy * 0.44);
-            const knotBend = hasKnot ? Math.sign(dx) * 0.19 * Math.exp(-knotRadius * knotRadius * 19) : 0;
+            const knotBend = hasKnot ? dx * 1.65 * Math.exp(-knotRadius * knotRadius * 16) : 0;
             const gu = tile.x,
               gv = tile.y,
-              flow = fx + (vertical(gu, gv) - 0.5) * 0.12 + (grainField(gu, gv) - 0.5) * 0.018 + knotBend;
-            const frequency = 3 + p1 * 9,
-              phase = flow * frequency * 2 * Math.PI + cell2 * 6.283;
-            const rings = Math.sin(phase + Math.sin(phase * 0.43 + (vertical(u, v) - 0.5) * 2) * 0.65),
-              fineLines = grainField(gu + Math.sin(2 * Math.PI * gv + cell2 * 6.283) * 0.0025, gv);
+              cathedral = params[12] / 100, oil = params[13] / 100, pore = params[14] / 100,
+              bend = (vertical(gu, gv) - 0.5) * 0.085 + knotBend,
+              flow = fx + bend,
+              // Flat-sawn boards cut nested arcs across the trunk. Keep the
+              // longitudinal drift periodic on uninterrupted lengths of wood.
+              along = Math.cos(2 * Math.PI * (fy + cell2)),
+              heart = flow - (0.19 + cell * 0.62) + along * 0.075,
+              radial = Math.hypot(heart, 0.17 + 0.11 * along + cell2 * 0.12),
+              section = mix(flow, radial * 1.35, cathedral * (0.6 + cell2 * 0.4)),
+              phase = section * (3 + p1 * 10) * 2 * Math.PI + cell2 * 6.283;
+            const rings = Math.sin(phase + Math.sin(phase * 0.43 + (vertical(gu, gv) - 0.5) * 2) * 0.65),
+              fineLines = grainField(gu + bend / cols + cell2, gv);
             const ringDark = Math.pow((rings + 1) * 0.5, 5),
               fiber = smoothstep(0.6, 0.88, fineLines),
               split = smoothstep(0.8, 0.97, fineLines) * smoothstep(0.48, 0.73, knots(u, v));
             detail =
               (fineLines - 0.5) * (26 + grain * 28) -
               ringDark * (5 + p4 * 19) -
-              fiber * grain * 14 +
+              fiber * grain * (7 + pore * 18) +
               tex * 9 -
               split * p3 * 34;
             if (hasKnot)
@@ -720,15 +1031,16 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
                 rows === 1 && !["basket", "herringbone", "endgrain"].includes(P)
                   ? 0
                   : 1 - smoothstep(0.025, 0.16, Math.min(fy, 1 - fy)),
-              grainDir = frac(fy * (22 + Math.round(p1 * 30)) + (f - 0.5) * 0.16),
-              sawMark = (1 - smoothstep(0.02, 0.13, Math.min(grainDir, 1 - grainDir))) * saw * (0.6 + 0.4 * cell2);
+              grainDir = frac(fy * (22 + Math.round(p1 * 30)) + cell2 * 17 +
+                (fx - 0.5) ** 2 * 0.68 + (f - 0.5) * 0.19 + (a - 0.5) * 0.47),
+              sawMark = (1 - smoothstep(0.02, 0.13, Math.min(grainDir, 1 - grainDir))) * saw * (0.26 + 0.6 * a);
             detail -= sawMark * 26 + edgeEnd * endWear * 18;
             relief += (cupShape - 0.45) * cup * 42;
             let nail = 0;
             if (nails > 0.005 && P !== "endgrain") {
               const nx = Math.min(Math.abs(fx - 0.18), Math.abs(fx - 0.82)),
                 ny = Math.min(Math.abs(fy - 0.1), Math.abs(fy - 0.9)),
-                rr = Math.hypot(nx, ny * Math.max(1, cols / Math.max(1, rows)));
+                rr = Math.hypot(nx, ny * Math.max(1, lengthRatio));
               nail = (1 - smoothstep(0.015, 0.048, rr)) * nails;
               detail -= nail * 76;
               detail += nail * 22 * (fx < 0.5 ? 1 : 0);
@@ -739,16 +1051,17 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
               1,
             );
             shapeHeight = mix(
-              0.6 + (cupShape - 0.45) * cup * 0.28 + detail * 0.002 - sawMark * 0.045 - nail * 0.07,
-              0.12,
+              0.57 + (cupShape - 0.45) * cup * 0.19 + (cell - 0.5) * 0.046 - near * 0.055 - nail * 0.052,
+              0.31,
               mask,
             );
             if (P === "lap") {
               const rise = fx,
                 lip = 1 - smoothstep(0.015, 0.08, fx);
               relief += rise * 31 - lip * 50;
-              shapeHeight = mix(0.25 + rise * 0.47 + detail * 0.0015, 0.14, mask * 0.55);
+              shapeHeight = mix(0.32 + rise * 0.32, 0.27, mask * 0.55);
             }
+            let growthMask = ringDark * p4;
             if (P === "endgrain") {
               // Most blocks intersect only an arc of the original log.
               const dx = fx - 0.5 + (cell2 - 0.5) * 2.8,
@@ -757,10 +1070,16 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
                 rad = Math.hypot(dx + dy * (cell - 0.5) * 0.36, dy * (0.77 + eccentricity * 0.46)),
                 rings2 = Math.sin(rad * (27 + p1 * 76) * (0.8 + eccentricity * 0.37) +
                   Math.sin(rad * 13 + cell * 6) + (a - 0.5) * 1.8 + wx * 3);
-              detail = tex * 27 - Math.pow((rings2 + 1) * 0.5, 5) * (16 + p4 * 32);
+              growthMask = Math.pow((rings2 + 1) * 0.5, 5);
+              detail = tex * 27 - growthMask * (16 + p4 * 32);
               t = clamp(0.18 + cell * boardTone * 0.55 + fb * 0.25, 0, 1);
-              shapeHeight = mix(0.62 + detail * 0.002, 0.14, mask);
+              shapeHeight = mix(0.57 + (cell - 0.5) * 0.11 - near * 0.045, 0.29, mask);
             }
+            fastener = nail * (1 - mask);
+            if (metalB) inlay = growthMask * (1 - mask) * metalB;
+            const pores = P === "endgrain" ? -detail * 0.001 : fiber * 0.027 + ringDark * p4 * 0.012;
+            microHeight = (1 - mask) * (-pores * pore - (P === "endgrain" ? 0 : sawMark * 0.012 + split * p3 * 0.045));
+            advancedRough = mix(0.71 - oil * 0.43 + pores * 2, 0.32, fastener);
             break;
           }
           case "metal": {
@@ -790,16 +1109,22 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
             break;
           }
           case "panel": {
-            const inner = Math.min(ex, ey),
-              inset = 0.08 + p1 * 0.19;
-            detail += (1 - smoothstep(0.008, 0.028, Math.abs(inner - inset))) * (inner < inset ? -22 : 17) * p1;
-            accent = smoothstep(0.59, 0.8, a * 0.45 + f * 0.55) * p3 * (near * 0.6 + 0.25);
+            const z = panelProfile(tile, P, cols, rows, gap, params, cell, f, a, tex, vertical, grainField, seed);
+            t = z.tone;
+            mask = z.mask;
+            edgeDist = Math.max(0, z.edge - gap * 0.53);
+            edgeFace = 1 - mask;
+            relief = 0;
+            detail = z.detail;
+            shapeHeight = z.height;
+            microHeight = z.micro;
+            advancedRough = z.rough;
+            fastener = z.screw;
+            inlay = z.trim * metalA + mask * metalB;
+            accent = z.erosion * (1 - fastener);
             accentR = joint[0] * 1.45;
             accentG = joint[1] * 1.45;
             accentB = joint[2] * 1.45;
-            const rx = Math.min(Math.abs(fx - 0.06), Math.abs(fx - 0.94)),
-              ry = Math.min(Math.abs(fy - 0.06), Math.abs(fy - 0.94));
-            if (p4 > 0.01 && Math.hypot(rx, ry) < 0.012 + p4 * 0.03) detail -= 38;
             break;
           }
           case "cobble":
@@ -819,6 +1144,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
             break;
           case "tile":
           case "checker":
+            if (T === "checker") inlay = tile.parity * (1 - mask) * metalB;
             if (T === "tile") t = clamp(0.2 + (cell - 0.5) * p1 * 0.9 + fb * p1 * 0.6, 0, 1);
             else if (p1 > 0) detail += (cell - 0.5) * p1 * 22;
             shapeHeight = mix(0.68 - near * 0.055, 0.12, mask) + fb * 0.004 - near * pit * p3 * 0.136;
@@ -833,13 +1159,6 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
           smallCrack = 1 - smoothstep(0.005, 0.022, crack),
           damp = smoothstep(0.46, 0.82, m * 0.7 + a * 0.3);
         switch (T) {
-          case "concrete": {
-            const aggregateGrain = smoothstep(0.55, 0.83, agg * 0.33 + agg2 * 0.36 + f * 0.31);
-            t = clamp(0.16 + fb * 0.61, 0, 1);
-            detail = tex * 29 + (aggregateGrain - 0.15) * p1 * 20 - pit * p2 * 57 - smallCrack * p3 * 35;
-            shade -= damp * p4 * 26;
-            break;
-          }
           case "asphalt":
             detail = tex * 44 + pebbles * p2 * (32 + 27 * agg2) - pit * 19 - (P === "cracked" ? 0 : smallCrack * p3 * 46);
             shade -= stain * p4 * 25;
@@ -916,21 +1235,20 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         edgeDist = Math.max(0, across - jointWidth);
         edgeFace = 1 - seam;
         edgeScale = courses;
-        mask = seam * 0.32;
+        mask = seam * 0.54;
         t = clamp(0.2 + (tone - 0.5) * 0.21 + fb * 0.48, 0, 1);
-        detail = detail * 0.62 + imprint * (14 + p1 * 14) - loop * 28;
+        detail = detail * 0.78 + imprint * (26 + p1 * 26) - loop * 56 + (tone-.5)*13;
         shade += shoulder * 4 - courseSeam * 19 - buttSeam * 9;
         shapeHeight =
-          0.52 +
+          shapeHeight +
           (tone - 0.5) * 0.037 +
           fb * 0.023 +
           imprint * (0.025 + p1 * 0.033) -
-          pit * p2 * 0.045 -
           seam * 0.12 +
           shoulder * 0.019;
       } else if (T === "concrete" && P === "slabs") {
-        const nx = Math.max(2, cols),
-          ny = Math.max(2, rows),
+        const nx = Math.max(1, cols),
+          ny = Math.max(1, rows),
           px = u * nx + (a - 0.5) * 0.016,
           py = v * ny + (f - 0.5) * 0.017;
         const fx = frac(px),
@@ -946,30 +1264,31 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
         mask = seam * 0.58;
         t = clamp(0.2 + (cell - 0.5) * 0.15 + fb * 0.61, 0, 1);
         shade -= seam * 15;
-        shapeHeight = 0.54 + (cell - 0.5) * 0.035 + detail * 0.0013 - seam * 0.21;
+        shapeHeight += (cell - 0.5) * 0.046 - seam * 0.21;
       }
       if (mineralStones) {
-        const stone = mineralStones(u + wx * 0.015, v + wy * 0.015),
-          distance = stone.distance + (f - 0.5) * 0.24 + (q - 0.5) * 0.12;
+        const stone = mineralStones(u + wx * 0.015 + (exposedAggregate ? (a-.5)*.008 : 0), v + wy * 0.015),
+          distance = stone.distance + (f - 0.5) * 0.24 + (q - 0.5) * 0.12 +
+            (exposedAggregate ? (q-.5)*.45+(f-.5)*.43+.37+mineralFleck*.29-(params[5]??50)*.005 : 0);
         const cover = 1 - smoothstep(0.76, 1.1, distance),
           shoulder = 1 - smoothstep(1, 1.37, distance);
         const crest = cover * (0.33 + 0.67 * Math.sqrt(Math.max(0, 1 - distance)));
         const contact = shoulder * (1 - cover),
-          colorContrast = exposedAggregate ? 41 : coarseAsphalt ? 12 + p2 * 39 : 32;
+          colorContrast = exposedAggregate ? 67 : coarseAsphalt ? 12 + p2 * 39 : 32;
         const smallCrack = 1 - smoothstep(0.005, 0.022, crack),
           localGrit = tex * (exposedAggregate ? 21 : 32);
-        detail =
-          localGrit - pit * (exposedAggregate ? p2 * 41 : 18) - smallCrack * p3 * (exposedAggregate ? 18 : 24);
+        detail = exposedAggregate ? detail + localGrit * .45 : localGrit - pit * 18 - smallCrack * p3 * 24;
         detail += cover * ((stone.tone - 0.51) * colorContrast + 8) + crest * 9 - contact * 12;
-        t = clamp(t + cover * (stone.tone - 0.45) * 0.48, 0, 1);
+        t = clamp(t + cover * (stone.tone - 0.45) * (exposedAggregate ? -.32 : .48), 0, 1);
         shapeHeight =
-          (exposedAggregate ? 0.45 : coarseAsphalt ? 0.42 : 0.4) +
+          (exposedAggregate ? shapeHeight - .08 : coarseAsphalt ? 0.42 : 0.4) +
           crest * stone.rise * (exposedAggregate ? 0.18 : coarseAsphalt ? 0.05 + 0.19 * p2 : 0.23) +
           tex * 0.041 -
           contact * 0.022 -
           pit * 0.018;
-        if (exposedAggregate) advancedRough = 0.86 - cover * (0.19 + stone.tone * 0.09) + contact * 0.035;
+        if (exposedAggregate) advancedRough += 0.08 - cover * (0.19 + stone.tone * 0.09) + contact * 0.035;
       }
+      if (mineralFinish) shapeHeight = .5 + (shapeHeight-.5)*(params[4] ?? 55)*.017;
       if (T === "asphalt" && P === "patches") {
         // Saw-cut repairs and narrow trenches, chipped along the aggregate.
         const px = u + wx * 0.008,
@@ -1021,7 +1340,9 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
       shade +=
         detail +
         relief +
-        (manufactured
+        (T === "wallpaper"
+          ? fb * wear * 19 + tex * grain * 8
+          : manufactured
           ? fb * wear * 24 + tex * grain * 6
           : T === "glass"
             ? fb * wear * 4 + tex * grain * 5
@@ -1029,6 +1350,15 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
       let r = mix(mix(base[0], alt[0], t) + shade, joint[0] + detail * 0.38 + tex * 18, mask),
         gg = mix(mix(base[1], alt[1], t) + shade, joint[1] + detail * 0.38 + tex * 18, mask),
         b = mix(mix(base[2], alt[2], t) + shade, joint[2] + detail * 0.38 + tex * 18, mask);
+      if (T==="wallpaper" && mask) {
+        // Accent ink lies on the same paper, including its seams and stains.
+        const paper=mask*(shade-tex*18);
+        r+=paper; gg+=paper; b+=paper;
+      }
+      if (mineralFinish && mask) {
+        const substrate = mask * (tex * 14 + (a - .5) * 21 + mineralFleck * 25);
+        r += substrate; gg += substrate; b += substrate;
+      }
       if (accent) {
         r = mix(r, accentR, accent);
         gg = mix(gg, accentG, accent);
@@ -1122,7 +1452,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
       }
       let materialID = semantic?.id ?? (mask > 0.55 ? 2 : accent > 0.36 ? 3 : 1),
         metallic =
-          semantic?.metallic ??
+          semantic?.metallic ?? (fastener > 0 ? fastener * 0.85 : null) ??
           (T === "metal" || T === "fence" || T === "mechanical" || (T === "decal" && P === "metalSign")
             ? (1 - mask) * (1 - accent)
             : 0),
@@ -1136,6 +1466,12 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
               : T === "decal"
                 ? 0.06
                 : 1);
+      if (metalA || metalB) {
+        if (T === "brick" || T === "wood" || T === "tile" || T === "checker" || T === "marble")
+          inlay += mask * metalA;
+        inlay = Math.round(clamp(inlay, 0, 1) * 255) / 255;
+        metallic = Math.max(metallic, inlay);
+      }
       if (T === "grass") thickness = mix(cutout ? 0 : 1, terrain.thickness[terrainIndex] / 255, terrainCover);
       if (T === "road" && roadPrimary + roadSecondary > 0.5) materialID = 6;
       if (terrain && terrainCover > 0.5) materialID = 7;
@@ -1158,8 +1494,8 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
                 : 1;
       let rough = clamp(
         (advancedRough ?? roughBase) +
-          (tex * 0.2 + fb * 0.12) * finishNoise +
-          mask * 0.14 +
+          (tex * 0.2 + fb * 0.12) * (T === "wallpaper" ? 0.12 : finishNoise) +
+          (T==="wallpaper" ? 0 : mask * 0.14) +
           accent * 0.12 -
           (roadPrimary + roadSecondary) * 0.16,
         0,
@@ -1172,6 +1508,7 @@ function makeProcedural(g, W = 512, surface = null, startRow = 0, endRow = W, fi
           thickness = plant[j + 2] / 255;
         }
       }
+      if (inlay) rough = mix(rough, metalRough, inlay);
       const k = (y - startRow) * W + x;
       if (surface) {
         if (surface.paneTiltX) {

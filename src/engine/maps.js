@@ -211,7 +211,7 @@ function createMaps(
         : clamp(0.58 + Math.abs(luminance[i] - 0.5) * 0.28 + Math.hypot(gx, gy) * 0.22, 0, 1);
       rv = clamp(mean + (rv - mean) * roughVar + roughBias, 0, 1);
       if (cfg.roughnessInvert) rv = 1 - rv;
-      heightPNG[k] = heightPNG[k + 1] = heightPNG[k + 2] = Math.round(hv * 255);
+      heightPNG[k] = heightPNG[k + 1] = heightPNG[k + 2] = Math.round((measured?.structuralHeight ? displacement[i] : hv) * 255);
       heightPNG[k + 3] = alpha[i];
       roughPNG[k] = roughPNG[k + 1] = roughPNG[k + 2] = Math.round(rv * 255);
       roughPNG[k + 3] = alpha[i];
@@ -220,7 +220,9 @@ function createMaps(
     height: heightPNG,
     normal,
     roughness: roughPNG,
-    heightField: height,
+    // Packed channels and 16-bit PNGs must use the same relief as the
+    // 8-bit height image and displaced mesh. Fine detail stays in normals.
+    heightField: measured?.structuralHeight ? displacement : height,
     displacement,
     fittingDisplacement,
     fittingAxes,
