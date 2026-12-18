@@ -1,6 +1,7 @@
 "use strict";
 
 function sample(type) {
+  finishConnection();
   genActive = false;
   releaseFabricPreview();
   $("genResume").hidden = false;
@@ -227,13 +228,120 @@ function getPalette() {
 function outputColorMode() {
   return { full: "Full color", palette: "Fixed palette", mono: "Greyscale" }[e.mode.value] || "RGB" + e.bits.value;
 }
+// Render the same crop through each color mode at thumbnail resolution.
+let paletteFrame = 0;
+function paletteStrip(colors) {
+  return "linear-gradient(90deg," + colors.map((c,i) =>
+    "#" + c.replace("#","") + " " + (100*i/colors.length) + "% " + (100*(i+1)/colors.length) + "%").join(",") + ")";
+}
+function choosePalette(key) {
+  if ($("paletteDialog").open) $("paletteDialog").close();
+  historyCommit();
+  if (key === "custom" || palettes[key]) {
+    e.palette.value = key;
+    e.mode.value = "palette";
+  } else e.mode.value = key;
+  e.mode.dispatchEvent(new Event("input", {bubbles:true}));
+  historyCommit();
+}
+function initPaletteBrowser() {
+  const grid = $("paletteChoices"), dialog = $("paletteDialog"), search = $("paletteSearch");
+  for (const button of $("paletteQuick").querySelectorAll("[data-color-mode]"))
+    button.onclick = () => choosePalette(button.dataset.colorMode);
+  const keys = Object.keys(palettes);
+  for (const [id, step] of [["palettePrev", -1], ["paletteNext", 1]]) {
+    $(id).onclick = () => {
+      const index = (keys.indexOf(e.palette.value) + step + keys.length) % keys.length;
+      choosePalette(keys[index]);
+    };
+  }
+  for (const key of keys) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.dataset.choice = key;
+    card.innerHTML = '<canvas width="144" height="60" aria-hidden="true"></canvas><i aria-hidden="true"></i><span></span>';
+    card.querySelector("span").textContent = e.palette.querySelector('option[value="' + key + '"]').textContent;
+    card.querySelector("i").style.background = paletteStrip(palettes[key]);
+    card.onclick = () => choosePalette(key);
+    grid.append(card);
+  }
+  const filter = () => {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const card of grid.children) {
+      card.hidden = !card.textContent.toLowerCase().includes(query);
+      if (!card.hidden) count++;
+    }
+    $("paletteEmpty").hidden = !!count;
+    $("paletteResults").scrollTop = 0;
+  };
+  search.oninput = filter;
+  $("browsePalettes").onclick = () => {
+    search.value = "";
+    filter();
+    dialog.showModal();
+    revealUI(dialog, .52, 4);
+    syncPaletteChoices();
+    grid.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
+  };
+}
+function syncPaletteChoices() {
+  if (activePanel !== "palette") return;
+  const grid = $("paletteChoices");
+  const selected = e.mode.value === "palette" ? e.palette.value : e.mode.value;
+  for (const card of grid.children) card.setAttribute("aria-pressed", String(card.dataset.choice === selected));
+  for (const button of $("paletteQuick").querySelectorAll("[data-color-mode]"))
+    button.setAttribute("aria-pressed", String(button.dataset.colorMode === selected));
+  const fixed = palettes[selected], browse = $("browsePalettes");
+  $("palettePrev").hidden = $("paletteNext").hidden = !fixed;
+  browse.setAttribute("aria-pressed", String(!!fixed));
+  browse.querySelector("span").textContent = fixed ? e.palette.selectedOptions[0].textContent : "Fixed palettes";
+  browse.querySelector("i").style.background = paletteStrip(fixed || palettes.industrial);
+  // Prioritize visible cards and yield between batches on slower devices.
+  if (paletteFrame) cancelAnimationFrame(paletteFrame);
+  if (!$("paletteDialog").open) return;
+  const cards = [...grid.children];
+  let next = 0;
+  const renderCards = () => {
+    paletteFrame = 0;
+    if (!$("paletteDialog").open || !e.before.width || !e.before.height) return;
+    const config = getConfig(), deadline = performance.now() + 6;
+    if (!next) {
+      const bounds = $("paletteResults").getBoundingClientRect();
+      const visible = new Set(cards.filter(card => {
+        const rect = card.getBoundingClientRect();
+        return rect.bottom >= bounds.top && rect.top <= bounds.bottom;
+      }));
+      cards.sort((a,b) => Number(visible.has(b)) - Number(visible.has(a)));
+    }
+    do {
+      const card = cards[next++];
+      const colors = palettes[card.dataset.choice];
+      const canvas = card.firstChild, ctx = canvas.getContext("2d", {willReadFrequently:true});
+      const w = canvas.width, h = canvas.height, scale = Math.max(w/e.before.width, h/e.before.height);
+      const sw = w/scale, sh = h/scale;
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(e.before, (e.before.width-sw)/2, (e.before.height-sh)/2, sw, sh, 0,0,w,h);
+      const image = ctx.getImageData(0,0,w,h);
+      process(image.data, w, h, {...config, mode: "palette"}, parsePalette(colors.join(" ")));
+      ctx.putImageData(image, 0, 0);
+    } while (next < cards.length && performance.now() < deadline);
+    if (next < cards.length) paletteFrame = requestAnimationFrame(renderCards);
+  };
+  paletteFrame = requestAnimationFrame(renderCards);
+}
+let previousPaletteMode;
 function setVisibility() {
+  syncSurfaceFinish();
+  syncPaletteChoices();
   const full = e.mode.value === "full",
     isPal = e.mode.value === "palette",
     custom = isPal && e.palette.value === "custom",
     isDiff = !!diffusionKernels[e.ditherMode.value];
   $("bitsField").hidden = isPal || full;
   $("ditherControls").hidden = full;
+  $("ditherShuffle").disabled = full;
+  $("ditherShuffle").title = full ? "Choose a reduced color mode to shuffle dithering" : "Shuffle dithering";
   $("ditherBypass").hidden = !full;
   $("paletteField").classList.toggle("hidden", !isPal);
   $("customField").classList.toggle("show", custom);
@@ -242,6 +350,16 @@ function setVisibility() {
   $("patternField").hidden = isDiff || e.ditherMode.value === "none";
   $("scanOrderField").hidden = !isDiff;
   e.dither.disabled = e.ditherMode.value === "none";
+  const mode=custom?"custom":e.mode.value;
+  if (mode!==previousPaletteMode && activePanel==="palette") {
+    if (!CSS.supports("interpolate-size:allow-keywords")) {
+      if (custom) revealUI($("customField"),0,5);
+      if (!isPal && !full) revealUI($("bitsField"),0,5);
+    }
+    if (previousPaletteMode && (isPal || previousPaletteMode==="palette"))
+      revealUI($("paletteStepper"),.45,3);
+  }
+  previousPaletteMode=mode;
   if (!custom && picking) stopPick();
 }
 // Keep the first 256 colors per frequency, preserving scan order for ties.
@@ -265,14 +383,17 @@ function topPalette(map) {
   }
   return top;
 }
-function updatePalette(data) {
+function countPalette(data) {
   const map = new Map();
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3]) continue;
     const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
     map.set(key, (map.get(key) || 0) + 1);
   }
-  currentPalette = topPalette(map);
+  return {top:topPalette(map),count:map.size};
+}
+function updatePalette(data, stats=countPalette(data)) {
+  currentPalette = stats.top;
   const shown = currentPalette.slice(0, 24),
     box = $("swatches");
   box.replaceChildren(
@@ -287,9 +408,9 @@ function updatePalette(data) {
     }),
   );
   $("swatchCount").textContent =
-    map.size +
+    stats.count +
     " colors" +
-    (map.size > 256
+    (stats.count > 256
       ? " · 24 shown · top 256 exported"
       : currentPalette.length > 24
         ? " · 24 most common shown"

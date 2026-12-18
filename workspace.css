@@ -577,7 +577,7 @@ body .settings-grid :is(input, button, select):focus-visible {
   inset: 0;
   z-index: 9999;
   pointer-events: none;
-  --accent: #96efd5;
+  --accent: var(--ink);
 }
 body:has(dialog[open]) #tutorial {
   visibility: hidden;
@@ -707,7 +707,7 @@ body:has(dialog[open]) #tutorial {
   border-radius: 10px;
   box-shadow:
     0 0 0 2px #101519ad,
-    0 0 0 6px #96efd51c;
+    0 0 0 6px #ffffff1c;
 }
 #welcome {
   width: min(430px, calc(100vw - 28px));
@@ -781,7 +781,7 @@ body:has(dialog[open]) #tutorial {
   box-shadow: none;
 }
 #welcome button:first-child {
-  background: #96efd5;
+  background: var(--ink);
   color: #12221e;
   display: flex;
   align-items: center;
@@ -789,7 +789,7 @@ body:has(dialog[open]) #tutorial {
   gap: 5px;
 }
 #welcome button:first-child:focus-visible {
-  outline: 2px solid #96efd588;
+  outline: 2px solid #ffffff88;
   outline-offset: 3px;
 }
 #welcome button:hover {
@@ -966,4 +966,95 @@ body[data-glass] .quick-sheet :is(select, input[type="number"]) {
     -webkit-backdrop-filter: var(--frost-filter);
     backdrop-filter: var(--frost-filter);
   }
+}
+
+#panel-generate.editing-connection :is(#surfaceField,#makeQuickAccess,#materialPresets,#placeMaterial,#generatorActions,.action-separator) {display:none!important}
+#wallConnection #editWall {flex:0 0 auto}
+#panel-generate.editing-connection .gen-top h2 {display:none}
+#connectionBar:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:6px 0;
+}
+#connectionBar #finishConnection {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:var(--action-height);
+  max-width:38%;
+}
+#connectionBar .connection-heading {display:grid; min-width:0; gap:2px; line-height:1.25}
+#connectionBar span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#connectionScope {color:#bbb; font-size:var(--action-size)}
+#connectionTitle {
+  font-size:15px;
+  font-weight:600;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+#panel-generate.editing-connection .make-header {
+  background:#202022;
+  border-bottom:1px solid #ffffff26;
+}
+#panel-generate.editing-connection [data-gen-pane] {background-color:#1c1c1e}
+body.desktop-inspector #panel-generate.editing-connection .make-header {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:6px;
+  position:sticky;
+  top:0;
+  z-index:7;
+  padding:3px 6px;
+  margin-bottom:8px;
+  border-radius:6px;
+}
+body.desktop-inspector #panel-generate.editing-connection .gen-top {
+  position:static;
+  background:transparent;
+  margin:0;
+  padding:0;
+  border:0;
+}
+body.desktop-inspector #connectionParent {display:none}
+@media (max-width:900px) and (orientation:portrait), (max-width:600px) {
+  #panel-generate.editing-connection .make-header:not(:has(.gen-top #designTools)) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    column-gap:4px;
+  }
+  #panel-generate.editing-connection .make-header:not(:has(.gen-top #designTools)) #connectionParent {display:none}
+  #panel-generate.editing-connection .gen-tabs {grid-column:1/-1}
+  #panel-generate.editing-connection .make-header {padding-top:0}
+}
+
+#panel-generate .connection-thumb {
+  flex:none;
+  width:36px;
+  height:36px;
+  border:1px solid #ffffff26;
+  background:#121213;
+  border-radius:5px;
+}
+#panel-generate .layer-row .connection-thumb {width:34px;height:34px}
+#layerEdit.placing .layer-edit-head {grid-template-columns:auto auto minmax(0,1fr) auto;gap:7px}
+#connectionBar:not([hidden]) {gap:7px}
+#connectionBar .connection-heading {flex:1}
+
+#layerEdit.placing #layerEditingTitle,
+#panel-generate .layer-open:has(.connection-thumb) strong {
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  white-space:normal;
+  overflow:hidden;
+  overflow-wrap:anywhere;
 }

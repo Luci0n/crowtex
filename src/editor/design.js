@@ -1,8 +1,15 @@
 "use strict";
 
 // Detail indices stay stable because saved presets store their values as arrays.
+const quiltedLeather = ["chester","diamond","doubleDiamond","ventilated","chevron"];
 const detailLayouts = {
-  metal: { 1: ["classic", "stagger"] },
+  metal: {
+    1:["classic","stagger","bolted"],
+    7:["classic","stagger","bolted","ribbed","boxRib","tread","fiveBar","perforated"],
+    8:["classic","stagger","bolted","welded","ribbed","boxRib","corrugated","tread","fiveBar","perforated","hammered"],
+    9:["classic","stagger","bolted","welded","ribbed","boxRib","corrugated","tread","fiveBar","perforated"],
+    11:["classic","stagger","bolted","welded","ribbed","boxRib","corrugated","tread","fiveBar","perforated","hammered","mill"],
+  },
   concrete: { 5: ["ties", "aggregate", "honed", "spalled"] },
   plaster: { 2: ["peeling", "exposed", "cracked"], 5: ["venetian","skip","limewash"], 6: ["exposed"], 7: ["exposed"] },
   bark: {
@@ -34,10 +41,12 @@ const detailLayouts = {
     14: ["broken"],
   },
   leather: {
-    0: ["classic", "stitched", "reptile"],
-    1: ["classic", "stitched", "reptile"],
-    2: ["classic", "stitched", "reptile"],
-    3: ["stitched"],
+    0: ["classic", "stitched", "reptile", ...quiltedLeather],
+    1: ["classic", "stitched", "reptile", ...quiltedLeather],
+    2: ["classic", "stitched", "reptile", ...quiltedLeather],
+    3: ["stitched", ...quiltedLeather],
+    4: quiltedLeather, 5: quiltedLeather, 6: ["chester"], 7: quiltedLeather,
+    8: ["ventilated"], 9: ["chester"], 10: ["chester"],
   },
   rubber: { 0: ["classic", "tire", "mat"], 1: ["classic", "tire"] },
   plastic: { 0: ["classic"], 2: ["scratch"] },
@@ -63,7 +72,7 @@ const designGroups = {
   brick: { Bond: [...repeats, 0, 4, 5], Clay: [2, 3, 6, 8], Wear: [1, 7, ...wear] },
   wood: { Boards: [...repeats, 4, 5, 6], Grain: [0, 1, 3, 7, 12, 14], Joinery: [8, 9, 10], Wear: [2, 11, 13, ...wear] },
   panel: { Panels: [...repeats, 0, 1, 4, 3], Finish: [5, 6, 7], Wear: [2, ...wear] },
-  metal: { Plates: [...repeats, 1], Finish: [0, 2, 3, ...wear] },
+  metal: { Form: [...repeats, 7, 8, 1, 9], Finish: [4,5,13,0,6,12,"gengrain"], Wear: [2,3,10,11,"genwear"] },
   concrete: { Forms: [...repeats, 0, 5, 1, 4], Wear: [2, 3, ...wear] },
   asphalt: { Aggregate: [0, 1], Wear: [2, 3, ...wear] },
   cobble: { Stones: [...repeats, 0, 1, 2], Wear: [3, ...wear] },
@@ -110,7 +119,7 @@ const designGroups = {
   ice: { Cracks: [0, 1], Surface: [2, 3, ...wear] },
   moss: { Growth: [0, 1], Surface: [2, 3, ...wear] },
   lava: { Crust: [0, 1, 2], Finish: [3, ...wear] },
-  water: { Waves: [0, 1, 2], Surface: [3, ...wear] },
+  water: { Waves: [0, 1, 2, 4, 5, 6, 14], Surface: [3, 7, 8, 9, ...wear], Caustics: ["waterCaustics",10,11], Rain: ["waterRain",12,13,15] },
   glass: {
     Pane: ["glassPaneAspect", 0, 2, 4],
     Stain: ["stainPattern","stainPalette","stainColor0",15,16,17,18,19,29],
@@ -120,13 +129,17 @@ const designGroups = {
     Impact: ["glassCrackReach", 1, 8, 9, 10, 14],
     Grime: [11, 12, 13, ...wear],
   },
-  leather: { Leather: [...repeats, 0, 1, 3], Wear: [2, ...wear] },
+  cane: { Weave: [...repeats, 0, 1], Finish: [2, 3, ...wear] },
+  upholstery: { Quilting: [...repeats, 0, 1, 2], Trim: [3, 4], Finish: [...wear] },
+  leather: { Leather: [...repeats, 0, 1, 7], Quilting: [4, 5, 3, 6, 8], Wear: [2, ...wear] },
   rubber: { Tread: [...repeats, 0, 1], Finish: [2, 3, ...wear] },
   plastic: { Mold: [...repeats, 0, 1], Finish: [2, 3, ...wear] },
   paper: { Paper: [...repeats, 0, 1], Wear: [2, 3, ...wear] },
   marble: { Veins: [0, 1, 2], Finish: [3, ...wear] },
   organic: { Shape: [0, 1], Surface: [2, 3, ...wear] },
   crystal: { Facets: [0, 1], Finish: [2, 3, ...wear] },
+  hardware: { Shape: [0,1,2,3], Finish: [4,5,...wear] },
+  electrical: { Plate: [0,1,"slotEditor",3,4,5], Finish: [2,6,7,...wear] },
   fixture: { Shape: [0,1,4,5,6], Light: [2,3], Power: ["fixturePowerEditor"], Surface: [...wear] },
   ceiling: { Grid: [...repeats, 0, 1, 7], Fixtures: ["ceilingLight","ceilingVent","fixtureFinish",3,10,4,5,6,11], Placement: ["bayEditor"], Power: ["fixturePowerEditor"], Surface: [2, 8, 9, ...wear] },
   decal: {
@@ -274,7 +287,7 @@ function refreshDoorPalette() {
     if (custom) count++;
     input.dataset.custom = String(custom);
     input.parentElement.title = custom ? "Custom color" : "Uses shared hardware color";
-    input.parentElement.firstChild.textContent = input.dataset.name + (custom ? " •" : "");
+    input.parentElement.firstChild.textContent = input.dataset.name;
     input.value = gen[input.id] || gen.doorMetal;
   }
   $("partCount").textContent = count ? "Parts · " + count + " custom" : "Part colors";
@@ -326,6 +339,7 @@ function syncDoorSwatches(door) {
 function syncDesignParts(kind) {
   const nav = $("designParts"),
     groups = new Map();
+  const camoParts = gen.surfacePattern?.startsWith("camo") ? {Print:[0,1,2,3], Weave:wear} : designGroups[kind];
   designKind = kind === "fabric" ? fabricLayout(gen.surfacePattern) : kind;
   for (const row of document.querySelectorAll("[data-design-part]")) {
     row.classList.remove("design-away");
@@ -336,7 +350,7 @@ function syncDesignParts(kind) {
     row.dataset.designPart = name;
     groups.set(name, (groups.get(name) || 0) + 1);
   }
-  for (const [name, controls] of Object.entries(designGroups[kind])) {
+  for (const [name, controls] of Object.entries(camoParts)) {
     for (const id of controls) {
       const control = $(typeof id === "number" ? "materialDetail" + id : id);
       assign(control.closest(".field"), name);
@@ -361,7 +375,7 @@ function syncDesignParts(kind) {
   }
   const names = groups.has("Design")
     ? ["Design"]
-    : Object.keys(designGroups[kind]).filter((name) => groups.has(name));
+    : Object.keys(camoParts).filter((name) => groups.has(name));
   const signature = names.join("|");
   if (nav.dataset.parts !== signature) {
     nav.dataset.parts = signature;
@@ -392,6 +406,22 @@ function varyDesignPart(reset, defaults) {
       : ".field[data-design-part]:not(.design-away)",
   )) {
     const input = row.querySelector("select,input[type=range],input[type=checkbox]");
+    if (input?.id==="waterRain" || input?.id==="waterCaustics") {
+      const layout=input.id==="waterRain" ? "rain" : "caustics";
+      if (reset) gen[input.id]=gen.surfacePattern===layout;
+      else if (!document.body.classList.contains("simple-design")) gen[input.id]=true;
+      continue;
+    }
+    if (row.id === "slotEditor") {
+      if (reset) delete gen.electricalSlots;
+      else if (gen.detail[1]) {
+        const kinds = Object.keys(surfacePatterns.electrical);
+        gen.electricalSlots = Array.from({length:3}, (_,i) => ({
+          ...gen.electricalSlots?.[i], kind:kinds.splice(Math.floor(Math.random()*kinds.length),1)[0]
+        }));
+      }
+      continue;
+    }
     if(row=== $("fixtureFinish").closest(".field")){
       gen.fixtureFinish=reset?defaults.fixtureFinish:varyColor(gen.fixtureFinish,35);
       continue;
@@ -655,11 +685,237 @@ function updateDialReading() {
   input.closest(".field").querySelector("label").textContent=(multiple?"Base reading":"Reading")+" · "+value;
   input.setAttribute("aria-valuetext",value);
 }
+let electricalPosition = 0;
+function electricalEditor() {
+  const row = document.createElement("div");
+  row.id = "slotEditor";
+  row.className = "field";
+  const arrangement = gen.detail[1];
+  row.hidden = !arrangement;
+  if (!arrangement) return row;
+  const positions = [[],["Left","Right"],["Left","Center","Right"],["Top","Bottom"],["Top","Middle","Bottom"]][arrangement];
+  const index = electricalPosition = Math.min(electricalPosition,positions.length-1);
+  const layouts = surfacePatterns.electrical;
+  const slot = {...gen.electricalSlots?.[index]};
+  const kind = slot.kind || gen.surfacePattern;
+  function refresh(focus) {
+    row.replaceWith(electricalEditor());
+    $(focus)?.focus({preventScroll:true});
+  }
+  function change(key,value) {
+    if (value === "") delete slot[key];
+    else slot[key] = value;
+    gen.electricalSlots ??= [];
+    gen.electricalSlots[index] = slot;
+
+    genChange();
+  }
+  const tabs = document.createElement("div");
+  tabs.className = "slot-tabs";
+  tabs.setAttribute("role","group");
+  tabs.setAttribute("aria-label","Select a module");
+  tabs.classList.toggle("vertical",arrangement>2);
+  positions.forEach((label,i)=>{
+    const button = document.createElement("button");
+    const profile = gen.electricalSlots?.[i]?.kind || gen.surfacePattern;
+    button.type = "button";
+    button.id = "slotTab"+i;
+    button.setAttribute("aria-pressed",String(i===index));
+    button.setAttribute("aria-label",label+" · "+layouts[profile]);
+    button.title = label+" · "+layouts[profile];
+    const canvas = document.createElement("canvas");
+    button.append(canvas);
+    if (i === index) button.append(Object.assign(document.createElement("span"),{textContent:label}));
+    button.onclick = ()=>{ electricalPosition=i; refresh(button.id); };
+    tabs.append(button);
+  });
+  function drawModules() {
+    const vertical=arrangement>2, count=positions.length;
+    const sample=makeElectricalSampler(gen,80*count,hexRGB(gen.base),hexRGB(gen.alt),hexRGB(gen.joint),[100,...gen.detail.slice(1)]);
+    const {hw,hh,span,extent}=sample.bounds;
+    const edge=vertical ? hh : hw;
+    const scale=80/(edge-span*(count/2-1));
+    for(const [i,canvas] of [...tabs.querySelectorAll("canvas")].entries()) {
+      const lo=i===0 ? -edge : (i-count/2)*span;
+      const hi=i===count-1 ? edge : (i+1-count/2)*span;
+      const left=vertical ? -hw : lo, top=vertical ? lo : -hh;
+      const w=canvas.width=Math.round((vertical ? 2*hw : hi-lo)*scale);
+      const h=canvas.height=Math.round((vertical ? hi-lo : 2*hh)*scale);
+      if(vertical) canvas.parentElement.style.width=Math.round(w*.65)+"px";
+      else canvas.parentElement.style.flex=w+" 1 0";
+      const ctx=canvas.getContext("2d"), pixels=ctx.createImageData(w,h);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const u=.5+(left+(x+.5)/scale)/extent;
+        const v=.5+(top+(y+.5)/scale)/extent;
+        const z=sample(u,v,0,0,0);
+        const offset=(y*w+x)*4;
+        pixels.data.set(z.rgb,offset);
+        pixels.data[offset+3]=255*z.alpha;
+      }
+      ctx.putImageData(pixels,0,0);
+    }
+  }
+  row.drawModules = drawModules;
+  drawModules();
+  row.append(tabs);
+  function field(label,input) {
+    const line = document.createElement("label");
+    line.append(label,input);
+    row.append(line);
+  }
+  const type = document.createElement("select");
+  type.id = "slotType";
+
+  for (const [value,name] of Object.entries(layouts)) type.add(new Option(name,value));
+  type.value = kind;
+  type.onchange = ()=>{ change("kind",type.value); refresh(type.id); };
+  const choice=document.createElement("div");
+  choice.className="layout-choice";
+  type.setAttribute("aria-label","Module");
+  const shuffle=$("shuffleLayout").cloneNode(true);
+  shuffle.removeAttribute("id");
+  shuffle.title="Shuffle module";
+  shuffle.setAttribute("aria-label",shuffle.title);
+  shuffle.onclick=()=>{
+    const kinds=Object.keys(layouts).filter(k=>k!==kind);
+    type.value=kinds[Math.floor(Math.random()*kinds.length)];
+    type.onchange();
+  };
+  choice.append(type,shuffle);
+  field("Module",choice);
+  if (["uk","au","rocker"].includes(kind)) {
+    const power = document.createElement("select");
+    power.add(new Option("Off","0"));
+    power.add(new Option("On","1"));
+    power.value = slot.on ?? gen.detail[7];
+    power.onchange = ()=>change("on",+power.value);
+    field("Switch",power);
+  }
+  if (kind !== "rocker") {
+    const depth = document.createElement("input");
+    depth.type = "range";
+    depth.value = slot.depth ?? gen.detail[6];
+    depth.oninput = ()=>change("depth",+depth.value);
+    field("Recess depth",depth);
+  }
+  const colors = document.createElement("div");
+  colors.className="slot-colors";
+  for (const [key,label,fallback] of [["insert","Insert",gen.alt],["trim","Trim",gen.joint]]) {
+    const wrap = document.createElement("label"), input = document.createElement("input");
+    input.type="color";
+    input.value=slot[key] || fallback;
+    input.oninput=()=>change(key,input.value);
+    wrap.append(label,input);
+    colors.append(wrap);
+  }
+  const reset = document.createElement("button");
+  reset.type="button";
+  reset.textContent="Reset";
+  reset.title="Restore "+layouts[gen.surfacePattern]+" and plate colors";
+  reset.onclick=()=>{
+    if (gen.electricalSlots) gen.electricalSlots[index]={};
+    genChange();
+    refresh("slotTab"+index);
+  };
+  colors.append(reset);
+  row.append(colors);
+  return row;
+}
+
+function fixtureHelp(type,index,details) {
+  const offset=details.length-fixtureDetails.length;
+  if (index<offset) {
+    if (type==="fixture") return [
+      "Scales the entire fixture, including its frame. Smaller values leave more space around it.",
+      "Changes height while keeping the width fixed. Lower values make a wide rectangle. At 100 the frame is square.",
+      "Changes the light output of the illuminated areas. Check the Emission map to see the strength.",
+      "Shifts the lamp color from cool blue through white to warm amber.",
+      "Widens the frame inward. On detached fans this leaves the same amount of space around the rotor.",
+      "Scales raised edges and recessed parts together. Check Height or a side-lit 3D view to see the depth."
+    ][index];
+    return [
+      "Changes the width of the dividers or gaps between ceiling elements.",
+      "Changes the depth difference between the face and the space behind it.",
+      "Adjusts the surface pores or perforations in the panel.",
+      "Controls how often a ceiling bay gets a light in automatic layouts.",
+      "Sets overall light output before individual fixture and tube adjustments.",
+      "Shifts light color from cool blue to warm amber.",
+      "Controls how often an available bay gets a vent in automatic layouts.",
+      "Controls how many details repeat inside each bay.",
+      "Scales the height differences of the ceiling and its fittings. Inspect the Height map for depth.",
+      "Varies the appearance of neighboring panels.",
+      "Scales each light inside its bay. The ceiling grid stays fixed.",
+      "Scales each vent inside its bay. The ceiling grid stays fixed."
+    ][index];
+  }
+  const key=details[index][7];
+  if (!key) return [
+    "Changes the number of blades behind the protective grille.",
+    "Widens each blade, reducing the open space between blades.",
+    "Curves the blades forward or backward from the hub to the tips.",
+    "Tilts the blade faces, changing their shading and height across the blade.",
+    "Softens the corners at the outer end of each blade.",
+    "Changes the gap between the blade tips and the housing.",
+    "Turns the blades around the hub while the grille stays fixed.",
+    "Sets the number of radial supports. Zero removes the protective grille.",
+    "Changes the number of circular wires supported by the spokes.",
+    "Thickens both the spokes and the rings of the protective grille.",
+    "Turns the protective spokes independently of the blades.",
+    "Changes the diameter of the hub or the center opening when only the blades are visible.",
+    "Sets the number of fasteners around the center cap.",
+    "Sets the number of fasteners around the outer frame.",
+    "Moves the blades deeper into the housing. Inspect the Height map to see the recess."
+  ][index-offset];
+  return {
+    fanParts:"For a game engine, place the housing and grille over the spinning blades at the same size. Include the hub on just one part. Standalone gaps are transparent.",
+    tubes:"Fits this many fluorescent tubes side by side inside the fixture.",
+    diameter:"Adjusts the thickness of each tube within its allotted space.",
+    socket:"Extends the holders inward from both ends, shortening the visible tube.",
+    bars:"Adds protective bars across the tubes. Zero removes them.",
+    frost:"Softens the visible tubes behind a translucent cover.",
+    reflector:"Changes the depth of the reflector behind the tubes.",
+    aperture:"Changes the lit opening inside the downlight rim.",
+    baffles:"Adds concentric ridges around the downlight lens.",
+    cone:"Recesses the reflector around the lens.",
+    panelsX:"Divides the illuminated area into columns inside one frame.",
+    panelsY:"Divides the illuminated area into rows inside one frame.",
+    prism:"Strengthens the fine light-scattering pattern on the lens.",
+    barWidth:"Widens the light strip across its short side.",
+    segments:"Divides the light strip into separate illuminated sections.",
+    caps:"Extends the unlit covers at both ends of the strip.",
+    lightAxis:"Sets the direction of the tubes or strip. Automatic follows the longer side of the bay.",
+    lightTrim:"Widens the frame inward around the light.",
+    ventTrim:"Widens the frame inward around the vent opening.",
+    lightAspect:"Shortens the light vertically. At 100 it uses the full available height.",
+    ventAspect:"Shortens the vent vertically. At 100 it uses the full available height.",
+    slats:"Fits more parallel slats into the same opening, reducing the space per slat.",
+    braces:"Adds support bars across the slats. Zero removes them.",
+    ventAxis:"Changes which way the parallel slats run.",
+    vanes:"Sets the number of nested vanes around the center.",
+    core:"Widens the solid center, leaving less space for the surrounding vanes.",
+    tilt:"Tilts the slat faces. Look for the change in shading across each slat.",
+    drop:"Deepens the gaps behind the slats. Inspect the Height map to see the recess.",
+    opening:"Sets how much of each repeat is open space. Higher values leave narrower slats.",
+    lightScrews:"Spaces fasteners around the light frame. Zero removes them.",
+    ventScrews:"Spaces fasteners around the vent frame. Zero removes them."
+  }[key];
+}
 function materialDetailsUI() {
   ceilingControls();
+  for (const key of ["waterRain","waterCaustics"]) {
+    $(key).closest(".field").hidden=gen.type!=="water";
+    $(key).checked=!!gen[key];
+  }
   $("flowerTypeField").hidden = gen.type !== "foliage" || gen.foliageType !== "wildflower";
   $("flowerType").value = gen.flowerType || "daisy";
   const ds = materialDetails[gen.type].map((row) => row.slice());
+  if (gen.type==="fixture") {
+    const round=["classic","downlight","fan","roundVent"].includes(gen.surfacePattern);
+    ds[0][0]=round?"Outer diameter":"Fixture size";
+    ds[1][0]="Frame height";
+    ds[4][0]=gen.surfacePattern==="fan" && [1,2].includes(gen.detail[ds.findIndex(d=>d[7]==="fanParts")]) ? "Rotor inset" : "Frame width";
+    ds[5][0]="Surface depth";
+  }
   if (gen.type === "wallpaper") {
     const names = {
       classic:["Leaf width","Vine bend","Jewel size"], botanical:["Bloom size","Petal count","Leaf width"],
@@ -853,7 +1109,7 @@ function materialDetailsUI() {
   }
   if (win) {
     layoutOptions("windowHead", gen.windowHead, win.P === "palladian" ? ["circle", "flat"] : []);
-    $("windowWall").closest("label").hidden = !win.facade && gen.surfaceCutout;
+    $("windowWall").closest("label").hidden = (!win.facade && gen.surfaceCutout) || (!!gen.wallLink && (!win.facade || !!win.facade.slab));
     $("windowGlass").closest(".field").hidden = !!win.facade || win.glass === "closed";
     $("windowLight").closest(".field").hidden = !!win.facade || win.glass === "boarded" || win.glass === "closed";
   }
@@ -894,7 +1150,7 @@ function materialDetailsUI() {
     $("doorTint").closest("label").hidden = !door.screen && ["none", "boarded", "warm"].includes(glass);
     $("doorTint").parentElement.firstChild.textContent = door.screen ? "Backing" : door.stain ? "Lead" : "Glass";
     $("doorTint").setAttribute("aria-label", door.screen ? "Lattice backing color" : door.stain ? "Lead color" : "Door glass tint");
-    $("doorWall").closest("label").hidden = gen.surfaceCutout;
+    $("doorWall").closest("label").hidden = gen.surfaceCutout || !!gen.wallLink;
     $("doorHardwarePalette").hidden = !door.hasMetal;
   }
   $("materialDetailControls").replaceChildren(
@@ -905,6 +1161,36 @@ function materialDetailsUI() {
         input = document.createElement("input"),
         out = document.createElement("output");
       row.className = "field";
+      if (gen.type==="hardware") {
+        if(i===1 && ["knob","button"].includes(gen.surfacePattern)) row.hidden=true;
+        if(i===3 && ["knob","ring","button"].includes(gen.surfacePattern)) row.hidden=true;
+        if(i===1 && gen.surfacePattern==="bar") label="Orientation";
+        if(i===2 && ["knob","button"].includes(gen.surfacePattern)) label="Diameter";
+      }
+      if (gen.type === "electrical") {
+        const choices = {
+          1: ["Single", "Double horizontal", "Triple horizontal", "Double vertical", "Triple vertical"],
+          2: ["Satin plastic", "Gloss plastic", "Brushed metal", "Polished metal"],
+          5: ["Concealed", "Slotted", "Cross head"],
+          7: ["Off", "On"],
+        }[i];
+        if (i === 7) row.hidden = !!gen.detail[1] || !["uk","au","rocker"].includes(gen.surfacePattern);
+        if (i === 6) row.hidden = !!gen.detail[1] || gen.surfacePattern === "rocker";
+        if (choices) {
+          const select = document.createElement("select");
+          select.id = lab.htmlFor = "materialDetail" + i;
+          lab.textContent = label;
+          choices.forEach((name, j) => select.add(new Option(name, j)));
+          select.value = gen.detail[i];
+          select.onchange = () => {
+            gen.detail[i] = +select.value;
+            if (i === 1) updateGenControls();
+            genChange();
+          };
+          row.append(lab, select);
+          return row;
+        }
+      }
       if (gen.type === "wallpaper") {
         if (i === 12) {
           const select=document.createElement("select");
@@ -990,6 +1276,9 @@ function materialDetailsUI() {
         const [, , , , , part, kinds = ["fan"], key, options] = ds[i];
         const standalone = gen.type === "fixture";
         const kind = gen.surfacePattern === "classic" ? "downlight" : gen.surfacePattern;
+        if (key==="opening") label="Gap width";
+        if (key==="drop") label="Recess depth";
+        if (key==="tilt" && standalone && kind==="grille") label="Slat angle";
         if (standalone) row.hidden = !kinds.includes(kind);
         else {
           const light = gen.ceilingLight === "ledTile" ? "ledTile" : gen.ceilingLight.replace(/Tile$/, "");
@@ -1001,13 +1290,30 @@ function materialDetailsUI() {
         if (standalone && part === "Mount" && /Trim|Aspect/.test(key)) row.hidden = true;
         if (i > fixtureStart + 7 && i <= fixtureStart + 10 && !gen.detail[fixtureStart + 7]) row.hidden = true;
         if (i === fixtureStart + 7) label = "Spokes (0 = off)";
+        const parts = gen.detail[ds.findIndex(d => d[7] === "fanParts")];
+        const j = i - fixtureStart;
+        if (parts >= 3) {
+          if (j < 7 || j === 14 || (parts === 3 && j === 12)) row.hidden = true;
+          if (parts === 3 && j === 11) label = "Ring clearance";
+        } else if (parts) {
+          if (part === "Grille" || j === 13 || j === 14 || (parts === 2 && j === 12)) row.hidden = true;
+          if (parts === 2 && j === 11) label = "Center opening";
+          if (key === "ventTrim" && gen.ceilingVent?.startsWith("fan")) label = "Rotor inset";
+        }
+        if (key === "fanParts") row.style.order = "-1";
         if (options) {
           const select = document.createElement("select");
           select.id = lab.htmlFor = "materialDetail" + i;
           lab.textContent = label;
+          lab.title=fixtureHelp(gen.type,i,ds);
+          select.setAttribute("aria-description",lab.title);
           options.forEach((name, value) => select.add(new Option(name, value)));
           select.value = gen.detail[i];
-          select.onchange = () => { gen.detail[i] = +select.value; genChange(); };
+          select.onchange = () => {
+            gen.detail[i] = +select.value;
+            if (key === "fanParts") updateGenControls();
+            genChange();
+          };
           row.append(lab, select);
           return row;
         }
@@ -1021,6 +1327,12 @@ function materialDetailsUI() {
         if (i === 1) label = slats || ["coffer", "openCell"].includes(style) ? "Cavity depth" : "Panel recess";
         if (i === 2 && style === "perforated") label = "Hole diameter";
         if (i === 7) label = slats ? "Slats per bay" : style === "downlight" ? "Light diameter" : "Hole density";
+      }
+      if (gen.type==="metal") {
+        const p=gen.surfacePattern;
+        if(i===9) label=({welded:"Weld ripples",ribbed:"Seam width",boxRib:"Rib width",corrugated:"Flute shape",
+          perforated:"Hole diameter",tread:"Tread width",fiveBar:"Bar width"})[p] || label;
+        if(i===6) label=({galvanized:"Spangle scale",hammered:"Dimple scale",turned:"Groove density",perlage:"Groove density"})[p] || "Brush density";
       }
       const allowedLayouts = detailLayouts[gen.type]?.[i];
       if (allowedLayouts) row.hidden = !allowedLayouts.includes(gen.surfacePattern || "classic");
@@ -1083,6 +1395,10 @@ function materialDetailsUI() {
             (i === 17 && !gen.detail[16]) ||
             ([19, 20].includes(i) && !gen.detail[18]);
       }
+      if (gen.surfacePattern?.startsWith("camo")) {
+        row.hidden=i>=4;
+        if (i<4) label=["Patch size","Stretch","Breakup","Dark coverage"][i];
+      }
       if (gen.type === "marble" && gen.surfacePattern === "terrazzo" && i === patternMetalSlots.marble)
         label = "Chips";
       if (gen.type === "panel" && ["ribbed", "batten"].includes(gen.surfacePattern) && i === patternMetalSlots.panel + 1)
@@ -1104,7 +1420,7 @@ function materialDetailsUI() {
           row.hidden = true;
         if (i === 0 && gen.surfacePattern === "bands") label = "Band count";
         if (i === 0 && gen.surfacePattern === "marbled") label = "Vein frequency";
-        if (i === 1 && gen.surfacePattern !== "classic") label = "Contrast";
+        if (i === 1 && gen.surfacePattern !== "classic" && !gen.surfacePattern.startsWith("camo")) label = "Contrast";
       }
       if (gen.type === "marble" && gen.surfacePattern === "terrazzo" && i === 1) label = "Chip spacing";
       if (gen.type === "asphalt" && gen.surfacePattern === "coarse" && i === 1) label = "Aggregate relief";
@@ -1303,10 +1619,16 @@ function materialDetailsUI() {
       lab.htmlFor = "materialDetail" + i;
       input.type = "range";
       input.id = lab.htmlFor;
+      if (gen.type === "water") {
+        const p = gen.surfacePattern;
+        if (i === 14 && p === "eddy") lab.textContent = "Swirl";
+        if ([10,11].includes(i) && !gen.waterCaustics || [12,13,15].includes(i) && !gen.waterRain ||
+            i === 14 && !["surf","rapids","eddy"].includes(p)) row.hidden=true;
+      }
       const lobes = (win || pane) && panelIndex === 25,
         repeats = (gen.type === "glass" || door) && panelIndex === 15;
       input.min = lobes ? 4 : repeats ? 1 : 0;
-      input.max = lobes ? 12 : repeats ? 6 : (win || pane) && panelIndex === 20 ? 400 : 100;
+      input.max = gen.type === "water" && i === 4 ? 360 : lobes ? 12 : repeats ? 6 : (win || pane) && panelIndex === 20 ? 400 : 100;
       if (fixtureControl || (mechanical && [4,13,14].includes(i))) {
         input.min = ds[i][2];
         input.max = ds[i][3];
@@ -1325,9 +1647,9 @@ function materialDetailsUI() {
         input.value = mushroomDisplay(gen.detail[i]);
       }
       const readout = () =>
-        fixtureControl ? input.value + ds[i][4] : mushroomCount || printCount ? input.value : unit === "°" ? Math.round(+input.value * 1.8) + unit : input.value + unit;
+        gen.type === "water" && i === 4 ? input.value + "°" : fixtureControl ? input.value + ds[i][4] : mushroomCount || printCount ? input.value : unit === "°" ? Math.round(+input.value * 1.8) + unit : input.value + unit;
       out.textContent = readout();
-      input.setAttribute("aria-label", label);
+      input.setAttribute("aria-label", lab.textContent);
       input.addEventListener("input", () => {
         gen.detail[i] = storedSliderValue(input, +input.value);
         if (fixtureControl && i === fixtureStart + 7) {
@@ -1362,6 +1684,14 @@ function materialDetailsUI() {
           } else $("doorHardwarePalette").hidden = !cfg.hasMetal;
         });
       }
+      if (gen.type==="fixture" || gen.type==="ceiling") {
+        input.dataset.help=fixtureHelp(gen.type,i,ds) || "";
+        if (/depth|relief|recess/i.test(lab.textContent)) input.dataset.exampleMap="height";
+        if (input.dataset.help) input.setAttribute("aria-description",input.dataset.help);
+      }
+      input.dataset.unit=fixtureControl ? ds[i][4] : mushroomCount || printCount ? "" :
+        gen.type==="water" && i===4 ? "°" : unit==="°" ? "" : unit;
+      bindSettingHelp(input,lab,"detail");
       group.append(input, out);
       row.append(lab, group);
       return row;
@@ -1371,6 +1701,7 @@ function materialDetailsUI() {
     $("materialDetail13").closest(".field").after($("materialDetail21").closest(".field"));
   }
   if (gen.type === "road") $("materialDetailControls").append(roadControl("wear"), roadControl("grain"));
+  if (gen.type === "electrical") $("materialDetail1").closest(".field").after(electricalEditor());
   updateDialReading();
   syncDesignParts(win?.facade ? "facade" : gen.type);
 }
@@ -1428,12 +1759,13 @@ const repeatLayouts = {
   },
   fence: { rows: ["mesh", "grate", "perforated"] },
   bark: { cols: ["classic", "pine"], rows: ["pine"] },
-  leather: { cols: ["stitched"], rows: ["stitched"] },
+  leather: { cols: ["stitched", ...quiltedLeather], rows: ["stitched", ...quiltedLeather] },
   rubber: { cols: ["classic", "tire", "mat"], rows: ["classic", "tire"] },
   plastic: { cols: ["classic", "ribbed"], rows: ["classic"] },
   paper: { cols: ["wallpaper", "corrugated"], rows: ["wallpaper"] },
 };
 const repeatingSurfaces = new Set([
+  "cane", "upholstery",
   "brick",
   "wood",
   "panel",
@@ -1452,9 +1784,8 @@ const repeatingSurfaces = new Set([
 function generatorShowsRepeat(type, layout, axis) {
   if (type === "wallpaper") return axis === "cols" || layout !== "stripe" || !!gen.detail[12];
   if (type === "concrete") return ["slabs","ties"].includes(layout) || (axis === "cols" && layout === "fluted") || (axis === "rows" && layout === "boardform");
-  if (type === "metal" && ["polished", "brushed", "hammered"].includes(layout)) return false;
-  if (type === "metal" && ["corrugated", "ribbed", "tread"].includes(layout))
-    return axis === "cols" || layout === "tread";
+  if (type==="metal") return ["classic","bolted","stagger","welded","tread","fiveBar","perforated","turned","perlage"].includes(layout) ||
+    (axis==="cols" && ["boxRib","corrugated","ribbed"].includes(layout));
   if (type === "panel" && ["slats", "ribbed", "batten"].includes(layout)) return axis === "cols";
   if (type === "brick" && layout === "herringbone") return axis === "cols";
   if (
@@ -1491,6 +1822,7 @@ function syncFabricDesign(kind, pattern) {
   }
 }
 function updateGenControls() {
+  syncSurfaceFinish();
   $("materialType").value = gen.type;
   $("genSeed").value = gen.seed;
   const layouts =
@@ -1499,12 +1831,13 @@ function updateGenControls() {
           decalGroups[decalGroupKey(gen.surfacePattern)].patterns.map((k) => [k, surfacePatterns.decal[k]]),
         )
       : surfacePatterns[gen.type];
-  $("surfacePatternField").hidden = !layouts;
+  $("surfacePatternField").hidden = !layouts || (gen.type==="electrical" && !!gen.detail[1]);
   $("editPanel").textContent=gen.type==="mechanical" && gen.surfacePattern.startsWith("pcb")?"Arrange board":"Arrange panel";
   $("editPanel").hidden = gen.type!=="mechanical" || !Object.hasOwn(mechanicalPanels,gen.surfacePattern);
   $("surfacePattern").replaceChildren(...Object.entries(layouts || {}).map(([k, label]) => new Option(label, k)));
   const facade = gen.type === "window" ? facadeProfile(gen.surfacePattern) : null;
   $("surfacePattern").value = gen.surfacePattern || "classic";
+  $("shuffleLayout").hidden = $("surfacePattern").options.length<2;
   $("openingPlacementField").hidden = !!facade || !["door", "window"].includes(gen.type);
   const acType = gen.facadeACType || "none";
   $("apartmentBayLayoutField").hidden = !facade?.piers;
@@ -1628,7 +1961,7 @@ function updateGenControls() {
     road = gen.type === "road",
     cutoutSurface =
       (gen.type === "mechanical" && (["classic","honeycomb","turbine"].includes(gen.surfacePattern) || gen.surfacePattern.startsWith("pcb"))) ||
-      ["fence", "glass", "window", "door", "plastic", "decal"].includes(gen.type) ||
+      ["cane", "fence", "glass", "window", "door", "plastic", "decal"].includes(gen.type) ||
       fabric === "curtain" ||
       fabric === "rug" ||
       (gen.type === "fabric" && gen.surfacePattern === "lace");
@@ -1638,7 +1971,17 @@ function updateGenControls() {
   $("leafShape").value = gen.leafShape || "mixed";
   $("foliageTypeField").hidden = gen.type !== "foliage";
   $("foliageType").value = gen.foliageType || "grass";
-  $("cutoutModeField").hidden = !!facade || (!road && !terrain && !cutoutSurface);
+  const mounts=gen.type==="mechanical" && mechanicalMounts[gen.surfacePattern];
+  $("mountingField").hidden=!mounts;
+  if (mounts) {
+    const select=$("mechanicalMount");
+    if (select.dataset.layout!==gen.surfacePattern) {
+      select.dataset.layout=gen.surfacePattern;
+      select.replaceChildren(new Option("Panel","panel"), ...Object.entries(mounts).map(([v,label])=>new Option(label,v)));
+    }
+    select.value=gen.mounting || "panel";
+  }
+  $("cutoutModeField").hidden = (gen.surfacePattern==="turbine" && gen.mounting==="bare") || !!connectionEdit?.wall || !!facade || (!road && !terrain && !cutoutSurface);
   $("genCutout").checked = road
     ? !!gen.roadCutout
     : terrain
@@ -1662,7 +2005,8 @@ function updateGenControls() {
   $("genbase").closest("label").hidden = road && !!gen.roadCutout;
   const showWall = (gen.type === "window" || gen.type === "door") && (facade ? !!facade.slab : !gen.surfaceCutout);
   const wallMaterial = gen.wallMaterial || openingWallDefaults.wallMaterial;
-  $("openingWallMaterialField").hidden = !showWall;
+  syncWallConnection(showWall);
+  $("openingWallMaterialField").hidden = !showWall || !!gen.wallLink;
   $("openingWallMaterial").value = wallMaterial;
   document.querySelector('label[for="openingWallMaterial"]').textContent = facade?.slab
     ? "Slab cover material"
@@ -1672,7 +2016,7 @@ function updateGenControls() {
     ["wallRelief", "Wall relief"],
   ]) {
     const input = $(id);
-    input.closest(".field").hidden = !showWall || wallMaterial === "smooth";
+    input.closest(".field").hidden = !showWall || !!gen.wallLink || wallMaterial === "smooth";
     document.querySelector('label[for="' + id + '"]').textContent = facade?.slab
       ? label.replace("Wall", "Slab cover")
       : label;
@@ -1688,7 +2032,7 @@ function updateGenControls() {
   }
   const continuousRibs =
     (gen.type === "metal" &&
-      ["corrugated", "ribbed", "tread", "polished", "brushed", "hammered"].includes(gen.surfacePattern)) ||
+      !["classic","stagger","welded","bolted"].includes(gen.surfacePattern)) ||
     (gen.type === "panel" && ["ribbed", "batten"].includes(gen.surfacePattern));
   $("gengap").closest(".field").hidden = flat || advanced || continuousRibs || gen.type === "roof";
   $("genjoint").closest("label").hidden = road
@@ -1726,6 +2070,16 @@ function updateGenControls() {
             : advanced
               ? "Detail color"
               : "Joints";
+  if (gen.type === "electrical") {
+    $("genBaseLabel").textContent = "Plate";
+    $("genAltLabel").textContent = "Insert";
+    $("genJointLabel").textContent = "Trim";
+  }
+  if (gen.type === "hardware") {
+    $("genBaseLabel").textContent = "Mount";
+    $("genAltLabel").textContent = "Grip";
+    $("genJointLabel").textContent = "Fittings";
+  }
   if (gen.type === "wallpaper") {
     $("genBaseLabel").textContent = "Paper";
     $("genAltLabel").textContent = "Ink";
@@ -1807,12 +2161,41 @@ function updateGenControls() {
           : "";
     if (fabric === "rug") $("genPatternHint").textContent = "Use Mesh relief in 3D to see the carpet deform.";
   }
+  if (gen.type==="metal") {
+    $("genjoint").closest("label").hidden=continuousRibs;
+    $("genJointLabel").textContent="Seams";
+    $("genAltLabel").textContent="Alloy tint";
+  }
+  if (gen.type==="water") {
+    $("genBaseLabel").textContent="Shallows";
+    $("genAltLabel").textContent="Depth";
+    $("genJointLabel").textContent="Foam & light";
+  }
+  document.querySelector('label[for="genwear"]').textContent=gen.type==="water"?"Depth variation":"Weathering";
+  document.querySelector('label[for="gengrain"]').textContent=gen.type==="water"?"Fine ripples":"Surface grain";
   $("genResume").hidden = genActive;
   $("genwear").closest(".field").hidden = ["road", "window", "decal"].includes(gen.type);
   $("gengrain").closest(".field").hidden = ["road", "window"].includes(gen.type);
+  const camoPrint=gen.surfacePattern?.startsWith("camo");
+  for (const [i,id] of ["camo4","camo5","camo6"].entries()) {
+    const count=gen.surfacePattern==="camoDesert"?6:gen.surfacePattern==="camoFleck"?5:4;
+    $(id).closest("label").hidden=!camoPrint || i+4>count;
+    $(id).value=gen[id] || ["#23231c","#879357","#f2e0c0"][i];
+  }
+  $("camo5Label").textContent=gen.surfacePattern==="camoDesert"?"Shadow":"Flecks";
+  if (camoPrint) {
+    $("genjoint").closest("label").hidden=false;
+    $("genBaseLabel").textContent="Ground";
+    $("genAltLabel").textContent="Field";
+    $("genJointLabel").textContent="Patches";
+    $("genPatternHint").textContent="";
+    if (gen.type==="flat")
+      $("genwear").closest(".field").hidden=$("gengrain").closest(".field").hidden=true;
+  }
   $("genPatternHint").hidden = gen.type !== "glass" && !$("genPatternHint").textContent;
   updateRoadUI();
   materialDetailsUI();
+  syncSettingHelp("surface");
   refreshLayers();
   syncPrecise();
   if (gen.type === "glass")
@@ -1840,16 +2223,17 @@ function layerAction(label, text, fn, disabled = false) {
   return b;
 }
 function duplicateLayer(i, open = false) {
-  if (!gen.layers[i] || gen.layers.length >= 8) return;
+  if (!gen.layers[i] || gen.layers.length >= MAX_SURFACE_LAYERS) return;
   historyCommit();
   const current = gen.layers[i];
   gen.layers.splice(i + 1, 0, {
     ...current,
+    ...(current.link ? {link:structuredClone(current.link)} : {}),
     id: ++layerSerial,
     maskSeed: current.maskSeed ?? current.id,
     name: (current.name + " copy").slice(0, 36),
   });
-  if (open) openLayer(i + 1, "manage");
+  if (open) openLayer(i + 1, layerPage);
   else {
     selectedLayer = -1;
     editingLayer = false;

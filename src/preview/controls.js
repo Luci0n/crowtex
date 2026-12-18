@@ -73,16 +73,16 @@ function resetCamera(redraw = true) {
     rug =
       meshState.type === "plane" &&
       genActive &&
-      gen.type === "fabric" &&
-      fabricLayout(gen.surfacePattern) === "rug";
-  const decal = meshState.type === "plane" && genActive && gen.type === "decal";
-  const front = decal || (meshState.type === "plane" && genActive && gen.type === "foliage");
+      projectGenerator().type === "fabric" &&
+      fabricLayout(projectGenerator().surfacePattern) === "rug";
+  const decal = meshState.type === "plane" && genActive && ["decal","electrical","hardware"].includes(projectGenerator().type);
+  const front = decal || (meshState.type === "plane" && genActive && projectGenerator().type === "foliage");
   meshState.yaw = front ? 0 : meshState.type === "corridor" ? 0.22 : rug ? 0.27 : 0.65;
-  meshState.pitch = front ? 0 : room ? 0.48 : rug ? 0.23 : 0.32;
+  meshState.pitch = meshState.type === "floorPlane" ? 0.65 : front ? 0 : room ? 0.48 : rug ? 0.23 : 0.32;
   meshState.distance = decal ? 2.35 : front ? 3.2 : room ? sceneDefinitions[meshState.type].distance : rug ? 3.25 : 4.1;
   if (redraw) drawMesh();
 }
-function syncLight() {
+function syncLight(event) {
   meshState.light = +$("meshLight").value;
   meshState.elevation = +$("lightElevation").value;
   meshState.lightColor = $("lightColor").value;
@@ -96,7 +96,8 @@ function syncLight() {
   $("lightElevationOut").textContent = meshState.elevation + "°";
   $("lightDistanceOut").textContent = meshState.lightDistance.toFixed(1);
   setDisclosure($("lightDistanceField"), meshState.lightType === "point", !historyRestoring, $("lightType"));
-  drawMesh();
+  if (event) requestLightingDraw(event);
+  else drawMesh();
 }
 function applyLighting(name) {
   const p = lightingPresets[name];
@@ -111,7 +112,28 @@ function applyLighting(name) {
   $("lightDistance").value = p.distance;
   syncLight();
 }
+function showShadowLight() {
+  const selected=$("shadowSource").value;
+  for (const panel of document.querySelectorAll("[data-shadow-light]")) {
+    const wasHidden=panel.hidden;
+    panel.hidden=panel.dataset.shadowLight!==selected;
+    if (wasHidden && !panel.hidden && !historyRestoring) revealUI(panel);
+  }
+}
+function syncShadowSources() {
+  const select=$("shadowSource"), old=select.value;
+  const lamps=meshState.sceneLights ? sceneAtmospheres[meshState.type]?.lamps ?? [] : [];
+  select.replaceChildren(new Option("Main light","0"),...lamps.slice(0,3).map((lamp,i)=>{
+    const side=Math.abs(lamp.pos[0])>.4 ? (lamp.pos[0]<0?"Left":"Right") :
+      Math.abs(lamp.pos[2])>.4 ? (lamp.pos[2]<0?"Back":"Front") : "Center";
+    return new Option("Lamp "+(i+1)+" · "+side,String(i+1));
+  }));
+  if (+old<select.options.length) select.value=old;
+  $("shadowSourceField").hidden=!lamps.length;
+  showShadowLight();
+}
 function syncAtmosphereTab() {
+  syncShadowSources();
   const b = document.querySelector('[data-light-tab="atmosphere"]'),
     scene = isScene(meshState.type);
   b.hidden = !scene;
@@ -170,7 +192,86 @@ function setPreviewTab(name) {
   document.querySelector(".settings-grid").scrollTop = 0;
   syncViewportTools();
 }
+// Lighting edits reuse the current material. Redraw at most once per display
+// frame and drop any old transition that would hide live rotation feedback.
+let environmentFrame = 0, environmentAnimating = false, environmentTime = 0;
+function advanceEnvironment(time) {
+  const targetYaw = +$("reflectionYaw").value, targetPitch = +$("reflectionPitch").value;
+  const [yaw, pitch] = displayedSkyAngles;
+  const dx = mod(targetYaw - yaw + 180, 360) - 180, dy = targetPitch - pitch;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < .045) {
+    environmentAnimating = false;
+    displayedSkyAngles = [targetYaw, targetPitch];
+    return;
+  }
+  // Time-based response avoids stepping on coarse mobile sliders. Limit
+  // progress after a slow texture decode so the first frame cannot teleport.
+  const elapsed = clamp(time - environmentTime, 1, 32);
+  const weight = 1 - Math.exp(-elapsed / 38);
+  displayedSkyAngles = [mod(yaw + dx * weight, 360), pitch + dy * weight];
+  environmentTime = time;
+}
+function requestEnvironmentDraw() {
+  if (environmentFrame || historyRestoring || $("previews").dataset.view !== "three") return;
+  environmentFrame = requestAnimationFrame(time => {
+    environmentFrame = 0;
+    if (historyRestoring || $("previews").dataset.view !== "three") {
+      environmentAnimating = false;
+      return;
+    }
+    if (environmentAnimating) advanceEnvironment(time);
+    const stage = $("meshCanvas").parentElement;
+    cancelStageFade(stage);
+    drawMesh();
+    if (environmentAnimating) requestEnvironmentDraw();
+  });
+}
+async function switchSkybox(target) {
+  const change = skySwitch = { target };
+  if (liveSky?.skybox === target) {
+    skySwitch = null;
+    return;
+  }
+  await loadSkybox(target);
+  if (change !== skySwitch) return;
+  requestAnimationFrame(() => {
+    if (change !== skySwitch) return;
+    skySwitch = null;
+    if (historyRestoring || $("previews").dataset.view !== "three" || $("skyboxPreset").value !== target) return;
+    const canvas = () => $("meshCanvas").hidden ? $("meshSoftCanvas") : $("meshCanvas");
+    const snapshot = environmentAnimating ? null : capturePreviewTransition(canvas(), true);
+    drawMesh();
+    finishPreviewTransition(canvas(), snapshot, 420);
+  });
+}
+// Keep range feedback live, but never ray trace each intermediate slider position.
+// A quiet period also covers keyboard repeats and forwarded quick-menu inputs.
+let lightingSettle = 0;
+function requestLightingDraw(event) {
+  if (historyRestoring || $("previews").dataset.view !== "three") return;
+  const {id, type} = event.target;
+  const changesRays = ["meshLight", "lightElevation", "lightDistance", "shadowBias", "shadowSoftness", "postAORadius"].includes(id)
+    || /^lamp[123]ShadowSoftness$/.test(id);
+  const software = !renderer && (type === "range" || type === "color");
+  if (changesRays || software) {
+    clearTimeout(lightingSettle);
+    lightingSettle = setTimeout(() => {
+      lightingSettle = 0;
+      requestEnvironmentDraw();
+    }, 140);
+    if (software) return;
+  }
+  requestEnvironmentDraw();
+}
+function zoomMeshWheel(ev) {
+  if (ev.target.closest("#cameraNavigation,#cameraStepTools,.quick-sheet,#meshToolbar")) return;
+  ev.preventDefault();
+  if (meshState.cameraMode === "walk") return;
+  focusZoom($("meshCanvas").parentElement, ev.clientX, ev.clientY, meshState.distance * Math.exp(ev.deltaY * 0.001));
+  requestViewDraw();
+}
 function initMeshControls() {
+  initMaterialMotion();
   syncAtmosphereTab();
   $("meshProjection").addEventListener("input", () => {
     meshState.projection = $("meshProjection").value;
@@ -273,8 +374,9 @@ function initMeshControls() {
     $("meshRepeatOut").textContent = meshState.repeat + "×";
     queueMeshUpdate(true);
   });
-  const syncAtmosphere = () => {
+  const syncAtmosphere = event => {
     meshState.sceneLights = $("sceneLights").checked;
+    syncShadowSources();
     meshState.sceneFog = $("sceneFog").checked;
     meshState.lampPower = +$("lampPower").value / 100;
     meshState.fogDensity = +$("fogDensity").value / 100;
@@ -282,21 +384,32 @@ function initMeshControls() {
     $("lampPowerOut").textContent = $("lampPower").value + "%";
     $("fogDensityOut").textContent = $("fogDensity").value + "%";
     document.body.style.setProperty("--walk-fog", meshState.sceneFog ? meshState.fogColor : "#121416");
-    drawMesh();
+    requestLightingDraw(event);
   };
   for (const id of ["sceneLights", "sceneFog", "lampPower", "fogDensity", "fogColor"])
     $(id).addEventListener("input", syncAtmosphere);
-  const syncShadow = () => {
+  $("shadowSource").addEventListener("change",showShadowLight);
+  const syncShadow = event => {
     meshState.shadowEnabled = $("castShadows").checked;
     meshState.aoEnabled = $("enableAO").checked;
     meshState.shadowStrength = +$("shadowStrength").value / 100;
     meshState.shadowSoftness = +$("shadowSoftness").value / 100;
     meshState.aoStrength = +$("aoStrength").value / 100;
-    for (const id of ["shadowStrength", "shadowSoftness", "aoStrength"])
-      $(id + "Out").textContent = $(id).value + "%";
-    queueMeshUpdate(true);
+    meshState.shadowBias=.0005+.018*$("shadowBias").value/100;
+    meshState.specularStrength=$("specularOcclusion").checked ? +$("specularStrength").value/100 : 0;
+    meshState.lampShadows=[1,2,3].map(i=>({
+      strength:$("lamp"+i+"CastShadows").checked ? +$("lamp"+i+"ShadowStrength").value/100 : 0,
+      softness:+$("lamp"+i+"ShadowSoftness").value/100,
+    }));
+    for (const input of document.querySelectorAll('[data-light-pane="shadow"] input[type="range"]')) {
+      $(input.id+"Out").textContent=input.value+"%";
+      const toggle=input.closest("[data-shadow-light]")?.querySelector('input[type="checkbox"]');
+      input.disabled=toggle ? !toggle.checked : input.id==="specularStrength" ? !$("specularOcclusion").checked :
+        input.id==="aoStrength" && !meshState.aoEnabled;
+    }
+    requestLightingDraw(event);
   };
-  for (const id of ["castShadows", "enableAO", "shadowStrength", "shadowSoftness", "aoStrength"])
+  for (const id of ["castShadows", "enableAO", "shadowStrength", "shadowSoftness", "aoStrength", ...Object.keys(shadowControlDefaults)])
     $(id).addEventListener("input", syncShadow);
   const relief = () => {
     meshState.reliefMode = $("meshReliefMode").value;
@@ -307,7 +420,7 @@ function initMeshControls() {
     meshState.wire = $("meshWire").checked;
     $("meshDisplacementOut").textContent = $("meshDisplacement").value + "%";
     $("previewNormalOut").textContent = $("previewNormal").value + "%";
-    queueMeshUpdate(true);
+    requestViewDraw();
   };
   for (const id of ["meshReliefMode", "meshDisplacement", "meshDetail", "previewNormal", "meshWire"])
     $(id).addEventListener("input", (ev) => {
@@ -323,15 +436,34 @@ function initMeshControls() {
     $("meshWire").checked = false;
     relief();
   });
-  $("studioReflections").addEventListener("input", () => {
+  $("studioReflections").addEventListener("input", event => {
     $("studioReflectionsOut").textContent = $("studioReflections").value + "%";
-    drawMesh();
+    requestLightingDraw(event);
   });
-  for (const id of ["skyboxPreset", "showSkybox", "reflectionYaw", "reflectionPitch"])
-    $(id).addEventListener("input", () => {
+  for (const id of ["skyboxPreset", "showSkybox", "skyOnly", "skyShadows", "skyPower", "skyBlur", "reflectionYaw", "reflectionPitch"])
+    $(id).addEventListener("input", event => {
+      $("skyOnlyField").hidden = $("skyPowerField").hidden = $("skyboxPreset").value === "studio";
+      const preset = $("skyboxPreset").value;
+      $("skyShadowField").hidden = !skyDiscRadius[preset];
+      $("skyShadowLabel").textContent = preset === "night" ? "Moon shadows" : "Sun shadows";
+      $("skyPowerOut").textContent = $("skyPower").value + "%";
+      $("skyBlurField").hidden = $("skyboxPreset").value === "studio" || !$("showSkybox").checked;
+      $("skyBlurOut").textContent = $("skyBlur").value + "%";
       $("reflectionYawOut").textContent = $("reflectionYaw").value + "°";
       $("reflectionPitchOut").textContent = $("reflectionPitch").value + "°";
-      queueMeshUpdate(false);
+      if (id === "skyboxPreset") {
+        if (historyRestoring || $("previews").dataset.view !== "three") skySwitch = null;
+        else switchSkybox($("skyboxPreset").value);
+        return;
+      }
+      if (historyRestoring) environmentAnimating = false;
+      else if ((id === "reflectionYaw" || id === "reflectionPitch") && displayedSkyAngles &&
+               !previewMotion.matches && $("previews").dataset.view === "three") {
+        if (!environmentAnimating) environmentTime = performance.now() - 8;
+        environmentAnimating = true;
+      }
+      if (id === "skyPower" || id === "skyBlur") requestLightingDraw(event);
+      else requestEnvironmentDraw();
     });
   $("lightPreset").addEventListener("change", () => applyLighting($("lightPreset").value));
   for (const id of [
@@ -344,9 +476,9 @@ function initMeshControls() {
     "lightType",
     "lightDistance",
   ])
-    $(id).addEventListener("input", () => {
+    $(id).addEventListener("input", event => {
       $("lightPreset").value = "custom";
-      syncLight();
+      syncLight(event);
     });
   $("meshSpin").addEventListener("input", () => {
     meshState.spin = $("meshSpin").checked;
@@ -363,6 +495,7 @@ function initMeshControls() {
     c.setPointerCapture(ev.pointerId);
     meshState.orbitDrag = {
       tool: ev.altKey ? "light" : ev.button === 1 ? "pan" : viewTool,
+      environmentYaw: +$("reflectionYaw").value,
       x: ev.clientX,
       y: ev.clientY,
       yaw: meshState.yaw,
@@ -385,7 +518,7 @@ function initMeshControls() {
         meshState.walkYaw -= (now[0] - old[0]) * 0.006;
         meshState.walkPitch = clamp(meshState.walkPitch - (now[1] - old[1]) * 0.006, -1.3, 1.3);
       }
-      drawMesh();
+      requestViewDraw();
       return;
     }
     if (meshState.activePointers.size === 1) {
@@ -395,7 +528,7 @@ function initMeshControls() {
         focusZoom(c, drag.x, drag.y, meshState.distance * Math.exp((now[1] - old[1]) * 0.009));
       else if (drag?.tool === "light") {
         const rot = $("reflectionYaw");
-        rot.value = mod(+rot.value + now[0] - old[0], 360);
+        rot.value = mod(drag.environmentYaw + now[0] - drag.x, 360);
         rot.dispatchEvent(new Event("input", { bubbles: true }));
         return;
       } else if (drag) {
@@ -405,6 +538,11 @@ function initMeshControls() {
           pitch = drag.pitch + (now[1] - drag.y) * 0.009;
         meshState.yaw = snap ? Math.round(yaw / step) * step : yaw;
         meshState.pitch = clamp(snap ? Math.round(pitch / step) * step : pitch, -Math.PI / 2, Math.PI / 2);
+        // Discard overshoot so reversing the drag leaves the pole immediately.
+        if (Math.abs(pitch) > Math.PI / 2) {
+          drag.pitch = meshState.pitch;
+          drag.y = now[1];
+        }
       }
     } else if (meshState.activePointers.size === 2) {
       const [a, b] = [...meshState.activePointers.values()],
@@ -412,7 +550,7 @@ function initMeshControls() {
       if (lastPinch > 0 && d > 0) meshState.distance = clampOrbitZoom((meshState.distance * lastPinch) / d);
       lastPinch = d;
     }
-    drawMesh();
+    requestViewDraw();
   });
   c.addEventListener("click", (ev) => {
     if (
@@ -450,21 +588,12 @@ function initMeshControls() {
       meshState.activePointers.delete(ev.pointerId);
       const remaining = [...meshState.activePointers.values()][0];
       meshState.orbitDrag = remaining
-        ? { tool: viewTool, x: remaining[0], y: remaining[1], yaw: meshState.yaw, pitch: meshState.pitch }
+        ? { tool: viewTool, x: remaining[0], y: remaining[1], yaw: meshState.yaw, pitch: meshState.pitch,
+            environmentYaw: +$("reflectionYaw").value }
         : null;
       lastPinch = 0;
     });
-  c.addEventListener(
-    "wheel",
-    (ev) => {
-      if (ev.target.closest("#cameraNavigation,#cameraStepTools,.quick-sheet,#meshToolbar")) return;
-      ev.preventDefault();
-      if (meshState.cameraMode === "walk") return;
-      focusZoom(c, ev.clientX, ev.clientY, meshState.distance * Math.exp(ev.deltaY * 0.001));
-      drawMesh();
-    },
-    { passive: false },
-  );
+  c.addEventListener("wheel",zoomMeshWheel,{passive:false});
   $("meshCanvas").addEventListener("webglcontextlost", (ev) => {
     ev.preventDefault();
     renderer = null;

@@ -104,7 +104,7 @@ async function renderMaterialThumbnail(g, glassSwatch = false, w = thumbnailSize
     : curtain ||
       fabric === "rug" ||
       (g.type === "fabric" && g.surfacePattern === "lace") ||
-      ["glass", "decal", "fixture", "foliage", "fence"].includes(g.type);
+      ["glass", "decal", "fixture", "electrical","hardware", "foliage", "fence"].includes(g.type);
   const sphere =
     !flat && ["metal", "crystal", "organic", "marble", "plastic", "rubber", "fabric", "leather"].includes(g.type);
   const shape = flat && !glassSwatch ? "plane" : sphere ? "sphere" : "cube",
@@ -282,7 +282,7 @@ async function renderPreviewRecipe(recipe, glassSwatch=false, size=thumbnailSize
     ctx.lineTo(i ? left-skew+gap : 0,1);
     ctx.closePath();
     ctx.clip();
-    const zoom = ["foliage","decal","fixture"].includes(g.type) ? .98 : 1.31;
+    const zoom = ["foliage","decal","fixture","electrical","hardware"].includes(g.type) ? .98 : 1.31;
     const center = g.type==="fabric" && g.surfacePattern==="drawnCurtains" ? .245 : .5;
     ctx.drawImage(source,(left+right)/2-zoom*center,(1-zoom)/2,zoom,zoom);
     ctx.restore();
@@ -290,55 +290,80 @@ async function renderPreviewRecipe(recipe, glassSwatch=false, size=thumbnailSize
   return ctx.getImageData(0,0,size,size);
 }
 
-function thumbnailImage(key, getRecipe, isCurrent) {
-  if (renderedThumbnails.has(key)) return renderedThumbnails.get(key);
-  const job = thumbnailQueue.then(async () => {
-    if (!isCurrent()) return null;
-    if (renderedThumbnails.has(key)) return renderedThumbnails.get(key);
-    await new Promise(requestAnimationFrame);
-    if (!isCurrent()) return null;
-    const image = await renderPreviewRecipe(getRecipe(), key === "surface:glass");
-    if (renderedThumbnails.size >= 256) renderedThumbnails.delete(renderedThumbnails.keys().next().value);
-    renderedThumbnails.set(key, image);
-    return image;
-  });
-  thumbnailQueue = job.catch(() => {});
-  return job;
+// Keep small, independent tiles so changing folders cannot evict the visible
+// cards along with their atlas. Never retain a dialog or its canvas here.
+const thumbnailJobs=new Map();
+let thumbnailBytes=0;
+function rememberThumbnail(key,tile){
+  const limit=((navigator.deviceMemory || 8)<=4 || innerWidth<600 ? 12 : 32)*1024**2;
+  renderedThumbnails.set(key,tile);
+  thumbnailBytes+=tile.width*tile.height*4;
+  while(thumbnailBytes>limit && renderedThumbnails.size){
+    const oldest=renderedThumbnails.keys().next().value;
+    const old=renderedThumbnails.get(oldest);
+    thumbnailBytes-=old.width*old.height*4;
+    renderedThumbnails.delete(oldest);
+  }
 }
-async function paintThumbnail(canvas, key, getRecipe, isCurrent, fallback) {
-  const ctx = canvas.getContext("2d");
-  try {
-    const catalog = await previewCatalog,
-      index = catalog?.entries[key];
-    if (!isCurrent()) return;
-    const sheet = index == null ? null : await previewSheet(catalog, index);
-    if (!isCurrent()) return;
-    if (sheet) {
-      const { size, columns, capacity } = catalog,
-        cell = index % capacity;
-      canvas.width = canvas.height = size;
-      ctx.drawImage(
-        sheet,
-        (cell % columns) * size,
-        Math.floor(cell / columns) * size,
-        size,
-        size,
-        0,
-        0,
-        size,
-        size,
-      );
-    } else {
-      const data = await thumbnailImage(key, getRecipe, isCurrent);
-      if (!data || !isCurrent()) return;
-      canvas.width = canvas.height = data.width;
-      ctx.putImageData(data, 0, 0);
+async function loadThumbnail(key,getRecipe,current){
+  const catalog=await previewCatalog;
+  // The metal atlas predates the new layouts.
+  const index=/^(surface:metal$|builtin:metal:)/.test(key)?null:catalog?.entries[key];
+  if(!current())return null;
+  const sheet=index==null?null:await previewSheet(catalog,index);
+  const tile=document.createElement("canvas");
+  if(sheet){
+    const {size,columns,capacity}=catalog,cell=index%capacity;
+    tile.width=tile.height=size;
+    tile.getContext("2d").drawImage(sheet,(cell%columns)*size,Math.floor(cell/columns)*size,
+      size,size,0,0,size,size);
+  }else{
+    const job=thumbnailQueue.then(async()=>{
+      if(!current())return null;
+      await new Promise(requestAnimationFrame);
+      if(!current())return null;
+      return renderPreviewRecipe(getRecipe(),key==="surface:glass");
+    });
+    thumbnailQueue=job.catch(()=>{});
+    const data=await job;
+    if(!data)return null;
+    tile.width=data.width;
+    tile.height=data.height;
+    tile.getContext("2d").putImageData(data,0,0);
+  }
+  rememberThumbnail(key,tile);
+  return tile;
+}
+async function paintThumbnail(canvas,key,getRecipe,isCurrent,fallback){
+  if(!isCurrent())return;
+  try{
+    let tile=renderedThumbnails.get(key);
+    if(tile){
+      // A warm gallery paints synchronously, before the next browser frame.
+      renderedThumbnails.delete(key);
+      renderedThumbnails.set(key,tile);
+    }else{
+      let job=thumbnailJobs.get(key);
+      if(!job){
+        const callers=new Set([isCurrent]);
+        const current=()=>Array.from(callers).some(valid=>valid());
+        const promise=loadThumbnail(key,getRecipe,current).finally(()=>thumbnailJobs.delete(key));
+        job={callers,promise};
+        thumbnailJobs.set(key,job);
+      }else job.callers.add(isCurrent);
+      tile=await job.promise;
+      if(!isCurrent())return;
+      if(!tile)return paintThumbnail(canvas,key,getRecipe,isCurrent,fallback);
     }
-    canvas.dataset.rendered = "lit";
-  } catch {
-    if (!isCurrent()) return;
-    ctx.fillStyle = fallback;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    canvas.width=tile.width;
+    canvas.height=tile.height;
+    canvas.getContext("2d").drawImage(tile,0,0);
+    canvas.dataset.rendered="lit";
+  }catch{
+    if(!isCurrent())return;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle=fallback;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
   }
 }
 function observeThumbnails(dialog, pending, isCurrent, paint) {
@@ -384,4 +409,21 @@ function updateSurfaceThumb(type) {
     () => canvas.dataset.surface === type,
     fallback,
   );
+}
+
+// Placement, rotation and opacity do not change the source thumbnail.
+// Reuse the lit preview queue, including its bounded cache and stale checks.
+function paintConnectionThumb(canvas,link,wall=false,delay=0) {
+  clearTimeout(canvas.thumbTimer);
+  const token=canvas.thumbToken=Symbol();
+  const current=()=>canvas.isConnected && canvas.thumbToken===token;
+  canvas.thumbTimer=setTimeout(()=>{
+    if (!current()) return;
+    const recipe={...link.generator,surfaceCutout:!wall && link.cutout!==false};
+    const key="linked:"+JSON.stringify(recipe);
+    if (canvas.thumbKey===key && canvas.dataset.rendered) return;
+    canvas.thumbKey=key;
+    delete canvas.dataset.rendered;
+    void paintThumbnail(canvas,key,()=>recipe,current,recipe.base);
+  },delay);
 }

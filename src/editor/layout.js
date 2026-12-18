@@ -140,6 +140,7 @@ function initStablePreview() {
   applyPreviewSize();
 }
 function initCompactUI() {
+  initPaletteBrowser();
   document
     .querySelectorAll("[data-palette-tab]")
     .forEach((b) => b.addEventListener("click", () => setPaletteTab(b.dataset.paletteTab)));
@@ -205,6 +206,7 @@ function initInspector() {
     if (panel.id === "panel-generate") {
       previousCollapsed = new Set(collapsedGenSections);
       for (const pane of panel.querySelectorAll("[data-gen-pane]")) {
+        if(pane.dataset.genPane!==genPage) continue;
         const name = pane.dataset.genPane,
           fields = [...pane.querySelectorAll(".field")],
           matches = fields.some(

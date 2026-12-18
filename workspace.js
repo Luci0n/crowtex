@@ -118,6 +118,8 @@ function refreshWorkspaceMode() {
     }
   for (const row of rows) if (!primary.includes(row) && !row.hidden) primary.push(row);
   const preferred = {
+    hardware: ["materialDetail0","materialDetail1","materialDetail2","materialDetail3","materialDetail4","materialDetail5"],
+    electrical: ["materialDetail1","slotEditor","materialDetail2","materialDetail0","materialDetail7","materialDetail5"],
     wallpaper: ["gencols","genrows","materialDetail7","materialDetail8","materialDetail12","materialDetail0"],
     mechanical: ["gencols","genrows","materialDetail4","materialDetail0","materialDetail1"],
     ceiling: ["ceilingLight","ceilingVent","gencols","genrows","materialDetail4"],
@@ -127,7 +129,7 @@ function refreshWorkspaceMode() {
   };
   const wanted = (preferred[gen.type] || [])
     .map((id) => $(id)?.closest(".field"))
-    .filter((row) => primary.includes(row));
+    .filter((row) => primary.includes(row) || (["electrical","hardware"].includes(gen.type) && rows.includes(row) && !row.hidden));
   const chosen = [...new Set([...wanted, ...primary])].slice(0, 5);
   for (const row of rows) row.classList.toggle("basic-away", basic && !chosen.includes(row));
   $("basicMode").setAttribute("aria-pressed", String(basic));

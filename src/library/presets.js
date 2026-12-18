@@ -43,15 +43,15 @@ const builtinMaterials = {
     recipe("Rusty iron", "#77716a", "#403d38", "#2c2824", 3, 4, 4, 80, 76, [38, 66, 90, 68], {
       layers: [presetLayer("rust", "#95613d", 52, 10, 55)],
     }),
-    recipe("Blackened steel", "#474c50", "#25292c", "#171a1c", 4, 4, 3, 32, 32, [52, 80, 13, 28]),
-    recipe("Aluminum sheet", "#c5c7c4", "#858f94", "#535b60", 2, 3, 2, 8, 15, [90, 15, 0, 10]),
-    recipe("Polished stainless steel", "#d5dde1", "#a8b3bd", "#6c7781", 1, 1, 0, 4, 10, [14, 0, 0, 13], {
+    recipe("Blackened steel", "#474c50", "#25292c", "#171a1c", 4, 4, 3, 32, 32, [52, 80, 13, 28, 41, 97, 48, 52, 55, 47]),
+    recipe("Aluminum sheet", "#c5c7c4", "#858f94", "#535b60", 2, 3, 2, 8, 15, [90, 15, 0, 10, 30, 98, 42, 30, 49, 23]),
+    recipe("Polished stainless steel", "#d5dde1", "#a8b3bd", "#6c7781", 1, 1, 0, 4, 10, [14, 0, 0, 13,8,100,58,0,0,0,6], {
       surfacePattern: "polished",
     }),
     recipe("Brushed aluminum", "#b6c0c6", "#8796a3", "#626b73", 1, 1, 0, 8, 17, [75, 0, 0, 14], {
       surfacePattern: "brushed",
     }),
-    recipe("Polished brass", "#e7bf72", "#ab743c", "#795027", 1, 1, 0, 6, 10, [20, 0, 2, 13], {
+    recipe("Polished brass", "#e7bf72", "#ab743c", "#795027", 1, 1, 0, 6, 10, [20, 0, 2, 13,12,100,64,0,0,0,8], {
       surfacePattern: "polished",
     }),
     recipe("Hammered copper", "#c78b67", "#944d37", "#6b3a2f", 1, 1, 0, 18, 18, [32, 0, 12, 40], {
@@ -452,7 +452,7 @@ const recipePatterns = {
   brick: ["classic", "stack", "flemish", "basket"],
   wood: ["classic", "horizontal", "diagonal", "basket"],
   panel: ["classic", "slats", "ribbed", "stagger"],
-  metal: ["classic", "stagger", "tread", "corrugated"],
+  metal: ["brushed", "stagger", "tread", "corrugated"],
   concrete: ["classic", "boardform", "aggregate", "slabs"],
   asphalt: ["classic", "patches", "coarse", "cracked"],
   cobble: ["classic", "random", "stack", "hex"],
@@ -795,22 +795,24 @@ Object.assign(builtinMaterials, {
     },
   ],
   water: [
-    {
-      name: "Rippling water",
-      settings: { base: "#6196a1", alt: "#2b536b", joint: "#c5d8c9", surfacePattern: "classic" },
-    },
-    {
-      name: "Ocean waves",
-      settings: { base: "#6196a1", alt: "#2b536b", joint: "#c5d8c9", surfacePattern: "waves" },
-    },
-    {
-      name: "Shallow caustics",
-      settings: { base: "#6196a1", alt: "#2b536b", joint: "#c5d8c9", surfacePattern: "caustics" },
-    },
-    {
-      name: "Foamy water",
-      settings: { base: "#608d9b", alt: "#2d596d", joint: "#f0e8d5", surfacePattern: "foam" },
-    },
+    recipe("Rippling water","#77b3b9","#154360","#eefbf4",5,5,3,32,42,[45,48,46,12,61,76,27,68,11,72],{surfacePattern:"classic"}),
+    recipe("Ocean waves","#428f9c","#031733","#ebf6fc",5,5,3,41,62,[42,69,47,41,76,41,71,80,13,85],{surfacePattern:"waves"}),
+    recipe("Shallow caustics","#7be4da","#148598","#f5ffdc",5,5,3,48,24,[30,32,54,0,29,78,12,52,7,56,92,14],{surfacePattern:"caustics"}),
+    recipe("Foamy water","#38818a","#082d47","#f4faf1",5,5,3,43,64,[48,62,73,53,65,68,67,88,15,67],{surfacePattern:"foam"}),
+    recipe("Willow pond","#819673","#132f2d","#d4e1bd",5,5,3,76,19,[29,22,34,0,94,28,12,54,6,43],{surfacePattern:"classic"}),
+    recipe("Copper dusk","#f5b175","#30283e","#ffe1a9",5,5,3,32,58,[67,40,22,8,90,16,37,82,9,78],{surfacePattern:"classic"}),
+    recipe("North Atlantic","#586e7d","#07172c","#e2edf0",5,5,3,61,83,[66,81,76,55,122,67,82,94,19,77],{surfacePattern:"waves"}),
+    recipe("Long Pacific swell","#216888","#001737","#aedadd",5,5,3,18,23,[19,62,26,11,58,23,46,72,8,87],{surfacePattern:"waves"}),
+    recipe("Pool light","#43c9ec","#0856a9","#ebffff",5,5,3,19,16,[49,29,66,0,119,75,25,50,6,47,99,41],{surfacePattern:"caustics"}),
+    recipe("Sandbar","#dbd39b","#509d92","#fff7cd",5,5,3,78,34,[24,23,63,0,50,56,8,52,8,53,73,8],{surfacePattern:"caustics"}),
+    recipe("First drops","#829caa","#233f50","#dfe8ef",5,5,3,28,14,[19,64,51,0,72,78,18,53,6,89,82,33,26,86,88],{surfacePattern:"rain"}),
+    recipe("Monsoon","#497582","#0b2437","#bdd2cb",5,5,3,50,48,[48,68,68,0,133,78,54,78,13,81,82,33,90,68,92],{surfacePattern:"rain"}),
+    recipe("Glacial run","#70c4bf","#155361","#ecfcfb",5,5,3,50,70,[46,75,56,39,68,43,68,87,16,74,82,33,46,69,73],{surfacePattern:"rapids"}),
+    recipe("Whitewater","#597067","#10292c","#fff9e6",5,5,3,49,84,[67,72,92,67,155,80,86,95,19,84,82,33,46,69,91],{surfacePattern:"rapids"}),
+    recipe("Reef break","#56d4c4","#005169","#f1ffff",5,5,3,51,53,[31,65,49,39,104,54,62,87,12,87,82,33,46,69,89],{surfacePattern:"surf"}),
+    recipe("Beach wash","#b7b99c","#306c72","#fffbee",5,5,3,77,64,[43,42,66,55,90,35,48,95,14,53,82,33,46,69,69],{surfacePattern:"surf"}),
+    recipe("Tidal whirl","#438996","#002935","#c7e5db",5,5,3,35,46,[35,52,32,42,18,39,61,64,12,91,82,33,46,69,91],{surfacePattern:"eddy"}),
+    recipe("Tea creek","#b08a50","#271d1b","#edd4a7",5,5,3,74,30,[16,41,46,23,112,28,42,86,8,79,82,33,46,69,57],{surfacePattern:"eddy"}),
   ],
   glass: [
     {
@@ -841,7 +843,34 @@ Object.assign(builtinMaterials, {
       },
     },
   ],
+  cane: [
+    { name: "Honey Vienna cane", settings: { surfacePattern: "classic", detail: [56,56,46,51] } },
+    { name: "Walnut chair back", settings: { surfacePattern: "classic", base: "#a16c40", alt: "#442319", cols: 5, rows: 6, detail: [71,75,39,57] } },
+    { name: "Bleached basket reed", settings: { surfacePattern: "basket", base: "#ebd7a9", alt: "#a88b63", detail: [72,62,53,61] } },
+    { name: "Seagrass mat", settings: { surfacePattern: "basket", base: "#aeac75", alt: "#65542c", cols: 10, rows: 6, surfaceCutout: false, detail: [95,40,71,76] } },
+    { name: "Smoked rattan twill", settings: { surfacePattern: "twill", base: "#966446", alt: "#462418", cols: 5, rows: 5, detail: [82,58,57,51] } },
+    { name: "Linen strap twill", settings: { surfacePattern: "twill", base: "#d9ccb2", alt: "#877969", cols: 3, rows: 4, detail: [59,29,65,23] } },
+  ],
+  upholstery: [
+    { name: "Chesterfield green", settings: { surfacePattern: "classic", cols: 3, rows: 3, detail: [78,38,73,59,12,90,25] } },
+    { name: "Oxblood lounge", settings: { surfacePattern: "classic", base: "#843b32", alt: "#270d10", joint: "#57201b", cols: 3, rows: 2, detail: [90,28,89,63,0] } },
+    { name: "Ivory quilt", settings: { surfacePattern: "square", base: "#e8dfcc", alt: "#b7a18a", joint: "#fff8e8", detail: [45,24,25,0,94] } },
+    { name: "Midnight booth", settings: { surfacePattern: "square", base: "#344968", alt: "#0b1527", joint: "#a7a6a0", detail: [67,38,68,58,15,95,19] } },
+    { name: "Cognac seat", settings: { surfacePattern: "channel", base: "#b56335", alt: "#5d2915", joint: "#efd4a1", cols: 7, rows: 2, detail: [61,36,22,0,91] } },
+    { name: "Rose velvet headboard", settings: { surfacePattern: "channel", base: "#b88083", alt: "#612e41", joint: "#763445", cols: 6, rows: 3, detail: [81,46,83,40,0] } },
+  ],
   leather: [
+    { name: "Chesterfield tobacco", settings: { surfacePattern: "chester", cols: 3, rows: 2, base: "#99532f", alt: "#32150e", joint: "#63311c", detail: [61,65,88,0,92,35,65,58,0,0,26] } },
+    { name: "Bordeaux club chair", settings: { surfacePattern: "chester", cols: 4, rows: 3, base: "#782936", alt: "#260b13", joint: "#d39d51", detail: [48,52,77,0,81,34,61,70,0,91,28] } },
+    { name: "Black patent tufting", settings: { surfacePattern: "chester", cols: 3, rows: 3, base: "#393637", alt: "#0e0c0e", joint: "#aaa6a1", detail: [50,32,68,0,84,26,49,88,0,96,19] } },
+    { name: "Saddle diamond", settings: { surfacePattern: "diamond", cols: 4, rows: 3, base: "#bc7043", alt: "#5b2813", joint: "#ffdeb0", detail: [60,50,42,98,61,35,0,51,0] } },
+    { name: "Champagne handbag", settings: { surfacePattern: "diamond", cols: 5, rows: 5, base: "#e5cbb0", alt: "#aa7e59", joint: "#fff1d7", detail: [72,34,26,76,78,29,0,57,0] } },
+    { name: "Midnight double stitch", settings: { surfacePattern: "doubleDiamond", cols: 3, rows: 3, base: "#263b4b", alt: "#0e1821", joint: "#bcaaa1", detail: [55,44,27,90,45,38,0,47,0] } },
+    { name: "Racing red piping", settings: { surfacePattern: "doubleDiamond", cols: 4, rows: 2, base: "#38373a", alt: "#141313", joint: "#ec412e", detail: [61,48,31,98,58,42,0,67,0] } },
+    { name: "Perforated graphite", settings: { surfacePattern: "ventilated", cols: 3, rows: 2, base: "#484648", alt: "#151517", joint: "#aaa39c", detail: [54,50,24,66,42,34,0,46,72] } },
+    { name: "Caramel touring seat", settings: { surfacePattern: "ventilated", cols: 3, rows: 3, base: "#af6941", alt: "#5b321e", joint: "#f8c387", detail: [58,49,29,86,54,42,0,54,62] } },
+    { name: "Olive chevron", settings: { surfacePattern: "chevron", cols: 3, rows: 6, base: "#656348", alt: "#332f24", joint: "#d2c39a", detail: [45,70,38,75,65,36,0,47,0] } },
+    { name: "Ivory chevron clutch", settings: { surfacePattern: "chevron", cols: 4, rows: 9, base: "#ebdfcd", alt: "#aa957d", joint: "#fff7e7", detail: [67,46,32,96,78,33,0,62,0] } },
     {
       name: "Pebbled leather",
       settings: { base: "#886044", alt: "#482e22", joint: "#b18b69", surfacePattern: "classic" },
@@ -1118,6 +1147,40 @@ Object.assign(builtinMaterials, {
       settings: {surfacePattern:"perforated", ceilingLight:"strip", ceilingVent:"fan", cols:3,rows:2,
         base:"#9eaaad",alt:"#727e84",joint:"#242628",detail:[35,65,61,33,85,15,49,27,59,43,88,61]},
     },
+  ],
+  hardware: [
+    {name:"Satin brass lever",settings:{surfacePattern:"classic",base:"#84643a",alt:"#b9985f",joint:"#dfc08d"}},
+    {name:"Blackened steel lever",settings:{surfacePattern:"classic",base:"#333539",alt:"#42464b",joint:"#97938b",detail:[90,54,38,86,87,46]}},
+    {name:"Brushed steel grab rail",settings:{surfacePattern:"bar",base:"#76797b",alt:"#a7aaac",joint:"#d2d3cf",detail:[92,75,52,94,94,61]}},
+    {name:"Leather wrapped pull",settings:{surfacePattern:"bar",base:"#605142",alt:"#643925",joint:"#b28a55",detail:[90,50,67,78,0,32]}},
+    {name:"Forged iron ring",settings:{surfacePattern:"ring",base:"#3b3733",alt:"#55514c",joint:"#807366",wear:47}},
+    {name:"Fluted brass knob",settings:{surfacePattern:"knob",base:"#79512d",alt:"#c29653",joint:"#e7c486"}},
+    {name:"Chrome toggle",settings:{surfacePattern:"toggle",base:"#30343b",alt:"#c9cacf",joint:"#979896",detail:[83,50,52,62,95,82]}},
+    {name:"Red push button",settings:{surfacePattern:"button",base:"#222224",alt:"#c62d1d",joint:"#babbb6",detail:[92,50,71,50,0,78]}},
+    {name:"Green start button",settings:{surfacePattern:"button",base:"#303333",alt:"#248454",joint:"#8d928b",detail:[88,50,42,50,0,64]}},
+    {name:"Safety isolator",settings:{surfacePattern:"isolator",base:"#e2ab2f",alt:"#bf3023",joint:"#333031",detail:[90,62,56,64,0,43]}},
+  ],
+  electrical: [
+    {name:"USA · Ivory duplex", settings:{surfacePattern:"classic"}},
+    {name:"Canada · Double duplex", settings:{surfacePattern:"classic",base:"#b5b6b1",alt:"#282927",detail:[89,1,2,14,34,1]}},
+    {name:"Japan · Porcelain pair", settings:{surfacePattern:"japan",base:"#d9d1bc",alt:"#eee7d7",detail:[82,0,1,24,68,2]}},
+    {name:"Chile · Triple outlet", settings:{surfacePattern:"italy",base:"#f0ede5",alt:"#d6d4cb",detail:[94,2,0,43,66,0]}},
+    {name:"Italy · Graphite twin", settings:{surfacePattern:"italy",base:"#444344",alt:"#242425",detail:[83,1,0,13,32,0]}},
+    {name:"UK · Switched double", settings:{surfacePattern:"uk",base:"#ede9e1",alt:"#e0ddd5",joint:"#b52e1e",detail:[90,1,1,15,49,1]}},
+    {name:"Hong Kong · Brushed brass", settings:{surfacePattern:"uk",base:"#b99a61",alt:"#242528",joint:"#ab4428",detail:[84,0,2,21,24,1,54,0]}},
+    {name:"Germany · White Schuko", settings:{surfacePattern:"schuko",base:"#edece8",alt:"#dfded9",detail:[81,0,1,36,61,2]}},
+    {name:"Spain · Black Schuko pair", settings:{surfacePattern:"schuko",base:"#575552",alt:"#292a2c",detail:[88,1,2,18,44,1]}},
+    {name:"France · Vertical pair", settings:{surfacePattern:"france",base:"#e5d7bc",alt:"#d2c5ac",wear:38,detail:[88,3,0,59,73,0]}},
+    {name:"Belgium · Nickel socket", settings:{surfacePattern:"france",base:"#acaca4",alt:"#373537",detail:[79,0,2,23,51,0]}},
+    {name:"Australia · Twin switched", settings:{surfacePattern:"au",base:"#f0eeeb",alt:"#e0dfd9",joint:"#b6321b",detail:[94,1,1,68,68,0]}},
+    {name:"China · Type I wall plate", settings:{surfacePattern:"china",base:"#92908c",alt:"#383b40",detail:[83,0,2,16,30,0]}},
+    {name:"India · Aged bakelite", settings:{surfacePattern:"india",base:"#70473b",alt:"#392824",grain:39,wear:53,detail:[82,0,1,45,78,1]}},
+    {name:"Switzerland · Alpine white", settings:{surfacePattern:"swiss",base:"#ebeae9",alt:"#dadbd9",detail:[86,0,0,24,38,0]}},
+    {name:"Brazil · Triple stack", settings:{surfacePattern:"brazil",base:"#d7d5c8",alt:"#ecebe3",detail:[95,4,0,72,63,0]}},
+    {name:"Hallway · Illuminated rocker", settings:{surfacePattern:"rocker",base:"#343638",alt:"#222324",joint:"#e39642",detail:[80,0,0,31,40,0]}},
+    {name:"Hotel · Brass switch bank", settings:{surfacePattern:"rocker",base:"#b89a61",alt:"#302d2b",joint:"#c0a471",detail:[91,2,2,19,32,1,50,0]}},
+    {name:"Bedside · USB charging", settings:{surfacePattern:"usb",base:"#9e9f9e",alt:"#292b2c",joint:"#427eac",detail:[84,0,2,14,33,2]}},
+    {name:"Office · Twin Ethernet", settings:{surfacePattern:"data",base:"#e1dfd5",alt:"#b7b5a9",joint:"#456888",detail:[88,1,0,30,60,2]}},
   ],
   fixture: [
     { name:"Warm recessed spot", settings:{surfacePattern:"classic",detail:[91,100,88,85,61,54,45]} },
@@ -3456,14 +3519,34 @@ const creatorPresets = {
     ),
   ],
   metal: [
+    recipe("Shipyard steel","#75818a","#384858","#192029",3,4,7,52,39,[45,76,37,28,43,100,40,52,70,47,57,65],{surfacePattern:"classic"}),
+    recipe("Riveted boiler brass","#bf934c","#69462b","#382b22",3,3,6,41,32,[28,84,19,37,32,99,51,56,68,75,51,71],{surfacePattern:"stagger"}),
+    recipe("Machine access panels","#567271","#293837","#172022",2,3,6,29,27,[38,85,14,18,36,99,48,63,62,0,21,56,0,97],{surfacePattern:"bolted"}),
+    recipe("Bolted gunmetal","#48505a","#262729","#101419",3,2,9,29,21,[43,98,10,22,27,100,56,48,62,25,33,49],{surfacePattern:"bolted"}),
+    recipe("Arc-welded hull","#7a7c82","#44414a","#302f35",2,3,7,37,31,[54,0,22,34,38,100,69,0,84,31,44,47],{surfacePattern:"welded"}),
+    recipe("Welded weathering steel","#875337","#4c2d22","#412718",3,2,5,87,56,[13,0,80,43,61,78,33,0,72,56,35,22],{surfacePattern:"welded"}),
+    recipe("Red oxide cladding","#a04332","#62251b","#32211e",4,3,4,44,29,[20,0,24,30,42,99,42,22,84,51,22,53,90,95],{surfacePattern:"boxRib"}),
+    recipe("Hangar siding","#a1a7a5","#6e7a83","#383e41",5,3,4,32,28,[39,0,13,16,38,98,63,28,74,26,26,46,100,14],{surfacePattern:"boxRib"}),
+    recipe("Aluminum five-bar","#b9bfc1","#717a83","#363e43",2,2,3,33,32,[45,0,4,16,32,100,46,53,62,62,35,63],{surfacePattern:"fiveBar"}),
+    recipe("Oily workshop tread","#564d41","#312f2a","#242420",3,3,3,69,41,[25,0,49,36,47,92,48,71,76,77,67,82],{surfacePattern:"fiveBar"}),
+    recipe("Speaker grille","#292932","#13151a","#121217",6,6,2,24,32,[34,0,4,21,48,98,57,67,49,75,12,48,0,87],{surfacePattern:"perforated"}),
+    recipe("Punched stainless screen","#b3b4b7","#7c848d","#40434a",4,4,4,14,16,[81,0,2,15,27,100,72,44,56,49,21,41],{surfacePattern:"perforated"}),
+    recipe("Spangled zinc","#b9c5cc","#697681","#4b555b",1,1,0,18,25,[18,0,6,12,44,94,35,0,0,0,11],{surfacePattern:"galvanized"}),
+    recipe("Galvanized duct","#a7acab","#58656a","#353635",1,1,0,37,25,[21,0,12,21,47,97,76,0,0,0,38],{surfacePattern:"galvanized"}),
+    recipe("Turned titanium","#898793","#575461","#393641",1,1,0,14,11,[74,0,0,5,29,100,76,0,0,0,12],{surfacePattern:"turned"}),
+    recipe("Machined brass","#e2b465","#9b6632","#493328",1,1,0,13,14,[66,0,0,4,24,100,47,0,0,0,9],{surfacePattern:"turned"}),
+    recipe("Watchmaker silver","#c3c6cb","#767f86","#3b4147",8,8,0,8,12,[73,0,0,3,23,100,12,0,0,0,7],{surfacePattern:"perlage"}),
+    recipe("Engine-turned nickel","#bba88e","#8a765c","#4d4134",5,5,0,21,14,[81,0,2,6,29,100,20,0,0,0,11],{surfacePattern:"perlage"}),
+    recipe("Blue mill scale","#656674","#202b39","#141517",1,1,0,56,43,[35,0,24,43,46,91,48,0,0,0,41,46],{surfacePattern:"mill"}),
+    recipe("Black forge iron","#443e37","#1d1918","#151312",1,1,0,73,64,[26,0,38,74,56,90,19,0,79,0,38,31],{surfacePattern:"hammered"}),
     recipe("Galvanized warehouse roofing", "#a7b0af", "#737e7e", "#4a5557", 5, 2, 2, 16, 32, [70, 18, 12, 20], {
       surfacePattern: "corrugated",
     }),
-    recipe("Worn loading-bay diamond plate", "#777d78", "#464f4d", "#2e3735", 4, 4, 3, 56, 38, [48, 42, 40, 35], {
+    recipe("Worn loading-bay diamond plate", "#777d78", "#464f4d", "#2e3735", 4, 4, 3, 56, 38, [48, 42, 40, 35, 47, 93, 53, 46, 54, 53], {
       surfacePattern: "tread",
       layers: [{ ...presetLayer("rust", "#91613e", 27, 7, 35), maskMode: "low", maskThreshold: 50 }],
     }),
-    recipe("Patinated copper standing seam", "#6d9690", "#436c65", "#364d47", 5, 2, 3, 51, 29, [42, 18, 52, 22], {
+    recipe("Patinated copper standing seam", "#6d9690", "#436c65", "#364d47", 5, 2, 3, 51, 29, [42, 18, 52, 22, 54, 87, 40, 35, 60, 20], {
       surfacePattern: "ribbed",
       layers: [presetLayer("stains", "#4b6654", 22, 4, 35)],
     }),
@@ -3790,4 +3873,13 @@ for (const [roadLayout, layout] of Object.entries(roadLayouts)) {
   builtinMaterials.road.push(recipe(layout.label,worn ? "#55534e" : "#414447",alt,joint,2,4,0,
     worn ? 58 : 26, 50,[35,54,worn ? 47 : 19,worn ? 40 : 14],
     {roadLayout,...roadLayoutDefaults(roadLayout)}));
+}
+
+for (const [name,pattern,inks,detail] of Object.values(camoPrints)) {
+  const [base,alt,joint,camo4,camo5,camo6]=inks.split(" ").map(s=>"#"+s);
+  for (const type of ["flat","fabric"]) {
+    const cloth=type==="fabric";
+    builtinMaterials[type].push({name, settings:{surfacePattern:"camo"+pattern,base,alt,joint,camo4,camo5,camo6,
+      detail:[...detail],cols:8,rows:8,grain:cloth?58:0,wear:cloth?14:0}});
+  }
 }

@@ -21,7 +21,7 @@ function movePivot(dx, dy, stage, scale = meshState.distance) {
     meshState.projection === "orthographic"
       ? (2 * scale * Math.tan(Math.PI / 6)) / Math.min(w, h)
       : (2 * scale * Math.tan((meshState.fov * Math.PI) / 360)) / h;
-  const axes = lookAt(currentCamera(), orbitTarget());
+  const axes = lookAt(currentCamera(), orbitTarget(), meshState.yaw);
   panOffset = panOffset.map((v, i) => v + perPixel * (dy * axes[i * 4 + 1] - dx * axes[i * 4]));
 }
 function focusZoom(stage, x, y, distance) {
@@ -142,6 +142,8 @@ function initViewportTools(stage) {
     sheet.replaceChildren();
   }
   function field(id, name) {
+    if ((id==="animateMaterial" || id==="motionSpeed" || id==="motionQuality") && $("materialMotion").hidden) return;
+    if (["skyPower","skyBlur"].includes(id) && $("skyboxPreset").value === "studio") return;
     const source = $(id),
       label = document.createElement("label"),
       input = source.cloneNode(true),
@@ -151,6 +153,7 @@ function initViewportTools(stage) {
     input.dataset.source = id;
     input.value = source.value;
     input.checked = source.checked;
+    if (id === "skyBlur") label.hidden = !$("showSkybox").checked;
     label.append(name);
     if (input.type === "range") {
       label.append(value);
@@ -164,7 +167,11 @@ function initViewportTools(stage) {
       else source.value = input.value;
       source.dispatchEvent(new Event(event, { bubbles: true }));
       if (input.type === "range") value.textContent = $(id + "Out")?.textContent || input.value;
-      if (input.tagName === "SELECT") close();
+      if (id === "showSkybox") {
+        const blur = sheet.querySelector('[data-source="skyBlur"]');
+        if (blur) blur.parentElement.hidden = !source.checked;
+      }
+      if (input.tagName === "SELECT" && id !== "previewMode") close();
     });
   }
   function menu(b, items) {
@@ -178,7 +185,8 @@ function initViewportTools(stage) {
       sheet.dataset.side = b === fov ? "left" : "right";
       const fields =
         b === shading && stage.clientWidth <= 395
-          ? [["meshSelect", "Geometry"], ...items, ["skyboxPreset", "Environment"], ["reflectionYaw", "Rotation"]]
+          ? [["meshSelect", "Geometry"], ...motionFields, ...items, ["skyboxPreset", "Environment"], ["showSkybox", "Show background"],
+             ["skyBlur", "Background blur"], ["reflectionYaw", "Rotation"]]
           : items;
       for (const [id, name] of fields)
         if (id !== "meshFov" || meshState.projection === "perspective") field(id, name);
@@ -186,7 +194,8 @@ function initViewportTools(stage) {
       revealUI(sheet, 0.1, -6);
     };
   }
-  menu(geometry, [["meshSelect", "Geometry"]]);
+  const motionFields = [["animateMaterial","Animate material"],["motionSpeed","Playback speed"],["motionQuality","Playback quality"]];
+  menu(geometry, [["meshSelect", "Geometry"], ...motionFields]);
   menu(shading, [
     ["previewMode", "Shading"],
     ["meshWire", "Wireframe"],
@@ -194,6 +203,8 @@ function initViewportTools(stage) {
   menu(lighting, [
     ["skyboxPreset", "Environment"],
     ["showSkybox", "Show background"],
+    ["skyPower", "HDR sky lighting"],
+    ["skyBlur", "Background blur"],
     ["reflectionYaw", "Rotation"],
     ["studioReflections", "Reflection strength"],
     ["lightPreset", "Lighting"],
@@ -322,7 +333,7 @@ function syncCameraTools() {
     b.title = "Rotate " + b.dataset.cameraStep + " " + meshState.angleStep + "°";
   const cp = Math.cos(meshState.pitch),
     eye = [Math.sin(meshState.yaw) * cp, Math.sin(meshState.pitch), Math.cos(meshState.yaw) * cp],
-    view = lookAt(eye),
+    view = lookAt(eye, [0,0,0], meshState.yaw),
     gizmo = $("axisGizmo");
   let label = "Orbit";
   const project = (v, scale = 43) => [
@@ -502,7 +513,47 @@ function currentCamera() {
     pivot[2] + Math.cos(meshState.yaw) * cp * d,
   ];
 }
-function cameraProjection(mesh, w, h) {
+// Fit displaced vertices in camera space. Perspective requires more room
+// for near corners than for distant ones, especially on a narrow canvas.
+function fittedExportCamera(mesh, aspect, settings) {
+  const {yaw,pitch,ortho,fill,fov,crop}=settings;
+  const direction=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
+  const basis=lookAt(direction,[0,0,0],yaw);
+  const target=unshiftedTarget(meshState.type);
+  const tangent=Math.tan(fov*Math.PI/360);
+  let halfH=.001,distance=.1,back=0;
+  const v=mesh.vertices;
+  for(let i=0;i<v.length;i+=11){
+    const x=v[i]-target[0],y=v[i+1]-target[1],z=v[i+2]-target[2];
+    const u=basis[0]*x+basis[4]*y+basis[8]*z;
+    const t=basis[1]*x+basis[5]*y+basis[9]*z;
+    const depth=basis[2]*x+basis[6]*y+basis[10]*z;
+    const extent=Math.max(Math.abs(u)/aspect,Math.abs(t))/fill;
+    halfH=Math.max(halfH,extent);
+    distance=Math.max(distance,depth+Math.max(.1,extent/tangent));
+    back=Math.min(back,depth);
+  }
+  const eye=target.map((n,i)=>n+direction[i]*distance);
+  const view=lookAt(eye,target,yaw);
+  const far=Math.max(60,distance-back+1);
+  const projection=ortho ? orthographic(-halfH*aspect,halfH*aspect,-halfH,halfH,.045,far)
+    : perspective(fov*Math.PI/180,aspect,.045,far);
+  // Zoom in projection space so even extreme crops keep the near plane clear.
+  const zoom=(settings.zoom ?? 1)*(crop?.scale ?? 1);
+  projection[0]*=zoom;
+  projection[5]*=zoom;
+  const mvp=matMultiply(projection,view);
+  // A transparent cutout can occupy a small, off-center part of a plane.
+  // Reframe the projection and rasterize again at the requested resolution.
+  if(crop)for(let i=0;i<16;i+=4){
+    mvp[i]-=crop.x*mvp[i+3]*crop.scale;
+    mvp[i+1]-=crop.y*mvp[i+3]*crop.scale;
+  }
+  return {eye,mvp,orthoDirection:ortho?direction:null,skyView:view,
+    skyWidth:ortho ? .58*aspect/zoom : 1/projection[0],skyHeight:ortho ? .58/zoom : 1/projection[5]};
+}
+function cameraProjection(mesh, w, h, exportCamera) {
+  if(exportCamera)return fittedExportCamera(mesh,w/h,exportCamera);
   const eye = currentCamera(),
     walk = meshState.cameraMode === "walk" && isScene(meshState.type),
     aspect = w / h;
@@ -513,7 +564,7 @@ function cameraProjection(mesh, w, h) {
         eye[2] + Math.cos(meshState.walkYaw) * Math.cos(meshState.walkPitch),
       ]
     : orbitTarget();
-  const view = lookAt(eye, target),
+  const view = lookAt(eye, target, walk ? undefined : meshState.yaw),
     closeZoom = walk ? 1 : Math.max(1, orbitZoomLimits()[0] / meshState.distance);
   const radians = Math.PI / 180;
   let projection;
@@ -536,13 +587,96 @@ function cameraProjection(mesh, w, h) {
     skyHeight: ortho ? 0.58 / closeZoom : 1 / projection[5],
   };
 }
+// Bilinear panorama lookup without allocating per-pixel vectors. Longitude wraps
+// through the join, while latitude clamps at the poles.
+function backgroundSampler(pixels, level) {
+  const src = skyMip(pixels, level), w = skyDimensions(pixels)[0] >> level, h = w >> 1;
+  return (u, v, dst, i, blend) => {
+    const x = u * w - .5, y = clamp(v * h - .5, 0, h - 1);
+    const ix = Math.floor(x), iy = Math.floor(y), dx = x - ix, dy = y - iy;
+    const a = (iy * w + (ix & (w - 1))) * 4, b = (iy * w + ((ix + 1) & (w - 1))) * 4;
+    const stride = iy === h - 1 ? 0 : w * 4;
+    for (let c = 0; c < 3; c++) {
+      const value = mix(mix(src[a+c], src[b+c], dx), mix(src[a+stride+c], src[b+stride+c], dx), dy);
+      dst[i+c] = mix(dst[i+c], value, blend);
+    }
+  };
+}
+// Keep the panorama resident on the GPU. The separate sky canvas also
+// participates in material transitions, so preserve its last rendered frame.
+let skyProjector;
+function createSkyProjector(canvas) {
+  const gl = canvas.getContext("webgl2", {
+    alpha:false, depth:false, antialias:false, preserveDrawingBuffer:true,
+  });
+  if (!gl) return null;
+  const program = gl.createProgram();
+  function attach(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, `#version 300 es
+    uniform mat3 axes;
+    out vec3 ray;
+    void main(){
+      vec2 p = gl_VertexID == 0 ? vec2(-1,-1) : gl_VertexID == 1 ? vec2(3,-1) : vec2(-1,3);
+      ray = axes * vec3(p, -1.);
+      gl_Position = vec4(p,0.,1.);
+    }`);
+  attach(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float;
+    uniform sampler2D panorama;
+    uniform float blurLevel;
+    in vec3 ray;
+    out vec4 color;
+    void main(){
+      vec3 d=normalize(ray);
+      vec2 uv=vec2(atan(d.x,d.z)/6.28318530718+.5, acos(clamp(d.y,-1.,1.))/3.14159265359);
+      color=vec4(textureLod(panorama,uv,blurLevel).rgb,1.);
+    }`);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const axes = gl.getUniformLocation(program,"axes"), blur = gl.getUniformLocation(program,"blurLevel");
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  let source;
+  return (pixels, lod, camera, right, up, back) => {
+    if (source !== pixels) {
+      const [w,h] = skyDimensions(pixels);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      source = pixels;
+    }
+    gl.viewport(0,0,canvas.width,canvas.height);
+    gl.uniformMatrix3fv(axes,false,[...right.map(x=>x*camera.skyWidth),...up.map(x=>x*camera.skyHeight),...back]);
+    gl.uniform1f(blur,lod);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+}
+function useSoftwareSky(canvas) {
+  skyProjector = null;
+  const replacement = canvas.cloneNode(false);
+  delete replacement.dataset.frame;
+  canvas.replaceWith(replacement);
+  requestAnimationFrame(() => drawMesh());
+  return replacement;
+}
 function paintSkybox(camera, w, h, light, capture) {
   const preview = $("meshSkybox"),
     visible = !!light.environment && (capture ? capture.skybox : $("showSkybox").checked);
   if (!capture) preview.hidden = !visible;
   if (!visible) return null;
   const out = capture ? exportCanvas(1, 1) : preview,
-    s = Math.min(1, (capture ? 672 : 288) / Math.max(w, h));
+    blur = +$("skyBlur").value / 100,
+    size = skyDimensions(light.environment)[0],
+    limit = capture ? 1200 : 480,
+    s = Math.min(1, limit / Math.max(w, h));
   const width = Math.max(1, Math.round(w * s)),
     height = Math.max(1, Math.round(h * s));
   if (out.width !== width || out.height !== height) {
@@ -552,7 +686,7 @@ function paintSkybox(camera, w, h, light, capture) {
   const frame = camera.skyView,
     rotation = light.environmentRotation;
   const key = [
-    light.skybox,
+    light.skybox, size, blur,
     width,
     height,
     camera.skyWidth,
@@ -561,23 +695,44 @@ function paintSkybox(camera, w, h, light, capture) {
     ...frame.slice(0, 12),
   ].join(",");
   if (!capture && preview.dataset.frame === key) return out;
-  const image = out.getContext("2d").createImageData(width, height);
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      const u = (((x + 0.5) * 2) / width - 1) * camera.skyWidth,
-        v = (1 - ((y + 0.5) * 2) / height) * camera.skyHeight;
-      const n = 1 / Math.hypot(u, v, 1),
-        ray = rotateEnvironment(
-          (u * frame[0] + v * frame[1] - frame[2]) * n,
-          (u * frame[4] + v * frame[5] - frame[6]) * n,
-          (u * frame[8] + v * frame[9] - frame[10]) * n,
-          rotation,
-        );
-      const rgb = sampleEnvironment(light.environment, ...ray),
-        i = (y * width + x) * 4;
-      for (let c = 0; c < 3; c++) image.data[i + c] = rgb[c] * 255;
-      image.data[i + 3] = 255;
+  // Mip footprints double at every level. Map the slider to a blur radius
+  // first so small adjustments have a visible effect throughout its range.
+  const lod = Math.log2(1 + (size / 2048) * 100 * blur ** 1.8);
+  const axis = index => rotateEnvironment(frame[index], frame[index+4], frame[index+8], rotation);
+  const right = axis(0), up = axis(1), back = axis(2);
+  if (!capture && skyProjector !== null) {
+    try {
+      if (!skyProjector) {
+        skyProjector = createSkyProjector(out);
+        if (skyProjector) out.addEventListener("webglcontextlost", () => useSoftwareSky(out), {once:true});
+      }
+      if (skyProjector) {
+        skyProjector(light.environment,lod,camera,right,up,back);
+        preview.dataset.frame = key;
+        return out;
+      }
+    } catch (error) {
+      console.warn("Using software sky projection",error);
+      useSoftwareSky(out);
+      return paintSkybox(camera,w,h,light,capture);
     }
+  }
+  const image = out.getContext("2d").createImageData(width, height);
+  const sample = backgroundSampler(light.environment, Math.floor(lod));
+  const softer = frac(lod) ? backgroundSampler(light.environment, Math.ceil(lod)) : null;
+  for (let y = 0; y < height; y++) {
+    const v = (1 - ((y + .5) * 2) / height) * camera.skyHeight;
+    const rx = v * up[0] - back[0], ry = v * up[1] - back[1], rz = v * up[2] - back[2];
+    for (let x = 0; x < width; x++) {
+      const u = (((x + .5) * 2) / width - 1) * camera.skyWidth;
+      const lon = Math.atan2(rx + u * right[0], rz + u * right[2]) / (2 * Math.PI) + .5;
+      const lat = Math.acos(clamp((ry + u * right[1]) / Math.sqrt(1 + u*u + v*v), -1, 1)) / Math.PI;
+      const i = 4 * (y * width + x);
+      sample(lon, lat, image.data, i, 1);
+      if (softer) softer(lon, lat, image.data, i, frac(lod));
+      image.data[i+3] = 255;
+    }
+  }
   out.getContext("2d").putImageData(image, 0, 0);
   if (!capture) preview.dataset.frame = key;
   return out;

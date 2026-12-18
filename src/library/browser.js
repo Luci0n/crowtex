@@ -16,6 +16,8 @@ const surfaceFamilies = {
     "door",
     "ceiling",
     "fixture",
+    "hardware",
+    "electrical",
   ],
   industrial: ["metal", "asphalt", "road", "fence", "mechanical", "rubber", "plastic"],
   nature: [
@@ -33,7 +35,7 @@ const surfaceFamilies = {
     "lava",
     "water",
   ],
-  other: ["fabric", "glass", "leather", "paper", "marble", "organic", "crystal", "flat"],
+  other: ["fabric", "cane", "upholstery", "glass", "leather", "paper", "marble", "organic", "crystal", "flat"],
   decals: Object.keys(decalGroups).map((k) => "decal:" + k),
 };
 function currentSurfaceChoice() {
@@ -55,6 +57,207 @@ function syncSurfaceDiscovery() {
   presets.title = label;
   updateSurfaceThumb(choice);
 }
+const layerFamilies = {
+  "Paint & color": ["paint","camo","gilding","coats","peel","gradient"],
+  "Wear & damage": ["cracks","scratches","edge","pits","rust","patina"],
+  "Water & ice": ["rain","puddle","water","damp","frost","snow"],
+  "Organic growth": ["ivy","moss","lichen","mold"],
+  "Dirt & deposits": ["oil","soot","stains","salt","dust","mud","sand","gravel"],
+  "Texture": ["noise","speckles"],
+};
+
+// Build the proposal once. Its seed, defaults and pattern are also used on click.
+function proposedLayer(type,pattern,id) {
+  const layer={...layerDefaults[type],id,type,enabled:true,maskSeed:id,
+    coverage:layerDefaults[type].coverage ?? 55,softness:45,gradientMode:"repeat",pattern};
+  if (type==="camo") Object.assign(layer,camoPaintSettings(pattern));
+  return layer;
+}
+
+// One isolated worker retains the base and the entire existing layer prefix.
+// It never evicts the main editor's incremental render or queues full-size jobs.
+function layerGallerySession(base,cache) {
+  let worker, previous, stopped=false, busy=false, timer;
+  const queue=[], w=256;
+  const scratch=document.createElement("canvas");
+  scratch.width=scratch.height=w;
+  function draw(canvas,image) {
+    canvas.width=canvas.height=image.width;
+    canvas.getContext("2d").drawImage(image,0,0);
+    canvas.dataset.rendered="lit";
+    canvas.parentNode.removeAttribute("aria-busy");
+  }
+  function pump() {
+    if (busy || stopped) return;
+    while (queue.length && !queue[0].current()) queue.shift();
+    if (!queue.length) return;
+    const {canvas,layer,current,key}=queue.shift();
+    if (cache.has(key)) {
+      draw(canvas,cache.get(key));
+      return pump();
+    }
+    const g=validateGenerator({...base,layers:[...base.layers,layer]});
+    busy=true;
+    let retrying=false;
+    function finish(data) {
+      clearTimeout(timer);
+      if (stopped) return;
+      try {
+        if (!data || data.error) throw Error(data?.error || "Missing preview");
+        const {rgba,left=0,top=0,side=w}=data;
+        if (rgba?.length!==4*w*w) throw Error("Incomplete preview");
+        const image=document.createElement("canvas");
+        image.width=image.height=176;
+        const ctx=image.getContext("2d");
+        scratch.getContext("2d").putImageData(new ImageData(rgba,w,w),0,0);
+        // A previous worker version can return a full tile without crop coordinates.
+        const visible=()=>ctx.getImageData(0,0,176,176).data.some((value,i)=>i%4===3 && value);
+        ctx.drawImage(scratch,left,top,side,side,0,0,176,176);
+        if (!visible()) {
+          ctx.drawImage(scratch,0,0,176,176);
+          if (!visible()) throw Error("Empty layer preview");
+        }
+        if(data.data && current())window.fitLightCard?.(canvas,data,w); cache.set(key,image);
+        if (current()) draw(canvas,image);
+      } catch (error) {
+        if (!retrying) return fallback();
+        if (current()) {
+          console.warn("Layer preview",layer.type,error);
+          canvas.dataset.rendered="unavailable";
+          canvas.parentNode.removeAttribute("aria-busy");
+          canvas.parentNode.querySelector("span").textContent+=" · Preview unavailable";
+        }
+      }
+      busy=false;
+      pump();
+    }
+    function fallback() {
+      if (retrying || stopped) return;
+      retrying=true;
+      clearTimeout(timer);
+      worker?.terminate();
+      worker=null;
+      requestAnimationFrame(()=>{
+        if (stopped) return;
+        try {
+          const sf=makeSurfaceBuffers(w), cp=layerCheckpoint(g,w,previous);
+          const rgba=makeProcedural(g,w,sf,0,w,null,cp);
+          cp.input=null;
+          previous=cp;
+          finish(typeof layerDetailPreview==="function" ? layerDetailPreview(rgba,sf,cp,w,layer.type) : {rgba});
+        } catch (error) { previous=null; finish({error}); }
+      });
+    }
+    try {
+      if (worker===undefined) worker=createGeneratorWorker();
+      if (!worker) return fallback();
+      worker.onmessage=({data})=>{if (!retrying) finish(data);};
+      worker.onerror=worker.onmessageerror=fallback;
+      timer=setTimeout(fallback,8000);
+      worker.postMessage({g,W:w,start:0,end:w,incremental:true,layerPreview:canvas.closest(".studioQuick")?"inspect":true});
+    } catch { fallback(); }
+  }
+  return {
+    paint({canvas,layer},current) {
+      const key=layer.type+":"+layer.pattern;
+      if (cache.has(key)) return draw(canvas,cache.get(key));
+      queue.push({canvas,layer,current,key});
+      pump();
+    },
+    stop() { stopped=true; clearTimeout(timer); worker?.terminate(); queue.length=0; }
+  };
+}
+
+function initLayerPicker() {
+  const dialog=$("layerDialog"), grid=$("layerGrid"), filter=$("layerFamily"), search=$("layerSearch");
+  let observer, session, cacheKey, version=0, replacing=null;
+  const cache=new Map();
+  for (const family of Object.keys(layerFamilies)) filter.add(new Option(family,family));
+
+  function renderGallery() {
+    observer?.disconnect();
+    const ticket=++version, current=()=>dialog.open && version===ticket;
+    const words=normalizeDiscoveryText(search.value).split(/\s+/).filter(Boolean);
+    const matches=text=>words.every(word=>normalizeDiscoveryText(text).includes(word));
+    const pending=new Map();
+    grid.replaceChildren();
+    grid.closest(".dialog-scroll").scrollTop=0;
+    for (const [family,types] of Object.entries(layerFamilies)) {
+      if (filter.value!=="all" && filter.value!==family) continue;
+      for (const type of types) {
+        const {name}=layerDefaults[type], patterns=layerPatterns(type,gen.type);
+        const title=name+" "+type;
+        // A specific search such as "gold leaf" opens that exact variation.
+        const match=matches(title) ? null : Object.entries(patterns).find(([,label])=>matches(title+" "+label));
+        if (!match && !matches(title)) continue;
+        const pattern=match?.[0] ?? layerPatternValue(type,"",true,gen.type);
+        const card=document.createElement("button"), canvas=document.createElement("canvas"),
+          caption=document.createElement("span");
+        card.type="button";
+        card.className="builtin-preset-card";
+        card.dataset.layerType=type;
+        card.setAttribute("aria-busy","true");
+        canvas.width=canvas.height=thumbnailSize;
+        canvas.setAttribute("aria-hidden","true");
+        if (genActive && source.width && source.height)
+          canvas.getContext("2d").drawImage(source,0,0,thumbnailSize,thumbnailSize);
+        const layer=proposedLayer(type,pattern,replacing?.id ?? layerSerial+1);
+        if (replacing) {
+          if (Object.hasOwn(layerDefaults[type],"extendOpacity")) {
+            layer.extendOpacity=!!replacing.extendOpacity;
+            layer.outsideReach=replacing.outsideReach ?? layer.outsideReach;
+          }
+          for (const key of ["enabled","opacity","maskSeed","maskMode","maskThreshold","maskFalloff","maskRadius","maskInvert","excludedMaps","mapStrength","mapValues"])
+            if (key in replacing) layer[key]=replacing[key];
+        }
+        caption.textContent=match ? name+" · "+match[1] : name;
+        card.append(canvas,caption);
+        card.addEventListener("click",()=>{
+          const index=replacing?gen.layers.indexOf(replacing):gen.layers.length;
+          if (index<0 || index>=MAX_SURFACE_LAYERS) return;
+          historyCommit();
+          dialog.close();
+          if (!replacing) layerSerial=layer.id;
+          gen.layers[index]=layer;
+          openLayer(index);
+          genChange();
+          historyCommit();
+        });
+        grid.append(card);
+        pending.set(card,{canvas,layer});
+      }
+    }
+    $("layerMatches").textContent=pending.size+(pending.size===1?" layer":" layers");
+    if (!pending.size) {
+      const empty=document.createElement("p");
+      empty.className="hinttext";
+      empty.textContent="No matching layers. Try another search or category.";
+      grid.append(empty);
+    }
+    observer=observeThumbnails(dialog,pending,current,item=>session.paint(item,current));
+  }
+  $("layerAdd").addEventListener("click",()=>showGallery(null));
+  $("replaceLayer").addEventListener("click",()=>showGallery(gen.layers[selectedLayer]));
+  function showGallery(target) {
+    if (!target && gen.layers.length>=MAX_SURFACE_LAYERS) return;
+    replacing=target;
+    $("layerDialogTitle").textContent=target?"Replace "+target.name:"Add layer";
+    const base=validateGenerator(target?{...gen,layers:gen.layers.slice(0,selectedLayer)}:gen);
+    const key=JSON.stringify([base,layerSerial,target]);
+    if (cacheKey!==key) { cache.clear(); cacheKey=key; }
+    session?.stop();
+    session=layerGallerySession(base,cache);
+    filter.value="all";
+    search.value="";
+    dialog.showModal();
+    renderGallery();
+    revealUI(dialog,0.52,4);
+  }
+  filter.addEventListener("change",renderGallery);
+  search.addEventListener("input",renderGallery);
+  dialog.addEventListener("close",()=>{if (!dialog.open) {version++;observer?.disconnect();session?.stop();}});
+}
+
 function showSurfacePicker() {
   $("surfaceFamilyFilter").value = gen.type === "decal" ? "decals" : "all";
   $("surfaceSearch").value = "";
@@ -195,6 +398,7 @@ function presetSearchText(name, g, extra = "") {
     name,
     g.type,
     materials[g.type]?.label,
+    g.type === "electrical" ? "wall socket outlet receptacle power switch faceplate" : "",
     family,
     {
       building: "architecture",
@@ -265,6 +469,21 @@ const presetFolders = new Map(
   [creatorFolder, ...[...presetFoldersByFamily.values()].flat()].map((folder) => [folder.id, folder]),
 );
 const presetSubfolders = {
+  electrical: [
+    ["Flat & angled pins", ["classic","japan","uk","au","china"], "USA · Ivory duplex"],
+    ["Round pins", ["italy","schuko","france","india","swiss","brazil"], "Germany · White Schuko"],
+    ["Switches & ports", ["rocker","usb","data"], "Bedside · USB charging"],
+  ],
+  flat: [
+    ["Camouflage", ["camoWoodland","camoTiger","camoFleck","camoDigital","camoDesert"], "M81 woodland"],
+    ["Plain & gradients", null, "Neutral gray"],
+  ],
+  leather: [
+    ["Chesterfield", ["chester"], "Chesterfield tobacco"],
+    ["Diamond quilting", ["diamond","doubleDiamond"], "Saddle diamond"],
+    ["Perforated & chevron", ["ventilated","chevron"], "Caramel touring seat"],
+    ["Hides & stitching", ["classic","smooth","stitched","reptile"], "Pebbled leather"],
+  ],
   wallpaper: [
     ["Botanical & damask", ["classic","botanical","dahlia"], "Midnight garden"],
     ["Geometric prints", ["fan","lattice","ogee","zellige"], "Brass scallops"],
@@ -297,6 +516,7 @@ const presetSubfolders = {
   fabric: [
     ["Curtains", ["curtain"], "Burgundy tieback curtains"],
     ["Persian Rugs", ["rug"], "Crimson Persian medallion rug"],
+    ["Camouflage", ["camouflage"], "Jungle tiger stripe"],
     ["Woven Fabrics", null, "Forest wool tartan"],
   ],
   window: [
@@ -349,9 +569,11 @@ const presetSubfolders = {
     ["Ground Plants", null, "Broadleaf weeds"],
   ],
   metal: [
-    ["Corrugated & Standing Seam", ["corrugated", "ribbed"], "Corrugated aluminum"],
-    ["Tread & Rusted Plates", ["tread", "stagger"], "Black diamond tread"],
-    ["Flat Metal Finishes", null, "Polished brass"],
+    ["Plates & welds", ["classic","stagger","bolted","welded"], "Shipyard steel"],
+    ["Roofing & cladding", ["corrugated","ribbed","boxRib"], "Corrugated aluminum"],
+    ["Tread & perforations", ["tread","fiveBar","perforated"], "Black diamond tread"],
+    ["Machined finishes", ["turned","perlage","brushed","polished"], "Brushed steel"],
+    ["Raw & textured metal", null, "Hammered copper"],
   ],
   "decal:blood": [
     ["Spatter & Droplets", ["classic", "spray", "bloodSpatter", "bloodArc", "bloodDrops"], "Scattered spatter"],
@@ -389,15 +611,19 @@ for (const [id, groups] of Object.entries(presetSubfolders)) {
     .filter((child) => child.recipes.length);
 }
 const surfaceExamples = {
+  hardware: "Door handles · Pulls · Control levers",
+  electrical: "Wall outlets · Light switches · USB & data",
+  leather: "Chesterfield · Quilted diamonds · Hides",
   wallpaper: "Damask · Florals · Geometric prints",
   plaster: "Limewash · Stucco · Peeling paint",
   concrete: "Formwork · Precast · Aggregate",
   mechanical: "Control panels / Drives / Electronics",
-  fabric: "Woven cloth · Curtains · Persian rugs",
+  fabric: "Woven cloth · Curtains · Rugs · Camouflage",
+  flat: "Plain · Gradients · Camouflage",
   window: "Sash windows · Arches · Skyscraper façades",
   door: "Panelled · Glazed · Garage doors",
   glass: "Clear · Stained · Shattered",
-  metal: "Brushed metal · Plates · Diamond tread",
+  metal: "Machined · Sheet · Plates · Tread",
   fence: "Chain link · Welded mesh · Grates",
   foliage: "Fern · Ivy · Wildflowers",
   grass: "Lawns · Meadow · Dry grass",
@@ -424,7 +650,8 @@ const surfaceDiscovery = new Map(
       const presets = presetFolders.get(id)?.recipes ?? [],
         examples = surfaceExamples[type] || "";
       const matching = [...layouts, ...presets.map(({ card }) => card.name)];
-      const aliases = type === "fabric" ? "textile carpets carpet drapery" : "";
+      const aliases = type === "fabric" ? "textile carpets carpet drapery" :
+        type === "electrical" ? "wall socket receptacle plug power faceplate outlet" : "";
       const topics = normalizeDiscoveryText(examples + " " + aliases);
       const search = normalizeDiscoveryText([id, name, topics, ...matching].join(" "));
       return [id, { name, layouts, presets, examples, matching, topics, search }];
@@ -483,7 +710,7 @@ for (const toggle of document.querySelectorAll(".coverToggle")) {
 function paintFolder(canvas, folder, isCurrent, surfaceId) {
   const {type,card,key}=folder.preview || folder.recipes[0];
   const fallback=card.settings.base || materials[type].base;
-  const button=canvas.parentElement;
+  const button=canvas.parentElement;window.prepareMaterialCard?.(button,folder,surfaceId,isCurrent);
   if (folder.recipes.length>1) {
     button.classList.add("has-cover");
     button.showVariety=()=>{
@@ -524,8 +751,13 @@ function presetFolderCard(folder, pending, size) {
   return button;
 }
 function presetCategoryCards(pending, size) {
-  const cards = [presetFolderCard(creatorFolder, pending, size)];
-  for (const [family, folders] of presetFoldersByFamily) {
+  // Surface folders are single-type. Creator essentials spans types, so
+  // filter its recipes before computing its count and thumbnail.
+  const wall=connectionPicker==="wall";
+  const creators=wall ? {...creatorFolder,recipes:creatorFolder.recipes.filter(({type})=>connectionAllowed(type))} : creatorFolder;
+  const cards = creators.recipes.length ? [presetFolderCard(creators, pending, size)] : [];
+  for (const [family, group] of presetFoldersByFamily) {
+    const folders=wall ? group.filter(folder=>connectionAllowed(folder.id)) : group;
     if (!folders.length) continue;
     const heading = document.createElement("h4");
     heading.className = "preset-family-heading";
@@ -571,6 +803,10 @@ function showPresetLibraryTab(name) {
     .querySelectorAll("[data-preset-library]")
     .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.presetLibrary === name)));
   $("materialPresetDialog").querySelector(".coverToggle").hidden=true;
+  if (connectionPicker==="wall") {
+    $("connectionFilter").hidden=name==="builtin";
+    if (name==="builtin") $("connectionFilter").value="";
+  }
   $("builtinPresetPane").hidden = name !== "builtin";
   $("savedPresetPane").hidden = name !== "saved";
   if (name === "builtin") refreshBuiltinPresets();
@@ -584,6 +820,9 @@ function showPresetLibraryTab(name) {
   if (wasHidden) revealUI(pane);
 }
 function applyBuiltinPreset(type, card) {
+  finishConnection();
+  if (connectionPicker && $("materialPresetDialog").open)
+    return acceptConnection(card.name,builtinGenerator(type,card));
   historyCommit();
   const previous = gen;
   window.rememberMaterial?.(type, card);
@@ -601,10 +840,11 @@ function applyBuiltinPreset(type, card) {
 }
 function refreshBuiltinPresets() {
   const folder = currentPresetFolder;
-  const browsing = (!folder || !!folder.children) && !$("presetSearch").value.trim() && !favoritesOnly();
+  const browsing = (!connectionPicker || connectionPicker==="wall") && (!folder || !!folder.children) && !$("presetSearch").value.trim() && !favoritesOnly();
   const recipes = browsing
     ? (folder?.recipes ?? [])
     : (folder?.recipes ?? builtinPresetCatalog).filter(({ type, card, key, creator }) => {
+        if (!connectionAllowed(type)) return false;
         const group = presetGroupLabels.get(key);
         return (
           matchesPresetSearch(
@@ -701,11 +941,12 @@ function refreshBuiltinPresets() {
     ),
   );
 }
-function showMaterialPresets(requestedChoice = null) {
+function showMaterialPresets(requestedChoice = null, purpose = null) {
+  configureConnectionPicker(purpose);
   historyCommit();
   const choice = currentSurfaceChoice();
   $("materialPresetName").value = surfaceChoiceLabel(choice);
-  const folderChoice = requestedChoice || (genActive ? choice : null);
+  const folderChoice = purpose ? null : requestedChoice || (genActive ? choice : null);
   currentPresetFolder = presetFolders.get(folderChoice) ?? null;
   $("presetSearch").value = "";
   $("clearPresetSearch").hidden = true;
@@ -750,6 +991,7 @@ function normalizePreset(raw) {
   };
 }
 function initMaterialHistory() {
+  initConnections();
   document
     .querySelectorAll("[data-preset-library]")
     .forEach((b) => b.addEventListener("click", () => showPresetLibraryTab(b.dataset.presetLibrary)));
@@ -879,6 +1121,7 @@ function initMaterialHistory() {
     const p = chosen();
     if (!p) return;
     historyCommit();
+    if (connectionPicker) return acceptConnection(p.name,p.state.generator);
     window.rememberKey?.("saved:" + p.id);
     restoreMaterialState(p.state, true);
     historyCommit();

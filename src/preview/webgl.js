@@ -48,9 +48,11 @@ function orthographic(left, right, bottom, top, near, far) {
     1,
   ]);
 }
-function lookAt(eye, target = [0, 0, 0]) {
+function lookAt(eye, target = [0, 0, 0], orbitYaw) {
   const z = unit(eye.map((v, i) => v - target[i])),
-    polarYaw = Math.atan2(z[0], z[2]),
+    // At a pole the horizontal eye offset can round to zero after panning.
+    // Orbit cameras know the azimuth even when the eye position loses it.
+    polarYaw = orbitYaw ?? Math.atan2(z[0], z[2]),
     up =
       Math.abs(z[1]) > 0.999999
         ? [-Math.sin(polarYaw) * Math.sign(z[1]), 0, -Math.cos(polarYaw) * Math.sign(z[1])]
@@ -87,10 +89,14 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D uColor;uniform sampler2D uNormal;uniform sampler2D uRough;uniform sampler2D uAux;uniform vec4 uMapMask;uniform vec4 uAuxMask;uniform vec2 uGlassTexel;
+uniform sampler2D uColor;uniform sampler2D uEmissionRGB;uniform float uPaletteEmission;uniform sampler2D uNormal;uniform sampler2D uRough;uniform sampler2D uAux;uniform vec4 uMapMask;uniform vec4 uAuxMask;uniform vec2 uGlassTexel;
 uniform sampler2D uHeight;uniform vec2 uParallax;uniform vec3 uOrthoDirection;uniform float uParallaxClamp;
-uniform sampler2D uEnvironment;uniform float uHasEnvironment;uniform vec4 uEnvironmentRotation;
-uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uLightColor;uniform float uPower;uniform float uAmbient;uniform float uFill;uniform float uPoint;uniform float uDistance;uniform float uNormalInfluence;uniform float uShadowStrength;uniform float uAOStrength;uniform vec3 uLampPos[3];uniform vec3 uLampColor[3];uniform float uLampPower[3];uniform float uFogDensity;uniform vec3 uFogColor;uniform float uEmissive;uniform float uSceneRange;uniform float uGlass;uniform float uGlazing;uniform float uStudio;uniform float uRepeat;uniform float uClampUV;uniform float uFlipY;uniform int uMode;uniform int uWire;
+uniform sampler2D uSunDepth;
+uniform mat4 uSunMatrix;
+uniform vec3 uSunDir,uSunEnergy;
+uniform vec2 uSunFilter;
+uniform float uBloomBoost;uniform float uSkyPower;uniform float uHasAtlas;uniform sampler2D uEnvironment;uniform float uHasEnvironment;uniform vec4 uEnvironmentRotation;
+uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uLightColor;uniform float uPower;uniform float uAmbient;uniform float uFill;uniform float uPoint;uniform float uDistance;uniform float uNormalInfluence;uniform vec3 uLampShadow;uniform float uSpecularStrength;uniform float uSpecularMap;uniform float uShadowStrength;uniform float uAOStrength;uniform float uAOContrast;uniform vec3 uLampPos[3];uniform vec3 uLampColor[3];uniform float uLampPower[3];uniform float uFogDensity;uniform vec3 uFogColor;uniform float uEmissive;uniform float uSceneRange;uniform float uGlass;uniform float uGlazing;uniform float uStudio;uniform float uRepeat;uniform float uClampUV;uniform float uFlipY;uniform int uMode;uniform int uWire;
 varying vec3 vPos;varying vec3 vN;varying vec3 vT;varying vec2 vUV;varying vec2 vVisibility;varying vec3 vLampVisibility;
 vec3 studioLight(vec3 reflected,float roughness){
  float spread=.021+.30*roughness,front=smoothstep(.12,.64,reflected.z);
@@ -105,11 +111,58 @@ vec3 studioLight(vec3 reflected,float roughness){
  vec3 panels=front*(vec3(1.32,1.26,1.17)*key+vec3(.72,.84,.98)*strip)+vec3(.76,.84,.93)*bank*(1.0-rib*.85);
  return room+panels*(1.0-roughness*.85);
 }
-vec3 environmentLight(vec3 ray,float roughness){
+vec3 skyRegion(float level){
+ ${skyAtlasRects.map(([x,y,h],i) => "if(level<"+i+".5)return vec3("+x+".0,"+y+".0,"+h+".0);").join("\n ")}
+ return vec3(0.0);
+}
+vec3 readSky(vec2 uv,float level){
+ vec3 region=skyRegion(level);
+ float w=region.z*2.0;
+ float x=uv.x*w-.5;
+ float y=region.y+clamp(uv.y*region.z,.5,region.z-.5);
+ vec2 pixel=vec2(region.x+clamp(x+.5,.5,w-.5),768.0-y);
+ vec3 code=texture2D(uEnvironment,pixel/vec2(1024.,768.)).rgb;
+ if(x<0.0||x>w-1.0){
+   pixel.x=region.x+(x<0.0?w-.5:.5);
+   code=mix(code,texture2D(uEnvironment,pixel/vec2(1024.,768.)).rgb,max(-x,x-w+1.0));
+ }
+ return max(vec3(0.0),exp2(code*24.0-8.0)-1.0/256.0);
+}
+vec3 skyDirection(vec3 ray){
  vec2 xz=vec2(ray.x*uEnvironmentRotation.x-ray.z*uEnvironmentRotation.y,ray.x*uEnvironmentRotation.y+ray.z*uEnvironmentRotation.x);
- vec3 d=vec3(xz.x,ray.y*uEnvironmentRotation.z-xz.y*uEnvironmentRotation.w,ray.y*uEnvironmentRotation.w+xz.y*uEnvironmentRotation.z);
- if(uHasEnvironment<.5)return studioLight(d,roughness);
- vec2 uv=vec2(atan(d.x,d.z)/6.2831853+.5,1.0-acos(clamp(d.y,-1.0,1.0))/3.14159265);
+ return vec3(xz.x,ray.y*uEnvironmentRotation.z-xz.y*uEnvironmentRotation.w,ray.y*uEnvironmentRotation.w+xz.y*uEnvironmentRotation.z);
+}
+vec2 skyUV(vec3 ray){
+ vec3 d=skyDirection(ray);
+ return vec2(atan(d.x,d.z)/6.2831853+.5,acos(clamp(d.y,-1.0,1.0))/3.14159265);
+}
+float skyShadow(){
+ if(uSunFilter.x<=0.0)return 0.0;
+ vec3 coord=(uSunMatrix*vec4(vPos,1.0)).xyz*.5+.5;
+ float cosine=clamp(abs(dot(normalize(vN),uSunDir)),.08,1.);
+ float slope=sqrt(1.-cosine*cosine)/cosine;
+ float z=coord.z-uSunFilter.y-uSunFilter.x*slope*2.15;
+ float blocked=0.0;
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+   vec2 rg=texture2D(uSunDepth,coord.xy+vec2(float(i),float(j))*uSunFilter.x).rg;
+   blocked+=step(dot(rg,vec2(1.,1./255.)),z);
+ }
+ return blocked/9.;
+}
+vec3 skyDiffuse(vec3 normal,float blocked){
+ if(uSkyPower<=0.0)return vec3(0.0);
+ vec3 total=readSky(skyUV(normal),7.0);
+ vec3 direct=uSunEnergy*max(0.,dot(normal,uSunDir));
+ return (total-min(total*.9,direct)*blocked)*uSkyPower;
+}
+vec3 environmentLight(vec3 ray,float roughness){
+ if(uHasEnvironment<.5)return studioLight(skyDirection(ray),roughness);
+ vec2 uv=skyUV(ray);
+ if(uHasAtlas>.5){
+   float lod=clamp(roughness,0.0,1.0)*6.0;
+   return mix(readSky(uv,floor(lod)),readSky(uv,ceil(lod)),fract(lod));
+ }
+ uv.y=1.0-uv.y;
  vec3 sky=texture2D(uEnvironment,uv,roughness*6.0).rgb;
  return mix(sky*sky*(1.55+1.65*smoothstep(vec3(.62),vec3(1.0),sky)),vec3(.23),roughness*.85);
 }
@@ -135,6 +188,13 @@ vec2 reliefUV(vec2 uv){
  return uv;
 }
 void main(){
+ if(uMode==7){
+   vec2 uv=uClampUV>.5?clamp(vUV,0.,1.):fract(vUV*uRepeat);
+   if(uAuxMask.w>.5 && texture2D(uAux,uv).a<.5)discard;
+   float depth=gl_FragCoord.z*255.;
+   gl_FragColor=vec4(floor(depth)/255.,fract(depth),0.,1.);
+   return;
+ }
  if(uWire==1){gl_FragColor=vec4(vec3(.72,.79,.81)/uSceneRange,1.0);return;}vec2 uv=uClampUV>0.5?clamp(vUV,vec2(0.0),vec2(1.0)):fract(vUV*uRepeat);uv=reliefUV(uv);vec4 albedo=mix(vec4(.64,.64,.64,1.0),texture2D(uColor,uv),uMapMask.x);vec4 aux=texture2D(uAux,uv);if(uMode==6){if(uClampUV>.5&&aux.a<.02)discard;gl_FragColor=vec4(aux.rgb,uClampUV>.5?aux.a:1.0);return;}albedo.a=mix(1.0,aux.a,uAuxMask.w);
  vec4 roughTex=texture2D(uRough,uv);
  if(uMode==0&&uGlassTexel.x>0.0&&uAuxMask.w>.5&&roughTex.a>.55){
@@ -151,11 +211,11 @@ void main(){
    float f=.04+.96*pow(1.0-abs(dot(view,wallN)),5.0);
    vec3 delta=uLight*uDistance-vPos,L=normalize(mix(uLight,delta,uPoint));
    float attenuation=mix(1.0,1.0/(1.0+.19*dot(delta,delta)),uPoint);
-   float key=pow(max(dot(wallN,normalize(L+view)),0.0),24.0)*.48*uPower*attenuation;
-   vec3 reflected=clamp(environmentLight(reflect(-view,wallN),.18)*uStudio*f+key,0.0,.85);
+   float key=pow(max(dot(wallN,normalize(L+view)),0.0),24.0)*.48*uPower*attenuation*mix(1.0,vVisibility.x,uShadowStrength);
+   vec3 reflected=clamp(environmentLight(reflect(-view,wallN),.18)*uStudio*f*mix(1.0,vVisibility.y*mix(1.0,aux.r,uSpecularMap),uSpecularStrength)+key,0.0,.85);
    vec3 tint=mix(vec3(.48),texture2D(uColor,inner).rgb,uMapMask.x);
    float fog=1.0-exp(-uFogDensity*max(0.0,length(uEye-vPos)-.8));
-   vec3 wallRGB=mix(tint*vec3(.48,.56,.53)+reflected,uFogColor,fog);
+   vec3 wallRGB=mix(tint*(vec3(.48,.56,.53)+skyDiffuse(wallN,skyShadow())*.35)+reflected,uFogColor,fog);
    gl_FragColor=vec4(wallRGB/uSceneRange,clamp(albedo.a+wall*(.28+dot(reflected,vec3(.2126,.7152,.0722))*.60),0.0,1.0));return;
   }
  }
@@ -165,34 +225,50 @@ void main(){
  vec3 N=normalize(vN),T=normalize(vT-N*dot(vT,N)),B=normalize(cross(N,T));vec3 local=ntex*2.0-1.0;local.y*=uFlipY;
  local.xy*=uMode==5?0.0:uNormalInfluence;N=normalize(T*local.x+B*local.y+N*local.z);
  vec3 delta=uLight*uDistance-vPos;float atten=mix(1.0,1.0/(1.0+.19*dot(delta,delta)),uPoint);vec3 L=normalize(mix(uLight,delta,uPoint)),V=length(uOrthoDirection)>.5?uOrthoDirection:normalize(uEye-vPos),H=normalize(L+V);
- float vis=mix(1.0,vVisibility.x,uShadowStrength),occ=mix(1.0,vVisibility.y,uAOStrength);float diffuse=max(dot(N,L),0.0)*uPower*atten*vis,fill=max(dot(N,normalize(vec3(-L.x,.35,-L.z))),0.0)*uFill,spec=pow(max(dot(N,H),0.0),mix(92.0,5.0,rough))*(1.0-rough)*.44*uPower*atten*vis;
- float ao=uMode==5?1.0:mix(1.0,aux.r,uAuxMask.x);float metal=uMode==5?0.0:aux.g*uAuxMask.y;vec3 base=uMode==5?vec3(.64):albedo.rgb;
+ float vis=mix(1.0,vVisibility.x,uShadowStrength),occ=mix(1.0,pow(max(0.,vVisibility.y),uAOContrast),uAOStrength);float diffuse=max(dot(N,L),0.0)*uPower*atten*vis,fill=max(dot(N,normalize(vec3(-L.x,.35,-L.z))),0.0)*uFill,spec=pow(max(dot(N,H),0.0),mix(92.0,5.0,rough))*(1.0-rough)*.44*uPower*atten*vis;
+ float ao=uMode==5?1.0:mix(1.0,pow(aux.r,uAOContrast),uAuxMask.x);float metal=uMode==5?0.0:aux.g*uAuxMask.y;vec3 base=uMode==5?vec3(.64):albedo.rgb;
  float fresnel=pow(1.0-clamp(dot(N,V),0.0,1.0),5.0),pane=uMode==5?0.0:step(1.5,uGlass);
  vec3 lampDiffuse=vec3(0.0),lampSpec=vec3(0.0);
- for(int i=0;i<3;i++){vec3 d=uLampPos[i]-vPos;float d2=dot(d,d),falloff=uLampPower[i]/(1.0+.85*d2),lv=mix(1.0,vLampVisibility[i],uShadowStrength);vec3 LL=normalize(d),HH=normalize(LL+V);lampDiffuse+=uLampColor[i]*max(dot(N,LL),0.0)*falloff*lv;lampSpec+=uLampColor[i]*pow(max(dot(N,HH),0.0),mix(92.0,5.0,rough))*(1.0-rough)*falloff*lv*.15;}
- vec3 lin=pow(max(base,vec3(.001)),vec3(2.2));vec3 lit=lin*(vec3(uAmbient*occ)+uLightColor*diffuse*.9+vec3(fill*.6,fill*.8,fill)*occ+lampDiffuse)*ao*(1.0-metal*.72)*mix(1.0,.53+.47*albedo.a,pane)+(uLightColor*spec*.37+lampSpec)*mix(vec3(.35),lin*3.0,metal);
+ for(int i=0;i<3;i++){vec3 d=uLampPos[i]-vPos;float d2=dot(d,d),falloff=uLampPower[i]/(1.0+.85*d2),lv=mix(1.0,vLampVisibility[i],uLampShadow[i]);vec3 LL=normalize(d),HH=normalize(LL+V);lampDiffuse+=uLampColor[i]*max(dot(N,LL),0.0)*falloff*lv;lampSpec+=uLampColor[i]*pow(max(dot(N,HH),0.0),mix(92.0,5.0,rough))*(1.0-rough)*falloff*lv*.15;}
+ float sunBlock=skyShadow();
+ vec3 lin=pow(max(base,vec3(.001)),vec3(2.2));vec3 lit=lin*((vec3(uAmbient)+skyDiffuse(N,sunBlock))*occ+uLightColor*diffuse*.9+vec3(fill*.6,fill*.8,fill)*occ+lampDiffuse)*ao*(1.0-metal*.72)*mix(1.0,.53+.47*albedo.a,pane)+(uLightColor*spec*.37+lampSpec)*mix(vec3(.35),lin*3.0,metal);
  // Light behind a pane does not replace the front surface reflection.
  vec3 reflectedGlass=vec3(0.0);
  if(uMode!=5&&uStudio>0.0){
-  vec3 studio=environmentLight(reflect(-V,N),rough)*uStudio*ao;
+  float access=clamp(vVisibility.y*mix(1.0,aux.r,uSpecularMap),0.0,1.0);
+  float specVis=mix(1.0,pow(access,1.0+(1.0-rough)*(1.0+fresnel)),uSpecularStrength);
+  vec3 ray=reflect(-V,N);
+  float sunLobe=smoothstep(1.-max(.002,rough*rough*.65),1.,dot(ray,uSunDir));
+  vec3 studio=environmentLight(ray,rough)*uStudio*specVis*(1.-sunBlock*sunLobe*.92);
   float glazing=uGlazing*roughTex.g;
   vec3 reflectance=mix(mix(vec3(.04+.36*glazing),lin,metal),vec3(1.0),fresnel);
   lit*=1.0-clamp(glazing*uStudio*(.32+.36*fresnel)*(1.0-rough),0.0,.85);
   vec3 reflected=reflectance*studio*mix((1.0-rough)*(1.0-rough)*mix(.54,1.95,min(1.0,uGlass+sqrt(glazing)))*(1.0+glazing*rough),1.0,metal);
+  // Smooth dielectrics have a narrow, bright environment lobe.
+  // Preserve the existing metal and architectural glass responses.
+  float gloss=(1.0-smoothstep(.065,.21,rough))*(1.0-metal)*(1.0-min(1.0,uGlass+glazing));
+  vec3 coat=studio*mix(.125,.94,fresnel)*(1.0-rough);
+  reflected=mix(reflected,coat,gloss);
+  lit*=1.0-gloss*(.075+.70*fresnel)*min(1.0,uStudio);
   lit+=reflected;
   reflectedGlass=reflected*smoothstep(0.0,.12,glazing);
  }
- vec3 rgb=pow(clamp(lit,0.0,1.0),vec3(1.0/2.2));if(uMode!=5){float emission=max(uEmissive,aux.b*uAuxMask.z);vec3 backlit=pow(min(vec3(1.0),pow(albedo.rgb,vec3(2.2))+reflectedGlass),vec3(1.0/2.2));
- rgb=mix(rgb,backlit,min(1.0,emission))+albedo.rgb*(max(0.0,emission-1.0)+emission*.82*(uSceneRange-1.0));}
+ vec3 rgb=pow(clamp(lit,0.0,uHasAtlas>.5?pow(uSceneRange,2.2):1.0),vec3(1.0/2.2));if(uMode!=5){float emission=max(uEmissive,aux.b*uAuxMask.z);vec3 tint=uPaletteEmission>.5 ? texture2D(uEmissionRGB,uv).rgb : albedo.rgb;
+ vec3 backlit=pow(min(vec3(uHasAtlas>.5?pow(uSceneRange,2.2):1.0),pow(tint,vec3(2.2))+reflectedGlass),vec3(1.0/2.2));
+ rgb=mix(rgb,backlit,min(1.0,emission))+tint*(max(0.0,emission-1.0)+emission*.82*uBloomBoost);}
  float fog=1.0-exp(-uFogDensity*max(0.0,length(uEye-vPos)-.8));rgb=mix(rgb,uFogColor,fog);
  float opacity=albedo.a+(1.0-albedo.a)*fresnel*pane*smoothstep(.05,.28,albedo.a)*min(1.0,uStudio);
  gl_FragColor=vec4(rgb/uSceneRange,uMode==5?1.0:opacity);
 }
 `;
-function initRenderer() {
-  if (renderer) return renderer;
+// A separate drawing buffer lets a texture bake run while 3D is visible
+// without resizing it or replacing the live post-processing buffers.
+let bakeRenderer;
+function initRenderer(bake=false) {
+  if (bake && bakeRenderer!==undefined) return bakeRenderer;
+  if (!bake && renderer) return renderer;
   if (meshUnsupported) return null;
-  const canvas = $("meshCanvas");
+  const canvas = bake ? document.createElement("canvas") : $("meshCanvas");
   let gl = null;
   try {
     gl = canvas.getContext("webgl", {
@@ -225,6 +301,8 @@ function initRenderer() {
     for (const key of [
       "uMVP",
       "uColor",
+      "uEmissionRGB",
+      "uPaletteEmission",
       "uNormal",
       "uRough",
       "uAux",
@@ -244,7 +322,10 @@ function initRenderer() {
       "uOrthoDirection",
       "uParallaxClamp",
       "uShadowStrength",
-      "uAOStrength",
+      "uLampShadow",
+      "uSpecularStrength",
+      "uSpecularMap",
+      "uAOStrength", "uAOContrast",
       "uLampPos[0]",
       "uLampColor[0]",
       "uLampPower[0]",
@@ -257,6 +338,10 @@ function initRenderer() {
       "uGlassTexel",
       "uStudio",
       "uEnvironment",
+      "uBloomBoost",
+      "uSkyPower",
+      "uSunMatrix", "uSunDepth", "uSunDir", "uSunEnergy", "uSunFilter",
+      "uHasAtlas",
       "uHasEnvironment",
       "uEnvironmentRotation",
       "uRepeat",
@@ -266,7 +351,7 @@ function initRenderer() {
       "uWire",
     ])
       uniforms[key] = gl.getUniformLocation(prog, key);
-    renderer = {
+    const instance = {
       gl,
       prog,
       attrs,
@@ -283,9 +368,14 @@ function initRenderer() {
     gl.useProgram(prog);
     for (let i = 0; i < 4; i++) gl.uniform1i(uniforms[["uColor", "uNormal", "uRough", "uAux"][i]], i);
     gl.uniform1i(uniforms.uEnvironment, 4);
+    if(bake){
+      canvas.addEventListener("webglcontextlost",()=>{bakeRenderer=undefined});
+      return bakeRenderer=instance;
+    }
     $("meshFallback").hidden = true;
-    return renderer;
+    return renderer=instance;
   } catch (err) {
+    if(bake)return bakeRenderer=null;
     console.warn("3D preview unavailable", err);
     meshUnsupported = true;
     $("meshFallback").hidden = false;
@@ -298,15 +388,25 @@ function refreshMeshTextures() {
     getPreviewMaterial();
   }
 }
+const materialTextureSizes=new WeakMap();
 function uploadMaterialTexture(gl, texture, unit, pixels, w, h, linear = false, mipmaps = false) {
-  const row = w * 4,
-    flipped = new Uint8Array(pixels.length);
-  for (let y = 0; y < h; y++) flipped.set(pixels.subarray(y * row, (y + 1) * row), (h - 1 - y) * row);
   gl.activeTexture(gl.TEXTURE0 + unit);
   gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, flipped);
+  // Let the browser flip on upload instead of allocating another 16 MiB per 2K map.
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  try {
+    const bytes=new Uint8Array(pixels.buffer,pixels.byteOffset,pixels.byteLength);
+    const previous=materialTextureSizes.get(texture);
+    if(previous && previous.w===w && previous.h===h){
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+    }else{
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+      if(texture)materialTextureSizes.set(texture,{w,h});
+    }
+  } finally {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
   const canMipmap = mipmaps && (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
   gl.texParameteri(
     gl.TEXTURE_2D,
@@ -318,11 +418,10 @@ function uploadMaterialTexture(gl, texture, unit, pixels, w, h, linear = false, 
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   if (canMipmap) gl.generateMipmap(gl.TEXTURE_2D);
 }
-function gpuTextures(r, material, slot) {
-  const gl = r.gl,
-    set = (r.textureSets[slot] ??= {});
-  if (set.material === material) return set.textures;
-  const textures = (set.textures ??= Array.from({ length: 4 }, () => gl.createTexture()));
+// Upload large maps one at a time without touching the visible texture set.
+// Key by the exact normal buffer so a newer edit cannot consume stale uploads.
+const stagedTextures=new WeakMap();
+function materialFields(material) {
   const aux = material.aux || new Uint8Array(material.w * material.h * 4);
   if (!material.aux)
     for (let j = 0; j < aux.length; j += 4) {
@@ -332,13 +431,14 @@ function gpuTextures(r, material, slot) {
   const cutout = material.maps?.source.glassCutout,
     roughness = cutout ? new Uint8Array(material.roughness) : material.roughness;
   if (cutout) for (let i = 0; i < cutout.length; i++) roughness[i * 4 + 3] = Math.round(cutout[i]);
-  const fields = [material.albedo, material.normal, roughness, aux];
-  for (let i = 0; i < 4; i++)
+  return [material.albedo, material.normal, roughness, aux];
+}
+function uploadField(gl,texture,i,field,material) {
     uploadMaterialTexture(
       gl,
-      textures[i],
+      texture,
       i,
-      fields[i],
+      field,
       material.w,
       material.h,
       !!(material.glassProfile
@@ -346,21 +446,76 @@ function gpuTextures(r, material, slot) {
         : material.maps?.source.contactShadow && (i === 1 || i === 2)),
       !!material.glassProfile && i < 3,
     );
+}
+
+async function stageNativeTextures(frame,signal) {
+  const r=renderer;
+  if (!r || !frame.maps.preparedMesh || shadingMaps.has(meshState.mode) ||
+      document.hidden || $("previews").dataset.view!=="three") return;
+  const gl=r.gl, textures=[];
+  const maps=frame.maps, source=frame.fields;
+  const material={...maps,albedo:frame.pixels,roughness:previewRoughness({...maps,source}),
+    glassProfile:source.glassProfile,maps:{source}};
+  const fields=materialFields(material);
+  try {
+    for(let i=0;i<4;i++) {
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if (signal.aborted || r!==renderer || gl.isContextLost()) return;
+      const texture=gl.createTexture();
+      if (!texture) return;
+      textures.push(texture);
+      uploadField(gl,texture,i,fields[i],material);
+    }
+    stagedTextures.set(maps.normal,{gl,textures});
+  } finally {
+    if (!stagedTextures.has(maps.normal)) for(const t of textures) gl.deleteTexture(t);
+  }
+}
+
+function gpuTextures(r, material, slot) {
+  const gl = r.gl,
+    set = (r.textureSets[slot] ??= {});
+  if (set.material === material) return set.textures;
+  const staged=stagedTextures.get(material.normal);
+  if (staged?.gl===gl && slot==="main" && !material.wallSubstrate) {
+    stagedTextures.delete(material.normal);
+    for(const old of set.textures || []) gl.deleteTexture(old);
+    set.textures=staged.textures;
+  } else {
+    const textures = (set.textures ??= Array.from({ length: 4 }, () => gl.createTexture()));
+    materialFields(material).forEach((field,i)=>uploadField(gl,textures[i],i,field,material));
+  }
+  if (material.emissionRGB && set.tintSource !== material.emissionRGB) {
+    const rgb = material.emissionRGB, rgba = new Uint8Array(material.w*material.h*4);
+    for(let i=0,j=0;i<rgb.length;i+=3,j+=4){
+      rgba[j]=rgb[i]; rgba[j+1]=rgb[i+1]; rgba[j+2]=rgb[i+2]; rgba[j+3]=255;
+    }
+    uploadMaterialTexture(gl, set.tint ??= gl.createTexture(), 7, rgba, material.w, material.h, !!material.glassProfile);
+    set.tintSource=rgb;
+  } else if (!material.emissionRGB && set.tint) {
+    gl.deleteTexture(set.tint);
+    set.tint=set.tintSource=null;
+  }
   set.material = material;
-  return textures;
+  return set.textures;
 }
 function bindSkyboxTexture(r, light) {
   const gl = r.gl,
     u = r.uniforms,
     texture = (r.environmentTexture ??= gl.createTexture());
-  if (r.environmentKey !== light.skybox) {
-    uploadMaterialTexture(gl, texture, 4, light.environment || skyboxPixels("studio"), ...skyboxSize, true, true);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    r.environmentKey = light.skybox;
+  if (r.environmentKey !== light.environment) {
+    if (light.atlas) uploadMaterialTexture(gl, texture, 4, light.atlas, 1024, 768, true);
+    else {
+      uploadMaterialTexture(gl, texture, 4, light.environment || skyboxPixels("studio"), ...skyDimensions(light.environment), true, true);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    }
+    r.environmentKey = light.environment;
   } else {
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, texture);
   }
+  gl.uniform1f(u.uSkyPower, light.skyPower);
+  gl.uniform1f(u.uHasAtlas, +!!light.atlas);
   gl.uniform1f(u.uHasEnvironment, +!!light.environment);
   gl.uniform4fv(u.uEnvironmentRotation, light.environmentRotation);
 }
@@ -423,7 +578,7 @@ uniform sampler2D uScene;uniform sampler2D uBloom;uniform vec2 uSize;uniform vec
 float luminance(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 vec4 readAt(vec2 uv){return texture2D(uScene,clamp(uv,vec2(0.0),vec2(1.0)));}
 vec3 background(vec2 uv){if(uBackdrop.a>.5)return uBackdrop.rgb;float d=length((uv-vec2(.5,.58))/vec2(.71,.82));return d<.53?mix(vec3(.157,.161,.161),vec3(.078,.082,.082),clamp(d/.53,0.0,1.0)):mix(vec3(.078,.082,.082),vec3(.035),clamp((d-.53)/.32,0.0,1.0));}
-vec3 sampleFrame(vec2 uv){vec4 s=readAt(uv);s.rgb*=uFx.x>0.0?2.0:1.0;return uTransparent>.5?s.rgb:mix(background(uv),s.rgb,s.a);}
+vec3 sampleFrame(vec2 uv){vec4 s=readAt(uv);s.rgb*=uTone.w;return uTransparent>.5?s.rgb:mix(background(uv),s.rgb,s.a);}
 float grainPermute(float x){return mod((x*13.0+19.0)*x,509.0);}
 float rnd(vec2 x,float seed){
  float a=mod(x.x+grainPermute(mod(seed,509.0)),509.0);
@@ -522,6 +677,12 @@ function postTarget(r, w, h) {
         "uBackdrop",
         "uTransparent",
       ]),
+      backdrop = program(`precision mediump float;
+        uniform sampler2D uSky;
+        uniform float uRange;
+        varying vec2 vUV;
+        void main(){gl_FragColor=vec4(texture2D(uSky,vec2(vUV.x,1.0-vUV.y)).rgb/uRange,1.0);}`,
+        ["uSky", "uRange"]),
       extract = program(bloomExtractFS, ["uInput", "uSourceSize", "uThreshold", "uKnee"]),
       blur = program(bloomBlurFS, ["uInput", "uStep"]);
     gl.deleteShader(vs);
@@ -530,6 +691,7 @@ function postTarget(r, w, h) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     r.post = {
       ...final,
+      backdrop, skyTexture: gl.createTexture(),
       extract,
       blur,
       quad,
@@ -596,6 +758,26 @@ function finishPost(r, w, h, p, reuseBloom = false) {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, tex);
   }
+  // The scene buffer stores straight alpha. Composite the sky behind the
+  // mesh before bright-pass extraction, grading and the final screen effects.
+  if (p.sky && !reuseBloom) {
+    quad(t.backdrop);
+    texture(t.skyTexture);
+    const key = p.sky.dataset?.frame;
+    if (!key || key !== t.skyFrame) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.sky);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      t.skyFrame = key;
+    }
+    gl.uniform1i(t.backdrop.uniforms.uSky, 0);
+    gl.uniform1f(t.backdrop.uniforms.uRange, r.sceneRange);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.ONE_MINUS_DST_ALPHA, gl.DST_ALPHA, gl.ONE, gl.ZERO);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disable(gl.BLEND);
+  }
   if (p.bloom && !reuseBloom) {
     gl.viewport(0, 0, t.bw, t.bh);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.bloom[0].fbo);
@@ -633,7 +815,7 @@ function finishPost(r, w, h, p, reuseBloom = false) {
   gl.uniform4f(u.uFx, p.bloom, p.chroma, p.grain, p.vignette);
   gl.uniform4f(u.uMore, p.scan, p.threshold, p.radius, p.pixel);
   gl.uniform3f(u.uGrade, p.exposure, p.saturation, p.contrast);
-  gl.uniform4f(u.uTone, p.tone, p.gamma, p.brightness, 0);
+  gl.uniform4f(u.uTone, p.tone, p.gamma, p.brightness, r.sceneRange);
   gl.uniform3fv(u.uShadows, p.shadows);
   gl.uniform3fv(u.uMidtones, p.midtones);
   gl.uniform3fv(u.uHighlights, p.highlights);
@@ -646,16 +828,93 @@ function finishPost(r, w, h, p, reuseBloom = false) {
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   gl.enable(gl.DEPTH_TEST);
 }
-function drawMesh(capture = null) {
+// Render displaced geometry from the HDR disc direction. Reuse the mesh
+// buffers and alpha masks, with a separate shadow target for the rotating sky.
+function bindSunShadow(r, mesh, mats, live, light, eye, w, h, usePost, bake) {
+  const repeat=bake?1:meshState.repeat;
+  const {gl,uniforms:u} = r;
+  const sun = light.sun;
+  gl.uniform2f(u.uSunFilter,0,0);
+  gl.uniform1i(u.uSunDepth,0);
+  if (!sun || (!bake && !["lit","geometry"].includes(meshState.mode))) return;
+  const size = 1024;
+  const target = r.sunTarget ??= {tex:gl.createTexture(),depth:gl.createRenderbuffer(),fbo:gl.createFramebuffer()};
+  gl.activeTexture(gl.TEXTURE6);
+  gl.bindTexture(gl.TEXTURE_2D,target.tex);
+  if (target.mesh !== mesh) {
+    const v=mesh.vertices, lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+    for (let i=0;i<v.length;i+=11) for (let j=0;j<3;j++) {
+      lo[j]=Math.min(lo[j],v[i+j]);
+      hi[j]=Math.max(hi[j],v[i+j]);
+    }
+    target.center=lo.map((x,i)=>(x+hi[i])*.5);
+    target.radius=Math.max(.01,Math.hypot(...lo.map((x,i)=>hi[i]-x))*.51);
+    target.mesh=mesh;
+    target.key=null;
+  }
+  const radius=target.radius, center=target.center;
+  const visible=mesh.groups.map(group=>sceneGroupVisible(group,eye));
+  const key=[...sun.dir, repeat, +(bake?.mask || previewMapUsage()).opacity,...visible].join(",");
+  if (target.key !== key || target.materials?.some((m,i)=>m!==(mats[mesh.groups[i].surface]||live))) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target.fbo);
+    if (!target.ready) {
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,target.depth);
+      gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,size,size);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,target.tex,0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,target.depth);
+      target.ready=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      if (!target.ready) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER,usePost?r.post.fbo:null);
+        return;
+      }
+    }
+    const eye=center.map((v,i)=>v+sun.dir[i]*radius*2);
+    target.matrix=matMultiply(orthographic(-radius,radius,-radius,radius,radius,3*radius),lookAt(eye,center));
+    gl.viewport(0,0,size,size);
+    gl.disable(gl.CULL_FACE);
+    gl.clearColor(1,1,1,1);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.clearColor(0,0,0,0);
+    gl.uniformMatrix4fv(u.uMVP,false,target.matrix);
+    gl.uniform1i(u.uMode,7);
+    gl.uniform1f(u.uClampUV,+(!bake && isCardMesh(meshState.type)));
+    const masks=bake?.mask || previewMapUsage();
+    target.materials=mesh.groups.map(group=>mats[group.surface]||live);
+    mesh.groups.forEach((group,i)=>{
+      if (!visible[i]) return;
+      const mask=previewMaskFor(group.surface,masks);
+      const textures=gpuTextures(r,target.materials[i],group.surface);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D,textures[3]);
+      gl.uniform4f(u.uAuxMask,0,0,0,+mask.opacity);
+      gl.uniform1f(u.uRepeat,group.imported?1:repeat);
+      gl.drawElements(gl.TRIANGLES,group.count,gl.UNSIGNED_SHORT,group.start*2);
+    });
+    gl.bindFramebuffer(gl.FRAMEBUFFER,usePost?r.post.fbo:null);
+    gl.viewport(0,0,w,h);
+    if (mesh.scene) gl.enable(gl.CULL_FACE);
+    target.key=key;
+  }
+  gl.uniformMatrix4fv(u.uSunMatrix,false,target.matrix);
+  gl.uniform1i(u.uSunDepth,6);
+  gl.uniform3fv(u.uSunDir,sun.dir);
+  gl.uniform3fv(u.uSunEnergy,sun.energy);
+  gl.uniform2f(u.uSunFilter,1/size,light.bias/(2*radius));
+}
+function drawMesh(capture = null, fxPreview = null) {
   capture = capture?.render ? capture : null;
-  if (historyRestoring) return;
-  syncCameraTools();
+  const bake=capture?.bake;
+  if (historyRestoring && !bake) return;
+  if(!bake)syncCameraTools();
   if (!capture && $("previews").dataset.view !== "three") return;
-  const r = renderer || initRenderer();
+  const r = initRenderer(!!bake);
   if (!r) return drawSoftwareMesh(capture);
-  const live = viewportMaterial(capture);
+  const live = bake?.live || viewportMaterial(capture);
   if (!live) return;
-  const canvas = $("meshCanvas");
+  const canvas = r.gl.canvas;
   if (!capture) {
     canvas.hidden = false;
     $("meshSoftCanvas").hidden = true;
@@ -663,9 +922,9 @@ function drawMesh(capture = null) {
   const rect = canvas.getBoundingClientRect();
   if (!capture && (!rect.width || !rect.height)) return;
   const mats = sceneMaterials(live),
-    mesh = getDisplacedGeometry(mats),
+    mesh = bake?.mesh || getDisplacedGeometry(mats),
     { gl, prog, attrs, uniforms: u } = r,
-    scale = Math.min(devicePixelRatio || 1, 2, 1400 / Math.max(rect.width, rect.height)),
+    scale = Math.min(devicePixelRatio || 1, 2, motionLimit / Math.max(rect.width, rect.height)),
     w = capture?.width ?? Math.max(1, Math.round(rect.width * scale)),
     h = capture?.height ?? Math.max(1, Math.round(rect.height * scale));
   if (capture && Math.max(w, h) > gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) return drawSoftwareMesh(capture);
@@ -673,10 +932,11 @@ function drawMesh(capture = null) {
     canvas.width = w;
     canvas.height = h;
   }
+  const mode=bake?"lit":meshState.mode, repeats=bake?1:meshState.repeat;
   const post = renderPostOptions(capture),
     usePost =
       (capture ? capture.post : !bypassPost) &&
-      (meshState.mode === "lit" || meshState.mode === "unlit") &&
+      (mode === "lit" || mode === "unlit") &&
       postEnabled(post);
   if (usePost) {
     try {
@@ -707,20 +967,22 @@ function drawMesh(capture = null) {
     gl.enableVertexAttribArray(attrs[attr]);
     gl.vertexAttribPointer(attrs[attr], size, gl.FLOAT, false, 44, offset);
   }
-  const camera = cameraProjection(mesh, w, h),
+  const camera = bake?.camera || cameraProjection(mesh, w, h, capture?.camera),
     { eye, mvp } = camera,
-    light = currentLighting(),
-    visibility = getVisibility(mesh, light),
+    light = bake?.light || currentLighting(capture),
+    visibility = mesh.motion ? motionVisibility(mesh,light,lightingSettle) : getVisibility(mesh, light, !capture && lightingSettle),
     sky = paintSkybox(camera, w, h, light, capture);
   setMeshBackdrop(live, sky, capture, post);
+  post.sky = sky;
   bindSkyboxTexture(r, light);
-  const mode = meshState.mode,
-    diagnostic = shadingMaps.has(mode),
+  const diagnostic = shadingMaps.has(mode),
     wireOnly = mode === "wireframe",
-    wire = wireOnly || meshState.wire;
-  // Bloom uses an extended range in the byte framebuffer. Both post passes decode it.
-  gl.uniform1f(u.uSceneRange, usePost && post.bloom ? 2 : 1);
-  gl.uniformMatrix4fv(u.uMVP, false, mvp);
+    wire = wireOnly || (!bake && meshState.wire);
+  // Retain highlights for tone mapping without boosting non-bloom emissions.
+  gl.uniform1f(u.uBloomBoost, usePost && post.bloom ? 1 : 0);
+  r.sceneRange = usePost && (post.bloom || (light.atlas && post.tone)) ? 2 : 1;
+  gl.uniform1f(u.uSceneRange, r.sceneRange);
+
   gl.bindBuffer(gl.ARRAY_BUFFER, r.visbo);
   if (r.visibility !== visibility) {
     gl.bufferData(gl.ARRAY_BUFFER, visibility, gl.STATIC_DRAW);
@@ -730,8 +992,14 @@ function drawMesh(capture = null) {
   gl.vertexAttribPointer(attrs.aVisibility, 2, gl.FLOAT, false, 20, 0);
   gl.enableVertexAttribArray(attrs.aLampVisibility);
   gl.vertexAttribPointer(attrs.aLampVisibility, 3, gl.FLOAT, false, 20, 8);
+  bindSunShadow(r, mesh, mats, live, light, eye, w, h, usePost, bake);
+  gl.uniformMatrix4fv(u.uMVP, false, mvp);
   gl.uniform1f(u.uShadowStrength, light.shadowStrength);
+  gl.uniform3f(u.uLampShadow,...[0,1,2].map(i=>light.lamps[i]?.shadow.strength ?? 0));
+  gl.uniform1f(u.uSpecularStrength,light.specularStrength);
+  gl.uniform1f(u.uSpecularMap,+light.specularMap);
   gl.uniform1f(u.uAOStrength, light.aoStrength);
+  gl.uniform1f(u.uAOContrast, light.aoContrast);
   const lp = new Float32Array(9),
     lc = new Float32Array(9),
     lw = new Float32Array(3);
@@ -756,8 +1024,8 @@ function drawMesh(capture = null) {
   gl.uniform1f(u.uNormalInfluence, light.normalInfluence);
   gl.uniform3fv(u.uOrthoDirection, camera.orthoDirection || [0, 0, 0]);
   gl.uniform1f(u.uStudio, light.studio);
-  gl.uniform1f(u.uRepeat, meshState.repeat);
-  gl.uniform1f(u.uClampUV, isCardMesh(meshState.type) ? 1 : 0);
+  gl.uniform1f(u.uRepeat, repeats);
+  gl.uniform1f(u.uClampUV, !bake && isCardMesh(meshState.type) ? 1 : 0);
   gl.uniform1i(u.uMode, diagnostic ? 6 : wireOnly || mode === "geometry" ? 5 : mode === "unlit" ? 1 : 0);
   gl.uniform1i(u.uWire, 0);
   if (wire) {
@@ -765,7 +1033,7 @@ function drawMesh(capture = null) {
     gl.polygonOffset(1, 1);
   }
   if (wireOnly) gl.colorMask(false, false, false, false);
-  const mapMask = previewMapUsage();
+  const mapMask = bake?.mask || previewMapUsage();
   for (const group of mesh.groups) {
     if (!sceneGroupVisible(group, eye)) continue;
     const material = mats[group.surface] || live,
@@ -784,9 +1052,9 @@ function drawMesh(capture = null) {
     gl.uniform1f(u.uGlazing, material.hasGlazing ? 1 : 0);
     gl.uniform1f(u.uGlass, glassLightingProfile(material.glassProfile));
     gl.uniform1f(u.uEmissive, material.emissive ? 1 : 0);
-    gl.uniform1f(u.uRepeat, group.imported ? 1 : meshState.repeat);
-    const repeat = group.imported ? 1 : meshState.repeat,
-      parallax = parallaxDepth(group, material, mask, repeat, mode);
+    const repeat = group.imported ? 1 : repeats,
+      parallax = bake ? null : parallaxDepth(group, material, mask, repeat, mode);
+    gl.uniform1f(u.uRepeat,repeat);
     const clampRelief = repeat === 1 && mesh.plane && material.maps?.source.wrap === false;
     gl.uniform1i(u.uHeight, parallax ? 5 : 0);
     gl.uniform1f(u.uParallaxClamp, +clampRelief);
@@ -802,12 +1070,28 @@ function drawMesh(capture = null) {
         gl.bindTexture(gl.TEXTURE_2D, height);
       }
     }
+    gl.uniform1f(u.uPaletteEmission,+!!material.emissionRGB);
+    gl.uniform1i(u.uEmissionRGB, 0);
     if (diagnostic) bindDiagnosticTexture(r, material, group.surface, mode);
     else {
       const textures = gpuTextures(r, material, group.surface);
+      if (material.emissionRGB) {
+        gl.activeTexture(gl.TEXTURE7);
+        gl.bindTexture(gl.TEXTURE_2D,r.textureSets[group.surface].tint);
+        gl.uniform1i(u.uEmissionRGB,7);
+      }
       for (let i = 0; i < 4; i++) {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, textures[i]);
+      }
+      if(fxPreview && material===live && !capture) {
+        if(!fxPreview.uploaded) {
+          uploadMaterialTexture(gl,r.fxColor ??= gl.createTexture(),0,fxPreview.pixels,fxPreview.w,fxPreview.h,true);
+          fxPreview.uploaded=true;
+        } else {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D,r.fxColor);
+        }
       }
     }
     gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_SHORT, group.start * 2);
@@ -827,7 +1111,7 @@ function drawMesh(capture = null) {
     if (usePost) finishPost(r, w, h, post);
     const output = exportCanvas(w, h);
     const context = output.getContext("2d");
-    if (sky) context.drawImage(sky, 0, 0, w, h);
+    if (sky && !usePost) context.drawImage(sky, 0, 0, w, h);
     context.drawImage(canvas, 0, 0);
     return output;
   }
@@ -836,7 +1120,7 @@ function drawMesh(capture = null) {
     postReplay = (p) => finishPost(r, w, h, { ...p, transparent: post.transparent }, true);
     startPostAnimation();
   } else postReplay = null;
-  rememberPreviewFrame(canvas);
+  if (!lightingSettle && !environmentAnimating) rememberPreviewFrame(canvas);
   $("previewStatus").textContent = "3D · WebGL";
 }
 function animateMesh(time) {

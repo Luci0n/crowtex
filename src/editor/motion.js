@@ -1,6 +1,7 @@
 "use strict";
 
-const PREVIEW_MAX = 512,
+const DEFAULT_RESOLUTION = 512,
+  PREVIEW_MAX = 512,
   MAX_RESOLUTION = 2048;
 let renderedTarget = 0,
   renderedFull = false,
@@ -13,6 +14,14 @@ let cueHideTimer = 0,
   previewWorkerBusy = false,
   renderSequence = 0;
 let startupCover = $("previewStartup");
+let startupUIReady = false;
+// The first preview can finish before deferred scripts build the workspace.
+document.addEventListener("DOMContentLoaded", () => {
+  afterPaint(() => {
+    startupUIReady = true;
+    finishRenderHint();
+  });
+}, { once: true });
 function showRenderHint(label) {
   if (startupCover) return;
   clearTimeout(cueHideTimer);
@@ -24,7 +33,7 @@ function showRenderHint(label) {
 function finishRenderHint() {
   if (queued || fullRendering || meshUpdateQueued || mapUpdateQueued || previewWorkerBusy) return;
   // Keep the cover through the first map or mesh draw, including worker retries.
-  if (startupCover && renderedTarget) {
+  if (startupUIReady && startupCover && renderedTarget) {
     const cover = startupCover;
     startupCover = null;
     cover.style.pointerEvents = "none";
@@ -154,6 +163,7 @@ previewMotion.addEventListener("change", () => {
 });
 window.addEventListener("resize", clearPreviewFades);
 function rememberPreviewFrame(canvas) {
+  canvas.dataset.previewReady = "true";
   if (previewMotion.matches || !canvas.width || !canvas.height) return;
   let frame = previewFrames.get(canvas);
   if (!frame) {
@@ -170,6 +180,14 @@ function rememberPreviewFrame(canvas) {
   const ctx = frame.getContext("2d");
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(canvas, 0, 0, width, height);
+}
+function cancelStageFade(stage) {
+    const fade = previewFades.get(stage);
+    if (fade) {
+      fade.animation.cancel();
+      fade.overlay.remove();
+      previewFades.delete(stage);
+    }
 }
 function capturePreviewTransition(canvas, cached = false) {
   if (startupCover || previewMotion.matches || !canvas.dataset.previewReady || !canvas.animate) return null;
@@ -248,13 +266,13 @@ function capturePreviewTransition(canvas, cached = false) {
   }
   return { stage, overlay };
 }
-function finishPreviewTransition(canvas, snapshot) {
+function finishPreviewTransition(canvas, snapshot, duration = 240) {
   canvas.dataset.previewReady = "true";
   if (!snapshot || previewMotion.matches) return;
   const { stage, overlay } = snapshot;
   stage.append(overlay);
   const animation = overlay.animate([{ opacity: 1 }, { opacity: 0 }], {
-    duration: 240,
+    duration,
     easing: "ease-out",
     fill: "forwards",
   });

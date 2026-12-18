@@ -147,7 +147,7 @@ function architectureScale(g, windowCfg, doorCfg) {
   }
   return { width: cellWidth * g.cols, height: cellHeight * g.rows, cellWidth, cellHeight, range: 2.4 };
 }
-function materialHeightScale(g, cols, rows, architecture) {
+function materialHeightScale(g, cols, rows, architecture, channel="height") {
   // Width, height, and relief for a reference feature, in meters. An axis with
   // repeats keeps the feature size fixed and grows the physical size of the tile.
   const references = {
@@ -182,6 +182,8 @@ function materialHeightScale(g, cols, rows, architecture) {
     lava: [1.7, 1.7, 0.18, ""],
     water: [2.4, 2.4, 0.105, ""],
     glass: [0.9, 0.9, 0.009, ""],
+    cane: [0.034, 0.034, 0.009, "xy"],
+    upholstery: [0.24, 0.24, 0.092, "xy"],
     leather: [0.28, 0.28, 0.0055, ""],
     rubber: [0.091, 0.1, 0.012, "xy"],
     plastic: [0.46, 0.46, 0.012, ""],
@@ -189,6 +191,8 @@ function materialHeightScale(g, cols, rows, architecture) {
     marble: [0.95, 0.95, 0.005, ""],
     organic: [0.38, 0.38, 0.043, ""],
     crystal: [0.38, 0.38, 0.13, ""],
+    hardware: [0.2,0.2,0.036,""],
+    electrical: [0.15, 0.15, 0.027, ""],
     fixture: [0.6, 0.6, 0.065, ""],
     ceiling: [0.6, 0.6, 0.035, "xy"],
     decal: [0.68, 0.68, 0.005, ""],
@@ -216,6 +220,10 @@ function materialHeightScale(g, cols, rows, architecture) {
       ribbed: [0.39, 1.9, 0.043, "x"],
     },
     metal: {
+      bolted: [.46,.46,.026,"xy"], welded: [.61,.61,.017,"xy"],
+      boxRib: [.48,1.6,.068,"x"], fiveBar: [.045,.045,.008,"xy"],
+      perforated: [.09,.09,.006,"xy"], galvanized: [.8,.8,.002,""],
+      turned: [.17,.17,.001,"xy"], perlage: [.04,.04,.001,"xy"], mill: [1,1,.006,""],
       polished: [0.85, 0.85, 0.002, ""],
       brushed: [0.85, 0.85, 0.0028, ""],
       hammered: [0.55, 0.55, 0.013, ""],
@@ -279,7 +287,7 @@ function materialHeightScale(g, cols, rows, architecture) {
     },
     sand: { smooth: [0.85, 0.85, 0.008, ""], wet: [0.85, 0.85, 0.014, ""], dunes: [6, 6, 0.9, ""] },
     snow: { packed: [1.1, 1.1, 0.064, ""], drifts: [3, 3, 0.56, ""] },
-    water: { waves: [12, 12, 1.4, ""], foam: [2, 2, 0.061, ""], caustics: [2, 2, 0.026, ""] },
+    water: { rain: [1,1,.014,""], surf: [8,8,.62,""], rapids: [4,4,.25,""], eddy: [3,3,.13,""], waves: [12, 12, 1.4, ""], foam: [2, 2, 0.061, ""], caustics: [2, 2, 0.026, ""] },
     glass: {
       classic: [0.9, 0.9, 0.004, ""],
       clear: [0.9, 0.9, 0.003, ""],
@@ -290,7 +298,11 @@ function materialHeightScale(g, cols, rows, architecture) {
       stained: [0.9, 0.9, 0.014, ""],
       block: [0.198, 0.198, 0.038, "xy"],
     },
-    leather: { stitched: [0.045, 0.045, 0.006, "xy"] },
+    leather: {
+      stitched: [0.045, 0.045, 0.006, "xy"], chester: [0.24,0.24,0.097,"xy"],
+      diamond: [0.12,0.12,0.031,"xy"], doubleDiamond: [0.14,0.14,0.028,"xy"],
+      ventilated: [0.17,0.17,0.023,"xy"], chevron: [0.14,0.072,0.025,"xy"],
+    },
     rubber: { tire: [0.1, 0.095, 0.021, "xy"], smooth: [0.4, 0.4, 0.004, ""] },
     plastic: { ribbed: [0.082, 0.58, 0.031, "x"], smooth: [0.46, 0.46, 0.003, ""] },
     paper: {
@@ -309,7 +321,7 @@ function materialHeightScale(g, cols, rows, architecture) {
   const [unitWidth, unitHeight, relief, axes] = start ?? [1, 1, 0.025, ""];
   if (g.type === "glass" && g.surfacePattern === "block")
     cols = rows = Math.max(2, Math.round(2 + (g.detail?.[2] ?? 48) * 0.06));
-  if (g.type === "metal" && g.surfacePattern === "tread") {
+  if (g.type === "metal" && ["tread","fiveBar"].includes(g.surfacePattern)) {
     cols = Math.max(4, 2 * Math.round(cols * 1.5));
     rows = Math.max(4, 2 * Math.round(rows * 1.5));
   }
@@ -319,23 +331,41 @@ function materialHeightScale(g, cols, rows, architecture) {
   const height = unitHeight * (repeat[axes[1]] ?? (axes === "y" ? rows : 1));
   const scale = architecture || { width, height, range: relief * 3, relief };
   // Reserve headroom for stacked deposits and cuts, including 200% map relief.
+  const contributes=l=>l.enabled && !l.excludedMaps?.includes(channel) && l.mapStrength?.[channel]!==0;
   const layerBudget = (g.layers ?? []).reduce(
-    (sum, l) => sum + (l.enabled ? (Math.abs(layerReliefMeters(l.type, 1, false)) * (l.opacity ?? 100)) / 100 : 0),
+    (sum, l) => sum + (contributes(l) ? (Math.abs(layerReliefMeters(l.type, 1, false, scale.relief)) * ((l.relief ?? 50) / 50) * (l.opacity ?? 100)) / 100 : 0),
     0,
   );
   const rugBudget =
     g.type === "fabric" && fabricLayout(g.surfacePattern) === "rug" ? 2 * carpetDeformationBudget(g.detail) : 0;
-  return { ...scale, range: scale.range + layerBudget * 4 + rugBudget };
+  const mounted=(g.layers || []).some(l=>l.type==="placed" && contributes(l));
+  return { ...scale, range: Math.max(mounted ? .18 : 0, scale.range + layerBudget * 4 + rugBudget) };
 }
-function layerReliefMeters(type, grain, scratch) {
+function layerReliefMeters(type, grain, scratch, substrate = 0) {
   const range = {
-    cracks: -0.008,
+    cracks: -0.0035,
     scratches: scratch ? -0.0007 : -0.0012,
     peel: -0.0016,
-    moss: 0.016,
-    rust: 0.0026,
+    ivy: 0.009,
+    lichen: 0.0025,
+    mold: 0.00055,
+    salt: 0.0012,
+    gilding: 0.00018,
+    pits: -0.0026,
+    snow: 0.023,
+    sand: 0.005,
+    oil: 0.00035,
+    puddle: Math.max(0.012, substrate),
+    rain: 0.014,
+    frost: 0.0014,
+    soot: 0.0004,
+    patina: 0.0008,
+    mud: 0.006,
+    coats: 0.0017,
+    moss: 0.008,
+    rust: 0.0015,
     gravel: 0.037,
-    dust: 0.0011,
+    dust: 0.00045,
     edge: -0.0025,
   };
   if (type === "noise") return (grain - 0.5) * 0.003;

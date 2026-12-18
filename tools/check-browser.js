@@ -155,11 +155,12 @@ async function checkBrowser(reference) {
     if (card.name === "Graffiti tag") {
       const ink = generatedPreviewMaps(surface, rgba, 128);
       const original = [hash(rgba), hash(ink.aux), hash(ink.normal)];
-      const brick = await loadDecalWall("brick");
-      const concrete = await loadDecalWall("concrete");
-      const composite = overlayDecal(ink, brick);
+      const {signal} = new AbortController();
+      const brick = await loadDecalWall("brick", signal);
+      const concrete = await loadDecalWall("concrete", signal);
+      const composite = await overlayDecal(ink, brick, () => signal.aborted);
       check(composite.wallPreview && composite.aux.every((v, i) => i % 4 !== 3 || v === 255), "wall cutout");
-      check(hash(composite.albedo) !== hash(overlayDecal(ink, concrete).albedo), "wall selection ignored");
+      check(hash(composite.albedo) !== hash((await overlayDecal(ink, concrete, () => signal.aborted)).albedo), "wall selection ignored");
       check(original.join() === [hash(rgba), hash(ink.aux), hash(ink.normal)].join(), "wall changed decal maps");
     }
     if (pattern === "graffitiHollow") {
@@ -196,7 +197,11 @@ async function checkBrowser(reference) {
     const canvas = $("meshCanvas").hidden ? $("meshSoftCanvas") : $("meshCanvas");
     const sky = $("meshSkybox");
     check(!sky.hidden, "daylight sky missing");
-    const expected = sky.getContext("2d").getImageData(0, 0, 1, 1).data;
+    // The sky may be backed by either WebGL or a 2D context.
+    const probe = document.createElement("canvas").getContext("2d");
+    probe.drawImage(sky, 0, 0);
+    const expected = probe.getImageData(0, 0, 1, 1).data;
+    check(expected[3] === 255, "empty sky buffer");
     for (let i = 0; i < 2; i++) {
       const snapshot = capturePreviewTransition(canvas, true);
       check(snapshot, "missing 3D transition");

@@ -1,0 +1,40 @@
+.materialBand,.navSelection,.sunControl{display:none}
+body.detailsOn #makeQuickAccess #surfacePicker.hasBand{position:relative;isolation:isolate;overflow:hidden;background:#18191c!important;min-height:60px;box-shadow:inset 0 1px 0 #ffffff0a!important}
+body.detailsOn #surfacePicker.hasBand .materialBand{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88;mask-image:linear-gradient(102deg,#0000 22%,#0002 46%,#000 80%,#0006 100%);z-index:-1}
+body.detailsOn #surfacePicker.hasBand #surfaceThumb{display:none}
+body.detailsOn #surfacePicker.hasBand .surface-picker-title{padding-left:6px;text-shadow:0 1px 3px #000,0 1px 10px #000;min-width:0;flex:1}
+body.detailsOn #surfacePicker.hasBand .icon{background:#111317cc;color:white;border-radius:50%;padding:4px;width:23px;height:23px;flex:none}
+body.detailsOn #surfacePicker.hasBand #surfacePickerLayout{color:#d2d3d6}
+body.detailsOn .studioQuick h3{display:flex;justify-content:space-between;align-items:center;min-height:34px;margin:9px 0 4px!important}
+body.detailsOn .sunControl{display:flex;align-items:center;gap:9px;color:#dcdbdf}
+body.detailsOn .sunControl .icon{width:16px;height:16px;stroke-width:1.65}
+body.detailsOn .settings-grid input.sunSlider{width:80px;min-height:32px;margin:0;touch-action:pan-y;cursor:ew-resize}
+body.detailsOn .settings-grid input.sunSlider::-webkit-slider-runnable-track{background:linear-gradient(90deg,#888991,#eeeef2,#888991);height:3px}
+body.detailsOn .settings-grid input.sunSlider::-webkit-slider-thumb{width:12px;height:12px;margin-top:-4.5px;box-shadow:0 0 0 3px #27282a,0 0 9px #fff7}
+body.detailsOn .dock .navSelection:not([hidden]){display:block;position:absolute;top:0;left:0;pointer-events:none;border-radius:12px;background:linear-gradient(135deg,#ffffff1c,#ffffff0a);box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 0 1px #ffffff0e,0 3px 6px #0001;transition:transform .22s cubic-bezier(.2,.8,.22,1)}
+body.detailsOn .inspector .dock button.studioDest[aria-pressed=true]{background:none!important;box-shadow:none!important}
+body.detailsOn :is(#layerAdd,#export,#materialPresets,#placeMaterial,.studioDest,#surfacePicker,.studioCards button,#browsePalettes){position:relative;isolation:isolate;overflow:hidden}
+body.detailsOn .trackLight::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 110px 65px at var(--mx,50%) var(--my,50%),#ffffff17,transparent);pointer-events:none;z-index:3;border-radius:inherit}
+body.detailsOn .trackLight:not(.studioDest)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;padding:1px;background:radial-gradient(125px at var(--mx,50%) var(--my,50%),#ffffff9e,transparent);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+body.detailsOn .studioQuick .trackLight::before{display:none}
+body.detailsOn .studioQuick .studioCards button canvas{transform:none!important}
+body.detailsOn .settings-grid .studioCards button{box-shadow:inset 0 1px 0 #ffffff16,0 2px 4px #0001!important}
+body.detailsOn .settings-grid .studioCards button span{display:flex;align-items:center;justify-content:space-between}
+body.detailsOn .studioQuick .studioCards button span::after{content:"+";font-size:16px;font-weight:400;color:#babcc0}
+body.detailsOn .studioQuick .studioCards button:hover span::after{color:#fff}
+body.detailsOn #materialColorControls .gen-colors label input{box-shadow:inset 0 0 0 1px #ffffff26,0 1px 5px #0002;transition:transform .14s}
+body.detailsOn :is(.studioDest,#layerAdd,#export,#materialPresets,#placeMaterial,#surfacePicker,#browsePalettes):active{transform:scale(.97)}
+body.detailsOn .settings-grid .range-set:focus-within .precise-number{border-color:#ffffff4d;background-color:#ffffff0c}
+body.detailsOn .settings-grid .range-set input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 5px #ffffff1c,0 1px 3px #0005}
+@media(max-width:600px){body.detailsOn #makeQuickAccess #surfacePicker.hasBand{min-height:52px}body.detailsOn .sunControl{gap:6px}body.detailsOn .settings-grid input.sunSlider{min-height:40px;width:100px}body.detailsOn .studioQuick h3{margin:0!important}body.detailsOn .studioQuick .studioCards button span::after{font-size:15px}body.detailsOn .settings-grid input.sunSlider::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px}}
+@media(prefers-reduced-motion:reduce){body.detailsOn .navSelection{transition:none!important}body.detailsOn :is(.studioDest,#layerAdd,#export,#materialPresets,#placeMaterial,.studioCards button,#surfacePicker,#browsePalettes):active{transform:none}}
+body.detailsOn .dock{position:relative}
+body.detailsOn .studioQuick .studioCards button span::after{display:none}
+body.detailsOn .studioCards.looks button{position:relative}
+body.detailsOn .studioCards.looks button canvas{transform:none!important}
+.compareCrop{position:absolute;pointer-events:none;z-index:2;top:0;left:0;overflow:hidden;border-right:1px solid #fffd;box-shadow:2px 0 5px #0004}
+body .studioCards.looks button .compareCrop canvas{max-width:none!important;object-fit:cover;height:100%;margin:0}
+body.detailsOn .studioCards.looks .trackLight::before{display:none}
+body.detailsOn .studioQuick .sunControl input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#696971,#c6c6c8,#696971)}
+body.detailsOn .settings-grid .sunControl input.sunSlider::-webkit-slider-thumb{margin-top:-4.5px}
+@media(max-width:600px){body.detailsOn .settings-grid .sunControl input.sunSlider::-webkit-slider-thumb{margin-top:-6.5px}}

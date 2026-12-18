@@ -12,6 +12,17 @@ async function checkWorkspace() {
   $("pinWalls").click();
   $("pinFloor").click();
   $("layerAdd").click();
+  const choices=[...$("layerGrid").querySelectorAll("[data-layer-type]")].map(b=>b.dataset.layerType);
+  check(choices.length===Object.keys(layerDefaults).length && Object.keys(layerDefaults).every(t=>choices.includes(t)), "Layer gallery coverage");
+  $("layerSearch").value="melting";
+  $("layerSearch").dispatchEvent(new Event("input"));
+  const snowCard=$("layerGrid").querySelector('[data-layer-type="snow"]');
+  const preview=snowCard.querySelector("canvas");
+  for (let i=0;i<150 && !preview.dataset.rendered;i++) await tick(100);
+  const pixels=preview.getContext("2d").getImageData(0,0,preview.width,preview.height).data;
+  check(preview.dataset.rendered==="lit" && pixels.some((v,i)=>i%4===3 && v>0), "Visible layer preview");
+  snowCard.click();
+  check(gen.layers[0].pattern==="thaw" && !$("layerDialog").open, "Layer pattern search");
   gen.layers[0].maskMode = "height";
   gen.layers[0].maskSeed = 557;
   customColors = ["#123456", "#789abc"];

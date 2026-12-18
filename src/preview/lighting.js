@@ -1,14 +1,113 @@
 "use strict";
 
+// Local tone-mapped panoramas. Keep the small procedural skies for offline
+// fallback and the first frame while a selected photograph decodes.
+const skyboxPhotos = new Map([
+  ["daylight", "kloofendal_38d_partly_cloudy"],
+  ["overcast", "farmland_overcast"],
+  ["sunset", "belfast_sunset"],
+  ["canal", "venice_sunset"],
+  ["night", "moonlit_golf"],
+  ["lake", "lakeside_night"],
+  ["warehouse", "empty_warehouse_01"],
+]);
+// Hold the outgoing panorama and its HDR data through asynchronous selection,
+// even if another selection evicts them from the two-entry cache.
+let liveSky = null, skySwitch = null;
+const photoSkies = new Map(), pendingSkies = new Map(), failedSkies = new Set();
+const photoSize = [2048, 1024];
+// First seven regions hold GGX radiance at roughness 0..1. The last
+// holds cosine-integrated diffuse irradiance divided by pi.
+const skyAtlasRects = [
+  [0,0,512], [0,512,256], [512,512,128], [512,640,128],
+  [768,512,64], [896,512,64], [768,576,64], [896,576,64],
+];
+const skyLighting = new WeakMap();
+async function readSkyImage(url, w, h) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0, w, h);
+  return new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer);
+}
+function sampleSkyAtlas(atlas, level, u, v) {
+  const [left, top, h] = skyAtlasRects[level], w = 2*h;
+  const x = u*w - .5, y = clamp(v*h - .5, 0, h-1);
+  const col = Math.floor(x), row = Math.floor(y);
+  const base = (top+row)*1024 + left;
+  const a = (base + (col & (w-1)))*4, b = (base + ((col+1) & (w-1)))*4;
+  const stride = row < h-1 ? 4096 : 0;
+  const dx = x-col, dy = y-row;
+  return [0,1,2].map(c => {
+    const log = mix(mix(atlas[a+c],atlas[b+c],dx),
+      mix(atlas[a+stride+c],atlas[b+stride+c],dx),dy);
+    return (2**(log * (24/255)) - 1) / 256;
+  });
+}
+function skyRadiance(atlas, x, y, z, roughness) {
+  const u = Math.atan2(x,z) / (2*Math.PI) + .5, v = Math.acos(clamp(y,-1,1))/Math.PI;
+  if (roughness === undefined) return sampleSkyAtlas(atlas,7,u,v);
+  const lod = clamp(roughness,0,1)*6, level = Math.floor(lod);
+  const a = sampleSkyAtlas(atlas,level,u,v);
+  if (lod === level) return a;
+  const b = sampleSkyAtlas(atlas,level+1,u,v);
+  return a.map((c,i) => mix(c,b[i],lod-level));
+}
+function skyDimensions(data) {
+  return data?.length === photoSize[0] * photoSize[1] * 4 ? photoSize : skyboxSize;
+}
+function loadSkybox(preset) {
+  if (!skyboxPhotos.has(preset) || failedSkies.has(preset)) return;
+  if (photoSkies.has(preset)) return photoSkies.get(preset);
+  if (pendingSkies.has(preset)) return pendingSkies.get(preset);
+  const path = "assets/environments/" + skyboxPhotos.get(preset);
+  const task = Promise.all([
+    readSkyImage(path + ".webp", ...photoSize),
+    readSkyImage(path + ".ibl.png", 1024, 768).catch(() => null),
+  ]).then(([pixels, atlas]) => {
+    if (atlas) skyLighting.set(pixels, atlas);
+    // Cap decoded memory and protect the active selection from late responses.
+    const active = $("skyboxPreset").value;
+    if (photoSkies.size >= 2) {
+      const victim = [...photoSkies.keys()].find(key => key !== active);
+      photoSkies.delete(victim);
+    }
+    photoSkies.set(preset, pixels);
+    if (preset === active) {
+      if (!atlas) notify("HDR lighting unavailable. Using the background for reflections.");
+      if (!skySwitch) requestAnimationFrame(() => drawMesh());
+      if($("previews").dataset.view==="map" && mapTab==="lit" && $("litSource").value==="scene")drawOutput();
+    }
+    return pixels;
+  }).catch(() => {
+    failedSkies.add(preset);
+  }).finally(() => pendingSkies.delete(preset));
+  pendingSkies.set(preset, task);
+  return task;
+}
 const skyboxSize = [256, 128],
   skyboxCache = new Map();
-function environmentRotation() {
-  const yaw = (+$("reflectionYaw").value * Math.PI) / 180,
-    pitch = (+$("reflectionPitch").value * Math.PI) / 180;
+// Project files and exports always read the exact controls. Only the live
+// viewport follows the input between pointer events.
+let displayedSkyAngles = null;
+function environmentRotation(capture = false) {
+  const target = [+$("reflectionYaw").value, +$("reflectionPitch").value];
+  if (!capture && !environmentAnimating) displayedSkyAngles = target;
+  const angles = capture ? target : displayedSkyAngles || target;
+  const yaw = angles[0] * Math.PI / 180, pitch = angles[1] * Math.PI / 180;
   return [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
 }
 function skyboxPixels(preset) {
+  if (photoSkies.has(preset)) return photoSkies.get(preset);
+  if (liveSky?.skybox === preset && skyLighting.has(liveSky.environment)) return liveSky.environment;
+  loadSkybox(preset);
   if (skyboxCache.has(preset)) return skyboxCache.get(preset);
+  if (preset === "canal") preset = "sunset";
+  if (preset === "lake") preset = "night";
   const [w, h] = skyboxSize,
     data = new Uint8Array(w * h * 4),
     cloud = periodicField(2304, 13, 7);
@@ -99,15 +198,15 @@ function rotateEnvironment(x, y, z, [cy, sy, cp, sp]) {
 }
 // Cache the blurred sky levels for the software preview. Background rays use level zero.
 const skyLevels = new WeakMap();
-function sampleEnvironment(data, x, y, z, lod = 0) {
-  let [w, h] = skyboxSize;
+function skyMip(data, lod) {
+  let [w, h] = skyDimensions(data);
   if (lod > 0) {
     let levels = skyLevels.get(data);
     if (!levels) {
       levels = [data];
       skyLevels.set(data, levels);
     }
-    const level = Math.min(6, Math.floor(lod));
+    const level = Math.min(Math.log2(h) - 1, Math.floor(lod));
     for (let n = 1; n <= level; n++) {
       if (!levels[n]) {
         const dst = new Uint8ClampedArray(w * h);
@@ -124,6 +223,16 @@ function sampleEnvironment(data, x, y, z, lod = 0) {
       w /= 2;
       h /= 2;
     }
+  }
+  return data;
+}
+function sampleEnvironment(data, x, y, z, lod = 0) {
+  let [w,h] = skyDimensions(data);
+  if (lod > 0) {
+    const level = Math.floor(lod * (w === photoSize[0] ? 1.5 : 1));
+    data = skyMip(data, level);
+    w >>= level;
+    h >>= level;
   }
   const u = frac(Math.atan2(x, z) / (Math.PI * 2) + 0.5) * w - 0.5,
     v = (Math.acos(clamp(y, -1, 1)) / Math.PI) * h - 0.5;
@@ -144,7 +253,38 @@ function sampleEnvironment(data, x, y, z, lod = 0) {
       ) / 255,
   );
 }
-function currentLighting() {
+// Estimate the direct part already present in the diffuse HDR atlas. Wide
+// hazy sunsets need a larger integration area than a clear solar disc.
+const skyDiscRadius = {daylight: 12, sunset: 40, canal: 32, night: 8};
+const skyDiscs = new WeakMap();
+function skyDisc(atlas, radius) {
+  if (skyDiscs.has(atlas)) return skyDiscs.get(atlas);
+  const step = Math.PI / 512;
+  let peak = -1, px = 0, py = 0;
+  for (let y=0; y<256; y++) for (let x=0; x<1024; x++) {
+    const i = (y*1024+x)*4;
+    const value = atlas[i]*.2126 + atlas[i+1]*.7152 + atlas[i+2]*.0722;
+    if (value > peak) { peak=value; px=x; py=y; }
+  }
+  const az = (px+.5-512)*step, polar = (py+.5)*step;
+  const dir = [Math.sin(az)*Math.sin(polar), Math.cos(polar), Math.cos(az)*Math.sin(polar)];
+  const energy = [0,0,0];
+  for (let dy=-radius; dy<=radius; dy++) for (let dx=-radius; dx<=radius; dx++) {
+    if (dx*dx+dy*dy > radius*radius || py+dy < 0) continue;
+    const offset = ((py+dy)*1024 + ((px+dx)&1023))*4;
+    const solidAngle = Math.sin(polar+dy*step)*step*step;
+    for (let c=0;c<3;c++) energy[c] += (2**(atlas[offset+c]*24/255)-1)*solidAngle/(256*Math.PI);
+  }
+  const disc = {dir,energy};
+  skyDiscs.set(atlas,disc);
+  return disc;
+}
+function worldSkyDirection([x,y,z], [cy,sy,cp,sp]) {
+  // Undo pitch first, then yaw. Background rays apply these in reverse.
+  const depth = z*cp-y*sp;
+  return [x*cy+depth*sy, y*cp+z*sp, depth*cy-x*sy];
+}
+function currentLighting(capture = false) {
   $("studioReflectionsOut").textContent = $("studioReflections").value + "%";
   const az = (meshState.light * Math.PI) / 180,
     el = (meshState.elevation * Math.PI) / 180,
@@ -154,27 +294,45 @@ function currentLighting() {
       scene && meshState.sceneLights
         ? (sceneAtmospheres[meshState.type]?.lamps || [])
             .slice(0, 3)
-            .map((l) => ({ ...l, power: l.power * meshState.lampPower }))
+            .map((l,i) => ({ ...l, power: l.power * meshState.lampPower, shadow:meshState.lampShadows[i] }))
         : [];
-  const skybox = $("skyboxPreset").value;
+  const selected = $("skyboxPreset").value;
+  const held = !capture && skySwitch?.target === selected && liveSky;
+  const skybox = held ? held.skybox : selected;
+  const environment = held ? held.environment : skybox === "studio" ? null : skyboxPixels(skybox);
+  if (!capture && !held) liveSky = { skybox, environment };
+  const atlas = skyLighting.get(environment);
+  const solo = atlas && $("skyOnly").checked;
+  const sceneAO = meshState.aoEnabled && $("postAO").checked && +$("postAOStrength").value > 0;
+  const rotation = environmentRotation(capture);
+  const disc = atlas && skyDiscRadius[skybox] && $("skyShadows").checked && +$("skyPower").value
+    ? skyDisc(atlas,skyDiscRadius[skybox]) : null;
   return {
     dir,
     skybox,
-    environment: skybox === "studio" ? null : skyboxPixels(skybox),
-    environmentRotation: environmentRotation(),
+    environment, atlas,
+    skyPower: atlas ? +$("skyPower").value / 100 : 0,
+    environmentRotation: rotation,
+    sun: disc ? {dir: worldSkyDirection(disc.dir,rotation), energy:disc.energy} : null,
     studio: (+$("studioReflections").value / 100) * (scene ? 0.54 : 1),
     color: hexRGB(meshState.lightColor).map((x) => x / 255),
-    power: meshState.lightPower,
-    ambient: meshState.ambient * (scene ? 0.72 : 1),
-    fill: meshState.fill,
+    power: solo ? 0 : meshState.lightPower,
+    ambient: solo ? 0 : meshState.ambient * (scene ? 0.72 : 1),
+    fill: solo ? 0 : meshState.fill,
     point: meshState.lightType === "point",
     distance: meshState.lightDistance,
     normalInfluence: meshState.normalInfluence,
     softness: meshState.shadowSoftness,
-    shadowStrength: meshState.shadowEnabled ? meshState.shadowStrength : 0,
+    bias: meshState.shadowBias,
+    specularStrength: meshState.specularStrength,
+    specularMap: $("previewUse_occlusion").checked,
+    shadowStrength: !solo && meshState.shadowEnabled ? meshState.shadowStrength : 0,
+    aoRadius: sceneAO ? +$("postAORadius").value / 100 : 1,
+    aoSamples: sceneAO ? +$("postAOSamples").value : 6,
+    aoContrast: +$("postAOContrast").value / 100,
     aoStrength:
-      meshState.aoEnabled && $("postAO").checked ? (meshState.aoStrength * +$("postAOStrength").value) / 100 : 0,
-    lamps,
+      sceneAO ? (meshState.aoStrength * +$("postAOStrength").value) / 100 : 0,
+    lamps: solo ? [] : lamps,
     fogDensity: scene && meshState.sceneFog ? meshState.fogDensity * 0.115 : 0,
     fogColor: hexRGB(meshState.fogColor).map((x) => x / 255),
   };
@@ -295,10 +453,9 @@ function rayOccluded(tree, ox, oy, oz, dx, dy, dz, maxDist) {
   }
   return visit(tree.root);
 }
-function bakeAO(mesh, tree, radius) {
+function bakeAO(mesh, tree, radius, rayCount = 6) {
   const v = mesh.vertices,
-    out = new Float32Array(v.length / 11),
-    rayCount = 6;
+    out = new Float32Array(v.length / 11);
   for (let j = 0; j < out.length; j++) {
     let k = j * 11,
       n = unit([v[k + 3], v[k + 4], v[k + 5]]),
@@ -327,13 +484,14 @@ function bakeShadows(mesh, tree, light) {
   const v = mesh.vertices,
     out = new Float32Array(v.length / 11),
     soft = light.softness ?? 0,
-    count = soft > 0.01 ? 3 : 1;
+    bias = light.bias ?? .005,
+    count = soft > 0.01 ? 5 : 1;
   for (let j = 0; j < out.length; j++) {
     const k = j * 11,
       n = unit([v[k + 3], v[k + 4], v[k + 5]]),
-      ox = v[k] + n[0] * 0.016,
-      oy = v[k + 1] + n[1] * 0.016,
-      oz = v[k + 2] + n[2] * 0.016,
+      ox = v[k] + n[0] * bias,
+      oy = v[k + 1] + n[1] * bias,
+      oz = v[k + 2] + n[2] * bias,
       delta = light.point
         ? [
             light.dir[0] * light.distance - ox,
@@ -349,11 +507,11 @@ function bakeShadows(mesh, tree, light) {
     const t = unit(Math.abs(d[1]) < 0.9 ? cross([0, 1, 0], d) : cross([1, 0, 0], d)),
       b = cross(d, t),
       dist = light.point ? Math.hypot(...delta) : 40,
-      rad = soft * (light.point ? 0.45 : 0.08);
+      rad = soft * (light.point ? 0.45/Math.max(.4,dist) : 0.12);
     let hit = 0;
     for (let i = 0; i < count; i++) {
       let angle = i * 2.399963,
-        offset = i === 0 ? 0 : rad,
+        offset = rad * Math.sqrt(i/count),
         dir = unit([
           d[0] + (t[0] * Math.cos(angle) + b[0] * Math.sin(angle)) * offset,
           d[1] + (t[1] * Math.cos(angle) + b[1] * Math.sin(angle)) * offset,
@@ -366,38 +524,56 @@ function bakeShadows(mesh, tree, light) {
   return out;
 }
 let visibilityCache = null;
-function getVisibility(mesh, light) {
+// Native previews only pre-bake single-material meshes without scene lamps.
+function visibilityInputs(light) {
+  const {dir,point,distance,softness,bias,shadowStrength,aoStrength,specularStrength,aoRadius,aoSamples}=light;
+  return {dir,point,distance,softness,bias,shadowStrength,aoStrength,specularStrength,aoRadius,aoSamples};
+}
+function getVisibility(mesh, light, deferBake = false) {
+  const bakeKey=mesh.motion || mesh.baked ? JSON.stringify(visibilityInputs(light)) : null;
+  if (mesh.baked && !light.lamps?.length && mesh.baked.key===bakeKey)
+    return mesh.baked.values;
+  // Animation and unrelated redraws can also arrive while lighting is being edited.
+  if (deferBake && visibilityCache?.mesh === mesh && visibilityCache.packed) return visibilityCache.packed;
   if (!visibilityCache || visibilityCache.mesh !== mesh)
     visibilityCache = {
       mesh,
       tree: null,
       ao: null,
       shadow: null,
-      lamps: null,
+      lamps: [],
       key: "",
-      lampKey: "",
+      lampKey: [],
       packed: null,
     };
   const c = visibilityCache,
     n = mesh.vertices.length / 11,
-    key = JSON.stringify([light.dir, light.point, light.distance, light.softness]),
-    lampKey = JSON.stringify((light.lamps || []).map((l) => l.pos));
-  if ((meshState.aoEnabled || meshState.shadowEnabled) && !c.tree) c.tree = buildRayTree(mesh);
-  if (meshState.aoEnabled && !c.ao) {
-    c.ao = bakeAO(mesh, c.tree, mesh.scene ? 1.15 : 0.58);
+    key = JSON.stringify([light.dir, light.point, light.distance, light.softness,light.bias]),
+    lamps=light.lamps || [],
+    needAO=light.aoStrength>0 || light.specularStrength>0,
+    needLamps=lamps.some(l=>l.shadow.strength>0);
+  if ((needAO || light.shadowStrength>0 || needLamps) && !c.tree) c.tree = buildRayTree(mesh);
+  const radius = (mesh.scene ? 1.15 : .58) * (light.aoRadius ?? 1);
+  const samples = light.aoSamples ?? 6;
+  if (needAO && (!c.ao || c.radius !== radius || c.samples !== samples)) {
+    c.ao = bakeAO(mesh, c.tree, radius, samples);
+    c.radius = radius;
+    c.samples = samples;
     c.packed = null;
   }
-  if (meshState.shadowEnabled && (!c.shadow || c.key !== key)) {
+  if (light.shadowStrength>0 && (!c.shadow || c.key !== key)) {
     c.shadow = bakeShadows(mesh, c.tree, light);
     c.key = key;
     c.packed = null;
   }
-  if (meshState.shadowEnabled && c.lampKey !== lampKey) {
-    c.lamps = (light.lamps || []).map((l) =>
-      bakeShadows(mesh, c.tree, { dir: unit(l.pos), distance: Math.hypot(...l.pos), point: true, softness: 0 }),
-    );
-    c.lampKey = lampKey;
-    c.packed = null;
+  for (const [i,l] of lamps.entries()) {
+    const lampKey=JSON.stringify([l.pos,l.shadow.softness,light.bias]);
+    if (!l.shadow.strength || c.lampKey[i]===lampKey) continue;
+    c.lamps[i]=bakeShadows(mesh,c.tree,{
+      dir:unit(l.pos),distance:Math.hypot(...l.pos),point:true,softness:l.shadow.softness,bias:light.bias
+    });
+    c.lampKey[i]=lampKey;
+    c.packed=null;
   }
   if (!c.packed) {
     c.packed = new Float32Array(n * 5);
@@ -407,5 +583,6 @@ function getVisibility(mesh, light) {
       for (let j = 0; j < 3; j++) c.packed[i * 5 + 2 + j] = c.lamps?.[j]?.[i] ?? 1;
     }
   }
+  if(mesh.motion && !lamps.length)mesh.baked={key:bakeKey,values:c.packed};
   return c.packed;
 }

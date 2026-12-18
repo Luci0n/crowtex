@@ -1,0 +1,167 @@
+body[data-finish] {
+ --sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+ --shell:#101114;--panel:#1a1b1f;--slot:#111216;--raised:#25262b;
+ --faint:#ffffff14;--stroke:#ffffff20;--bright:#f3f3f5;--muted:#b3b4bd;
+ --ref-line:var(--faint);--ref-panel:var(--panel);--ref-ink:var(--bright);--ref-secondary:var(--muted);
+ --ref-control:var(--slot);--ref-control-radius:8px;--ref-radius:14px;--ink:var(--bright);
+ --ref-accent:#e7e8ec; --ref-hover:#ffffff0c;--ref-edge:#ffffff38;
+ background:var(--shell);font-family:var(--sans);color:var(--bright);
+}
+body[data-finish=smoke] {--shell:#101011;--panel:#17171af0;--raised:#ffffff10;--slot:#0004;--faint:#ffffff16;--stroke:#ffffff24}
+body[data-finish=graphite] .concept-ambient{display:none!important}
+body[data-finish=smoke]:not([data-no-blur]) .inspector{background:linear-gradient(135deg,#ffffff09,transparent 44%),#101013af!important;backdrop-filter:blur(28px) saturate(125%)}
+body[data-finish=smoke]:not([data-no-blur]) .concept-ambient{opacity:.75}
+body[data-finish] :is(.topbar,.inspector,.viewbar,.status,dialog) :is(button,select,label,h2,h3,input:not(.precise-number)){font-family:var(--sans);letter-spacing:0}
+body[data-finish] .topbar{background:#101114cf!important;border-bottom:1px solid var(--faint);box-shadow:none}
+body[data-finish] .topbar .crowtex-wordmark{max-height:32px}
+body[data-finish] .topbar #export,body[data-finish] #panel-generate #layerAdd{
+ color:#17181b!important;background:linear-gradient(#fafafa,#e0e1e5)!important;box-shadow:0 1px 3px #0003!important;border:1px solid #ffffff75!important;border-radius:9px;font-weight:600}
+body[data-finish] #export:hover,body[data-finish] #layerAdd:hover{filter:brightness(1.06)}
+body[data-finish] .topbar :is(#open,#findAction,summary){background:none;border-color:transparent;box-shadow:none}
+body[data-finish] .topbar :is(#open,#findAction,summary):hover{background:var(--raised)}
+body[data-finish] .topbar .brand{font-size:13px;color:var(--muted);font-weight:500}
+body[data-finish] #previews{border-radius:14px!important;border:1px solid var(--faint)!important;box-shadow:0 6px 22px #0002!important}
+body[data-finish=graphite] #previews:not([data-view=three]){background:#090a0c}
+body[data-finish] :is(.viewbar .tabs,.studioTabs,#panel-generate .make-header .gen-tabs,#panel-generate #designTools,.palette-subtabs,.fx-switch,.layer-pages){
+ border-radius:10px!important;padding:3px!important;background:var(--slot)!important;border:1px solid var(--faint)!important;box-shadow:none!important;gap:3px}
+body[data-finish] :is(.viewbar .tabs,.studioTabs,#panel-generate .make-header .gen-tabs,#panel-generate #designTools,.palette-subtabs,.fx-switch,.layer-pages) button{
+ color:var(--muted);font-size:13px;font-weight:500;border:none!important;border-radius:7px!important;box-shadow:none!important;background:transparent!important}
+body[data-finish] :is(.viewbar .tabs,.studioTabs,#panel-generate .make-header .gen-tabs,#panel-generate #designTools,.palette-subtabs,.fx-switch,.layer-pages) button[aria-pressed=true]{
+ background:linear-gradient(#393a40,#313238)!important;box-shadow:inset 0 0 0 1px #ffffff0c,inset 0 1px #ffffff12,0 2px 4px #0002!important;color:#fff!important;font-weight:600}
+body[data-finish] :is(.status,.file-name){color:var(--muted);font-size:12px}
+body[data-finish] .status #outputLook{border-radius:20px;background:#ffffff08;border:1px solid var(--faint);font-weight:500}
+body[data-finish] #activeEffectsCount{background:#ffffff14;color:var(--bright);border-radius:10px}
+body[data-finish] .inspector{background:var(--panel)!important;border:1px solid var(--stroke)!important;border-radius:16px!important;box-shadow:0 6px 28px #0002!important;scrollbar-color:#ffffff26 transparent}
+body[data-finish] .inspector .settings-grid{scrollbar-color:#ffffff24 transparent;scrollbar-width:thin}
+body[data-finish] .inspector .dock{background:#0001!important;border-color:var(--faint)!important}
+body[data-finish] .inspector .dock button.studioDest{
+ color:var(--muted);border-radius:12px;box-shadow:none!important;border:1px solid transparent!important;font-weight:500;gap:6px;position:relative;transition:background .16s,color .16s}
+body[data-finish] .dock button.studioDest .icon{width:21px;height:21px;stroke-width:1.65}
+body[data-finish] .dock button.studioDest:hover{background:#ffffff09!important;color:white}
+body[data-finish] .inspector .dock button.studioDest[aria-pressed=true]{
+ background:#ffffff10!important;box-shadow:inset 0 0 0 1px #ffffff0d!important;color:#fff}
+body[data-finish] .dock button.studioDest[aria-pressed=true] .icon{stroke-width:2}
+body[data-finish] .dock button.studioDest[data-changes]::after{background:#efeff3;width:4px;height:4px;top:15%;left:calc(50% + 13px)}
+body[data-finish] .concept-search{background:var(--slot)!important;box-shadow:none;border-color:var(--faint)!important;border-radius:10px!important}
+body[data-finish] .concept-search input{font-size:13px}
+body[data-finish] .concept-search input::placeholder{color:#9b9da6}
+body[data-finish] .concept-search:not(:focus-within):has(input:placeholder-shown) button{visibility:hidden}
+body[data-finish] #panel-generate .make-header,body[data-finish] .studioSub{background:var(--panel);border:0;box-shadow:none}
+body[data-finish=smoke] :is(#panel-generate .make-header,.studioSub){backdrop-filter:blur(22px);border-radius:12px}
+body[data-finish] .settings-grid :is(.gen-top h2,.studioHead h2,#panel-texture h2){font-size:17px!important;font-weight:600;letter-spacing:-.35px;color:var(--bright)}
+body[data-finish] .settings-grid :is(.gen-top,.studioHead) {min-height:44px;align-items:center}
+body[data-finish] .settings-grid :is(.action-icon,.generator-tool,#genTabTools button){background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted);font-size:12px;font-weight:500}
+body[data-finish] .settings-grid :is(.action-icon,.generator-tool,#genTabTools button):hover{color:#fff;background:#ffffff0b!important}
+body[data-finish] .settings-grid .action-icon .icon{width:18px;height:18px}
+body[data-finish] :is(.settings-grid,dialog) :is(select,input:not([type=range],[type=checkbox],[type=color])){border-radius:8px;border-color:var(--faint);background-color:var(--slot);box-shadow:none}
+body[data-finish] .settings-grid .field>label{font-size:13px;font-weight:450;color:#d7d8dd;line-height:1.35}
+body[data-finish] .settings-grid .hinttext{font-size:12px;line-height:1.45;color:#abacb6}
+body[data-finish] .settings-grid .precise-number{font:500 13px var(--sans);font-variant-numeric:tabular-nums}
+body[data-finish] .settings-grid .range-set button{border-radius:8px;background:transparent;border-color:transparent;color:var(--muted);box-shadow:none}
+body[data-finish] .settings-grid .range-set button:hover{background:var(--raised);color:white}
+body[data-finish] .settings-grid input[type=range]{appearance:none;cursor:pointer;background:none;padding:0;border:0;box-shadow:none;min-height:26px}
+body[data-finish] .settings-grid input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:linear-gradient(to right,#d6d7dc var(--fill,0%),#47494f var(--fill,0%));border:0}
+body[data-finish] .settings-grid input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;height:13px;width:13px;margin-top:-4.5px;background:#f5f5f8;box-shadow:0 1px 4px #0008;transition:transform .12s}
+body[data-finish] .settings-grid input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+body[data-finish] .settings-grid :is(input,select,button):focus-visible{outline:2px solid #eee;outline-offset:1px}
+body[data-finish] #makeQuickAccess :is(#surfacePicker,#materialPresets){background:var(--raised)!important;border-radius:11px;border:1px solid var(--faint)!important;color:#ededee;box-shadow:none}
+body[data-finish] #makeQuickAccess #surfacePickerName{font-size:14px;font-weight:600}
+body[data-finish] #surfacePickerLayout{font-size:12px;color:var(--muted)}
+body[data-finish] #makeQuickAccess #surfaceThumb{border-radius:7px}
+body[data-finish] #makeQuickAccess #materialPresets{font-size:13px;font-weight:500}
+body[data-finish] #materialColorControls{padding:0;background:transparent;border:0;box-shadow:none}
+body[data-finish] #materialColorControls .gen-colors{gap:9px}
+body[data-finish] #materialColorControls .gen-colors label{font-size:12px;color:#c4c5cd;position:relative}
+body[data-finish] #materialColorControls .gen-colors input[type=color]{width:100%;height:54px;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;border:1px solid var(--faint);background-color:transparent}
+body[data-finish] #materialColorControls .gen-colors input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+body[data-finish] #materialColorControls .gen-colors input[type=color]::-webkit-color-swatch{border:none}
+body[data-finish] .gen-colors label[data-hex]::after{content:attr(data-hex);position:absolute;bottom:7px;left:8px;font:500 11px var(--mono);color:var(--contrast);pointer-events:none}
+body[data-finish] .gen-colors label:has(input[data-modified])::before{content:"";position:absolute;right:8px;bottom:41px;width:5px;height:5px;background:var(--contrast);border-radius:50%;pointer-events:none;z-index:1}
+body[data-finish] .studioCards{gap:10px}
+body[data-finish] .studioCards button,body[data-finish] #panel-generate #layerList .layer-row,body[data-finish] #panel-generate .layer-base{
+ background:var(--raised);border:1px solid var(--faint);box-shadow:0 2px 5px #0001;border-radius:11px}
+body[data-finish] .studioCards button{position:relative;transition:background .15s,border-color .15s,transform .15s}
+body[data-finish] .studioCards button span{font-size:12px;font-weight:500;color:#efeff1;padding-left:9px}
+body[data-finish] .studioCards button canvas{transition:transform .28s;transform-origin:50% 100%}
+@media(hover:hover){body[data-finish] .studioCards button:hover canvas{transform:scale(1.05)}
+body[data-finish] .studioCards button:hover{border-color:#ffffff55;background:#ffffff12}}
+body[data-finish] .studioCards button:active{transform:scale(.97)}
+body[data-finish] #panel-generate .layer-base{background:#ffffff03;border:1px solid var(--faint);color:var(--muted)}
+body[data-finish] #panel-generate :is(.layer-add button,.layer-base){font-size:13px;font-weight:500;border-radius:9px}
+body[data-finish] #panel-generate #placeMaterial{background:#ffffff09;border:1px solid var(--stroke);box-shadow:none}
+body[data-finish] .layer-stack-head small,body[data-finish] .layer-base small{color:var(--muted);font-size:12px}
+body[data-finish] .layer-add button .icon{width:17px;height:17px}
+body[data-finish] #panel-generate :is(.studioQuick h3,.material-colors-head h3){font-size:14px;color:#eee;font-weight:600}
+body[data-finish] .studioGraph{background:var(--slot);height:86px}
+body[data-finish] :is(dialog,.menu-content,.mesh-toolbar button){border-radius:12px;border-color:var(--stroke)}
+body[data-finish] dialog{background:#1b1c20;color:#efefef}
+body[data-finish] dialog::backdrop{background:#05060999;backdrop-filter:blur(9px)}
+body[data-finish] dialog .builtin-preset-card{border-radius:10px;overflow:hidden}
+body[data-finish] .settings-grid .studioBand{color:var(--muted);font-size:12px}
+body[data-finish] .studioBand i{border-radius:6px}
+@media(max-width:900px) and (orientation:portrait),(max-width:600px){
+ body[data-finish] .inspector{border-radius:16px 16px 12px 12px!important}
+ body[data-finish] .inspector .dock{background:#17181bf7!important;border-radius:0 0 12px 12px!important}
+ body[data-finish] .viewbar .tabs button{font-size:12px;padding-inline:7px}
+ body[data-finish] .inspector .dock button.studioDest{font-size:11.5px;gap:4px}
+ body[data-finish] .settings-grid input[type=range]::-webkit-slider-thumb{width:17px;height:17px;margin-top:-6.5px}
+ body[data-finish] .settings-grid input[type=range]{min-height:36px}
+ body[data-finish] .settings-grid .field>label{font-size:14px}
+ body[data-finish] .status #summary{font-size:11px}
+ body[data-finish] #materialColorControls .gen-colors input[type=color]{height:45px}
+ body[data-finish] .gen-colors label:has(input[data-modified])::before{bottom:33px}
+ body[data-finish] .studioGraph{height:54px}
+ body[data-finish] .studioCards{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){body[data-finish] *{transition:none!important;animation:none!important}}
+body[data-finish] #panel-generate :is(#designTools,.gen-tabs,#designParts)>button[aria-pressed=true]::before{background:transparent;box-shadow:none}
+body[data-finish] #panel-generate :is(#designTools,.gen-tabs,#designParts)>button[aria-pressed=true],body[data-finish] #paletteQuick [data-color-mode][aria-pressed=true]{
+ background:linear-gradient(#3c3d44,#323339)!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ffffff0c,inset 0 1px #ffffff14,0 2px 4px #0002!important;border-radius:7px}
+body[data-finish] #panel-generate #designParts,body[data-finish] #paletteQuick [role=group]{border-radius:10px;background:var(--slot);border-color:var(--faint)}
+body[data-finish] #panel-palette .palette-subtabs{background:transparent!important;border-radius:0!important;border:0!important;border-bottom:1px solid var(--faint)!important;padding:0!important;margin:0 0 10px}
+body[data-finish] #panel-palette .palette-subtabs button{background:transparent!important;box-shadow:none!important;border-radius:0!important;min-height:34px}
+body[data-finish] #panel-palette .palette-subtabs button[aria-pressed=true]{box-shadow:inset 0 -2px #dfdfe4!important}
+body[data-finish] .studioSub{background:var(--panel)!important}
+body[data-finish] #panel-generate #makeQuickAccess #materialPresets{background:var(--raised)!important}
+body[data-finish] .settings-grid .studioCards button[aria-pressed=true]{border-color:#e9e9ea!important}
+body[data-finish] #panel-generate #layerStack .layer-add button{min-height:42px;font-weight:550;font-size:13px}
+body[data-finish] .settings-grid :is(#layerEdit .layer-edit-head button,.layer-edit-head button,.layer-pages button,.layer-edit-head select,#browsePalettes){border-color:var(--faint)!important;border-radius:9px}
+body[data-finish] .settings-grid .studioHead{border-bottom:0}
+body[data-finish] #panel-generate .make-header:not(.editing-connection){background:var(--panel)!important}
+body[data-finish=smoke] #panel-generate .make-header,body[data-finish=smoke] .studioSub{background:linear-gradient(115deg,#ffffff05,transparent),var(--panel)!important}
+body[data-finish=graphite] #panel-generate .make-header{background:#1a1b1f!important}
+body[data-finish] #panel-generate .gen-top{background:transparent!important}
+body[data-finish] .settings-grid :is(.layer-add,.layer-row,.layer-base) .icon{stroke-width:1.65}
+body[data-finish] .settings-grid #layerList .studioMore{letter-spacing:1.5px}
+body[data-finish] .settings-grid :is(button:disabled,select:disabled){opacity:.43}
+body[data-finish] .settings-grid .studioCards.methods button{min-width:0}
+body[data-finish] .settings-grid .studioCards.methods button span{font-size:10.5px}
+body[data-finish] #panel-generate .studioQuick .studioCards button:hover{border-color:var(--ref-edge)}
+body[data-finish] .settings-grid :is(.studioCards.looks button,.studioCards.methods button){border-radius:10px}
+body[data-finish] .settings-grid :is(.layer-add button,.studioCards button,#surfacePicker,#materialPresets):focus-visible{outline-offset:1px}
+body[data-finish] .settings-grid .field input[type=range]:disabled{opacity:.45}
+@media(max-width:600px){
+body[data-finish] .studioCards.looks canvas{aspect-ratio:3.6}
+body[data-finish] #panel-palette .palette-subtabs{margin-bottom:6px}
+body[data-finish] #panel-palette #paletteQuick{gap:5px}
+body[data-finish] .studioSub{padding-top:0}
+body[data-finish] .settings-grid #panel-palette .gen-top{min-height:38px}
+body[data-finish] .settings-grid #panel-palette .looks{margin-top:6px}
+body[data-finish] #paletteQuick #browsePalettes{min-height:43px}
+body[data-finish] #materialColorControls .gen-colors label{font-size:12px}
+body[data-finish] .inspector #panel-generate .make-header .gen-tabs{margin-bottom:0}
+}
+@media(max-width:365px){body[data-finish] .viewbar .tabs button{font-size:11px;padding-inline:4px}body[data-finish] .inspector .dock button.studioDest{font-size:10.5px}}
+
+body[data-finish=smoke]:not([data-no-blur]) .concept-ambient{opacity:.49}
+body[data-finish=smoke] :is(.viewbar,.status){color:#ededf2}
+body[data-finish=smoke] :is(.file-name,#previewStatus,#summary){color:#eeeef2}
+body[data-finish=smoke] .viewbar .tabs button:not([aria-pressed=true]){color:#d7d7dd}
+body[data-finish=smoke] .studioSub,body[data-finish=smoke] #panel-generate .make-header{background:#1b1b1df5!important}
+body[data-finish][data-no-blur] :is(.make-header,.studioSub,dialog::backdrop){backdrop-filter:none!important}
+body[data-finish] .studioQuick .studioCards button span{font-size:12px}
+body[data-finish] .settings-grid .gen-colors label[data-hex]::after{font-family:var(--mono);font-size:11px;letter-spacing:.15px}
+body[data-finish] #options .menu-content{max-height:calc(100dvh - 70px);overflow:auto}
+body[data-finish] #options #finishLook{min-width:0;font-size:13px}
+body[data-finish] .status .status-right a{color:#b9b9be}
+body[data-finish] .settings-grid #panel-generate .layer-add #placeMaterial{border-radius:9px!important}

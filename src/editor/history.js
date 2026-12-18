@@ -10,10 +10,21 @@ let materialHistory = [],
   historyRestoring = false,
   historyDragging = false,
   materialPresets = [];
+const shadowControlDefaults = {
+  shadowBias: 25, specularOcclusion: true, specularStrength: 75,
+  ...Object.fromEntries([1,2,3].flatMap(i=>[
+    ["lamp"+i+"CastShadows",true],["lamp"+i+"ShadowStrength",85],["lamp"+i+"ShadowSoftness",0]
+  ])),
+};
 const environmentControlDefaults = {
+  ...shadowControlDefaults,
   decalWall: "none",
   skyboxPreset: "studio",
   showSkybox: true,
+  skyBlur: 28,
+  skyPower: 100,
+  skyOnly: false,
+  skyShadows: true,
   reflectionYaw: 0,
   reflectionPitch: 0,
 };
@@ -37,6 +48,10 @@ const presetPreviewIds = [
   "studioReflections",
   "skyboxPreset",
   "showSkybox",
+  "skyBlur",
+  "skyPower",
+  "skyOnly",
+  "skyShadows",
   "reflectionYaw",
   "reflectionPitch",
   "lightPreset",
@@ -49,6 +64,7 @@ const presetPreviewIds = [
   "lightElevation",
   "lightDistance",
   "castShadows",
+  ...Object.keys(shadowControlDefaults),
   "enableAO",
   "shadowStrength",
   "shadowSoftness",
@@ -62,7 +78,7 @@ const presetPreviewIds = [
 const deepCopy = (x) => JSON.parse(JSON.stringify(x));
 function captureMaterialState() {
   return {
-    generator: validateGenerator(gen),
+    generator: validateGenerator(projectGenerator()),
     generated: genActive,
     fabricPreviewReturn: normalizeFabricPreviewReturn(fabricPreviewReturn),
     processing: Object.fromEntries(paramIds.map((id) => [id, e[id].value])),
@@ -131,13 +147,14 @@ function assignControl(node, value) {
   if (node.tagName === "SELECT" && [...node.options].some((o) => o.value === String(value)))
     node.value = String(value);
 }
-function restoreMaterialState(state, asPreset = false) {
+function restoreMaterialState(state, asPreset = false, travel = false) {
+  if (!travel && connectionEdit) finishConnection();
   historyRestoring = true;
   fabricPreviewReturn = normalizeFabricPreviewReturn(state.fabricPreviewReturn);
   try {
     job++;
     if (asPreset || state.generated) {
-      gen = validateGenerator(state.generator);
+      bindConnection(validateGenerator(state.generator));
       genActive = true;
       genDirty = true;
       layerSerial = Math.max(0, ...gen.layers.flatMap((l) => [l.id, l.maskSeed]));
@@ -150,7 +167,7 @@ function restoreMaterialState(state, asPreset = false) {
       $("genResume").hidden = false;
     }
     for (const id of paramIds) {
-      if (id === "resolution") setResolution(safeNum(state.processing?.[id], 128, 16, MAX_RESOLUTION));
+      if (id === "resolution") setResolution(safeNum(state.processing?.[id], DEFAULT_RESOLUTION, 16, MAX_RESOLUTION));
       else assignControl(e[id], state.processing?.[id] ?? defaults[id]);
     }
     if (Array.isArray(state.palette)) {
@@ -165,6 +182,8 @@ function restoreMaterialState(state, asPreset = false) {
       assignControl(
         $(id),
         state.preview?.[id] ??
+          (/^lamp[123]CastShadows$/.test(id) ? state.preview?.castShadows : undefined) ??
+          (/^lamp[123]ShadowStrength$/.test(id) ? state.preview?.shadowStrength : undefined) ??
           (id === "meshFov"
             ? 60
             : id === "meshReliefMode"
@@ -218,7 +237,7 @@ function historyTravel(delta) {
   const next = historyIndex + delta;
   if (next < 0 || next >= materialHistory.length) return;
   historyIndex = next;
-  restoreMaterialState(materialHistory[next]);
+  restoreMaterialState(materialHistory[next],false,true);
   syncHistoryButtons();
   notify(delta < 0 ? "Undo" : "Redo");
 }
@@ -239,7 +258,7 @@ function refreshPresetList(selected = "") {
     wanted = selected || list.value,
     visible = materialPresets.filter(
       (p) =>
-        matchesPresetSearch(p.name, p.state.generator) &&
+        connectionAllowed(p.state.generator.type) && matchesPresetSearch(p.name, p.state.generator) &&
         (!favoritesOnly() || presetFavorites.has("saved:" + p.id)),
     );
   list.replaceChildren(
