@@ -31,3 +31,9 @@ From this baseline onward, keep published `main` history and release tags intact
 ## Stable-release criteria
 
 The primary texture workflow must be reliable on supported desktop and mobile browsers. Session recovery, transparency, seamless tiling, material maps, export, responsive controls, and accessibility must have passing checks. Document known limitations, verify migration from the previous beta, and keep portable export/backup available.
+
+## Local preview
+
+Run `python tools/preview.py` from the repository root and open [CrowTex locally](http://127.0.0.1:5186/). For phone testing on a trusted network, pass `--bind 127.0.0.1 --bind <your-LAN-IP>` and open the LAN address on port 5186.
+
+The preview server versions scripts and styles by content and serves the working tree directly. Open tabs check for changes to HTML, JS and CSS. Choose **Save and reload** to restore the current session at the same URL. Reloading starts a new undo history. The update button and file checks run only on the local preview server. Public builds still use the release version.

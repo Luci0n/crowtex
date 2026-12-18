@@ -1,6 +1,7 @@
 "use strict";
 
 function fabricLayout(pattern) {
+  if (pattern?.startsWith("camo")) return "camouflage";
   if (pattern === "drapes" || pattern === "drawnCurtains" || fabricIsSheer(pattern)) return "curtain";
   if (["persianMedallion", "persianHerati", "persianGarden", "persianBoteh"].includes(pattern)) return "rug";
   if (

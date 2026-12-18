@@ -38,6 +38,10 @@ const textureFxIds = [
     postSaturation: "100",
     postContrast: "100",
     postAOStrength: "100",
+    postAOMap: "100",
+    postAOContrast: "100",
+    postAORadius: "100",
+    postAOSamples: "6",
     postTone: "linear",
     postGamma: "100",
     postBrightness: "0",
@@ -59,10 +63,7 @@ const textureFxIds = [
     postScanPitch: "2",
     postScanWidth: "50",
   };
-let previewTab = "scene",
-  postSelection = "Bloom",
-  textureFxSelection = "fxGrain",
-  fxPickerMode = "texture";
+let previewTab = "scene";
 const fxPreviewCache = new Map(),
   fxMaterialSamples = new Map();
 const collapsedFxSections = new Set(),
@@ -101,14 +102,11 @@ const postFxSamples = {
   Pixel: ["Lens & signal", { pixel: 6 }],
 };
 function syncFxFields(animate = false) {
-  const desktop = desktopInspector();
   syncFxSections("texture", animate);
   setDisclosure($("fxSolarLimit").closest(".field"), +e.fxSolar.value !== 0, animate === true, e.fxSolar);
-  if (desktop) updateFxPicker("texture");
 }
 function selectPostEffect(key, toggle = false) {
   if (!$("post-controls-" + key)) return;
-  postSelection = key;
   if (desktopInspector()) {
     collapsedFxSections.delete("post:" + postFxSamples[key][0]);
     if (toggle && expandedPostEffects.has(key)) expandedPostEffects.delete(key);
@@ -116,7 +114,43 @@ function selectPostEffect(key, toggle = false) {
   } else selectMobileEffect("post", key, toggle);
   syncPostUI(true);
 }
+const toneFields = ["postTone", "postExposure", "postSaturation", "postContrast", "postGamma", "postBrightness"];
+const toneLooks = {
+  "Neutral": ["linear", 0, 100, 100, 100, 0],
+  "ACES Â· Studio": ["aces", 0, 100, 100, 100, 0],
+  "ACES Â· Daylight": ["aces", 25, 108, 103, 104, 1],
+  "Filmic Â· Soft": ["filmic", 24, 84, 92, 112, 3],
+  "Filmic Â· High contrast": ["filmic", 12, 92, 118, 103, -2],
+  "Reinhard Â· Soft highlights": ["reinhard", 45, 108, 105, 110, 2],
+  "Faded print": ["linear", -5, 74, 86, 108, 4],
+  "Silver screen": ["aces", 8, 0, 117, 106, 0],
+};
+const balanceFields = ["postShadows", "postMidtones", "postHighlights", "postBalanceStrength", "postBalanceLuma"];
+const balanceLooks = {
+  "Neutral": ["#808080", "#808080", "#808080", 100, true],
+  "Golden hour": ["#686986", "#ab866b", "#c89859", 68, true],
+  "Blue hour": ["#4464ac", "#6686ae", "#9b9db3", 65, true],
+  "Teal & amber": ["#328e9a", "#987665", "#c19251", 72, true],
+  "Candlelight": ["#7d545b", "#b37345", "#d7a65e", 64, false],
+  "Moonlight": ["#4a6298", "#57769f", "#88acc7", 74, false],
+  "Forest shade": ["#507962", "#708c6d", "#a9a775", 62, true],
+  "Rose dusk": ["#70578c", "#a07287", "#c39681", 65, true],
+  "Neon nights": ["#703bb0", "#7769a8", "#40c4c9", 78, true],
+};
+const postLooks = [
+  ["toneLook", "postGrade", toneFields, toneLooks],
+  ["balanceLook", "postBalance", balanceFields, balanceLooks],
+];
 function syncPostUI(animate = false) {
+  for (const [picker, , fields, looks] of postLooks) {
+    $(picker).value = Object.keys(looks).find(name => fields.every((id, i) => {
+      const input = $(id);
+      return input.type === "checkbox" ? input.checked === looks[name][i] : input.value === String(looks[name][i]);
+    })) || "";
+  }
+  $("postAONote").textContent = $("enableAO").checked
+    ? "Radius and quality affect scene geometry. Texture AO uses the materialâ€™s occlusion map."
+    : "Scene AO is off in Light â†’ Shadows. Texture AO still uses the material map.";
   syncFxSections("post", animate);
   for (const id of Object.keys(postDefaults)) {
     const out = $(id + "Out");
@@ -132,7 +166,6 @@ function syncPostUI(animate = false) {
               : "%");
   }
   syncPostGrainControls();
-  if (desktopInspector()) updateFxPicker("post");
   syncOutputLook();
 }
 function syncPostGrainControls() {
@@ -310,81 +343,6 @@ function paintFxPreview(canvas, mode, key) {
   context.imageSmoothingEnabled = false;
   context.drawImage(fxPreviewCache.get(id), 0, 0, canvas.width, canvas.height);
 }
-function updateFxPicker(mode) {
-  const post = mode === "post",
-    button = $(post ? "postFxPicker" : "textureFxPicker"),
-    key = post ? postSelection : textureFxSelection;
-  const choice = fxChoices(mode).find((item) => item.key === key);
-  if (!choice) return;
-  button.querySelector(".fx-picker-name").textContent = choice.label;
-  const canvas = button.querySelector("canvas");
-  if (canvas.dataset.fxKey !== key) {
-    paintFxPreview(canvas, mode, key);
-    canvas.dataset.fxKey = key;
-  }
-}
-function openFxPicker(mode) {
-  fxPickerMode = mode;
-  $("fxPickerTitle").textContent = mode === "post" ? "Choose post effect" : "Choose texture effect";
-  const groups = [...new Set(fxChoices(mode).map((choice) => choice.group))];
-  $("fxPickerGroup").replaceChildren(
-    new Option("All effects", ""),
-    ...groups.map((group) => new Option(group, group)),
-  );
-  $("fxPickerSearch").value = "";
-  renderFxPicker();
-  $("fxPickerDialog").showModal();
-  revealUI($("fxPickerDialog"), 0.52, 4);
-  $("fxPickerSearch").focus();
-}
-function renderFxPicker() {
-  const mode = fxPickerMode,
-    post = mode === "post",
-    active = post ? postSelection : textureFxSelection;
-  const group = $("fxPickerGroup").value,
-    filter = $("fxPickerSearch").value.trim().toLowerCase();
-  const matches = fxChoices(mode).filter(
-    (choice) =>
-      (!group || choice.group === group) &&
-      (!filter || (choice.label + " " + choice.group).toLowerCase().includes(filter)),
-  );
-  $("fxPickerCount").textContent = matches.length ? String(matches.length) : "No effects";
-  const grid = $("fxPickerGrid");
-  grid.closest(".dialog-scroll").scrollTop = 0;
-  grid.replaceChildren(
-    ...matches.map((choice) => {
-      const button = document.createElement("button"),
-        canvas = document.createElement("canvas"),
-        label = document.createElement("span");
-      button.type = "button";
-      button.className = "builtin-preset-card";
-      button.classList.toggle("is-enabled", choice.active);
-      button.setAttribute("aria-current", String(choice.key === active));
-      if (choice.active) button.setAttribute("aria-label", choice.label + " (active)");
-      canvas.width = 96;
-      canvas.height = 64;
-      canvas.setAttribute("aria-hidden", "true");
-      label.textContent = choice.label;
-      paintFxPreview(canvas, mode, choice.key);
-      button.append(canvas, label);
-      button.addEventListener("click", () => {
-        $("fxPickerDialog").close();
-        if (post) {
-          selectPostEffect(choice.key);
-          $("post-controls-" + choice.key).scrollIntoView({ block: "nearest" });
-        } else {
-          textureFxSelection = choice.key;
-          collapsedFxSections.delete("texture:" + choice.value);
-          syncFxFields(true);
-          const field = e[choice.key].closest(".field");
-          field.scrollIntoView({ block: "nearest" });
-          revealUI(field);
-        }
-      });
-      return button;
-    }),
-  );
-}
 function makeFxSection(mode, key, title, content) {
   const header = document.createElement("button");
   header.type = "button";
@@ -416,6 +374,7 @@ function syncFxSections(mode, animate = false) {
   if (!layout) return;
   const desktop = desktopInspector(),
     post = mode === "post";
+  if(mode==="texture" && ![...layout.rows.values()].some(r=>r.isOn())) layout.activeOnly=false;
   const { activeOnly, open, rows, sections, filter, empty } = layout;
   const enabled = [...rows.values()].filter((row) => row.isOn()).length;
   filter.firstChild.textContent = "Active (" + enabled + ")";
@@ -438,6 +397,59 @@ function syncFxSections(mode, animate = false) {
     const visible = desktop ? !collapsedFxSections.has(mode + ":" + group) : hasRows;
     setDisclosure(content, visible, desktop && animate, header);
     header.setAttribute("aria-expanded", String(visible));
+  }
+}
+// Keep per-effect rolls within useful ranges even when the full sliders allow extremes.
+const postShuffleRanges = {
+  postBloomStrength: [20, 105], postBloomThreshold: [48, 85], postBloomKnee: [8, 36], postBloomRadius: [5, 32],
+  postAOMap: [50, 100], postAOContrast: [75, 175], postAORadius: [35, 155],
+  postAOStrength: [25, 100], postChromaStrength: [8, 60], postChromaStart: [0, 60],
+  postExposure: [-28, 32], postSaturation: [68, 132], postContrast: [85, 118],
+  postGamma: [88, 115], postBrightness: [-9, 9], postBalanceStrength: [40, 90],
+  postGrainStrength: [8, 43], postGrainSize: [1, 4], postGrainColor: [0, 55],
+  postGrainBias: [-65, 65], postGrainRate: [12, 36],
+  postVignetteStrength: [18, 68], postVignetteStart: [8, 48], postVignetteFeather: [42, 100],
+  postScanStrength: [12, 54], postScanPitch: [2, 8], postScanWidth: [25, 70], postPixelSize: [2, 10],
+};
+function shufflePostValue(input) {
+  if (input.type === "checkbox") return Math.random() < .5;
+  if (input.type === "color") {
+    const channel = () => (96 + Math.floor(Math.random() * 65)).toString(16);
+    return "#" + channel() + channel() + channel();
+  }
+  if (input.tagName === "SELECT") {
+    const choices = [...input.options].filter(o => o.value !== input.value && !(input.id === "postAOSamples" && +o.value > 12));
+    return choices[Math.floor(Math.random() * choices.length)].value;
+  }
+  const [min, max] = postShuffleRanges[input.id] || [+input.min, +input.max];
+  // Skip the current value, particularly for single-slider effects like Pixel.
+  const current = +input.value;
+  const skip = current >= min && current <= max;
+  const roll = min + Math.floor(Math.random() * (max - min + (skip ? 0 : 1)));
+  return skip && roll >= current ? roll + 1 : roll;
+}
+function addPostActions(card, panel, toggle, label) {
+  const fields = [...panel.querySelectorAll("input[id], select[id]")].filter(input => Object.hasOwn(postDefaults, input.id));
+  for (const action of ["shuffle", "reset"]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "post-action";
+    button.dataset.postAction = action;
+    button.title = (action === "shuffle" ? "Shuffle " : "Reset ") + label;
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-' + action + '"/></svg>';
+    button.onclick = () => {
+      historyCommit();
+      const shuffle = action === "shuffle";
+      if (shuffle) toggle.checked = true;
+      for (const input of fields) assignControl(input, shuffle ? shufflePostValue(input) : postDefaults[input.id]);
+      syncPostUI();
+      syncPrecise();
+      queueMeshUpdate(false);
+      startPostAnimation();
+      historyCommit();
+    };
+    card.append(button);
   }
 }
 function initFxSections(mode) {
@@ -535,6 +547,7 @@ function initFxSections(mode) {
     canvas.className = "mobile-fx-thumb";
     canvas.setAttribute("aria-hidden", "true");
     button.prepend(canvas);
+    if (post) addPostActions(card, panel, toggle, label);
     thumbs.set(canvas, key);
     observer.observe(canvas);
     entry.append(card, panel);
@@ -543,13 +556,128 @@ function initFxSections(mode) {
   }
   if (post) anchor.remove();
 }
+// During a gesture only color changes. Keep the source pixels and the mesh's
+// geometry maps, and process at most one sample plus the latest pending value.
+let fxDrag=null;
+function startFxWorker() {
+  let original;
+  self.onmessage=({data:{pixels,w,h,config,palette}})=>{
+    if(pixels) original=pixels;
+    const output=original.slice();
+    process(output,w,h,config,palette);
+    self.postMessage(output,[output.buffer]);
+  };
+}
+function makeFxWorker() {
+  if(typeof Worker==="undefined") return null;
+  const code=[
+    "const matrices="+JSON.stringify(matrices)+",diffusionKernels="+JSON.stringify(diffusionKernels)+";",
+    ...Object.entries({clamp,mix,mod,luma}).map(([key,fn])=>"const "+key+"="+fn.toString()+";"),
+    ...[hash2,blurField,closest,edgeBlend,bakeEffects,process].map(fn=>fn.toString()),
+    "("+startFxWorker.toString()+")();"
+  ];
+  const url=URL.createObjectURL(new Blob([code.join("\n")],{type:"text/javascript"}));
+  try { return new Worker(url); } finally { URL.revokeObjectURL(url); }
+}
+function finishFxDrag() {
+  if(!fxDrag) return;
+  fxDrag.worker?.terminate();
+  cancelAnimationFrame(fxDrag.frame);
+  fxDrag=null;
+  // Reuse an already generated 1K/2K source. Going back through the normal
+  // generator queue would replace it with a 512px copy and rebuild it twice.
+  if(!queued && !fullRendering && !genDirty && genActive && source.width>PREVIEW_MAX &&
+      source.width===+e.resolution.value && typeof Worker!=="undefined" && typeof OffscreenCanvas!=="undefined") {
+    syncOutputLook();
+    ensureFullRender(true).then(ok=>{
+      if(!ok && !queued && !fullRendering && !fxDrag && !renderedFull) schedule();
+    });
+  } else schedule();
+}
+function previewFxDrag() {
+  const view=$("previews").dataset.view;
+  if(!historyDragging || queued || fullRendering || !renderedTarget || (genActive && genDirty) ||
+      view==="map" || (view==="three" && (!renderer || isScene(meshState.type) || decalComposite?.result))) return false;
+  if(!fxDrag) {
+    const [w,h]=targetDimensions(Math.min(+e.resolution.value,384));
+    const canvas=document.createElement("canvas");
+    canvas.width=w;
+    canvas.height=h;
+    const ctx=canvas.getContext("2d");
+    ctx.imageSmoothingEnabled=e.filter.value==="smooth";
+    const sw=source.width,sh=source.height,side=Math.min(sw,sh);
+    if(e.sizing.value==="crop") ctx.drawImage(source,(sw-side)/2,(sh-side)/2,side,side,0,0,w,h);
+    else ctx.drawImage(source,0,0,w,h);
+    let worker;
+    try { worker=makeFxWorker(); } catch { worker=null; }
+    const state=fxDrag={worker,frame:0,pending:false,busy:false};
+    cancelUpgrade();
+    renderedFull=false;
+    cancelStageFade(e.after.parentElement);
+    let pixels=ctx.getImageData(0,0,w,h).data;
+    function sample() {
+      state.frame=0;
+      if(state!==fxDrag || !state.pending || state.busy) return;
+      state.pending=false;
+      state.busy=true;
+      const config=getConfig(),palette=getPalette();
+      if(worker) {
+        worker.postMessage({pixels,w,h,config,palette},pixels?[pixels.buffer]:[]);
+        pixels=null;
+      } else {
+        const data=pixels.slice();
+        process(data,w,h,config,palette);
+        show(data);
+      }
+    }
+    function show(data) {
+      if(state!==fxDrag) return;
+      state.busy=false;
+      if(view!==$("previews").dataset.view || queued || fullRendering) return finishFxDrag();
+      if(view==="three") drawMesh(null,{pixels:data,w,h});
+      else {
+        ctx.putImageData(new ImageData(data,w,h),0,0);
+        const out=e.after.getContext("2d"),n=e.tile.checked?3:1;
+        const pw=e.after.width/n,ph=e.after.height/n;
+        out.clearRect(0,0,e.after.width,e.after.height);
+        for(let y=0;y<n;y++) for(let x=0;x<n;x++) out.drawImage(canvas,x*pw,y*ph,pw,ph);
+        window.syncSplit?.();
+        editorEvents.dispatchEvent(new Event("output-drawn"));
+      }
+      if(state.pending) state.frame=requestAnimationFrame(sample);
+    }
+    if(worker) {
+      worker.onmessage=event=>show(event.data);
+      worker.onerror=worker.onmessageerror=finishFxDrag;
+    }
+    state.sample=sample;
+  }
+  fxDrag.pending=true;
+  if(!fxDrag.busy && !fxDrag.frame) fxDrag.frame=requestAnimationFrame(fxDrag.sample);
+  return true;
+}
+
 function initFx() {
+  for(const kind of ["pointerup","pointercancel","blur"]) window.addEventListener(kind,finishFxDrag);
+  for (const [picker, toggle, fields, looks] of postLooks) {
+    const select = $(picker);
+    for (const name of Object.keys(looks)) select.add(new Option(name, name));
+    select.options[0].disabled = true;
+    select.onchange = () => {
+      const look = looks[select.value];
+      if (!look) return;
+      historyCommit();
+      fields.forEach((id, i) => assignControl($(id), look[i]));
+      $(toggle).checked = true;
+      syncPostUI();
+      syncPrecise();
+      queueMeshUpdate(false);
+      historyCommit();
+    };
+  }
+  $("enableAO").addEventListener("input", () => syncPostUI());
   initFxSections("texture");
   initFxSections("post");
-  $("textureFxPicker").addEventListener("click", () => openFxPicker("texture"));
-  $("postFxPicker").addEventListener("click", () => openFxPicker("post"));
-  $("fxPickerSearch").addEventListener("input", renderFxPicker);
-  $("fxPickerGroup").addEventListener("change", renderFxPicker);
   e.fxSolar.addEventListener("input", () => syncFxFields(true));
   compactMedia.addEventListener?.("change", () => {
     syncFxFields();
@@ -562,11 +690,11 @@ function initFx() {
     $(id).addEventListener("input", () => {
       const key = id.slice(4);
       if ($(id).type === "checkbox" && $(id).checked && $("post-controls-" + key) && !historyRestoring) {
-        postSelection = key;
         expandedPostEffects.add(key);
       }
       syncPostUI(true);
-      queueMeshUpdate(false);
+      if (id === "postAORadius") requestLightingDraw({target: $(id)});
+      else queueMeshUpdate(false);
       startPostAnimation();
     });
   $("fxReset").addEventListener("click", () => {

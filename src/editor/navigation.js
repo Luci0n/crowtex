@@ -42,7 +42,7 @@ function activePostEffects() {
     Pixel: p.pixel > 1,
     Grade: p.tone || p.exposure || p.saturation !== 1 || p.contrast !== 1 || p.gamma !== 1 || p.brightness,
     Balance: p.balance && [...p.shadows, ...p.midtones, ...p.highlights].some(Boolean),
-    AO: s === "lit" && previewMapUsage().occlusion,
+    AO: s === "lit" && $("postAO").checked && +$("postAOStrength").value && (previewMapUsage().occlusion || (meshState.aoEnabled && meshState.aoStrength)),
   };
   return [...document.querySelectorAll("[data-post-select]")]
     .filter((b) => enabled[b.dataset.postSelect])
@@ -64,7 +64,6 @@ function openEffectSettings(effect) {
   if (effect.panel === "fx") {
     const choice = fxChoices("texture").find((row) => row.key === effect.key);
     if (choice) {
-      textureFxSelection = choice.key;
       collapsedFxSections.delete("texture:" + choice.value);
       if (!desktopInspector()) selectMobileEffect("texture", choice.key);
       syncFxFields();
@@ -104,7 +103,94 @@ function renderEffectsList(list, items, empty) {
     }),
   );
 }
+// Derive badges from values, so reset, history and project restore need no dirty flags.
+let dockFrame=0, dockTip=null, dockTarget=null;
+function scheduleDockChanges() {
+  scheduleSettingMarkers();
+  if (!dockFrame) dockFrame=requestAnimationFrame(syncDockChanges);
+}
+function showDockChanges(button) {
+  hideDockChanges();
+  if (!button.dataset.summary) return;
+  dockTarget=button;
+  dockTip=document.createElement("div");
+  dockTip.className="dock-summary";
+  dockTip.setAttribute("aria-hidden","true");
+  dockTip.textContent=button.dataset.summary;
+  document.body.append(dockTip);
+  const box=button.getBoundingClientRect(), tip=dockTip.getBoundingClientRect();
+  const left=desktopInspector()?box.left-tip.width-10:box.left+(box.width-tip.width)/2;
+  dockTip.style.left=clamp(left,8,innerWidth-tip.width-8)+"px";
+  dockTip.style.top=clamp(desktopInspector()?box.top:box.top-tip.height-10,8,innerHeight-tip.height-8)+"px";
+}
+function hideDockChanges() {
+  dockTip?.remove();
+  dockTip=dockTarget=null;
+}
+function syncDockChanges() {
+  dockFrame=0;
+  const groups={generate:[],resize:[],palette:[],adjust:[],dither:[],fx:[],maps:[],texture:[]};
+  const text=id=>$(id).selectedOptions?.[0]?.textContent.trim() ?? $(id).value;
+  const label=id=>$(id).labels?.[0]?.textContent.trim() || id.replace(/([A-Z])/g," $1");
+  const changed=(group,id,def=defaults[id],name=label(id))=>{
+    const node=$(id), check=node.type==="checkbox";
+    if ((check ? node.checked : node.value)!==def)
+      groups[group].push(name+" "+(check ? node.checked?"on":"off" : text(id)));
+  };
+  if (genActive) {
+    const current=validateGenerator(gen), base=validateGenerator({type:gen.type});
+    const names=new Set();
+    for (const [key,value] of Object.entries(current)) {
+      if (key==="layers" || JSON.stringify(value)===JSON.stringify(base[key])) continue;
+      if (key==="seed") names.add("Seed "+value);
+      else if (key==="surfacePattern") names.add(surfacePatterns[gen.type]?.[value] || "Layout");
+      else if (typeof value==="string" && value.startsWith("#")) names.add("Colors");
+      else if (key==="detail") names.add("Surface details");
+      else names.add("Design");
+    }
+    groups.generate.push(...names,...current.layers.map(l=>l.name+(l.enabled?"":" (hidden)")));
+  }
+  changed("resize","resolution",String(DEFAULT_RESOLUTION),"Resolution");
+  changed("resize","sizing",defaults.sizing,"Sizing");
+  changed("resize","filter",defaults.filter,"Resampling");
+  changed("palette","mode",defaults.mode,"Color mode");
+  changed("palette","bits",defaults.bits,"Bits");
+  changed("palette","palette",defaults.palette,"Palette");
+  if (e.mode.value==="palette" && e.palette.value===defaults.palette) groups.palette.push(text("palette"));
+  for(const id of outputColorIds) changed("adjust",id);
+  for (const id of outputGroups.dither) changed("dither",id);
+  for(const [id,name] of Object.entries(outputEffectNames)) changed("fx",id,defaults[id],name);
+  changed("fx","fxSolarLimit",defaults.fxSolarLimit,"Solarize threshold");
+  for (const [id,def] of Object.entries(mapDefaults)) {
+    const name=id.replace(/^mapAO/, "AO").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^AO/, "AO ");
+    changed("maps",id,def,name.charAt(0).toUpperCase()+name.slice(1));
+  }
+  changed("texture","seam");
+  changed("texture","alpha");
+  if (e.tile.checked) groups.texture.push("Tiled preview");
+  for (const button of document.querySelectorAll(".dock [data-panel]")) {
+    const changes=groups[button.dataset.panel], count=changes.length;
+
+    const summary=changes.join(" · ");
+    if (summary===button.dataset.summary) continue;
+    button.dataset.summary=summary;
+    if (count) button.dataset.changes=String(count);
+    else delete button.dataset.changes;
+    if (count) button.setAttribute("aria-description",summary);
+    else button.removeAttribute("aria-description");
+    if (button===dockTarget) showDockChanges(button);
+  }
+}
+for (const button of document.querySelectorAll(".dock [data-panel]")) {
+  button.addEventListener("pointerenter",event=>{if (event.pointerType==="mouse") showDockChanges(button);});
+  button.addEventListener("focus",()=>{if (button.matches(":focus-visible")) showDockChanges(button);});
+  for(const type of ["blur","pointerleave","click"]) button.addEventListener(type,hideDockChanges);
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape") hideDockChanges();});
+window.addEventListener("resize",hideDockChanges);
+
 function syncOutputLook() {
+  scheduleDockChanges();
   const output = activeOutputEffects(),
     post = activePostEffects(),
     count = output.length + post.length;
@@ -212,6 +298,7 @@ function loadFile(f) {
   img.onload = () => {
     URL.revokeObjectURL(u);
     if (myJob !== job) return;
+    finishConnection();
     genActive = false;
     releaseFabricPreview();
     $("genResume").hidden = false;
@@ -266,7 +353,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(u), 3000);
 }
 function setResolution(size) {
-  size = clamp(Math.round(Number(size) || 128), 16, MAX_RESOLUTION);
+  size = clamp(Math.round(Number(size) || DEFAULT_RESOLUTION), 16, MAX_RESOLUTION);
   if (!Array.from(e.resolution.options).some((o) => +o.value === size)) {
     const extra = e.resolution.querySelector("[data-custom-size]");
     if (extra) extra.remove();
@@ -287,7 +374,7 @@ $("resolutionNumber").addEventListener("keydown", (ev) => {
     ev.target.blur();
   }
 });
-$("resolutionReset").addEventListener("click", () => setResolution(128));
+$("resolutionReset").addEventListener("click", () => setResolution(DEFAULT_RESOLUTION));
 $("renderFull").addEventListener("click", async () => {
   if (await ensureFullRender()) notify("Full resolution ready");
 });
@@ -311,14 +398,78 @@ document.addEventListener("keydown", (ev) => {
 for (const id of paramIds)
   e[id].addEventListener("input", () => {
     if (id === "mode") setVisibility();
+    if (textureFxIds.includes(id) && previewFxDrag()) {
+      if(lastPreset) clearPreset();
+      return;
+    }
     syncOutputLook();
     clearPreset();
     schedule();
   });
+const outputGroups = {
+  palette: ["mode", "bits", "palette"],
+  adjust: outputColorIds,
+  dither: ["ditherMode", "dither", "ditherScale", "scanOrder"],
+};
+function shuffleOutputGroup(group) {
+  const vary = (id, min, max) => {
+    e[id].value = shuffledRange(min, max, 1, +e[id].value);
+  };
+  if (group === "adjust") {
+    vary("brightness", 86, 114);
+    vary("contrast", 84, 126);
+    vary("saturation", 58, 145);
+    vary("gamma", 85, 118);
+  } else if (group === "palette") {
+    // Leave the user's custom swatches intact when trying other color modes.
+    const choices = [...e.palette.options]
+      .map(option => option.value)
+      .filter(value => value !== "custom" && !(e.mode.value === "palette" && e.palette.value === value));
+    choices.push("rgb", "mono");
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    if (next === "rgb" || next === "mono") {
+      e.mode.value = next;
+      vary("bits", 2, 5);
+      e.palette.value = defaults.palette;
+    } else {
+      e.mode.value = "palette";
+      e.palette.value = next;
+      e.bits.value = defaults.bits;
+    }
+  } else {
+    const methods = [...e.ditherMode.options].map(option => option.value)
+      .filter(value => value !== "none" && value !== e.ditherMode.value);
+    e.ditherMode.value = methods[Math.floor(Math.random() * methods.length)];
+    vary("dither", 45, 100);
+    if (diffusionKernels[e.ditherMode.value]) {
+      e.scanOrder.value = Math.random() < 0.5 ? "forward" : "serpentine";
+      e.ditherScale.value = defaults.ditherScale;
+    } else {
+      vary("ditherScale", 1, 3);
+      e.scanOrder.value = defaults.scanOrder;
+    }
+  }
+}
+function changeOutputGroup(group, reset) {
+  historyCommit();
+  if (reset) {
+    for (const id of outputGroups[group]) e[id].value = defaults[id];
+  } else shuffleOutputGroup(group);
+  if (group === "palette") setPaletteTab("edit");
+  clearPreset();
+  setVisibility();
+  syncOutputLook();
+  schedule();
+  historyCommit();
+}
+for (const group of Object.keys(outputGroups)) {
+  $(group + "Shuffle").addEventListener("click", () => changeOutputGroup(group, false));
+  $(group + "Reset").addEventListener("click", () => changeOutputGroup(group, true));
+}
 $("ditherColorMode").addEventListener("click", () => {
   selectPanel("palette");
   setPaletteTab("edit");
-  e.mode.focus();
+  $("paletteQuick").querySelector('[aria-pressed="true"]')?.focus();
 });
 e.customPalette.addEventListener("input", () => {
   const parsed = parsePalette(e.customPalette.value);
@@ -400,7 +551,7 @@ function selectPanel(name) {
   setPanelUI(name);
   if (name === "maps") activateMapTab(mapTab);
   else if (name === "preview3d") selectView("three");
-  else if ($("previews").dataset.view === "map") selectView("converted");
+  // Editing panels leave the current texture channel and playback intact.
 }
 let editorScrollBefore3D = 0,
   lastSettingsTab = "scene",
@@ -459,10 +610,12 @@ function selectView(view) {
   const preview = $("previews"),
     changed = preview.dataset.view !== view;
   preview.dataset.view = view;
+  $("textureMotion").hidden=true;
   window.syncSplit?.();
   syncMapViewToggle();
   document.body.classList.toggle("mesh-active", view === "three");
   if (view !== "three") {
+    pauseMaterialMotion();
     meshState.walkKeys.clear();
     clearJoystick();
     if (meshFullscreenActive) exitMeshFullscreen();

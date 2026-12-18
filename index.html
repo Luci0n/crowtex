@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="crowtex-version" content="0.13.0-beta.1" />
+    <meta name="crowtex-version" content="0.14.0-beta.1" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>CrowTex | PSX Texture Generator &amp; Material Editor</title>
     <meta
@@ -23,10 +23,34 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20color%3D%22%23f0f0ee%22%20role%3D%22img%22%20aria-label%3D%22CrowTex%20mark%22%3E%3Cg%20fill%3D%22currentColor%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M4%2018%2029%204%2045%2012%2050%2012%2062%2025%2043%2023%2034%2037%204%2022ZM39%2014%2044%2016%2038%2019Z%22%2F%3E%3Cpath%20d%3D%22M4%2027%2034%2042%2043%2029%2043%2036%2034%2049%204%2033Z%22%2F%3E%3Cpath%20d%3D%22M4%2038%2034%2053%2043%2040%2043%2047%2034%2060%204%2044Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
     />
-    <link rel="stylesheet" href="styles/editor.css?v=0.13.0-beta.1" />
-    <link rel="stylesheet" href="workspace.css?v=0.13.0-beta.1" />
+    <link rel="stylesheet" href="styles/editor.css?v=0.14.0-beta.1" />
+    <link rel="stylesheet" href="workspace.css?v=0.14.0-beta.1" />
+    <link rel="stylesheet" href="styles/studio.css?v=0.14.0-beta.1" />
+    <link rel="stylesheet" href="styles/appearance.css?v=0.14.0-beta.1" />
+    <link rel="stylesheet" href="styles/interactions.css?v=0.14.0-beta.1" />
+    <link rel="stylesheet" href="styles/studio-tools.css?v=0.14.0-beta.1" />
   </head>
   <body data-concept="industrial" data-glass="smoke" data-refine="hybrid">
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+      <g id="crowtexLetters" fill="currentColor" fill-rule="evenodd" transform="translate(78 15) scale(0.921052632 1.0625)">
+        <path transform="translate(0 0)" d="M29 0H8L0 8V24L8 32H29V26.5H10.31L5.5 21.69V10.31L10.31 5.5H25Z" />
+        <path transform="translate(32.8 0)" d="M0 32V0H23L30 7V15L24 21H21L31 32H24.51L14.51 21V15.5H20.635L24.5 12.635V9.365L20.635 5.5H5.5V32Z" />
+        <path transform="translate(67.6 0)" d="M8 0H24L32 8V24L24 32H8L0 24V8ZM10.31 5.5H21.69L26.5 10.31V21.69L21.69 26.5H10.31L5.5 21.69V10.31Z" />
+        <path transform="translate(103.4 0)" d="M0 0H5.5L11.475 24.025L19.8 6H24.2L32.525 24.025L38.5 0H44L36 32H29.5L22 14.25L14.5 32H8Z" />
+        <path transform="translate(151.2 0)" d="M0 0H30V5.5H17.75V32H12.25V5.5H0Z" />
+        <path transform="translate(185 0)" d="M0 0H28L24 5.5H5.5V13.25H24V18.75H5.5V26.5H28V32H0Z" />
+        <path transform="translate(216.8 0)" d="M0 0H6.49L17 12.22537259L27.51 0H34L20.245 16L34 32H27.51L17 19.77462741L6.49 32H0L13.755 16Z" />
+      </g>
+    </svg>
+    <div id="previewStartup" class="preview-startup" role="status">
+      <div class="startup-logo" aria-hidden="true">
+        <div><svg viewBox="0 0 66 64" fill="currentColor"><path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z" /></svg></div>
+        <div><svg viewBox="0 0 66 64" fill="currentColor"><path d="M4 27 34 42 43 29 43 36 34 49 4 33Z" /></svg></div>
+        <div><svg viewBox="0 0 66 64" fill="currentColor"><path d="M4 38 34 53 43 40 43 47 34 60 4 44Z" /></svg></div>
+        <div><svg viewBox="76 0 236 64"><use href="#crowtexLetters" /></svg></div>
+      </div>
+      <span id="startupLabel">Preparing workspace</span>
+    </div>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
       <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2h7v2" /></symbol>
       <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" /></symbol>
@@ -104,6 +128,7 @@
       <symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h16M8 17h8" /></symbol>
       <symbol id="i-relief" viewBox="0 0 24 24"><path d="m3 17 6-9 4 5 3-8 5 12M3 21h18" /></symbol>
       <symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5m-8 0v6" /></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></symbol>
       <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
       <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
     </svg>
@@ -131,20 +156,10 @@
               <path d="M4 27 34 42 43 29 43 36 34 49 4 33Z" />
               <path d="M4 38 34 53 43 40 43 47 34 60 4 44Z" />
             </g>
-            <g transform="translate(76 12) scale(1.15)">
-              <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter">
-                <path transform="translate(0 0)" d="M22 3H8L3 8V24L8 29H22" />
-                <path transform="translate(25 0)" d="M3 29V3H18L23 8V14L18 19H3M14 20L24 29" />
-                <path transform="translate(53 0)" d="M8 3H19L24 8V24L19 29H8L3 24V8Z" />
-                <path transform="translate(81 0)" d="M2 3L7 29H12L17 15L22 29H27L32 3" />
-                <path transform="translate(117 0)" d="M2 3H26M14 3V29" />
-                <path transform="translate(146 0)" d="M23 3H3V29H23M3 16H18" />
-                <path transform="translate(172 0)" d="M2 3L24 29M24 3L2 29" />
-              </g>
-            </g>
+            <use href="#crowtexLetters" />
           </svg>
         </h1>
-        <span class="version">0.13.0-beta.1</span>
+        <span class="version">0.14.0-beta.1</span>
       </div>
       <div class="header-right">
         <details class="menu" id="options">
@@ -198,7 +213,7 @@
               <input type="file" id="projectFile" accept=".crowtex" hidden />
               <p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p>
               <button id="newSession" type="button">Start a new session</button>
-              <p id="appVersion">CrowTex 0.13.0-beta.1</p>
+              <p id="appVersion">CrowTex 0.14.0-beta.1</p>
               <button id="checkUpdates" type="button">Check for updates</button
               ><button id="applyUpdate" type="button" hidden>Reload to update</button>
             </div>
@@ -245,13 +260,52 @@
             ><label class="tile-control"><input type="checkbox" id="tile" aria-label="Tile preview" />Tile</label>
           </div>
           <div class="previews" id="previews" data-view="compare">
-            <div id="previewStartup" class="preview-startup" role="status">
-              <svg viewBox="0 0 66 64" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M4 18 29 4 45 12 50 12 62 25 43 23 34 37 4 22ZM39 14 44 16 38 19Z" />
-                <path d="M4 27 34 42 43 29 43 36 34 49 4 33Z" />
-                <path d="M4 38 34 53 43 40 43 47 34 60 4 44Z" />
-              </svg>
-              <span id="startupLabel">Preparing workspace</span><i aria-hidden="true"></i>
+            <div id="textureMotion" hidden role="group" aria-label="Texture animation">
+              <button type="button" id="texturePlay" aria-pressed="false">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M3 2L14 8 3 14Z"/><path d="M3 2h4v12H3zM9 2h4v12H9z"/>
+                </svg><span>Animate</span>
+              </button>
+              <select id="textureSpeed" aria-label="Playback speed"></select>
+              <select id="textureQuality" aria-label="Playback quality" title="Playback quality"></select>
+              <button type="button" id="textureAnimationExport" title="Export animation" aria-label="Export animation">
+                <svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Export loop</span>
+              </button>
+            </div>
+            <div id="transformView" hidden>
+              <div id="transformBar">
+                <svg class="drag-mouse" viewBox="0 0 18 24" aria-hidden="true">
+                  <rect x="2" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M8 3a5 5 0 0 0-4 5v2h4Z" fill="currentColor"/>
+                </svg>
+                <span>Drag to move</span>
+                <div class="transform-keys">
+                  <div class="nudge-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Nudge</div>
+                  <div class="shift-key"><kbd>Shift</kbd> <b>Lock axis</b></div>
+                  <div><kbd>Esc</kbd> Cancel</div>
+                  <div><kbd>Enter</kbd> Apply</div>
+                </div>
+                <button type="button" data-lock="x" title="Horizontal only (X)" aria-label="Lock movement to X">X</button>
+                <button type="button" data-lock="y" title="Vertical only (Y)" aria-label="Lock movement to Y">Y</button>
+                <button type="button" id="cancelTransform" title="Cancel transform (Esc)" aria-label="Cancel transform" aria-keyshortcuts="Escape">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                </button>
+                <button type="button" id="endTransform" title="Apply transform (Enter)" aria-label="Apply transform" aria-keyshortcuts="Enter">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+                </button>
+              </div>
+              <div id="transformArea">
+                <canvas id="transformImage"></canvas>
+                <svg id="wallGuide" aria-hidden="true"><polygon id="wallOutline"/></svg>
+                <div id="transformBox" tabindex="0" role="group" aria-label="Move material with arrow keys">
+                  <button type="button" data-tool="rotate" aria-label="Rotate material" title="Rotate · Shift snaps to 15°">
+                    <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>
+                  </button>
+                  <button type="button" data-tool="size" aria-label="Resize material" title="Resize">
+                    <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 12V5h7m0 14h7v-7"/></svg>
+                  </button>
+                </div>
+              </div>
             </div>
             <input id="splitHandle" type="range" min="0" max="100" value="50" aria-label="Before and after divider" />
             <div id="renderHint" class="render-hint" role="status" aria-live="polite" aria-atomic="true">
@@ -316,10 +370,10 @@
                         ><button type="button" data-standard-view="ny">Bottom</button>
                       </div>
                     </details>
-                    <label id="wallPicker" hidden title="Preview decal on a wall">
+                    <label id="wallPicker" hidden title="Preview on a wall">
                       <svg class="icon" aria-hidden="true"><use href="#i-wall" /></svg>
                       <span>Wall</span>
-                      <select id="quickWall" aria-label="Preview decal on a wall"></select>
+                      <select id="quickWall" aria-label="Preview on a wall"></select>
                     </label>
                   </div>
                 </div>
@@ -440,6 +494,16 @@
           <div class="settings-grid">
             <section class="section generator" id="panel-generate" data-inspector hidden>
               <div class="make-header">
+                <div id="connectionBar" hidden>
+                  <button type="button" id="finishConnection" title="Return to the parent material">
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-left" /></svg><span id="connectionParent"></span>
+                  </button>
+                  <canvas id="connectionThumb" class="connection-thumb" width="112" height="112" aria-hidden="true"></canvas>
+                  <div class="connection-heading" role="heading" aria-level="2" aria-live="polite">
+                    <span id="connectionScope"></span>
+                    <strong id="connectionTitle"></strong>
+                  </div>
+                </div>
                 <div class="gen-top compact-head">
                   <h2>Generate</h2>
                   <div class="inspector-actions">
@@ -528,7 +592,7 @@
                     <canvas id="surfaceThumb" width="48" height="48" aria-hidden="true"></canvas
                     ><span class="surface-picker-title"
                       ><span id="surfacePickerName">Brick wall</span><span id="surfacePickerLayout" hidden></span></span
-                    ><span aria-hidden="true">⌄</span>
+                    ><svg class="icon picker-chevron" aria-hidden="true"><use href="#i-chevron-down" /></svg>
                   </button>
                 </div>
                 <div class="field">
@@ -615,6 +679,9 @@
                     ><label><span id="genAltLabel">Variation</span><input id="genalt" type="color" aria-label="Variation color" /></label
                     ><label><span id="genJointLabel">Joints</span><input id="genjoint" type="color" aria-label="Joint color" /></label
                     ><label hidden>Glass<input id="doorTint" type="color" aria-label="Door glass tint" /></label
+                    ><label hidden>Dark<input id="camo4" type="color" aria-label="Dark ink" /></label
+                    ><label hidden><span id="camo5Label">Flecks</span><input id="camo5" type="color" aria-label="Flecks" /></label
+                    ><label hidden>Chips<input id="camo6" type="color" aria-label="Light chips" /></label
                     ><label id="rugAccentField" hidden>Accent<input id="rugAccent" type="color" aria-label="Carpet accent color" /></label>
                   </div>
                   <div class="gen-colors" id="doorColors" hidden>
@@ -625,7 +692,7 @@
                     <div id="doorMetalRow">
                       <label>Hardware<input id="doorMetal" type="color" aria-label="Shared hardware color" /></label>
                       <button type="button" id="doorPartsToggle" aria-expanded="false" aria-controls="doorPartColors">
-                        <span id="partCount">Part colors</span><span aria-hidden="true">⌄</span>
+                        <span id="partCount">Part colors</span><svg class="icon picker-chevron" aria-hidden="true"><use href="#i-chevron-down" /></svg>
                       </button>
                     </div>
                     <div id="doorPartColors" hidden>
@@ -638,6 +705,14 @@
                     ><label>Trim<input id="windowTrim" type="color" aria-label="Window trim color" /></label
                     ><label id="balconyColorField" hidden>Balcony<input id="balconyColor" type="color" aria-label="Balcony color" /></label>
                   </div>
+                </div>
+                <div id="wallConnection" hidden>
+                  <div class="link-actions">
+                    <button type="button" id="pickWall" aria-haspopup="dialog">Use wall preset</button>
+                    <button type="button" id="editWall" hidden>Edit</button>
+                    <button type="button" id="unlinkWall" hidden>Unlink</button>
+                  </div>
+                  <label id="wallRepeatField" hidden>Wall repeats<select id="wallRepeat" aria-label="Wall repeats"></select></label>
                 </div>
                 <div class="field" id="openingWallMaterialField" hidden>
                   <label for="openingWallMaterial">Wall material</label
@@ -670,8 +745,17 @@
                     ><input type="checkbox" id="genCutout" /><span id="cutoutModeText">Markings only</span></label
                   >
                 </div>
+                <details id="surfaceFinish" hidden>
+                  <summary>Surface finish <span id="finishCount">Auto</span></summary>
+                  <div class="field">
+                    <label for="finishPart">Apply to</label>
+                    <select id="finishPart"></select>
+                  </div>
+                  <div id="finishValues" data-mode="values"></div>
+                  <p class="hinttext" id="finishHint"></p>
+                </details>
                 <button id="roadEditPattern" class="road-edit-button" type="button" hidden>
-                  Choose road marking <span aria-hidden="true">›</span>
+                  Choose road marking <svg class="icon picker-chevron" aria-hidden="true"><use href="#i-arrow-right" /></svg>
                 </button>
               </div>
               <div data-gen-pane="pattern" hidden>
@@ -696,7 +780,14 @@
                 </div>
                 <div class="field" id="surfacePatternField" hidden>
                   <label for="surfacePattern">Layout</label
-                  ><select id="surfacePattern"></select>
+                  ><div class="layout-choice"><select id="surfacePattern"></select>
+                    <button type="button" id="shuffleLayout" title="Shuffle layout" aria-label="Shuffle layout">
+                      <svg class="icon" aria-hidden="true"><use href="#i-shuffle" /></svg>
+                    </button></div>
+                </div>
+                <div id="mountingField" class="field" hidden>
+                  <label for="mechanicalMount">Mounting</label>
+                  <select id="mechanicalMount"></select>
                 </div>
                 <button type="button" id="editPanel" hidden>Arrange panel</button>
                 <div id="roadPattern" hidden>
@@ -990,7 +1081,7 @@
                     ><select id="doorKick">
                       <option value="auto">Style default</option>
                       <option value="none">None</option>
-                      <option value="metal">Metal plates</option>
+                      <option value="metal">Metal</option>
                     </select>
                   </div>
                   <div class="field window-field" hidden>
@@ -1262,6 +1353,14 @@
                     <button type="button" id="restoreLights">Restore all</button>
                   </div>
                 </div>
+                <div class="field" hidden>
+                  <label for="waterRain">Rain</label>
+                  <label class="map-check"><input type="checkbox" id="waterRain" /> Add raindrops</label>
+                </div>
+                <div class="field" hidden>
+                  <label for="waterCaustics">Caustics</label>
+                  <label class="map-check"><input type="checkbox" id="waterCaustics" /> Project light</label>
+                </div>
                 <div id="materialDetailControls"></div>
                 <p class="hinttext" id="genPatternHint"></p>
               </div>
@@ -1287,12 +1386,12 @@
                 </div>
                 <div id="layerStack">
                   <div class="layer-stack-head">
-                    <span>Surface stack <span class="layer-count" id="layerCount">0/8</span></span
+                    <span>Surface stack <span class="layer-count" id="layerCount">0</span></span
                     ><small>Top layer first</small>
                   </div>
-                  <div class="layer-add">
-                    <select id="layerType" aria-label="New layer type"></select
-                    ><button id="layerAdd" type="button">+ Add</button>
+                  <div class="layer-add link-actions">
+                    <button id="placeMaterial" type="button" aria-haspopup="dialog">+ Place material</button>
+                    <button id="layerAdd" type="button" aria-haspopup="dialog" aria-controls="layerDialog">+ Add layer</button>
                   </div>
                   <div id="layerList" class="layer-list" aria-label="Layers from top to bottom"></div>
                   <p id="layerEmpty" class="hinttext">Add a layer to build up the surface. Tap a layer to edit it.</p>
@@ -1302,8 +1401,31 @@
                 </div>
                 <div id="layerEdit" hidden>
                   <div class="layer-edit-head">
-                    <button type="button" id="layerBack">‹ Layers</button><strong id="layerEditingTitle"></strong
-                    ><span id="layerEditingPosition"></span>
+                    <button type="button" id="layerBack" aria-label="Back to layers" title="Back to layers"><svg class="icon picker-chevron" aria-hidden="true"><use href="#i-arrow-left" /></svg> Layers</button>
+                    <canvas id="placementThumb" class="connection-thumb" width="112" height="112" aria-hidden="true" hidden></canvas>
+                    <strong id="layerEditingTitle"></strong
+                    ><div class="layer-shortcuts">
+                      <button type="button" id="replaceLayer" aria-label="Replace layer" title="Replace layer" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg></button>
+                      <button type="button" id="layerDuplicate" aria-label="Duplicate layer" title="Duplicate layer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg></button>
+                      <button type="button" id="layerRemove" aria-label="Delete layer" title="Delete layer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+                    </div>
+                  </div>
+                  <details id="layerChannels">
+                    <summary>Affects <span id="channelCount"></span></summary>
+                    <div id="channelMode" role="group" aria-label="Layer map controls">
+                      <button type="button" aria-pressed="true">Influence</button>
+                      <button type="button" aria-pressed="false">Set values</button>
+                    </div>
+                    <div id="channelChoices"></div>
+                    <p class="hinttext" id="channelHelp"></p>
+                  </details>
+                  <div id="placementEditor" hidden>
+                    <div class="link-actions" role="group" aria-label="Placed material">
+                      <button id="editMaterial" type="button" title="Edit material">Edit</button>
+                      <button id="replaceMaterial" type="button" aria-haspopup="dialog">Replace</button>
+                      <button id="placeCanvas" type="button" aria-pressed="false" title="Transform on canvas">Transform</button>
+                    </div>
+                    <div id="placementFields"></div>
                   </div>
                   <div class="layer-edit-tabs">
                     <button type="button" data-layer-page="look" aria-pressed="true">Appearance</button
@@ -1323,6 +1445,9 @@
                           <option value="add">Add</option>
                           <option value="subtract">Subtract</option>
                         </select>
+                        <button type="button" id="shuffleLayerColors" title="Shuffle layer colors" aria-label="Shuffle layer colors">
+                          <svg class="icon" aria-hidden="true"><use href="#i-shuffle" /></svg>
+                        </button>
                       </div>
                     </div>
                     <div class="field">
@@ -1331,9 +1456,40 @@
                         <input id="layerOpacity" type="range" min="0" max="100" /><output id="layerOpacityOut"></output>
                       </div>
                     </div>
+                    <div id="layerExtendOpacityField" class="layer-manage-row" hidden>
+                      <label title="Let this layer cover transparent areas, including holes in the base material.">
+                        <input type="checkbox" id="layerExtendOpacity" /> Extend into transparent areas
+                      </label>
+                    </div>
+                    <div class="field" id="layerOutsideReachField" hidden>
+                      <label for="layerOutsideReach">Outside reach</label>
+                      <div class="range-set">
+                        <input id="layerOutsideReach" type="range" min="0" max="100" value="4" /><output id="layerOutsideReachOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerCoatsField" hidden>
+                      <label for="layerUndercoat">Undercoat</label>
+                      <input type="color" id="layerUndercoat" />
+                    </div>
+                    <div class="field" id="layerPrimerField" hidden>
+                      <label for="layerPrimer">Primer</label>
+                      <input type="color" id="layerPrimer" />
+                    </div>
                     <div class="field" id="layerPatternField" hidden>
                       <label for="layerPattern">Pattern</label
                       ><select id="layerPattern"></select>
+                    </div>
+                    <div id="layerStencilField" class="layer-manage-row" hidden>
+                      <label><input type="checkbox" id="layerStencil" /> Stencil only (no ground color)</label>
+                    </div>
+                    <div id="layerInks" hidden>
+                      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+                        <label>Field<input id="inkalt" type="color" style="width:100%"></label>
+                        <label>Patches<input id="inkjoint" type="color" style="width:100%"></label>
+                        <label>Dark<input id="inkcamo4" type="color" style="width:100%"></label>
+                        <label>Flecks<input id="inkcamo5" type="color" style="width:100%"></label>
+                        <label>Chips<input id="inkcamo6" type="color" style="width:100%"></label>
+                      </div>
                     </div>
                     <div class="field">
                       <label for="layerScale">Frequency</label>
@@ -1347,6 +1503,24 @@
                         <input id="layerMarkSize" type="range" min="0" max="100" /><output id="layerMarkSizeOut"></output>
                       </div>
                     </div>
+                    <div class="field" id="layerRunLengthField" hidden>
+                      <label for="layerRunLength">Run length</label>
+                      <div class="range-set">
+                        <input id="layerRunLength" type="range" min="0" max="100" /><output id="layerRunLengthOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerPinningField" hidden>
+                      <label for="layerPinning">Surface drag</label>
+                      <div class="range-set">
+                        <input id="layerPinning" type="range" min="0" max="100" /><output id="layerPinningOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerBreakupField" hidden>
+                      <label for="layerBreakup">Trail breakup</label>
+                      <div class="range-set">
+                        <input id="layerBreakup" type="range" min="0" max="100" /><output id="layerBreakupOut"></output>
+                      </div>
+                    </div>
                     <div class="field" id="layerMarkWidthField" hidden>
                       <label for="layerMarkWidth">Scratch width</label>
                       <div class="range-set">
@@ -1357,6 +1531,46 @@
                       <label for="layerDetail">Fine detail</label>
                       <div class="range-set">
                         <input id="layerDetail" type="range" min="0" max="100" /><output id="layerDetailOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerDarkCoverageField" hidden>
+                      <label for="layerDarkCoverage">Dark coverage</label>
+                      <div class="range-set">
+                        <input id="layerDarkCoverage" type="range" min="0" max="100" /><output id="layerDarkCoverageOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerFinishField" hidden>
+                      <label for="layerFinish">Finish for</label>
+                      <select id="layerFinish"></select>
+                    </div>
+                    <div class="field" id="layerPaintMetallicField" hidden>
+                      <label for="layerPaintMetallic">Metallic</label>
+                      <div class="range-set">
+                        <input id="layerPaintMetallic" type="range" min="0" max="100" /><output id="layerPaintMetallicOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerPaintRoughnessField" hidden>
+                      <label for="layerPaintRoughness">Roughness</label>
+                      <div class="range-set">
+                        <input id="layerPaintRoughness" type="range" min="0" max="100" /><output id="layerPaintRoughnessOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerBuildupField">
+                      <label for="layerBuildup">Crevice bias</label>
+                      <div class="range-set">
+                        <input id="layerBuildup" type="range" min="0" max="100" /><output id="layerBuildupOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerReliefField">
+                      <label for="layerRelief">Layer relief</label>
+                      <div class="range-set">
+                        <input id="layerRelief" type="range" min="0" max="100" /><output id="layerReliefOut"></output>
+                      </div>
+                    </div>
+                    <div class="field" id="layerContactField">
+                      <label for="layerContact">Contact shadows</label>
+                      <div class="range-set">
+                        <input id="layerContact" type="range" min="0" max="100" /><output id="layerContactOut"></output>
                       </div>
                     </div>
                   </div>
@@ -1468,9 +1682,7 @@
                       ><button id="layerDown" type="button" aria-label="Move layer toward top">↑ Up</button
                       ><button id="layerUp" type="button" aria-label="Move layer toward base">↓ Down</button>
                     </div>
-                    <div class="layer-manage-row">
-                      <button id="layerDuplicate" type="button">Duplicate</button><button id="layerRemove" type="button">Remove</button>
-                    </div>
+
                   </div>
                 </div>
               </div>
@@ -1487,7 +1699,7 @@
                     max="2048"
                     step="1"
                     inputmode="numeric"
-                    value="128"
+                    value="512"
                     aria-label="Exact texture resolution"
                   /><span>px</span
                   ><button id="resolutionReset" type="button" title="Reset resolution" aria-label="Reset resolution">↺</button>
@@ -1498,9 +1710,9 @@
                   <option>16</option>
                   <option>32</option>
                   <option>64</option>
-                  <option selected>128</option>
+                  <option>128</option>
                   <option>256</option>
-                  <option>512</option>
+                  <option selected>512</option>
                   <option>1024</option>
                   <option>2048</option>
                 </select>
@@ -1508,9 +1720,9 @@
                   <button type="button" data-resolution="16" aria-pressed="false">16</button
                   ><button type="button" data-resolution="32" aria-pressed="false">32</button
                   ><button type="button" data-resolution="64" aria-pressed="false">64</button
-                  ><button type="button" data-resolution="128" aria-pressed="true">128</button
+                  ><button type="button" data-resolution="128" aria-pressed="false">128</button
                   ><button type="button" data-resolution="256" aria-pressed="false">256</button
-                  ><button type="button" data-resolution="512" aria-pressed="false">512</button
+                  ><button type="button" data-resolution="512" aria-pressed="true">512</button
                   ><button type="button" data-resolution="1024" aria-pressed="false">1024</button
                   ><button type="button" data-resolution="2048" aria-pressed="false">2048</button>
                 </div>
@@ -1546,6 +1758,12 @@
                   ><button class="action-icon" id="exportPalette" type="button" title="Export palette (.gpl)" aria-label="Export palette">
                     <svg class="icon" aria-hidden="true"><use href="#i-save" /></svg>
                   </button>
+                  <button class="action-icon" type="button" id="paletteShuffle" title="Shuffle palette" aria-label="Shuffle palette">
+                    <svg class="icon" aria-hidden="true"><use href="#i-shuffle" /></svg>
+                  </button>
+                  <button class="action-icon" type="button" id="paletteReset" title="Reset palette" aria-label="Reset palette">
+                    <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>
+                  </button>
                 </div>
               </div>
               <div class="palette-subtabs" aria-label="Palette tabs">
@@ -1553,7 +1771,7 @@
                 ><button type="button" data-palette-tab="output" aria-pressed="false">Output colors</button>
               </div>
               <div data-palette-pane="edit">
-                <div class="field">
+                <div class="field" hidden>
                   <label for="mode">Color mode</label
                   ><select id="mode">
                     <option value="full" selected>Full color</option>
@@ -1562,11 +1780,26 @@
                     <option value="palette">Fixed palette</option>
                   </select>
                 </div>
+                <div id="paletteQuick">
+                  <div role="group" aria-label="Color mode">
+                    <button type="button" data-color-mode="full">Full color</button>
+                    <button type="button" data-color-mode="rgb">RGB</button>
+                    <button type="button" data-color-mode="mono">Grey</button>
+                    <button type="button" data-color-mode="custom">Custom</button>
+                  </div>
+                  <div id="paletteStepper">
+                    <button type="button" id="palettePrev" aria-label="Previous fixed palette"><svg class="icon picker-chevron" aria-hidden="true"><use href="#i-arrow-left" /></svg></button>
+                    <button type="button" id="browsePalettes" aria-haspopup="dialog">
+                      <i aria-hidden="true"></i><span aria-live="polite">Fixed palettes</span><svg class="icon picker-chevron" aria-hidden="true"><use href="#i-chevron-down" /></svg>
+                    </button>
+                    <button type="button" id="paletteNext" aria-label="Next fixed palette"><svg class="icon picker-chevron" aria-hidden="true"><use href="#i-arrow-right" /></svg></button>
+                  </div>
+                </div>
                 <div class="field" id="bitsField">
                   <label for="bits">RGB bit depth</label>
                   <div class="range-set"><input id="bits" type="range" min="1" max="8" value="5" /><output id="bitsOut">5</output></div>
                 </div>
-                <div class="field hidden" id="paletteField">
+                <div class="field hidden" id="paletteField" hidden>
                   <label for="palette">Palette</label
                   ><select id="palette">
                     <option value="industrial">Industrial 16</option>
@@ -1616,7 +1849,17 @@
               </div>
             </section>
             <section class="section" id="panel-adjust" data-inspector hidden>
-              <h2>Color adjustments</h2>
+              <div class="gen-top compact-head">
+                <h2>Color adjustments</h2>
+                <div class="inspector-actions">
+                  <button class="action-icon" type="button" id="adjustShuffle" title="Shuffle color adjustments" aria-label="Shuffle color adjustments">
+                    <svg class="icon" aria-hidden="true"><use href="#i-shuffle" /></svg>
+                  </button>
+                  <button class="action-icon" type="button" id="adjustReset" title="Reset color adjustments" aria-label="Reset color adjustments">
+                    <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>
+                  </button>
+                </div>
+              </div>
               <div class="field">
                 <label for="brightness">Brightness</label>
                 <div class="range-set">
@@ -1643,7 +1886,17 @@
               </div>
             </section>
             <section class="section" id="panel-dither" data-inspector hidden>
-              <h2>Dithering</h2>
+              <div class="gen-top compact-head">
+                <h2>Dithering</h2>
+                <div class="inspector-actions">
+                  <button class="action-icon" type="button" id="ditherShuffle" title="Shuffle dithering" aria-label="Shuffle dithering">
+                    <svg class="icon" aria-hidden="true"><use href="#i-shuffle" /></svg>
+                  </button>
+                  <button class="action-icon" type="button" id="ditherReset" title="Reset dithering" aria-label="Reset dithering">
+                    <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>
+                  </button>
+                </div>
+              </div>
               <div id="ditherBypass" hidden>
                 <p class="hinttext">Full color skips dithering.</p>
                 <button type="button" id="ditherColorMode" class="fx-reset">Choose color mode</button>
@@ -1697,13 +1950,6 @@
                 <button type="button" id="fxReset" class="fx-reset">Reset</button>
               </div>
               <div>
-                <div class="field fx-desktop-picker">
-                  <label for="textureFxPicker">Browse</label
-                  ><button id="textureFxPicker" class="surface-picker" type="button" aria-haspopup="dialog">
-                    <canvas width="48" height="48" aria-hidden="true"></canvas><span class="fx-picker-name">Grain</span
-                    ><span aria-hidden="true">▾</span>
-                  </button>
-                </div>
                 <div data-fx-group="surface">
                   <div class="field" data-fx-field="fxGrain">
                     <label for="fxGrain">Grain</label>
@@ -1837,6 +2083,7 @@
                 <label for="mapSelector">Map</label>
                 <div class="map-view-switch">
                   <select id="mapSelector">
+                    <option value="lit">Lit texture</option>
                     <option value="height">Height</option>
                     <option value="normal">Normal</option>
                     <option value="roughness">Roughness</option>
@@ -1849,6 +2096,87 @@
                     <option value="packed">Channel packing</option></select
                   ><button id="mapViewToggle" type="button" title="Switch preview without changing map controls">Show 3D</button>
                 </div>
+              </div>
+              <div data-map-panel="lit" hidden>
+                <div class="field">
+                  <label for="litSource">Lighting</label>
+                  <select id="litSource">
+                    <option value="simple">Custom 2D</option>
+                    <option value="scene">Use 3D settings</option>
+                  </select>
+                </div>
+                <div id="litSceneControls" hidden>
+                  <div class="field">
+                    <label for="litOrientation">Surface</label>
+                    <select id="litOrientation">
+                      <option value="auto">Match preview</option>
+                      <option value="wall">Wall</option>
+                      <option value="floor">Floor</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="litReflection">Reflections</label>
+                    <select id="litReflection">
+                      <option value="camera">3D view angle</option>
+                      <option value="front">Straight on</option>
+                      <option value="off">Off</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="litEffects">Post FX</label>
+                    <select id="litEffects">
+                      <option value="grade">Color only</option>
+                      <option value="all">All enabled</option>
+                      <option value="off">Off</option>
+                    </select>
+                  </div>
+                  <div class="map-actions">
+                    <button id="litOpenLight" type="button">3D lighting</button>
+                    <button id="litOpenPost" type="button">Post FX</button>
+                  </div>
+                  <p id="litSceneNote" class="hinttext"></p>
+                </div>
+                <div id="litSimpleControls">
+                <div class="field">
+                  <label for="litDirection">Light direction</label>
+                  <div class="range-set">
+                    <input id="litDirection" type="range" min="0" max="360" value="315" />
+                    <output id="litDirectionOut">315°</output>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="litElevation">Light elevation</label>
+                  <div class="range-set">
+                    <input id="litElevation" type="range" min="5" max="90" value="42" />
+                    <output id="litElevationOut">42°</output>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="litAmbient">Ambient light</label>
+                  <div class="range-set">
+                    <input id="litAmbient" type="range" min="0" max="100" value="38" />
+                    <output id="litAmbientOut">38%</output>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="litShadows">Shadows</label>
+                  <div class="range-set">
+                    <input id="litShadows" type="range" min="0" max="100" value="78" />
+                    <output id="litShadowsOut">78%</output>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="litHighlights">Highlights</label>
+                  <div class="range-set">
+                    <input id="litHighlights" type="range" min="0" max="200" value="85" />
+                    <output id="litHighlightsOut">85%</output>
+                  </div>
+                </div>
+                </div>
+                <div class="map-actions">
+                  <button type="button" data-export-map="lit">Export lit PNG</button>
+                </div>
+                <p class="hinttext">Bakes lighting into the color texture. Use it with an unlit shader to avoid lighting the surface twice.</p>
               </div>
               <div data-map-panel="height">
                 <div class="field">
@@ -2133,9 +2461,9 @@
               </div>
               <div data-preview-pane="scene">
                 <div class="field" id="decalWallField" hidden>
-                  <label for="decalWall">Decal preview</label>
+                  <label for="decalWall">Wall preview</label>
                   <select id="decalWall" title="3D only. Texture exports keep their transparency.">
-                    <option value="none">Decal only</option>
+                    <option value="none">No wall</option>
                     <option value="brick">Old red brick</option>
                     <option value="brick:white">Painted white brick</option>
                     <option value="concrete">Cast concrete</option>
@@ -2152,6 +2480,7 @@
                         <option value="cube">Cube</option>
                         <option value="sphere">Sphere</option>
                         <option value="plane">Plane</option>
+                        <option value="floorPlane">Floor plane</option>
                         <option value="crossed">Crossed foliage cards</option>
                         <option value="cylinder">Cylinder</option>
                         <option value="torus">Torus</option>
@@ -2217,6 +2546,26 @@
                       >60°</output
                     >
                   </div>
+                </div>
+                <div id="materialMotion" hidden>
+                  <label class="map-check"><input type="checkbox" id="animateMaterial" /> Animate material</label>
+                  <div class="field">
+                    <label for="motionSpeed">Playback speed</label>
+                    <select id="motionSpeed">
+                      <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="motionQuality">Playback quality</label>
+                    <select id="motionQuality">
+                      <option value="auto">Auto</option>
+                      <option value="fast">Fast</option>
+                      <option value="high">High</option>
+                    </select>
+                  </div>
+                  <p class="hinttext">Playback uses up to 512 px for smoother motion. Choose the final frame size at export.</p>
+                  <p id="motionStatus" class="hinttext" role="status"></p>
+                  <button type="button" id="meshAnimationExport"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> Export animation</button>
                 </div>
                 <div class="viewport-actions">
                   <label class="compact-toggle" title="Auto rotate"
@@ -2365,12 +2714,32 @@
                       <option value="daylight">Clear daylight</option>
                       <option value="overcast">Overcast</option>
                       <option value="sunset">Sunset</option>
+                      <option value="canal">Venice waterfront</option>
                       <option value="night">Moonlit night</option>
+                      <option value="lake">Starry lakeside</option>
                       <option value="warehouse">Warehouse</option>
                     </select>
                   </div>
                   <div class="map-actions">
                     <label class="map-check"><input type="checkbox" id="showSkybox" checked /> Show skybox in preview</label>
+                  </div>
+                  <div class="field" id="skyPowerField" hidden>
+                    <label for="skyPower">HDR sky lighting</label>
+                    <div class="range-set">
+                      <input id="skyPower" type="range" min="0" max="300" value="100" /><output id="skyPowerOut">100%</output>
+                    </div>
+                  </div>
+                  <div class="map-actions" id="skyOnlyField" hidden>
+                    <label class="map-check"><input type="checkbox" id="skyOnly" /> Environment only</label>
+                  </div>
+                  <div class="map-actions" id="skyShadowField" hidden>
+                    <label class="map-check"><input type="checkbox" id="skyShadows" checked /><span id="skyShadowLabel">Sun shadows</span></label>
+                  </div>
+                  <div class="field" id="skyBlurField" hidden>
+                    <label for="skyBlur">Background blur</label>
+                    <div class="range-set">
+                      <input id="skyBlur" type="range" min="0" max="100" value="28" /><output id="skyBlurOut">28%</output>
+                    </div>
                   </div>
                   <div class="field">
                     <label for="studioReflections">Reflections</label>
@@ -2381,13 +2750,13 @@
                     </div>
                   </div>
                   <div class="field">
-                    <label for="reflectionYaw">Reflection yaw</label>
+                    <label for="reflectionYaw">Environment yaw</label>
                     <div class="range-set">
                       <input id="reflectionYaw" type="range" min="0" max="360" value="0" /><output id="reflectionYawOut">0°</output>
                     </div>
                   </div>
                   <div class="field">
-                    <label for="reflectionPitch">Reflection pitch</label>
+                    <label for="reflectionPitch">Environment pitch</label>
                     <div class="range-set">
                       <input id="reflectionPitch" type="range" min="-90" max="90" value="0" /><output id="reflectionPitchOut">0°</output>
                     </div>
@@ -2414,10 +2783,11 @@
                   </div>
                 </div>
                 <div data-light-pane="shadow" hidden>
-                  <div class="map-actions">
-                    <label class="map-check"><input type="checkbox" id="castShadows" checked /> Cast shadows</label
-                    ><label class="map-check"><input type="checkbox" id="enableAO" checked /> Ambient occlusion</label>
+                  <div class="field" id="shadowSourceField" hidden>
+                    <label for="shadowSource">Light</label><select id="shadowSource"><option value="0">Main light</option></select>
                   </div>
+                  <div data-shadow-light="0">
+                  <div class="map-actions"><label class="map-check"><input type="checkbox" id="castShadows" checked /> Cast shadows</label></div>
                   <div class="field">
                     <label for="shadowStrength">Shadow strength</label>
                     <div class="range-set">
@@ -2430,13 +2800,74 @@
                       <input id="shadowSoftness" type="range" min="0" max="100" value="25" /><output id="shadowSoftnessOut">25%</output>
                     </div>
                   </div>
+                  </div>
+                  <div data-shadow-light="1" hidden>
+                  <div class="map-actions"><label class="map-check"><input type="checkbox" id="lamp1CastShadows" checked /> Cast shadows</label></div>
+                  <div class="field">
+                    <label for="lamp1ShadowStrength">Shadow strength</label>
+                    <div class="range-set">
+                      <input id="lamp1ShadowStrength" type="range" min="0" max="100" value="85" /><output id="lamp1ShadowStrengthOut">85%</output>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="lamp1ShadowSoftness">Softness</label>
+                    <div class="range-set">
+                      <input id="lamp1ShadowSoftness" type="range" min="0" max="100" value="0" /><output id="lamp1ShadowSoftnessOut">0%</output>
+                    </div>
+                  </div>
+                  </div>
+                  <div data-shadow-light="2" hidden>
+                  <div class="map-actions"><label class="map-check"><input type="checkbox" id="lamp2CastShadows" checked /> Cast shadows</label></div>
+                  <div class="field">
+                    <label for="lamp2ShadowStrength">Shadow strength</label>
+                    <div class="range-set">
+                      <input id="lamp2ShadowStrength" type="range" min="0" max="100" value="85" /><output id="lamp2ShadowStrengthOut">85%</output>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="lamp2ShadowSoftness">Softness</label>
+                    <div class="range-set">
+                      <input id="lamp2ShadowSoftness" type="range" min="0" max="100" value="0" /><output id="lamp2ShadowSoftnessOut">0%</output>
+                    </div>
+                  </div>
+                  </div>
+                  <div data-shadow-light="3" hidden>
+                  <div class="map-actions"><label class="map-check"><input type="checkbox" id="lamp3CastShadows" checked /> Cast shadows</label></div>
+                  <div class="field">
+                    <label for="lamp3ShadowStrength">Shadow strength</label>
+                    <div class="range-set">
+                      <input id="lamp3ShadowStrength" type="range" min="0" max="100" value="85" /><output id="lamp3ShadowStrengthOut">85%</output>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="lamp3ShadowSoftness">Softness</label>
+                    <div class="range-set">
+                      <input id="lamp3ShadowSoftness" type="range" min="0" max="100" value="0" /><output id="lamp3ShadowSoftnessOut">0%</output>
+                    </div>
+                  </div>
+                  </div>
+                  <div class="field">
+                    <label for="shadowBias">Shadow bias</label>
+                    <div class="range-set">
+                      <input id="shadowBias" type="range" min="0" max="100" value="25" /><output id="shadowBiasOut">25%</output>
+                    </div>
+                  </div>
+                  <p class="hinttext">Lower bias brings shadows closer to the surface. Raise it if you see speckles. Bias applies to all lights.</p>
+                  <div class="map-actions"><label class="map-check"><input type="checkbox" id="enableAO" checked /> Ambient occlusion</label></div>
                   <div class="field">
                     <label for="aoStrength">AO strength</label>
                     <div class="range-set">
                       <input id="aoStrength" type="range" min="0" max="100" value="72" /><output id="aoStrengthOut">72%</output>
                     </div>
                   </div>
-                  <p class="hinttext">Higher mesh quality improves shadow detail.</p>
+                  <div class="map-actions"><label class="map-check"><input type="checkbox" id="specularOcclusion" checked /> Specular occlusion</label></div>
+                  <div class="field">
+                    <label for="specularStrength">Reflection occlusion</label>
+                    <div class="range-set">
+                      <input id="specularStrength" type="range" min="0" max="100" value="75" /><output id="specularStrengthOut">75%</output>
+                    </div>
+                  </div>
+                  <p class="hinttext">Reduce environment reflections in recesses using the occlusion map and mesh visibility.</p>
                 </div>
                 <div data-light-pane="atmosphere" hidden>
                   <div class="map-actions">
@@ -2462,13 +2893,6 @@
               <div data-preview-pane="post" hidden>
                 <div class="post-head">
                   <span>3D preview and render</span><button type="button" id="postReset" class="fx-reset">Reset</button>
-                </div>
-                <div class="field fx-desktop-picker">
-                  <label for="postFxPicker">Browse</label
-                  ><button id="postFxPicker" class="surface-picker" type="button" aria-haspopup="dialog">
-                    <canvas width="48" height="48" aria-hidden="true"></canvas><span class="fx-picker-name">Bloom</span
-                    ><span aria-hidden="true">▾</span>
-                  </button>
                 </div>
                 <div class="post-grid" aria-label="Post effects">
                   <div class="post-card" data-post-card="Bloom">
@@ -2723,6 +3147,10 @@
                 </div>
                 <div id="post-controls-Grade" data-post-controls="Grade" hidden>
                   <div class="field">
+                    <label for="toneLook">Preset</label>
+                    <select id="toneLook"><option value="">Custom</option></select>
+                  </div>
+                  <div class="field">
                     <label for="postTone">Curve</label
                     ><select id="postTone">
                       <option value="linear">Linear</option>
@@ -2763,6 +3191,10 @@
                   </div>
                 </div>
                 <div id="post-controls-Balance" data-post-controls="Balance" hidden>
+                  <div class="field">
+                    <label for="balanceLook">Preset</label>
+                    <select id="balanceLook"><option value="">Custom</option></select>
+                  </div>
                   <div class="post-color-row">
                     <label for="postShadows">Shadows<input id="postShadows" type="color" value="#808080" /></label
                     ><label for="postMidtones">Midtones<input id="postMidtones" type="color" value="#808080" /></label
@@ -2785,6 +3217,34 @@
                       <input id="postAOStrength" type="range" min="0" max="100" value="100" /><output id="postAOStrengthOut">100%</output>
                     </div>
                   </div>
+                  <div class="field" data-fx-field="postAOMap">
+                    <label for="postAOMap">Texture AO</label>
+                    <div class="range-set">
+                      <input id="postAOMap" type="range" min="0" max="100" value="100" /><output id="postAOMapOut">100%</output>
+                    </div>
+                  </div>
+                  <div class="field" data-fx-field="postAOContrast">
+                    <label for="postAOContrast">Contrast</label>
+                    <div class="range-set">
+                      <input id="postAOContrast" type="range" min="40" max="250" value="100" /><output id="postAOContrastOut">100%</output>
+                    </div>
+                  </div>
+                  <div class="field" data-fx-field="postAORadius">
+                    <label for="postAORadius">Scene radius</label>
+                    <div class="range-set">
+                      <input id="postAORadius" type="range" min="10" max="220" value="100" /><output id="postAORadiusOut">100%</output>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="postAOSamples">Scene quality</label>
+                    <select id="postAOSamples">
+                      <option value="3">Draft · 3 rays</option>
+                      <option value="6" selected>Standard · 6 rays</option>
+                      <option value="12">Fine · 12 rays</option>
+                      <option value="24">Ultra · 24 rays</option>
+                    </select>
+                  </div>
+                  <p class="hint" id="postAONote"></p>
                 </div>
               </div>
             </section>
@@ -2839,14 +3299,89 @@
         <section id="imageExportPanel" class="image-export-layout" aria-label="Image export settings">
           <figure class="render-export-preview" id="renderExportPreview">
             <figcaption>Export preview</figcaption>
-            <div class="render-export-stage">
+            <div class="render-export-stage" id="renderStage">
+              <canvas id="renderDraft" hidden></canvas>
               <img id="renderExportImage" alt="Final texture export" hidden />
               <p id="renderExportStatus" role="status" hidden></p>
+            </div>
+            <div id="renderTools" hidden>
+              <button type="button" id="renderFit">Fit</button>
+              <button type="button" id="renderMinus" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="renderPlus" aria-label="Zoom in">+</button>
+              <button type="button" id="renderReset" title="Reset camera"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+              <span id="renderGestureHint">Drag to orbit &middot; Middle-drag to pan &middot; Scroll to zoom</span>
             </div>
             <p id="renderExportMeta" class="render-export-meta"></p>
           </figure>
           <div class="image-export-settings">
-            <div class="export-fields">
+              <div id="renderSections" role="group" aria-label="Render settings" hidden>
+                <button type="button" aria-pressed="true" aria-controls="renderCameraPanel">Camera</button>
+                <button type="button" aria-pressed="false" aria-controls="renderOutputPanel">Output</button>
+              </div>
+              <div id="renderCameraPanel" hidden>
+                <div class="export-fields">
+              <label id="renderAngleField" hidden>Camera angle
+                <select id="renderAngle">
+                  <option value="current">Current angle</option>
+                  <option value="front">Front</option>
+                  <option value="left">Three-quarter left</option>
+                  <option value="right">Three-quarter right</option>
+                  <option value="iso">Isometric</option>
+                  <option value="top">Top</option>
+                  <option value="bottom">Bottom</option>
+                  <option value="side">Right side</option>
+                  <option value="back">Back</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <label id="renderProjectionField" hidden>Projection
+                <select id="renderProjection">
+                  <option value="perspective">Perspective</option>
+                  <option value="orthographic">Orthographic</option>
+                </select>
+              </label>
+                </div>
+                <div class="render-axis-group">
+                  <div class="render-axis" id="renderYawField">
+                    <label for="renderYaw">Yaw</label>
+                    <input type="range" id="renderYawRange" aria-label="Yaw" min="-180" max="180" value="0">
+                    <span><input type="number" id="renderYaw" min="-180" max="180" value="0" step="any"><b>&deg;</b></span>
+                  </div>
+                  <div class="render-axis" id="renderPitchField">
+                    <label for="renderPitch">Elevation</label>
+                    <input type="range" id="renderPitchRange" aria-label="Elevation" min="-90" max="90" value="0">
+                    <span><input type="number" id="renderPitch" min="-90" max="90" value="0" step="any"><b>&deg;</b></span>
+                  </div>
+                  <div class="render-axis" id="renderFovField">
+                    <label for="renderFov">Field of view</label>
+                    <input type="range" id="renderFovRange" aria-label="Field of view" min="15" max="110" value="60">
+                    <span><input type="number" id="renderFov" min="15" max="110" value="60" step="any"><b>&deg;</b></span>
+                  </div>
+                  <div class="render-axis" id="renderFillField">
+                    <label for="renderFill">Zoom</label>
+                    <input type="range" id="renderFillRange" aria-label="Zoom" min="10" max="400" value="100">
+                    <span><input type="number" id="renderFill" min="10" max="400" value="100" step="any"><b>%</b></span>
+                  </div>
+                </div>
+                <div class="export-fields">
+                  <label id="imageExportFrameField">Framing
+                    <select id="imageExportFrame">
+                      <option value="trim" selected>Trim to content</option>
+                      <option value="fit">Manual zoom</option>
+                      <option value="canvas">Match viewport</option>
+                    </select>
+                  </label>
+                  <label id="imageExportPaddingField">Padding (px)
+                    <input id="imageExportPadding" type="number" min="0" max="256" value="0">
+                  </label>
+                </div>
+              </div>
+              <div id="renderOutputPanel">
+                <div class="export-fields">
+              <label id="textureSourceField">Texture<select id="textureSource">
+                <option value="albedo">Base color</option>
+                <option value="lit">Lit texture</option>
+              </select></label>
               <label
                 >Format<select id="imageExportFormat">
                   <option value="png">PNG</option>
@@ -2886,28 +3421,78 @@
               <label id="imageExportHeightField" hidden
                 >Base height<input id="imageExportHeight" type="number" min="16" max="2048" value="768"
               /></label>
-              <label id="imageExportFrameField" hidden
-                >Framing<select id="imageExportFrame">
-                  <option value="canvas">Full canvas</option>
-                  <option value="trim">Trim to content</option>
-                </select></label
-              >
-              <label id="imageExportPaddingField" hidden
-                >Trim padding (px)<input id="imageExportPadding" type="number" min="0" max="256" value="0"
-              /></label>
             </div>
             <label class="export-fx" id="imageExportFXField" hidden
               ><input type="checkbox" id="imageExportFX" checked /> Include active post processing</label
             >
+              </div>
             <p class="export-note" id="imageExportHint" aria-live="polite"></p>
             <p id="imageExportStatus" class="export-note" role="status"></p>
             <button type="button" id="imageExportStart" class="export-submit">Export PNG</button>
           </div>
         </section>
         <section id="mapExportPanel" aria-label="Material map export settings" hidden>
-          <p class="hinttext">Select PNG files for the native-resolution ZIP. Preview settings do not affect exported maps.</p>
+          <figure id="mapProof" class="render-export-preview">
+            <figcaption><span id="proofName">Preview</span><span id="proofSize"></span><button type="button" id="proof3D" aria-pressed="false" title="Preview selected material channels together in 3D" hidden>3D</button></figcaption>
+            <div class="render-export-stage">
+              <canvas id="proofCanvas" aria-label="Export preview"></canvas>
+              <p id="proofMessage" role="status" hidden></p>
+            </div>
+            <div id="proofTransport" hidden>
+              <button type="button" id="proofPlay">Play</button>
+              <input type="range" id="proofFrame" min="0" step="1" aria-label="Preview frame" />
+              <output id="proofCounter" for="proofFrame"></output>
+              <button type="button" id="proofSheet" hidden>Grid</button>
+            </div>
+            <div id="proofMaps" role="group" aria-label="Preview map"></div>
+            <div id="proofMeta" class="render-export-meta"></div>
+          </figure>
+          <div id="mapExportSettings">
+          <div class="field">
+            <label for="materialFormat">Format</label>
+            <select id="materialFormat">
+              <option value="maps">PNG maps (.zip)</option>
+              <option value="sheets" hidden>Animation · Sprite sheets (.zip)</option>
+              <option value="gif" hidden>Animation · GIF (.gif)</option>
+              <option value="webp" hidden>Animation · WebP (.webp)</option>
+              <option value="sequence" hidden>Animation · PNG sequence (.zip)</option>
+              <option value="source">Substance 3D Designer (.zip)</option>
+            </select>
+          </div>
+          <div id="painterOptions" hidden>
+            <label id="painterLayersField" class="map-check" hidden><input type="checkbox" id="painterLayers" checked /> Separate layer colors and roughness</label>
+            <p class="hinttext" id="painterLayerHelp" hidden>Adjust each layer in one material. The Designer ZIP also includes PNG masks for separate fill layers.</p>
+            <p id="painterDescription" class="hinttext"></p>
+            <p>Adjust tint, roughness, metal, normal, height and occlusion in Painter. Opacity and emission are included when used.</p>
+            <p class="hinttext">Patterns and layers are baked into maps. Normals follow your Maps settings.</p>
+            <label id="painterProjectField" class="map-check"><input type="checkbox" id="painterProject" /> Include .crowtex project and original source</label>
+            <p id="painterStatus" class="hinttext" role="status"></p>
+            <button type="button" id="painterDownload" class="export-primary">Export Designer ZIP</button>
+          </div>
+          <div id="mapZipOptions">
+          <p id="staticMapHelp" class="hinttext">Select PNG files for the native-resolution ZIP. Preview settings do not affect exported maps.</p>
+          <div id="animationOptions" hidden>
+            <div class="field" id="animationMapField" hidden><label for="animationMap">Map</label><select id="animationMap"></select></div>
+            <div class="field"><label for="animationSize">Frame size</label><select id="animationSize">
+              <option value="0">Texture resolution</option><option>128</option><option>256</option><option>512</option><option>1024</option><option>2048</option>
+            </select></div>
+            <div class="field" id="animationColumnsField"><label for="animationColumns">Sheet columns</label><select id="animationColumns">
+              <option value="0">Automatic</option><option>2</option><option>4</option><option>6</option><option>8</option><option>12</option>
+            </select></div>
+            <div class="field"><label for="animationCount">Frames per loop</label><input id="animationCount" type="number" min="2" max="120" value="24" /></div>
+            <div class="field"><label for="animationFPS">Frames per second</label><input id="animationFPS" type="number" min="1" max="120" step="0.01" value="24" /></div>
+            <div class="field" id="animationQualityField" hidden><label for="animationQuality">WebP quality</label>
+              <input type="number" min="1" max="100" value="90" id="animationQuality" /></div>
+            <div class="field" id="animationColorsField" hidden><label for="animationColors">GIF colors</label>
+              <select id="animationColors"><option>32</option><option>64</option><option>128</option><option selected>256</option></select></div>
+            <div class="field" id="animationLoopField" hidden><label for="animationLoop">Playback</label>
+              <select id="animationLoop"><option value="loop">Loop forever</option><option value="once">Play once</option></select></div>
+            <p class="hinttext" id="animationSummary"></p>
+            <p class="hinttext" id="animationZipHelp">One seamless loop per map. Includes animation.json with timing, frame order and map settings.</p>
+          </div>
           <div class="map-export-grid">
             <label class="map-chip"><input type="checkbox" id="exportUse_albedo" checked /><span>Color</span></label
+            ><label class="map-chip"><input type="checkbox" id="exportUse_lit" /><span>Lit texture</span></label
             ><label class="map-chip"><input type="checkbox" id="exportUse_normal" checked /><span>Normal</span></label
             ><label class="map-chip"><input type="checkbox" id="exportUse_height" checked /><span>Height</span></label
             ><label class="map-chip"><input type="checkbox" id="exportUse_roughness" checked /><span>Roughness</span></label
@@ -2923,9 +3508,12 @@
             <button type="button" id="exportSelectAll">Select all</button><button type="button" id="exportSelectNone">Clear</button>
           </div>
           <p id="mapExportStatus" class="hinttext" aria-live="polite"></p>
+          <button type="button" hidden id="cancelAnimationExport">Cancel export</button>
           <button type="button" id="downloadMapZip" class="export-primary">
             <svg class="icon" aria-hidden="true"><use href="#i-save" /></svg><span>Export ZIP</span>
           </button>
+          </div>
+          </div>
         </section>
       </div>
     </dialog>
@@ -2966,6 +3554,20 @@
       </div>
       <div class="panel-row" id="panelFooter"><button id="panelAuto">Restore automatic</button><button id="panelApply">Apply layout</button></div>
     </dialog>
+    <dialog class="precision-dialog surface-dialog" id="layerDialog" aria-labelledby="layerDialogTitle">
+      <div class="precision-dialog-head">
+        <h2 id="layerDialogTitle">Add layer</h2>
+        <button type="button" data-close-dialog="layerDialog" aria-label="Close layer picker">×</button>
+      </div>
+      <div class="surface-filter">
+        <select id="layerFamily" aria-label="Layer category"><option value="all">All layers</option></select>
+        <input id="layerSearch" type="search" placeholder="Find a layer or style" aria-label="Search layers and patterns" />
+        <span id="layerMatches" role="status"></span>
+      </div>
+      <div class="dialog-scroll">
+        <div class="builtin-preset-grid surface-grid" id="layerGrid" aria-label="Surface layers"></div>
+      </div>
+    </dialog>
     <dialog class="precision-dialog surface-dialog" id="surfaceDialog" aria-labelledby="surfaceDialogTitle">
       <div class="precision-dialog-head">
         <h2 id="surfaceDialogTitle">Choose surface</h2>
@@ -3001,6 +3603,7 @@
         <button type="button" data-preset-library="builtin" aria-pressed="true">Built-in</button
         ><button type="button" data-preset-library="saved" aria-pressed="false">My presets</button>
       </div>
+      <select id="connectionFilter" aria-label="Material category" hidden></select>
       <div class="preset-searchbar">
         <div class="preset-search">
           <label class="sr" for="presetSearch">Search presets</label
@@ -3062,20 +3665,16 @@
         </section>
       </div>
     </dialog>
-    <dialog class="precision-dialog surface-dialog" id="fxPickerDialog" aria-labelledby="fxPickerTitle">
+    <dialog class="precision-dialog surface-dialog" id="paletteDialog" aria-labelledby="paletteDialogTitle">
       <div class="precision-dialog-head">
-        <h2 id="fxPickerTitle">Choose effect</h2>
-        <button type="button" data-close-dialog="fxPickerDialog" aria-label="Close effects">×</button>
+        <h2 id="paletteDialogTitle">Fixed palettes</h2>
+        <button type="button" data-close-dialog="paletteDialog" aria-label="Close palettes">×</button>
       </div>
-      <div class="surface-filter">
-        <select id="fxPickerGroup" aria-label="Effect group"></select
-        ><input id="fxPickerSearch" type="search" placeholder="Search effects" aria-label="Search effects" /><span
-          id="fxPickerCount"
-          role="status"
-          aria-live="polite"
-        ></span>
+      <input type="search" id="paletteSearch" placeholder="Search palettes" aria-label="Search palettes" />
+      <div class="dialog-scroll" id="paletteResults">
+        <div id="paletteChoices" role="group" aria-label="Fixed palettes"></div>
+        <p id="paletteEmpty" role="status" hidden>No matching palettes</p>
       </div>
-      <div class="dialog-scroll"><div class="builtin-preset-grid surface-grid" id="fxPickerGrid" aria-label="Effects"></div></div>
     </dialog>
     <dialog id="activeEffectsDialog" aria-labelledby="activeEffectsTitle">
       <div class="effects-head">
@@ -3105,6 +3704,8 @@
         <button type="button" data-close-dialog="valueActions" aria-label="Close value actions">×</button>
       </div>
       <div class="dialog-scroll">
+        <p class="hinttext" id="valueHelp" hidden></p>
+        <div id="valueExamples" hidden></div>
         <div class="precision-step">
           <button id="valueMinus" type="button" aria-label="Decrease value">−</button><output id="valueCurrent"></output
           ><button id="valuePlus" type="button" aria-label="Increase value">+</button>
@@ -3137,54 +3738,69 @@
       </div>
     </dialog>
     <!-- Ordered classic scripts keep local file previews and static hosting build-free. -->
-    <script defer src="marker-font.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/math.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/processing.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/definitions.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/architecture.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/doors.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/roads.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/plants.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/glass.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/fabric.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/circuit.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/mechanical.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/surfaces.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/windows.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/decals.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/layers.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/generate.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/maps.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/engine/validate.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/state.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/palette.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/motion.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/render/workers.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/render/pipeline.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/navigation.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/export/image.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/controls.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/design.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/panel.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/generator.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/maps.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/export/maps.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/effects.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/preview/geometry.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/preview/lighting.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/preview/camera.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/preview/webgl.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/preview/controls.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/preview/software.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/history.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/library/presets.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/library/thumbnails.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/library/browser.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/layout.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/startup.js?v=0.13.0-beta.1"></script>
-    <script defer src="session.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/project.js?v=0.13.0-beta.1"></script>
-    <script defer src="src/editor/tutorial.js?v=0.13.0-beta.1"></script>
-    <script defer src="workspace.js?v=0.13.0-beta.1"></script>
+    <script defer src="marker-font.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/math.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/processing.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/definitions.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/architecture.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/doors.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/roads.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/plants.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/glass.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/fabric.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/circuit.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/mechanical.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/electrical.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/surfaces.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/windows.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/decals.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/layers.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/connections.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/generate.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/maps.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/engine/validate.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/state.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/palette.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/motion.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/render/compute.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/render/interaction.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/render/workers.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/render/pipeline.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/navigation.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/export/image.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/setting-help.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/controls.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/design.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/panel.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/connections.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/generator.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/maps.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/export/gifenc.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/export/animation-codecs.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/export/map-preview.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/export/maps.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/export/substance.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/effects.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/preview/geometry.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/preview/lighting.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/preview/camera.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/preview/webgl.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/preview/motion.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/preview/controls.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/preview/software.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/history.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/library/presets.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/library/thumbnails.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/library/browser.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/layout.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/startup.js?v=0.14.0-beta.1"></script>
+    <script defer src="session.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/project.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/tutorial.js?v=0.14.0-beta.1"></script>
+    <script defer src="workspace.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/studio.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/appearance.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/interactions.js?v=0.14.0-beta.1"></script>
+    <script defer src="src/editor/studio-tools.js?v=0.14.0-beta.1"></script>
   </body>
 </html>

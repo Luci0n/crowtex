@@ -1,6 +1,15 @@
 "use strict";
 
 const mapDefaults = {
+  litSource: "simple",
+  litOrientation: "auto",
+  litReflection: "camera",
+  litEffects: "grade",
+  litDirection: "315",
+  litElevation: "42",
+  litAmbient: "38",
+  litShadows: "78",
+  litHighlights: "85",
   mapAOStrength: "100",
   mapAORadius: "8",
   metallicMode: "auto",
@@ -76,7 +85,7 @@ function createMaps(
     h,
     luminance,
     geometry,
-    microGeometry,
+    microGeometry, normalGeometry, normalDetail, occlusionGeometry, occlusionDetail,
     paneTiltX,
     paneTiltY,
     fittingGeometry,
@@ -130,8 +139,9 @@ function createMaps(
       : 6;
   // At default strength a full-scale tilt of 100 is a slope of 0.16 (~9 degrees).
   const tilt = input === geometry && paneTiltX && paneTiltY ? (cfg.heightInvert ? -0.0016 : 0.0016) : 0;
-  const nxScale = calibration ? (w * calibration.range) / calibration.width : normalScale,
-    nyScale = calibration ? (h * calibration.range) / calibration.height : normalScale;
+  const normalRange=measured && normalGeometry ? measured.normalRange*sizeMultiplier*rangeMultiplier : calibration?.range;
+  const nxScale = calibration ? (w * normalRange) / calibration.width : normalScale,
+    nyScale = calibration ? (h * normalRange) / calibration.height : normalScale;
   const fittingDisplacement = fittingInput && encodedStrength ? new Float32Array(w * h) : null,
     fittingAxes = fittingDisplacement ? [new Float32Array(w), new Float32Array(h)] : null;
   const reliefEdges = input === geometry ? [new Float32Array(w), new Float32Array(h)] : null;
@@ -155,14 +165,34 @@ function createMaps(
       fittingAxes[1][y] = Math.max(fittingAxes[1][y], Math.abs(fitting));
     }
   }
+  // Alternate relief inputs exist only when the user split these channels.
+  function channelField(field, detail) {
+    if (input!==geometry || !field) return null;
+    const structural=blurField(field,w,h,+cfg.heightSmooth,wrap);
+    const small=detail && blurField(detail,w,h,fittingSmooth,wrap);
+    const out=new Float32Array(w*h);
+    for(let i=0;i<out.length;i++) {
+      const value=clamp(.5+(structural[i]-.5+(small?.[i]||0))*encodedStrength,0,1);
+      out[i]=cfg.heightInvert?1-value:value;
+    }
+    return out;
+  }
+  const gradients=channelField(normalGeometry,normalDetail) || height;
+  const occlusionField=channelField(occlusionGeometry,measured?.structuralHeight?null:occlusionDetail);
+  // Gradients and roughness share one readback. Keep full precision
+  // displacement and mesh edge reductions on the CPU.
+  const packed = typeof materialGPU!=="undefined" && (roughness || luminance) instanceof Float32Array &&
+    !tilt && w*h>=65536 && Math.max(w,h)<=2048 &&
+    materialGPU.run("gradients",w,h,wrap,gradients,roughness || luminance,-nxScale*normalStrength,
+      nyScale*normalStrength*(cfg.normalFormat==="dx"?-1:1),roughVar,mean*(1-roughVar)+roughBias,!roughness);
   const at = (x, y) =>
-    height[(wrap ? mod(y, h) : clamp(y, 0, h - 1)) * w + (wrap ? mod(x, w) : clamp(x, 0, w - 1))];
+    gradients[(wrap ? mod(y, h) : clamp(y, 0, h - 1)) * w + (wrap ? mod(x, w) : clamp(x, 0, w - 1))];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = y * w + x,
         k = i * 4,
         hv = height[i],
-        gx =
+        gx = packed ? 0 :
           (at(x + 1, y - 1) +
             2 * at(x + 1, y) +
             at(x + 1, y + 1) -
@@ -170,7 +200,7 @@ function createMaps(
             2 * at(x - 1, y) -
             at(x - 1, y + 1)) /
           8,
-        gy =
+        gy = packed ? 0 :
           (at(x - 1, y + 1) +
             2 * at(x, y + 1) +
             at(x + 1, y + 1) -
@@ -199,17 +229,25 @@ function createMaps(
             ),
           );
       }
-      const sx = (-gx * nxScale + (tilt ? paneTiltX[i] * tilt : 0)) * normalStrength,
-        sy = (gy * nyScale + (tilt ? paneTiltY[i] * tilt : 0)) * normalStrength * (cfg.normalFormat === "dx" ? -1 : 1),
-        len = Math.hypot(sx, sy, 1);
-      normal[k] = Math.round(((sx / len) * 0.5 + 0.5) * 255);
-      normal[k + 1] = Math.round(((sy / len) * 0.5 + 0.5) * 255);
-      normal[k + 2] = Math.round(((1 / len) * 0.5 + 0.5) * 255);
+      let rv;
+      if (packed) {
+        normal[k]=packed[k];
+        normal[k+1]=packed[k+1];
+        normal[k+2]=packed[k+2];
+        rv=packed[k+3]/255;
+      } else {
+        const sx = (-gx * nxScale + (tilt ? paneTiltX[i] * tilt : 0)) * normalStrength,
+          sy = (gy * nyScale + (tilt ? paneTiltY[i] * tilt : 0)) * normalStrength * (cfg.normalFormat === "dx" ? -1 : 1),
+          len = Math.hypot(sx, sy, 1);
+        normal[k] = Math.round(((sx / len) * 0.5 + 0.5) * 255);
+        normal[k + 1] = Math.round(((sy / len) * 0.5 + 0.5) * 255);
+        normal[k + 2] = Math.round(((1 / len) * 0.5 + 0.5) * 255);
+        rv = roughness
+          ? roughness[i]
+          : clamp(0.58 + Math.abs(luminance[i] - 0.5) * 0.28 + Math.hypot(gx, gy) * 0.22, 0, 1);
+        rv = clamp(mean + (rv - mean) * roughVar + roughBias, 0, 1);
+      }
       normal[k + 3] = alpha[i];
-      let rv = roughness
-        ? roughness[i]
-        : clamp(0.58 + Math.abs(luminance[i] - 0.5) * 0.28 + Math.hypot(gx, gy) * 0.22, 0, 1);
-      rv = clamp(mean + (rv - mean) * roughVar + roughBias, 0, 1);
       if (cfg.roughnessInvert) rv = 1 - rv;
       heightPNG[k] = heightPNG[k + 1] = heightPNG[k + 2] = Math.round((measured?.structuralHeight ? displacement[i] : hv) * 255);
       heightPNG[k + 3] = alpha[i];
@@ -223,6 +261,7 @@ function createMaps(
     // Packed channels and 16-bit PNGs must use the same relief as the
     // 8-bit height image and displaced mesh. Fine detail stays in normals.
     heightField: measured?.structuralHeight ? displacement : height,
+    occlusionField,
     displacement,
     fittingDisplacement,
     fittingAxes,
@@ -233,8 +272,59 @@ function createMaps(
   };
 }
 
+// Flat, orthographic lighting in texture space. Sample the same UV at every
+// export size, with no viewport, environment background or camera transform.
+function bakeLitMap(m,rgba,cfg=m.cfg,step=1){
+  const {w,h,source,normal,roughness,heightField}=m;
+  const ao=sampleScalar(m,"occlusion"),metal=sampleScalar(m,"metallic"),emit=sampleScalar(m,"emission");
+  const angle=cfg.litDirection*Math.PI/180,elevation=cfg.litElevation*Math.PI/180;
+  const dx=Math.sin(angle),dy=Math.cos(angle),z=Math.sin(elevation),side=Math.cos(elevation);
+  const flip=m.cfg.normalFormat==="dx"?-1:1,half=1/Math.sqrt(2+2*z);
+  const shade=cfg.litShadows/100,shine=cfg.litHighlights/100,fill=cfg.litAmbient/100;
+  const scale=Math.max(w,h),range=m.calibration ? m.calibration.range/m.calibration.width : .045;
+  const taps=[];
+  if(shade && side>.001){
+    for(let d=Math.max(1,scale/512);d<=Math.max(1,scale*.055);d*=1.9){
+      const x=Math.round(dx*d),y=Math.round(-dy*d);
+      taps.push({x,y,rise:d*z/(side*scale*range),soft:1/(.035+2*d/(scale*range))});
+    }
+  }
+  const out=new Uint8ClampedArray(4*Math.ceil(w/step)*Math.ceil(h/step));
+  let k=0;
+  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step,k+=4){
+    const i=x+y*w,p=i*4;
+    if(!rgba[p+3])continue;
+    const nx=(normal[p]-127.5)/127.5,ny=flip*(normal[p+1]-127.5)/127.5,nz=normal[p+2]/127.5-1;
+    const facing=(nx*dx+ny*dy)*side+nz*z;
+    const gloss=1-roughness[p]/255,metallic=metal[i]/255;
+    let blocker=0;
+    for(const tap of taps){
+      let u=x+tap.x,v=y+tap.y;
+      if(u<0||u>=w||v<0||v>=h){
+        if(!source.wrap)continue;
+        u=(u+w)%w;v=(v+h)%h;
+      }
+      const j=v*w+u;
+      const occluder=(heightField[j]-heightField[i]-tap.rise)*tap.soft;
+      if(occluder>0)blocker=Math.max(blocker,Math.min(1,occluder)*source.alpha[j]/255);
+    }
+    const visibility=1-shade*blocker,cavity=1-shade*(1-ao[i]/255);
+    const diffuse=(fill+Math.max(0,facing)*.92*visibility)*cavity*(1-.34*metallic);
+    const nh=Math.min(1,Math.max(0,(facing+nz)*half));
+    const spec=facing>0 ? shine*visibility*cavity*(.06+gloss*gloss)*Math.pow(nh,5+gloss**3*84) : 0;
+    const emission=emit[i]/255;
+    for(let c=0;c<3;c++){
+      const base=rgba[p+c],tint=source.rgb[3*i+c];
+      out[k+c]=Math.sqrt(base*base*diffuse+spec*((1-metallic)*12500+metallic*base*base*2)+emission*tint*tint);
+    }
+    out[k+3]=rgba[p+3];
+  }
+  return out;
+}
+
 const mapKinds = [
     "albedo",
+    "lit",
     "normal",
     "height",
     "roughness",

@@ -1,5 +1,123 @@
 "use strict";
 
+const layerChannels = {color:"Base color",height:"Height",normal:"Normal",roughness:"Roughness",
+  metallic:"Metallic",occlusion:"Ambient occlusion",emission:"Emission",opacity:"Opacity",thickness:"Thickness",materialId:"Material ID"};
+const layerValueDefaults={roughness:50,metallic:100,emission:100};
+function syncContactControl(layer) {
+  const placed=layer.type==="placed";
+  const field=placed ? $("placement-contact")?.closest(".field") : $("layerContactField");
+  if (!field) return;
+  const contributes=key=>!layer.excludedMaps?.includes(key) && layer.mapStrength?.[key]!==0;
+  field.hidden=(!placed && layer.type!=="ivy") || !layerContactGain(layer) ||
+    !(contributes("color") || contributes("occlusion"));
+  field.title="Shadows on the base color and ambient occlusion maps around raised edges";
+}
+function syncMapRows(choices,layer,target,refresh) {
+  const setting=choices.dataset.mode==="values";
+  if (!choices.children.length) {
+    for (const [key,title] of Object.entries(layerChannels)) {
+      const row=document.createElement("div"), label=document.createElement("label"), box=document.createElement("input");
+      box.type="checkbox";
+      box.value=key;
+      label.append(box,title);
+      row.append(label);
+      box.onchange=()=>{
+        const current=target();
+        if (!current) return;
+        historyCommit();
+        if (choices.dataset.mode==="values") {
+          if (box.checked) (current.mapValues??={})[key]=layerValueDefaults[key];
+          else {
+            delete current.mapValues[key];
+            if (!Object.keys(current.mapValues).length) delete current.mapValues;
+          }
+        } else {
+          const off=Array.from(choices.querySelectorAll("input[type=checkbox]:not(:checked)"),el=>el.value);
+          if (off.length) current.excludedMaps=off;
+          else delete current.excludedMaps;
+        }
+        refresh(current);
+        genChange();
+        historyCommit();
+      };
+      if (key!=="materialId") {
+        const slider=document.createElement("input"), number=document.createElement("input");
+        slider.type="range";
+        number.type="number";
+        number.inputMode="numeric";
+        for (const field of [slider,number]) {
+          field.min="0"; field.max="100"; field.step="1";
+          field.dataset.channel=key;
+          field.setAttribute("aria-label",title+" influence in percent"+(field===number?" exact value":""));
+          field.oninput=()=>{
+            const current=target();
+            if (!current || !field.validity.valid || !field.value) return;
+            const prop=choices.dataset.mode==="values"?"mapValues":"mapStrength";
+            const next={...current[prop],[key]:+field.value};
+            if (prop==="mapStrength" && +field.value===100) delete next[key];
+            if (Object.keys(next).length) current[prop]=next;
+            else delete current[prop];
+            refresh(current);
+            genChange();
+          };
+          field.onchange=()=>{refresh(target());historyCommit();};
+          row.append(field);
+        }
+        number.onblur=()=>{if(target()) refresh(target());};
+        row.append("%");
+      } else {
+        const hint=document.createElement("small");
+        hint.textContent="On / off";
+        row.append(hint);
+      }
+      choices.append(row);
+    }
+  }
+  let count=0, total=0, adjusted=false;
+  for (const row of choices.children) {
+    const box=row.querySelector("input"), key=box.value, amount=layer.mapStrength?.[key]??100;
+    const enabled=!layer.excludedMaps?.includes(key);
+    const applicable=layer.type==="placed" || (key!=="thickness" &&
+      (key!=="opacity" || layer.extendOpacity || (layer.type==="frost" && layer.pattern==="ferns" && ["glass","window","door"].includes(gen.type))));
+    if (applicable) {
+      total++;
+      if (enabled && amount) count++;
+      if (enabled && amount>0 && amount<100) adjusted=true;
+    }
+    row.hidden=!applicable || (setting && !Object.hasOwn(layerValueDefaults,key));
+    box.checked=setting ? layer.mapValues?.[key]!=null : enabled;
+    box.disabled=setting && (!enabled || !amount);
+    const value=setting ? layer.mapValues?.[key] : amount;
+    for(const field of row.querySelectorAll("[data-channel]")) {
+      field.disabled=box.disabled || !box.checked;
+      const exact=field.type==="number";
+      field.setAttribute("aria-label",layerChannels[key]+(setting?" value":" influence")+" in percent"+(exact?" exact value":""));
+      if (exact) field.placeholder="Auto";
+      if(field!==document.activeElement || !exact) field.value=value??(exact?"":layerValueDefaults[key]??0);
+    }
+  }
+  return {count,total,adjusted};
+}
+function syncLayerChannels(layer) {
+  const choices=$("channelChoices"), modes=$("channelMode").children;
+  const setting=choices.dataset.mode==="values";
+  for (const [i,button] of Array.from(modes).entries()) {
+    button.setAttribute("aria-pressed",String(setting===(i===1)));
+    button.onclick=()=>{
+      choices.dataset.mode=i?"values":"influence";
+      syncLayerChannels(gen.layers[selectedLayer]);
+      revealUI(choices);
+    };
+  }
+  syncContactControl(layer);
+  const {count,total,adjusted:partial}=syncMapRows(choices,layer,()=>gen.layers[selectedLayer],syncLayerChannels);
+  const adjusted=partial || !!layer.mapValues;
+  $("channelHelp").textContent=setting
+    ? finishWarning(layer.mapValues) || "Check a map to set a value. Uncheck for Auto. Disabled maps need influence above 0%."
+    : "Choose how strongly this layer affects each map.";
+  $("channelCount").textContent=(adjusted?"Custom · ":"")+(count===total?"All maps":count+" / "+total);
+}
+
 function setLayerPage(name) {
   layerPage = name;
   document
@@ -19,9 +137,18 @@ function refreshGeometryMaskUI() {
   for (const k of ["Threshold", "Falloff", "Radius"])
     $("layerMask" + k + "Out").textContent = $("layerMask" + k).value + (k === "Radius" ? "" : "%");
 }
+function refreshPaintFinish(l) {
+  const slot=$("layerFinish").value;
+  for (const channel of ["Metallic","Roughness"]) {
+    const id="layerPaint"+channel;
+    $(id).value=l[slot+channel] ?? l["paint"+channel];
+    $(id+"Out").textContent=$(id).value+"%";
+  }
+}
+
 function refreshLayers(animate = false) {
-  $("layerCount").textContent = gen.layers.length + "/8";
-  $("layerAdd").disabled = gen.layers.length >= 8;
+  $("layerCount").textContent = gen.layers.length + "/" + MAX_SURFACE_LAYERS;
+  $("placeMaterial").disabled = $("layerAdd").disabled = gen.layers.length >= MAX_SURFACE_LAYERS;
   $("layerEmpty").hidden = gen.layers.length > 0;
   $("baseMaterialName").textContent = materials[gen.type].label;
   $("baseSwatch").style.background = gen.base;
@@ -37,15 +164,23 @@ function refreshLayers(animate = false) {
     eye.setAttribute("aria-pressed", String(l.enabled));
     const edit = layerAction("Edit " + l.name, "", () => openLayer(i));
     edit.className = "layer-open";
-    const dot = document.createElement("span");
-    dot.className = "layer-color-dot";
-    dot.style.background = l.color;
+    const dot = document.createElement(l.type==="placed" ? "canvas" : "span");
+    if (l.type==="placed") {
+      dot.className="connection-thumb";
+      dot.setAttribute("aria-hidden","true");
+      if (!editingLayer) paintConnectionThumb(dot,l.link);
+    } else {
+      dot.className = "layer-color-dot";
+      dot.style.background = l.type==="camo"
+      ? "linear-gradient(125deg,"+l.color+" 30%,"+l.alt+" 30% 52%,"+l.joint+" 52% 76%,"+l.camo4+" 76%)"
+        : l.color;
+    }
     const copy = document.createElement("span"),
       title = document.createElement("strong"),
       sub = document.createElement("small");
     copy.className = "layer-text";
     title.textContent = l.name;
-    sub.textContent = layerDefaults[l.type].name + " · " + l.opacity + "%";
+    sub.textContent = (l.type==="paint" ? layerPatterns("paint")[l.pattern] : l.type==="camo" ? camoPrints[l.pattern][0] : l.type==="placed" ? materials[l.link.generator.type].label : layerDefaults[l.type].name) + " · " + l.opacity + "%";
     copy.append(title, sub);
     edit.append(dot, copy);
     const up = layerAction("Move " + l.name + " up", "↑", () => moveLayer(i, 1), i === gen.layers.length - 1),
@@ -54,7 +189,7 @@ function refreshLayers(animate = false) {
         "Duplicate " + l.name,
         "",
         () => duplicateLayer(i, false),
-        gen.layers.length >= 8,
+        gen.layers.length >= MAX_SURFACE_LAYERS,
       ),
       remove = layerAction("Delete " + l.name, "", () => deleteLayer(i));
     duplicate.innerHTML =
@@ -83,19 +218,50 @@ function refreshLayers(animate = false) {
   $("layerStack").hidden = editingLayer;
   if (switchLayer) revealUI($(editingLayer ? "layerEdit" : "layerStack"), 0.1, 0, editingLayer ? 16 : -16);
   if (!l || !editingLayer) return;
-  document.querySelector('label[for="layerScale"]').textContent = l.type === "edge" ? "Edge width" : "Frequency";
-  document.querySelector('label[for="layerCoverage"]').textContent =
-    l.type === "edge" ? "Edge coverage" : "Coverage";
-  document.querySelector('label[for="layerSoftness"]').textContent =
-    l.type === "edge" ? "Edge softness" : "Softness";
   $("edgeWearHint").hidden = l.type !== "edge";
+  if ($("layerChannels").dataset.layer!==String(l.id)) {
+    $("layerChannels").open=false;
+    $("channelChoices").dataset.mode="influence";
+    $("layerChannels").dataset.layer=String(l.id);
+  }
   $("layerEditingTitle").textContent = l.name;
-  $("layerEditingPosition").textContent = gen.layers.length - selectedLayer + "/" + gen.layers.length;
+  $("layerEditingTitle").title = l.name+" · "+(gen.layers.length-selectedLayer)+"/"+gen.layers.length;
+  $("layerDuplicate").disabled=gen.layers.length>=MAX_SURFACE_LAYERS;
+  $("replaceLayer").hidden=l.type==="placed";
+  syncLayerChannels(l);
+  $("layerEdit").classList.toggle("placing",l.type==="placed");
+  $("placementEditor").hidden=l.type!=="placed";
+  $("placementThumb").hidden=l.type!=="placed";
+  if (l.type==="placed") {
+    paintConnectionThumb($("placementThumb"),l.link);
+    syncPlacement(l);
+    syncSettingHelp("layer");
+    return;
+  }
   $("layerName").value = l.name;
   $("layerColor").value = l.color;
   $("layerBlend").value = l.blend;
   $("layerOpacity").value = l.opacity;
+  $("layerExtendOpacityField").hidden=!Object.hasOwn(layerDefaults[l.type],"extendOpacity");
+  $("layerExtendOpacity").checked=!!l.extendOpacity;
+  $("layerOutsideReachField").hidden=!l.extendOpacity;
+  $("layerOutsideReach").value=l.outsideReach ?? layerDefaults[l.type].outsideReach ?? 4;
+  $("layerOutsideReachOut").textContent=$("layerOutsideReach").value+"%";
   $("layerScale").value = l.scale;
+  const running=l.type==="rain" && l.pattern==="runs";
+  const angleSlot=running ? $("layerRunLengthField") : $("gradientModeField");
+  if(angleSlot.previousElementSibling!==$("layerAngleField"))angleSlot.before($("layerAngleField"));
+  $("layerAngle").max=l.type==="rain" ? 360 : 180;
+  $("layerAngle").step=running ? 1 : l.type==="paint" ? 45 : 15;
+  document.querySelector('label[for="layerAngle"]').textContent=running ? "Flow direction" : "Direction";
+  for(const key of ["runLength","pinning","breakup"]){
+    const id="layer"+key[0].toUpperCase()+key.slice(1);
+    $(id+"Field").hidden=!running;
+    if(running){
+      $(id).value=l[key] ?? layerDefaults.rain[key];
+      $(id+"Out").textContent=$(id).value+"%";
+    }
+  }
   $("layerAngle").value = l.angle;
   $("layerEnabled").checked = l.enabled;
   $("layerCoverage").value = l.coverage ?? 55;
@@ -110,18 +276,88 @@ function refreshLayers(animate = false) {
   for (const key of ["Opacity", "Coverage", "Softness", "Scale", "Angle"])
     $("layer" + key + "Out").textContent =
       $("layer" + key).value + (key === "Angle" ? "°" : key === "Scale" ? "" : "%");
-  const patterns = layerPatterns(l.type),
-    pattern = layerPatternValue(l.type, l.pattern),
+  const patterns = layerPatterns(l.type, gen.type),
+    pattern = layerPatternValue(l.type, l.pattern, false, gen.type),
     finiteScratch = l.type === "scratches" && pattern !== "parallel";
   $("layerPatternField").hidden = !pattern;
   $("layerPattern").replaceChildren(...Object.entries(patterns).map(([value, label]) => new Option(label, value)));
   $("layerPattern").value = pattern;
-  $("layerMarkSizeField").hidden = !finiteScratch && pattern !== "marks";
+  const ivy = l.type === "ivy", cracks = l.type === "cracks";
+  const general=l.type==="paint", paint=general || l.type==="camo";
+  const patterned=general && pattern!=="solid", paper=patterned && Object.hasOwn(surfacePatterns.wallpaper,pattern);
+  const stencil=patterned && !!l.stencil;
+  $("layerStencilField").hidden=!patterned;
+  $("layerStencil").checked=stencil;
+  $("layerColor").hidden=stencil;
+  $("layerBlend").style.gridColumn=stencil ? "1 / 3" : "";
+  $("layerInks").hidden=!paint || (general && !patterned);
+  $("layerFinishField").hidden=$("layerPaintMetallicField").hidden=$("layerPaintRoughnessField").hidden=!paint;
+  if (paint) {
+    const count=general ? (paper ? 3 : patterned ? 2 : 1) : camoPrints[pattern][2].split(" ").length;
+    const selector=$("layerFinish");
+    const previous=selector.dataset.layer===String(l.id) ? selector.value : "";
+    selector.dataset.layer=l.id;
+    const names=general ? ["Ground","Ink","Accent"] : ["Ground","Field","Patches","Dark",count===6?"Shadow":"Flecks","Chips"];
+    const slots=["paint","alt","joint","camo4","camo5","camo6"];
+    selector.replaceChildren(...names.slice(0,count).map((name,i)=>new Option(name,slots[i])).slice(stencil?1:0));
+    if ([...selector.options].some(o=>o.value===previous)) selector.value=previous;
+    $("layerFinishField").hidden=selector.options.length<2;
+    refreshPaintFinish(l);
+    $("inkalt").closest("label").firstChild.textContent=general?"Ink":"Field";
+    $("inkjoint").closest("label").firstChild.textContent=general?"Accent":"Patches";
+    for (const [i,key] of ["alt","joint","camo4","camo5","camo6"].entries()) {
+      const field=$("ink"+key);
+      if (l[key]) field.value=l[key];
+      field.closest("label").hidden=i+2>count;
+    }
+    $("inkcamo5").closest("label").firstChild.textContent=count===6?"Shadow":"Flecks";
+  }
+  $("layerDarkCoverageField").hidden=l.type!=="camo";
+  if (l.type==="camo") {
+    $("layerDarkCoverage").value=l.darkCoverage;
+    $("layerDarkCoverageOut").textContent=l.darkCoverage+"%";
+  }
+  const crystals = l.type === "frost" && pattern === "ferns";
+  const labels = {
+    paint: { Pattern:"Design", Scale:"Repeats", MarkWidth:paper?"Line weight":pattern==="dots"?"Dot size":"Stripe width",
+      Buildup:"Edge wear", Coverage:"Paint coverage", Softness:"Wear softness" },
+    camo: { Pattern:"Print preset", MarkSize:"Patch size", MarkWidth:"Stretch", Detail:"Breakup",
+      Buildup:"Edge wear", Coverage:"Paint coverage" },
+    frost: crystals ? { Scale: "Seed density", MarkSize: "Crystal size", MarkWidth: "Branch width",
+      Coverage: "Growth", Detail: "Branching", Softness: "Tip transparency", Buildup: "Crevice bias" } : null,
+    oil: {Detail:pattern==="slick"?"Color bands":"Grease grain"},
+    snow: {Detail:"Snow grain"},
+    pits: {Detail:"Satellite pits",MarkSize:"Pit size",Scale:"Colony density",Softness:"Oxide spread"},
+    gilding: {Detail:"Wrinkles",Buildup:"Crevice wear"},
+    sand: {Detail:"Grain density"},
+    lichen: { MarkSize: "Colony size", Detail: "Lobes & specks" },
+    rain: { Scale:"Drop frequency", MarkWidth:"Trail width", Buildup:"Follow grooves", MarkSize: "Drop size", Coverage: "Drop density", Detail: "Satellite drops", Softness: "Roughness" },
+    puddle: { Coverage: "Water level", Detail: "Water roughness", Softness: "Shore softness" },
+    coats: { MarkSize: "Undercoat exposure", Coverage: "Paint remaining", Buildup: "Crevice wear" },
+    edge: { Scale: "Edge width", Coverage: "Edge coverage", Softness: "Edge softness" },
+  }[l.type];
+  $("layerCoatsField").hidden = $("layerPrimerField").hidden = l.type !== "coats";
+  document.querySelector('label[for="layerColor"]').textContent = stencil ? "Blend" : patterned || l.type==="camo" ? "Ground & blend" : l.type === "coats" ? "Topcoat & blend" : "Color & blend";
+  if (l.type === "coats") {
+    $("layerUndercoat").value = l.undercoat;
+    $("layerPrimer").value = l.primer;
+  }
+  $("layerScale").closest(".field").hidden = general ? !patterned : paint || pattern === "flood";
+  for (const [name, normal, vine, crack] of [
+    ["Pattern", "Pattern", "Growth", "Pattern"], ["Scale", "Frequency", "Main vines", "Main cracks"],
+    ["MarkWidth", "Scratch width", "Stem width", "Crack width"], ["Detail", "Fine detail", "Branching", "Branching"],
+    ["Softness", "Softness", "Leaf density", "Jaggedness"], ["Coverage", "Coverage", "Vine length", "Crack length"],
+    ["Buildup", "Crevice bias", "Follow joints", "Follow joints"],
+  ]) document.querySelector('label[for="layer' + name + '"]').textContent = ivy ? vine : cracks ? crack : labels?.[name] ?? normal;
+  $("layerMarkSizeField").hidden = !labels?.MarkSize && !cracks && !ivy && !finiteScratch && pattern !== "marks";
   document.querySelector('label[for="layerMarkSize"]').textContent = finiteScratch
     ? "Scratch length"
-    : "Mark size";
-  $("layerMarkWidthField").hidden = !finiteScratch;
-  $("layerDetailField").hidden = l.type === "gradient";
+    : ivy ? "Leaf size" : cracks ? "Edge chipping" : labels?.MarkSize ?? "Mark size";
+  document.querySelector('label[for="layerRelief"]').textContent = crystals ? "Ice thickness" : "Layer relief";
+  $("layerMarkWidthField").hidden = general ? !patterned || pattern==="checker" : !running && !paint && !crystals && !ivy && !cracks && !finiteScratch;
+  $("layerBuildupField").hidden = !running && !paint && pattern !== "pools" && !ivy && !cracks && !["snow","sand","oil","gilding","pits","frost", "soot", "patina", "mud", "lichen", "mold", "damp", "salt", "coats", "moss", "rust", "dust", "peel", "stains"].includes(l.type);
+  $("layerReliefField").hidden = !ivy && !["snow","sand","oil","gilding","pits","frost", "soot", "patina", "mud", "lichen", "mold", "salt", "coats", "puddle", "rain", "moss", "rust", "dust", "peel", "gravel", "edge", "noise", "cracks", "scratches"].includes(l.type);
+  $("layerDetailField").hidden = general || l.type === "gradient";
   $("layerPlacement").value = l.placement || "whole";
   setDisclosure($("layerPlacementSettings"), l.placement === "patch", animate, $("layerPlacement"));
   for (const [key, value] of Object.entries(layerExtraValues)) {
@@ -129,11 +365,12 @@ function refreshLayers(animate = false) {
     $(id).value = l[key] ?? value;
     $(id + "Out").textContent = $(id).value + "%";
   }
-  $("layerAngleField").hidden = l.type !== "gradient" && (l.type !== "scratches" || pattern === "scattered");
+  $("layerAngleField").hidden = running ? false : general ? !patterned : cracks ? pattern !== "directional" : l.type !== "gradient" && (l.type !== "scratches" || pattern === "scattered");
   $("gradientModeField").hidden = l.type !== "gradient";
   $("layerUp").disabled = selectedLayer === 0;
   $("layerDown").disabled = selectedLayer === gen.layers.length - 1;
-  $("layerDuplicate").disabled = gen.layers.length >= 8;
+
+  syncSettingHelp("layer");
   syncPrecise();
 }
 let fabricPreviewReturn = null;
@@ -183,8 +420,13 @@ function foliageMesh(kind) {
 function isCardMesh(type) {
   return type === "crossed";
 }
-let decalFromCube = false;
+let decalFromCube = false, waterFromCube = false;
 function syncGeneratorPreviewMesh(previous, fromPreset = false) {
+  if (connectionEdit) return;
+  if (previous.type==="water" && gen.type!=="water" && waterFromCube) {
+    waterFromCube=false;
+    if (meshState.type==="floorPlane") setPreviewOption("meshSelect","cube","change");
+  }
   const oldFabric = previous.type === "fabric" ? fabricLayout(previous.surfacePattern) : null;
   const fabric = gen.type === "fabric" ? fabricLayout(gen.surfacePattern) : null;
   const wasFlat = ["curtain", "rug"].includes(oldFabric),
@@ -208,7 +450,7 @@ function syncGeneratorPreviewMesh(previous, fromPreset = false) {
     )
       setPreviewOption("meshSelect", target, "change");
   }
-  const isSheet = g => (g.type==="mechanical" && g.surfacePattern?.startsWith("pcb")) || g.type === "fixture" || g.type === "decal" || (g.type === "glass" && g.surfacePattern === "stained");
+  const isSheet = g => (g.type==="mechanical" && g.surfacePattern?.startsWith("pcb")) || g.type === "fixture" || g.type === "electrical" || g.type === "hardware" || g.type === "decal" || (g.type === "glass" && g.surfacePattern === "stained");
   if (isSheet(previous) && !isSheet(gen)) {
     if (decalFromCube && meshState.type === "plane") setPreviewOption("meshSelect", "cube", "change");
     decalFromCube = false;
@@ -216,6 +458,10 @@ function syncGeneratorPreviewMesh(previous, fromPreset = false) {
   if (isSheet(gen) && !isSheet(previous)) {
     decalFromCube = meshState.type === "cube";
     if (decalFromCube) setPreviewOption("meshSelect", "plane", "change");
+  }
+  if (gen.type==="water" && previous.type!=="water" && meshState.type==="cube") {
+    waterFromCube=true;
+    setPreviewOption("meshSelect","floorPlane","change");
   }
   const needsPlane = flat && (!wasFlat || fromPreset) && meshState.type !== "plane";
   if (needsPlane || enteringRug) {
@@ -233,6 +479,7 @@ function syncGeneratorPreviewMesh(previous, fromPreset = false) {
   }
 }
 function selectMaterial(t) {
+  finishConnection();
   window.rememberMaterial?.(t);
   const group = t.startsWith("decal:") ? t.split(":")[1] : t === "decal" ? "dirt" : null;
   if (group) t = "decal";
@@ -253,6 +500,7 @@ function selectMaterial(t) {
     detail,
     ...(group ? decalGroupRecipe(group).settings : {}),
   };
+  if (t!==previous.type || group) delete gen.surfaceFinish;
   if (group) gen.detail = gen.detail.slice();
   updateGenControls();
   genChange();
@@ -265,7 +513,7 @@ function syncGenSectionTools() {
   const mobile = $("genTabTools"),
     desktop = desktopInspector();
   for (const [name, { row, tools }] of genSectionHeaders) {
-    const parent = !desktop && name === genPage ? mobile : row;
+    const parent = name === genPage ? mobile : row;
     if (tools.parentElement !== parent) parent.append(tools);
   }
 }
@@ -284,7 +532,7 @@ function syncGenSections(animate = false) {
   const desktop = desktopInspector();
   document.querySelectorAll("[data-gen-pane]").forEach((pane) => {
     const name = pane.dataset.genPane,
-      open = desktop ? !collapsedGenSections.has(name) : name === genPage;
+      open = name === genPage;
     const trigger = desktop
       ? genSectionHeaders.get(name)?.head
       : document.querySelector('[data-gen-page="' + name + '"]');
@@ -299,7 +547,7 @@ function scrollGenSection(name) {
   const h = document.querySelector('[data-gen-section="' + name + '"]'),
     grid = document.querySelector(".settings-grid");
   if (!h || h.hidden) return;
-  const top = grid.querySelector(".gen-top");
+  const top = grid.querySelector(connectionEdit ? ".make-header" : ".gen-top");
   grid.scrollTop += h.getBoundingClientRect().top - grid.getBoundingClientRect().top - top.offsetHeight;
 }
 function setGenPage(p) {
@@ -313,7 +561,7 @@ function setGenPage(p) {
   if (desktopInspector()) collapsedGenSections.delete(p);
   syncGenSections();
   if (p === "layers") refreshLayers();
-  if (desktopInspector()) scrollGenSection(p);
+  if (desktopInspector()) document.querySelector(".settings-grid").scrollTop=0;
   else document.querySelector(".settings-grid").scrollTop = 0;
   if (wasHidden) {
     revealUI(pane, 0.1, 0, desktopInspector() ? 0 : dir * 18);
@@ -368,14 +616,8 @@ function initDesktopInspector() {
   const sync = () => {
     const desktop = desktopInspector();
     document.body.classList.toggle("desktop-inspector", desktop);
-    if (desktop) {
-      inspector.insertBefore(dock, grid);
-      surfaceHome.prepend(surface);
-      presetsHome.before(presets);
-    } else {
-      inspector.append(dock);
-      quick.append(surface, presets);
-    }
+    if (desktop) inspector.insertBefore(dock, grid); else inspector.append(dock);
+    quick.append(surface, presets);
     syncGenSections();
     syncGenSectionTools();
   };
@@ -386,7 +628,65 @@ function initDesktopInspector() {
   sync();
 }
 
+// Finish overrides belong to the active generator, including a linked child.
+let finishIds,finishOwner;
+function finishWarning(values) {
+  for (const key of ["metallic","emission"]) {
+    if (values?.[key]==null) continue;
+    const source=$(key+"Mode");
+    if (source.value!=="auto") return "To see "+key+" values, set Source to "+source.options[0].text+".";
+    if (+$(key+"Amount").value===0) return "Raise "+key+" intensity above zero to see this value.";
+  }
+  return "";
+}
+function currentFinishTarget() {
+  return {mapValues:gen.surfaceFinish?.[$("finishPart").value]};
+}
+function applySurfaceFinish({mapValues}) {
+  const part=$("finishPart").value;
+  if (mapValues) (gen.surfaceFinish??={})[part]=mapValues;
+  else if (gen.surfaceFinish) {
+    delete gen.surfaceFinish[part];
+    if (!Object.keys(gen.surfaceFinish).length) delete gen.surfaceFinish;
+  }
+  syncSurfaceFinish();
+}
+function syncSurfaceFinish() {
+  const panel=$("surfaceFinish");
+  panel.hidden=!genActive;
+  if (!genActive) return;
+  const count=Object.keys(gen.surfaceFinish||{}).length;
+  $("finishCount").textContent=count?"Custom":"Auto";
+  if (!panel.open) return;
+  const part=$("finishPart"), ids=connectionEdit?null:generatedSurface?.baseMaterialId??generatedSurface?.materialId;
+  if (finishIds!==ids || finishOwner!==gen || !part.options.length) {
+    const selected=finishOwner===gen ? part.value : "all";
+    finishIds=ids;
+    finishOwner=gen;
+    const present=new Uint8Array(10);
+    if (ids) for (let i=0;i<ids.length;i++) present[ids[i]]=1;
+    const options=[new Option("Whole surface","all")];
+    for (let id=1;id<=9;id++) {
+      if (!present[id] && !gen.surfaceFinish?.[id]) continue;
+      const label=$("idLegend").children[id].textContent;
+      options.push(new Option(label+(present[id]?"":" (unused)"),String(id)));
+    }
+    if (options.length!==part.options.length || options.some((o,i)=>o.text!==part.options[i].text))
+      part.replaceChildren(...options);
+    part.value=options.some(o=>o.value===selected)?selected:"all";
+  }
+  syncMapRows($("finishValues"),currentFinishTarget(),currentFinishTarget,applySurfaceFinish);
+  part.closest(".field").hidden=part.options.length===1;
+  const warning=finishWarning({...gen.surfaceFinish?.all,...gen.surfaceFinish?.[part.value]});
+  $("finishHint").textContent=warning || (part.value==="all"
+    ?"Only this surface changes. Layers and connected materials keep their own finishes."
+    :"Only this material ID changes. Uncheck to inherit the surface finish.");
+}
 function initGenerator() {
+  $("surfaceFinish").ontoggle=syncSurfaceFinish;
+  $("finishPart").onchange=syncSurfaceFinish;
+  for (const id of ["metallicMode","metallicAmount","emissionMode","emissionAmount"])
+    $(id).addEventListener("input",syncSurfaceFinish);
   $("glassReflection").addEventListener("change", () => {
     gen.glassReflection = $("glassReflection").value;
     materialDetailsUI();
@@ -489,7 +789,7 @@ function initGenerator() {
 
   initRoadControls();
   $("materialType").replaceChildren(...Object.entries(materials).map(([value, p]) => new Option(p.label, value)));
-  $("layerType").replaceChildren(...Object.entries(layerDefaults).map(([value, p]) => new Option(p.name, value)));
+  initLayerPicker();
   $("surfacePicker").addEventListener("click", showSurfacePicker);
   $("decalText").addEventListener("change", () => {
     gen.decalText = $("decalText").value.slice(0, 32);
@@ -542,6 +842,22 @@ function initGenerator() {
   });
   $("surfaceFamilyFilter").addEventListener("change", () => renderSurfaceGallery(true));
   $("surfaceSearch").addEventListener("input", () => renderSurfaceGallery());
+  $("shuffleLayout").onclick = () => {
+    const select=$("surfacePattern");
+    const choices=[...select.options].filter(o=>!o.disabled && !o.hidden && o.value!==select.value);
+    if (!choices.length) return;
+    select.value=choices[Math.floor(Math.random()*choices.length)].value;
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+  };
+  for (const key of ["waterRain","waterCaustics"]) {
+    $(key).addEventListener("change",()=>{
+      historyCommit();
+      gen[key]=$(key).checked;
+      updateGenControls();
+      genChange();
+      historyCommit();
+    });
+  }
   $("surfacePattern").addEventListener("change", () => {
     const pattern = $("surfacePattern").value;
     const previousMaterial = { type: gen.type, surfacePattern: gen.surfacePattern };
@@ -579,11 +895,26 @@ function initGenerator() {
       else gen.surfaceCutout = false;
     }
     if (gen.type==="mechanical" && pattern!==gen.surfacePattern) delete gen.panelPlan;
+    if (pattern.startsWith("camo") && !gen.surfacePattern?.startsWith("camo")) {
+      const print=builtinMaterials[gen.type].find(card=>card.settings.surfacePattern===pattern).settings;
+      for (const key of ["base","alt","joint","camo4","camo5","camo6","grain","wear"])
+        gen[key]=print[key];
+      gen.detail.splice(0,4,...print.detail.slice(0,4));
+    } else if (pattern.startsWith("camo")) {
+      const print=builtinMaterials[gen.type].find(card=>card.settings.surfacePattern===pattern).settings;
+      gen.camo5 ??= print.camo5;
+      gen.camo6 ??= print.camo6;
+    }
     updateGlazingDefault("surfacePattern", pattern);
+    if (gen.surfacePattern!==pattern) delete gen.mounting;
+    if (gen.type==="water") {
+      if (pattern==="rain") gen.waterRain=true;
+      if (pattern==="caustics") gen.waterCaustics=true;
+    }
     gen.surfacePattern = pattern;
     updateGenControls();
     genChange();
-    if (["fabric","glass","fixture","mechanical"].includes(gen.type)) syncGeneratorPreviewMesh(previousMaterial);
+    if (["fabric","glass","fixture","electrical","hardware","mechanical"].includes(gen.type)) syncGeneratorPreviewMesh(previousMaterial);
   });
   $("materialType").addEventListener("change", (ev) => selectMaterial(ev.target.value));
   $("genSeed").addEventListener("change", (ev) => {
@@ -613,6 +944,10 @@ function initGenerator() {
       genChange();
     });
   }
+  for (const id of ["camo4","camo5","camo6"]) $(id).addEventListener("input",()=>{
+    gen[id]=$(id).value;
+    genChange();
+  });
   $("rugAccent").addEventListener("input", () => {
     gen.rugAccent = $("rugAccent").value;
     genChange();
@@ -646,10 +981,17 @@ function initGenerator() {
     genChange();
     syncGeneratorPreviewMesh(previous);
   });
+  $("mechanicalMount").addEventListener("change",event=>{
+    historyCommit();
+    if (event.target.value==="panel") delete gen.mounting;
+    else gen.mounting=event.target.value;
+    updateGenControls();
+    genChange();
+  });
   $("genCutout").addEventListener("change", () => {
     if (gen.type === "road") gen.roadCutout = $("genCutout").checked;
     else if (["grass", "leaves"].includes(gen.type)) gen.terrainCutout = $("genCutout").checked;
-    else if (["fence", "glass", "window", "door", "plastic", "fabric", "mechanical"].includes(gen.type))
+    else if (["cane", "fence", "glass", "window", "door", "plastic", "fabric", "mechanical"].includes(gen.type))
       gen.surfaceCutout = $("genCutout").checked;
     else return;
     updateGenControls();
@@ -687,24 +1029,25 @@ function initGenerator() {
     .querySelectorAll("[data-layer-page]")
     .forEach((b) => b.addEventListener("click", () => setLayerPage(b.dataset.layerPage)));
   $("layerBack").addEventListener("click", closeLayer);
-  $("layerAdd").addEventListener("click", () => {
-    if (gen.layers.length >= 8) return;
-    const type = $("layerType").value;
-    gen.layers.push({
-      ...layerDefaults[type],
-      id: ++layerSerial,
-      type,
-      enabled: true,
-      maskSeed: layerSerial,
-      coverage: 55,
-      softness: 45,
-      gradientMode: "repeat",
-      pattern: layerPatternValue(type, "", true),
-    });
-    openLayer(gen.layers.length - 1);
-    genChange();
-  });
   $("layerRemove").addEventListener("click", () => deleteLayer(selectedLayer));
+  $("shuffleLayerColors").onclick=()=>{
+    const layer=gen.layers[selectedLayer];
+    if (!layer || layer.type==="placed") return;
+    historyCommit();
+    if (!$("layerColor").hidden) layer.color=varyColor(layer.color,55);
+    if (layer.type==="coats") {
+      layer.undercoat=varyColor(layer.undercoat,50);
+      layer.primer=varyColor(layer.primer,35);
+    }
+    if (!$("layerInks").hidden) {
+      for (const input of $("layerInks").querySelectorAll('input[type="color"]')) {
+        if (!input.closest("label").hidden) layer[input.id.slice(3)]=varyColor(input.value,48);
+      }
+    }
+    refreshLayers();
+    genChange();
+    historyCommit();
+  };
   $("layerDuplicate").addEventListener("click", () => duplicateLayer(selectedLayer, true));
   $("layerUp").addEventListener("click", () => moveLayer(selectedLayer, -1));
   $("layerDown").addEventListener("click", () => moveLayer(selectedLayer, 1));
@@ -716,6 +1059,8 @@ function initGenerator() {
   });
   for (const key of [
     "Color",
+    "Undercoat",
+    "Primer",
     "Blend",
     "Opacity",
     "Scale",
@@ -741,22 +1086,61 @@ function initGenerator() {
       genChange();
     });
   }
-  for (const key of Object.keys(layerExtraValues)) {
+  $("layerFinish").addEventListener("change",()=>refreshPaintFinish(gen.layers[selectedLayer]));
+  for (const channel of ["Metallic","Roughness"]) {
+    const id="layerPaint"+channel;
+    $(id).addEventListener("input",()=>{
+      const l=gen.layers[selectedLayer];
+      if (l?.type!=="paint" && l?.type!=="camo") return;
+      // Newly added layers may not yet have passed through project validation.
+      const slots=l.type==="paint" ? ["alt","joint"] : ["alt","joint","camo4","camo5","camo6"];
+      for (const slot of slots) l[slot+channel] ??= l["paint"+channel];
+      l[$("layerFinish").value+channel]=+$(id).value;
+      $(id+"Out").textContent=$(id).value+"%";
+      genChange();
+    });
+  }
+  for (const key of [...Object.keys(layerExtraValues),"darkCoverage","outsideReach","runLength","pinning","breakup"]) {
     const id = "layer" + key[0].toUpperCase() + key.slice(1),
       el = $(id);
     el.addEventListener("input", () => {
       const l = gen.layers[selectedLayer];
       if (!l) return;
       l[key] = +el.value;
+      if (key==="relief") syncContactControl(l);
       $(id + "Out").textContent = el.value + "%";
       genChange();
     });
   }
+  $("layerExtendOpacity").addEventListener("change",ev=>{
+    const l=gen.layers[selectedLayer];
+    if(!l || !Object.hasOwn(layerDefaults[l.type],"extendOpacity"))return;
+    l.extendOpacity=ev.target.checked;
+    $("layerOutsideReachField").hidden=!l.extendOpacity;
+    syncPrecise();
+    syncLayerChannels(l);
+    genChange();
+  });
+  $("layerStencil").addEventListener("change",ev=>{
+    const l=gen.layers[selectedLayer];
+    if (l?.type!=="paint") return;
+    l.stencil=ev.target.checked;
+    refreshLayers(true);
+    genChange();
+  });
+  for (const key of ["alt","joint","camo4","camo5","camo6"])
+    $("ink"+key).addEventListener("input",ev=>{
+      const l=gen.layers[selectedLayer];
+      if (l?.type!=="camo" && l?.type!=="paint") return;
+      l[key]=ev.target.value;
+      genChange();
+    });
   for (const key of ["Pattern", "Placement"])
     $("layer" + key).addEventListener("change", (ev) => {
       const l = gen.layers[selectedLayer];
       if (!l) return;
-      l[key.toLowerCase()] = ev.target.value;
+      if (key==="Pattern" && l.type==="camo") Object.assign(l,camoPaintSettings(ev.target.value));
+      else l[key.toLowerCase()] = ev.target.value;
       refreshLayers(true);
       genChange();
     });
@@ -772,7 +1156,7 @@ function initGenerator() {
   }
   updateGenControls();
   setGenPage("material");
-  e.resolution.value = "128";
+  e.resolution.value = String(DEFAULT_RESOLUTION);
   selectPanel("generate");
   selectView("converted");
   // Session recovery schedules the first texture once the saved source is known.

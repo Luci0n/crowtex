@@ -775,6 +775,7 @@ function facadeWindowPixel(g, c, u, v, W, n, m, a, f, q) {
   const clearVision = vision * (1 - parapet) * (1 - guards);
   return {
     rgb,
+    wallMask: facade.slab ? opaquePanel*(1-serviceMask)*(1-parapet)*(1-guards)*(1-sill)*(1-pipe) : 0,
     h: baseHeight,
     microHeight:
       finishDetail *
@@ -1369,6 +1370,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     );
     return {
       rgb,
+      wallMask: 1,
       h: wallMaterial?.height ?? 0,
       microHeight: 0,
       fittingHeight: 0,
@@ -2125,6 +2127,7 @@ function windowPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
   return {
     rgb,
     h,
+    wallMask,
     microHeight: microHeight * 0.075,
     fittingHeight,
     contact: localContact,

@@ -35,6 +35,9 @@ const meshState = {
   shadowEnabled: true,
   shadowStrength: 0.85,
   shadowSoftness: 0.25,
+  shadowBias: 0.005,
+  lampShadows: Array.from({length:3},()=>({strength:.85,softness:0})),
+  specularStrength: .75,
   aoEnabled: true,
   aoStrength: 0.72,
   sceneLights: true,
@@ -682,7 +685,7 @@ function makeMesh(type, quality = 32, materials = null, repeat = 1, paneRatio = 
     const start = vertices.length / 11,
       first = indices.length;
     const maps = planar ? materials?.[surface]?.maps : null,
-      budget = type === "plane" ? 40 : isScene(type) ? 12 : 16;
+      budget = type === "plane" || type === "floorPlane" ? 40 : isScene(type) ? 12 : 16;
     const us = maps
       ? reliefGridAxis(nx, maps.reliefEdges?.[0], maps.fittingAxes?.[0], uvScale[0] * repeat, budget)
       : null;
@@ -747,6 +750,9 @@ function makeMesh(type, quality = 32, materials = null, repeat = 1, paneRatio = 
       uvScale,
       detail === q,
     );
+    // Axis-aligned face basis for projecting placement handles on this face.
+    if(type==="plane" || type==="floorPlane" || type==="cube")
+      groups[groups.length-1].placementAxes=[t,b,n];
   }
   const box = (center, w, h, d, surface = "wall") => {
     const detail =
@@ -808,12 +814,13 @@ function makeMesh(type, quality = 32, materials = null, repeat = 1, paneRatio = 
       ],
     ])
       face(n, n, t, b);
-  } else if (type === "plane") {
+  } else if (type === "plane" || type === "floorPlane") {
+    const floor = type === "floorPlane";
     face(
       [0, 0, 0],
-      [0, 0, 1],
+      floor ? [0, 1, 0] : [0, 0, 1],
       [1, 0, 0],
-      [0, 1, 0],
+      floor ? [0, 0, -1] : [0, 1, 0],
       2.8 * Math.min(1, paneRatio),
       2.8 * Math.min(1, 1 / paneRatio),
       "main",
@@ -1087,7 +1094,7 @@ function makeMesh(type, quality = 32, materials = null, repeat = 1, paneRatio = 
     groups,
     quality: q,
     scene: isScene(type),
-    plane: type === "plane",
+    plane: type === "plane" || type === "floorPlane",
   };
 }
 function sampleHeight(tex, u, v, repeat = 1, filtered = null, clampPlane = false) {
@@ -1115,7 +1122,10 @@ function displaceMesh(mesh, materials, amount, repeat, mappedInfluence = 0) {
     ns = new Float32Array((v.length / 11) * 3),
     filteredHeight = new Map();
   for (const group of mesh.groups) {
-    const tex = materials[group.surface] || materials.main,
+    // Paint can be 2K while the wall grid is 512px. Filter and address
+    // structural displacement in the dimensions of its owning material.
+    const material = materials[group.surface] || materials.main,
+      tex = material.wallSubstrate || material,
       calibration = tex.maps?.calibration;
     if (group.surface !== "main" && group.surface !== "wall" && group.surface !== "floor") continue;
     if (tex.maps?.displacement && !filteredHeight.has(tex)) {
@@ -1296,23 +1306,29 @@ function getPreviewMaterial() {
       previewHeightSignature = signature;
       previewHeightToken = {};
     }
-    materialPreviewCache = {
-      heightKey: previewHeightToken,
-      maps,
-      glassProfile: maps.source.glassProfile,
-      w: maps.w,
-      h: maps.h,
-      albedo: result.getContext("2d").getImageData(0, 0, result.width, result.height).data,
-      normal: maps.normal,
-      roughness: previewRoughness(maps),
-      hasGlazing: !!maps.source.glazing,
-      height: maps.height,
-      aux: previewAux(maps),
-      flip: $("normalFormat").value === "dx" ? -1 : 1,
-      name: filename,
-    };
+    const pixels=result.getContext("2d").getImageData(0,0,result.width,result.height).data;
+    materialPreviewCache = previewMaterialFromMaps(maps,pixels,previewHeightToken);
   }
   return materialPreviewCache;
+}
+function previewMaterialFromMaps(maps,albedo,heightKey=maps.height){
+  return {
+    heightKey,
+    maps,
+    glassProfile: maps.source.glassProfile,
+    w: maps.w,
+    h: maps.h,
+    albedo,
+    normal: maps.normal,
+    roughness: previewRoughness(maps),
+    hasGlazing: !!maps.source.glazing,
+    height: maps.height,
+    aux: previewAux(maps),
+    // Share the exported emission tint only when it differs from the albedo.
+    emissionRGB: maps.source.paletteEmission && sampleScalar(maps,"emission").some(Boolean) ? maps.source.rgb : null,
+    flip: maps.cfg.normalFormat === "dx" ? -1 : 1,
+    name: filename,
+  };
 }
 function generatedPreviewMaps(surface, rgba, w) {
   const luminance = new Float32Array(w * w),
@@ -1331,6 +1347,8 @@ function generatedPreviewMaps(surface, rgba, w) {
     paneTiltX: surface.paneTiltX,
     paneTiltY: surface.paneTiltY,
     microGeometry: surface.microHeight,
+    normalGeometry: surface.normalGeometry, normalDetail: surface.normalDetail,
+    occlusionGeometry: surface.occlusionGeometry, occlusionDetail: surface.occlusionDetail,
     fittingGeometry: surface.fittingHeight,
     glazing: surface.glazing,
     contactShadow: surface.contactShadow,
@@ -1365,26 +1383,25 @@ function generatedPreviewMaps(surface, rgba, w) {
 // Only the two live viewport draw paths request the combined pixels.
 let decalWall = null,
   decalWallRequest = null,
-  decalComposite = null;
+  decalComposite = null,
+  pendingComposite = null;
 
-async function loadDecalWall(key) {
+async function loadDecalWall(key, signal) {
   const [type] = key.split(":");
   const label = $("decalWall").querySelector('option[value="' + key + '"]').textContent;
   const card = builtinMaterials[type].find((item) => item.name === label);
   if (!card) throw new Error("Missing wall preset " + label);
   const g = builtinGenerator(type, card);
   const w = 512;
-  let result;
-  try {
-    result = await generateInWorker(g, w);
-  } catch {
-    const surface = makeSurfaceBuffers(w);
-    result = { rgba: makeProcedural(g, w, surface), surface };
-  }
+  const result = await generateInWorker(g, w, null, signal);
+  signal.throwIfAborted();
   return generatedPreviewMaps(result.surface, result.rgba, w);
 }
 
-function overlayDecal(ink, wall) {
+async function overlayDecal(ink, wall, stale, rigid = false) {
+  // Yield between small batches on large maps so navigation and cancellation
+  // still work during the automatic full-resolution upgrade.
+  let deadline = performance.now() + 7;
   const { w, h } = ink,
     size = w * h * 4;
   const albedo = new Uint8ClampedArray(size),
@@ -1392,13 +1409,45 @@ function overlayDecal(ink, wall) {
     roughness = new Uint8ClampedArray(size),
     height = new Uint8ClampedArray(size),
     aux = new Uint8ClampedArray(size);
+  // Most of a spatter decal is transparent. Copy the opaque wall pixels
+  // directly there, without blending five maps or renormalizing normals.
+  const words = data => new Uint32Array(data.buffer, data.byteOffset, data.length / 4);
+  const [base, bump, finish, depth, channels] = [albedo, normal, roughness, height, aux].map(words);
+  const [wb, wn, wr, wh, wa] = [wall.albedo, wall.normal, wall.roughness, wall.height, wall.aux].map(words);
   const xs = Int32Array.from({ length: w }, (_, x) => Math.floor(((x + 0.5) * wall.w) / w) * 4);
   for (let y = 0; y < h; y++) {
+    if (y % 8 === 0 && performance.now() >= deadline) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (stale()) return null;
+      deadline = performance.now() + 7;
+    }
     const row = Math.floor(((y + 0.5) * wall.h) / h) * wall.w * 4;
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4,
         j = row + xs[x],
         a = ink.aux[i + 3] / 255;
+      if (!a && wall.aux[j+3] === 255) {
+        const dst = i >>> 2, src = j >>> 2;
+        base[dst] = wb[src];
+        bump[dst] = wn[src];
+        finish[dst] = wr[src];
+        depth[dst] = wh[src];
+        channels[dst] = wa[src];
+        continue;
+      }
+      // Wall plates cover the substrate with a rigid, raised face.
+      if (rigid) {
+        const raised = 183 + (ink.height[i] - 128) * .85;
+        for (let k=0; k<3; k++) {
+          albedo[i+k] = mix(wall.albedo[j+k], ink.albedo[i+k], a);
+          roughness[i+k] = mix(wall.roughness[j+k], ink.roughness[i+k], a);
+          height[i+k] = mix(wall.height[j+k], raised, a);
+          normal[i+k] = mix(wall.normal[j+k], k===1 && ink.flip<0 ? 255-ink.normal[i+k] : ink.normal[i+k], a);
+          aux[i+k] = mix(wall.aux[j+k], ink.aux[i+k], a);
+        }
+        aux[i+3] = albedo[i+3] = normal[i+3] = roughness[i+3] = height[i+3] = 255;
+        continue;
+      }
       // The paint follows the substrate, keeping joints and aggregate visible.
       const relief = (ink.height[i] - 128) * 0.24;
       for (let k = 0; k < 3; k++) {
@@ -1428,16 +1477,24 @@ function overlayDecal(ink, wall) {
     roughness,
     aux,
     flip: 1,
-    heightKey: {},
-    maps: wall.maps,
+    emissionRGB: ink.emissionRGB,
+    heightKey: rigid ? height : wall,
+    wallSubstrate: rigid ? null : wall,
+    maps: { source: { wrap: wall.maps.source.wrap }, calibration: wall.maps.calibration, cfg: wall.maps.cfg },
     wallPreview: true,
   };
 }
 
+let placementBackdrop=null;
 function viewportMaterial(capture) {
+  if (!capture && placementBackdrop && supportsSpatialPlacement()) return placementBackdrop;
   const ink = getPreviewMaterial();
+  if (!capture && ink) {
+    const frame = motionMaterial(ink);
+    if (frame) return frame;
+  }
   if (capture || !ink) return ink;
-  const active = genActive && gen.type === "decal";
+  const active = genActive && ["decal","electrical","hardware"].includes(projectGenerator().type);
   $("decalWallField").hidden = !active;
   const key = active && $("decalWall").value;
   const picker = $("wallPicker");
@@ -1446,37 +1503,57 @@ function viewportMaterial(capture) {
     $("quickWall").value = key;
   }
   picker.classList.toggle("selected", active && key !== "none");
-  if (!key || key === "none") {
-    decalComposite = null;
+  const showWall = key && key !== "none" && !picker.hidden;
+  if (decalWallRequest && (!showWall || decalWallRequest.key !== key)) {
+    decalWallRequest.controller.abort();
     decalWallRequest = null;
+  }
+  if (!showWall || pendingComposite?.ink !== ink || pendingComposite?.key !== key)
+    pendingComposite = null;
+  if (!showWall) {
+    decalComposite = null;
     return ink;
   }
-  if (!["lit", "unlit"].includes(meshState.mode)) return ink;
+  function failWall(err) {
+    pendingComposite = decalComposite = null;
+    $("decalWall").value = $("quickWall").value = "none";
+    picker.classList.remove("selected");
+    console.warn(err);
+    notify("Could not load the decal surface.");
+  }
   if (decalWall?.key !== key) {
-    if (decalWallRequest !== key) {
-      decalWallRequest = key;
-      loadDecalWall(key)
-        .then((wall) => {
-          if (decalWallRequest !== key) return;
-          decalWall = { key, wall };
-          decalWallRequest = null;
-          drawMesh();
-        })
-        .catch((err) => {
-          if (decalWallRequest !== key) return;
-          decalWallRequest = null;
-          $("decalWall").value = "none";
-          console.warn(err);
-          notify("Could not load the decal surface.");
-        });
+    decalComposite = null;
+    if (!decalWallRequest) {
+      const request = { key, controller: new AbortController() };
+      decalWallRequest = request;
+      loadDecalWall(key, request.controller.signal).then(wall => {
+        if (decalWallRequest !== request) return;
+        decalWall = { key, wall };
+        decalWallRequest = null;
+        drawMesh();
+      }, err => {
+        if (decalWallRequest !== request) return;
+        decalWallRequest = null;
+        failWall(err);
+      });
     }
     return ink;
   }
-  decalWallRequest = null;
-  const wall = decalWall.wall;
-  if (decalComposite?.ink !== ink || decalComposite.wall !== wall)
-    decalComposite = { ink, wall, result: overlayDecal(ink, wall) };
-  return decalComposite.result;
+  if (decalComposite?.ink === ink) return decalComposite.result;
+  if (!pendingComposite) {
+    const request = { ink, key };
+    pendingComposite = request;
+    const stale = () => pendingComposite !== request;
+    overlayDecal(ink, decalWall.wall, stale, projectGenerator().type === "electrical" || projectGenerator().type === "hardware").then(result => {
+      if (stale()) return;
+      pendingComposite = null;
+      decalComposite = { ink, result };
+      drawMesh();
+    }, err => {
+      if (!stale()) failWall(err);
+    });
+  }
+  return decalComposite?.result || ink;
 }
 function sceneBackdrop(rgb, rough, wall) {
   const w = 64,
@@ -1568,7 +1645,7 @@ function sceneMaterials(live) {
           "sand",
           "gravel",
           "snow",
-        ].includes(gen.type)
+        ].includes(projectGenerator().type)
         ? "floor"
         : "wall"
       : meshState.sceneTarget;
@@ -1605,20 +1682,24 @@ function previewPlaneAspect(material) {
   if (source?.glassPaneAspect) return glassPaneRatio(source.glassPaneAspect);
   return source?.planeAspect ?? material.w / material.h;
 }
-function getDisplacedGeometry(materials) {
+function meshParameters() {
   const type = meshState.type,
     depthEnabled = $("previewUse_height").checked && !isCardMesh(type),
     amount = depthEnabled && meshState.reliefMode === "mesh" ? meshState.displacement : 0,
     q = amount > 0 ? meshState.quality : isScene(type) ? 16 : 1,
     repeat = meshState.repeat;
-  const scale = materials.main.maps?.calibration,
-    mappedInfluence = $("previewUse_normal").checked && meshState.mode !== "geometry" ? meshState.normalInfluence : 0;
+  const mappedInfluence = $("previewUse_normal").checked && meshState.mode !== "geometry" ? meshState.normalInfluence : 0;
+  return {type,q,amount,repeat,mappedInfluence};
+}
+function getDisplacedGeometry(materials) {
+  const params=meshParameters(), {type,q,amount,repeat,mappedInfluence}=params;
+  const scale=materials.main.maps?.calibration;
   // Depth calibration describes physical feature sizes. The plane follows
   // the texture proportions unless the generator supplies a separate aspect.
-  const paneRatio = type === "plane" ? previewPlaneAspect(materials.main) : 1;
+  const paneRatio = type === "plane" || type === "floorPlane" ? previewPlaneAspect(materials.main) : 1;
   $("depthScaleHint").hidden = !scale || meshState.reliefMode !== "mesh";
   if (scale) $("depthScaleHint").textContent = "Modeled depth × " + (amount / 0.16).toFixed(2);
-  const cache = geometryCache;
+  const cache = materials.main.motion && amount ? materials.main.motionGeometry : geometryCache;
   const key = (m) => m.heightKey || m,
     main = key(materials.main),
     wall = key(materials.wall),
@@ -1632,9 +1713,14 @@ function getDisplacedGeometry(materials) {
     cache.paneRatio === paneRatio &&
     cache.mappedInfluence === mappedInfluence &&
     (amount === 0 || (cache.main === main && cache.wall === wall && cache.floor === floor))
-  )
+  ){
+    // Picking must use the displayed frame, even when its geometry was cached.
+    geometryCache=cache;
     return cache.mesh;
-  const mesh = displaceMesh(
+  }
+  const ready=materials.main.maps?.preparedMesh;
+  const mesh = ready && !materials.main.wallSubstrate && ready.key===JSON.stringify(params) &&
+      ready.paneRatio===paneRatio ? ready.mesh : displaceMesh(
     makeMesh(type, q, amount ? materials : null, repeat, paneRatio),
     materials,
     amount,
@@ -1642,5 +1728,11 @@ function getDisplacedGeometry(materials) {
     mappedInfluence,
   );
   geometryCache = { type, q, amount, repeat, paneRatio, mappedInfluence, main, wall, floor, mesh };
+  if(materials.main.motion && amount){
+    materials.main.motionGeometry=geometryCache;
+    mesh.motion=true;
+    // Only retain the current mesh if the user changes geometry during playback.
+    if(ready && ready.mesh!==mesh)delete materials.main.maps.preparedMesh;
+  }
   return mesh;
 }

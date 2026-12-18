@@ -474,6 +474,512 @@ function wallpaperInk(P,u,v,weight,aa,params) {
   return [ink,accent];
 }
 
+// Print space is independent of the substrate and render size. The same seed
+// produces the same ink boundaries in a swatch, a worker band and on cloth.
+function camouflageSampler(g, paintPalette) {
+  const P=g.surfacePattern, seed=g.seed+6301,
+    [scale,stretch,breakup,dark]=g.detail.map(x=>x/100),
+    tiger=P==="camoTiger", fleck=P==="camoFleck", chips=P==="camoDesert", digital=P==="camoDigital",
+    freq=3+Math.round((1-scale)*10),
+    nx=Math.max(2,Math.round(freq*(1.25-stretch*0.83)*(tiger?0.67:1))),
+    ny=Math.round(freq*(0.76+stretch*0.86)*(tiger?2.6:1)),
+    field=(k,x,y)=>periodicField(seed+k,x,y),
+    bend=field(1,freq,freq), bendY=field(2,freq*2,freq*2),
+    noise=field(3,nx*5,ny*4), fine=field(4,nx*14,ny*9),
+    a=field(5,nx,ny), b=field(6,nx+1,ny+1), c=field(7,nx*2,ny*2),
+    steps=Math.round(freq*(7+breakup*9)),
+    palette=paintPalette ?? [g.base,g.alt,g.joint,g.camo4||"#23231c",g.camo5||"#879357",g.camo6||"#f2e0c0"].map(color=>hexRGB(color));
+  // Nearby satellite marks share a center and pigment. Wrap their footprints
+  // before indexing so a cluster can cross both texture boundaries.
+  const bins=Array.from({length:1024},()=>[]);
+  if (chips || fleck) {
+    const rand=(i,k)=>hash2(i,k,seed+101);
+    for (let i=0;i<freq*freq*(fleck?5.5:1.45);i++) {
+      const cx=rand(i,0),cy=rand(i,1),ink=fleck?Math.floor(rand(i,2)*4.999):5;
+      for (let j=0;j<2+breakup*9;j++) {
+        const id=i*16+j, theta=rand(id,3)*Math.PI*2, offset=rand(id,4)*0.31/freq,
+          x=frac(cx+Math.cos(theta)*offset),y=frac(cy+Math.sin(theta)*offset),
+          r=(0.019+rand(id,5)*(fleck?0.098:0.029))/freq,
+          mark={x,y,r,ink,aspect:0.72+rand(id,6)*0.57};
+        const pad=r*2.2;
+        for(let yy=Math.floor((y-pad)*32);yy<=Math.floor((y+pad)*32);yy++)
+          for(let xx=Math.floor((x-pad)*32);xx<=Math.floor((x+pad)*32);xx++)
+            bins[mod(yy,32)*32+mod(xx,32)].push(mark);
+      }
+    }
+  }
+  return (u,v)=>{
+    u=frac(u); v=frac(v);
+    if (digital) {
+      u=(Math.floor(u*steps)+0.5)/steps;
+      v=(Math.floor(v*steps)+0.5)/steps;
+    }
+    const warp=bend(u,v)-0.5, small=bendY(u,v)-0.5,
+      n=noise(u,v)-0.5, micro=fine(u,v)-0.5,
+      x=u+(warp*0.84+small*0.32+n*breakup*0.42)/nx,
+      y=v+(small*0.67+warp*(tiger?1.84:0.65)+n*breakup*(tiger?0.37:0.54))/ny,
+      grit=(n*(digital?0.6:0.39)+micro*(digital?0.9:0.27))*breakup,
+      main=a(x,y)+grit, second=b(x,y)-grit, deep=c(x,y)+grit*0.71,
+      cut=0.89-dark*0.42;
+    let ink=main>0.44?1:0;
+    if (second>0.61) ink=2;
+    if (tiger) {
+      if (deep>cut-0.09) ink=3;
+      else if (deep>cut-0.13 && main>0.39) ink=0;
+    } else if (chips) {
+      if (second>cut+0.06) ink=3;
+    } else if (deep>cut+0.035) ink=3;
+    if (fleck && main<0.30 && second<0.53 && ink!==3) ink=4;
+    if (fleck || chips) {
+      const list=bins[Math.floor(v*32)*32+Math.floor(u*32)];
+      for (let j=list.length-1;j>=0;j--) {
+        const m=list[j], dx=(u-m.x-Math.round(u-m.x))/m.r, dy=(v-m.y-Math.round(v-m.y))/m.r*m.aspect;
+        if (dx*dx+dy*dy<1+micro*0.42) { ink=m.ink; break; }
+        if (chips && (dx-0.46)**2+(dy-0.42)**2<1.06) {ink=4;break;}
+      }
+    }
+    return palette[ink];
+  };
+}
+
+// Project an even sheet of rays through the low-frequency wave slopes.
+// Accumulating flux on the bed gives overlapping folds and soft penumbrae.
+// Bound the work per worker independently of export size.
+function waterLightField(slopeX,slopeY,N,gain,height,scale,k,chop) {
+  const size=256, count=size*2, mask=size-1;
+  const flux=new Float32Array(size*size);
+  const depth=(2.6+scale*12)*height*size*gain/(2*Math.PI*k*k);
+  for(let y=0;y<count;y++){
+    const v=y*N/count,j=Math.floor(v),top=j*N,bottom=((j+1)%N)*N,fy=v-j;
+    for(let x=0;x<count;x++){
+      const u=x*N/count,i=Math.floor(u),right=(i+1)%N,fx=u-i;
+      const p=top+i,q=top+right,r0=bottom+i,r1=bottom+right;
+      const X=x*.5+depth*mix(mix(slopeX[p],slopeX[q],fx),mix(slopeX[r0],slopeX[r1],fx),fy);
+      const Y=y*.5+depth*mix(mix(slopeY[p],slopeY[q],fx),mix(slopeY[r0],slopeY[r1],fx),fy);
+      const ix=Math.floor(X),iy=Math.floor(Y),a=X-ix,b=Y-iy;
+      const l=ix&mask,r=(ix+1)&mask,t=(iy&mask)*size,d=((iy+1)&mask)*size;
+      flux[t+l]+=.25*(1-a)*(1-b);
+      flux[t+r]+=.25*a*(1-b);
+      flux[d+l]+=.25*(1-a)*b;
+      flux[d+r]+=.25*a*b;
+    }
+  }
+  const soft=blurField(flux,size,size,1);
+  for(let i=0;i<flux.length;i++) flux[i]=mix(soft[i],flux[i],.22+chop*.38);
+  return (u,v)=>{
+    const x=frac(u)*size,y=frac(v)*size,l=Math.floor(x),r=(l+1)&mask,
+      t=Math.floor(y)*size,d=(t+size)%flux.length;
+    return mix(mix(flux[t+l],flux[t+r],x-l),mix(flux[d+l],flux[d+r],x-l),frac(y));
+  };
+}
+
+// Scatter impacts independently of radius, then index their wrapped footprints.
+// Each packet has a short-lived central depression and a dispersing wake.
+function makeRainField(seed, density, radius, W, cycle=0) {
+  const bins=12, grid=Array.from({length:bins*bins},()=>[]);
+  const count=Math.round(8+175*density*density+48*density);
+  for(let i=0;i<count;i++){
+    const x=hash2(i,5,seed),y=hash2(i,6,seed),age=frac(hash2(i,7,seed)+cycle);
+    const mass=.3+.7*hash2(i,8,seed),heading=hash2(i,9,seed)*Math.PI*2;
+    const r=(.016+.118*radius)*(.09+.91*age)*(.66+.44*mass);
+    const width=.006+.011*mass+.01*age;
+    const reach=r+width*.58;
+    const power=smoothstep(0,.09,age)*(1-smoothstep(.79,1,age))*mass*(1-.73*age)*smoothstep(1.3,3.6,width*W);
+    for(let j=Math.floor((y-reach)*bins);j<=Math.floor((y+reach)*bins);j++)
+      for(let k=Math.floor((x-reach)*bins);k<=Math.floor((x+reach)*bins);k++)
+        grid[mod(j,bins)*bins+mod(k,bins)].push({
+          x:x-Math.floor(k/bins),y:y-Math.floor(j/bins),r,width,power,age,
+          ax:Math.cos(heading),ay:Math.sin(heading),reach
+        });
+  }
+  const out={height:0,light:0};
+  return (u,v,chop)=>{
+    const x=frac(u), y=frac(v);
+    let h=0, glint=0;
+    for(const p of grid[Math.floor(y*bins)*bins+Math.floor(x*bins)]){
+      const dx=x-p.x,dy=y-p.y, d=Math.sqrt(dx*dx+dy*dy);
+      if(d>=p.reach)continue;
+      const t=(p.r-d)/p.width;
+      if(t>3.6)continue;
+      const front=smoothstep(-.58,.03,t)*(1-smoothstep(0,1.25+2.35*p.age,t));
+      const envelope=front/(1+Math.max(0,t)*.83);
+      const alignment=(dx*p.ax+dy*p.ay)/(d+.001);
+      // Sheltered arcs fade where the advancing front meets opposing chop.
+      const exposure=smoothstep(-.62,.38,chop+alignment*.32);
+      const amp=p.power*envelope*(.74+.35*alignment)*(.12+1.12*exposure);
+      const phase=t*(5.8-.66*t);
+      const edge=smoothstep(0,p.width*.48,d);
+      const wave=Math.cos(phase)*amp*edge;
+      h+=wave-p.power*(1-edge)*(1-smoothstep(.03,.19,p.age));
+      glint+=amp*Math.sin(phase)*edge*(dy*.85-dx*.52)/(d+.0001);
+    }
+    out.height=h;out.light=glint;
+    return out;
+  };
+}
+
+// Physical profiles share a finish pass. Keep tool marks mostly in roughness
+// so a smooth surface stays planar even under a bright studio reflection.
+function makeMetalSampler(g,W,base,alt,joint,params){
+  const P=g.surfacePattern, seed=g.seed, tau=2*Math.PI;
+  const [brush,rivets,corrosion,dents,rough,metal,scale,bevel,profile,spacing,
+    scuffs,polish,grainDirection,coating]=params.map(v=>v/100);
+  const plates=["classic","stagger","bolted","welded"].includes(P);
+  const form=["ribbed","corrugated","boxRib"].includes(P);
+  const tread=P==="tread" || P==="fiveBar";
+  const cols=g.cols,rows=P==="stagger"?Math.max(2,Math.round(g.rows/2)*2):g.rows;
+  const sx=Math.max(cols,rows)/cols,sy=Math.max(cols,rows)/rows;
+  const grain=g.grain/100,wear=g.wear/100;
+  const lines=Math.round(64+scale*356);
+  const streak=periodicField(seed+917,9,lines),hair=periodicField(seed+918,19,lines*2);
+  const scratches=periodicField(seed+919,13,177);
+  const cells=Math.round(7+scale*35), zinc=P==="galvanized";
+  const result={rgb:[0,0,0],h:0,rough:0,metallic:0,alpha:1,id:8};
+  return (u,v,n,m,a,f,q,tex,fb)=>{
+    let h=0,t=.19,shade=0,edge=0,seam=0,hardware=0,finish=0,alpha=1;
+    let line=mix(streak(u,v),hair(u,v),.34)-.5;
+    if(grainDirection)line=mix(line,mix(streak(v,u),hair(v,u),.34)-.5,grainDirection);
+    if(plates){
+      const py=v*rows,j=Math.floor(py),px=u*cols+(P==="stagger"?mod(j,2)*.5:0);
+      const x=frac(px),y=frac(py),ix=mod(Math.floor(px),cols),iy=mod(j,rows);
+      const tone=hash2(ix,iy,seed+220);
+      const dx=Math.min(x,1-x)*sx,dy=Math.min(y,1-y)*sy;
+      const aa=.48*Math.max(cols,rows)/W;
+      const d=Math.min(dx,dy),gap=g.gap*.0025;
+      const lip=.007+.056*bevel;
+      t+=.56*(tone-.25);
+      h+=(tone-.5)*.044*smoothstep(gap,gap+lip+aa,d);
+      if(P==="welded"){
+        const along=dx<dy?py:px;
+        const r=d/(.018+gap+aa);
+        const bead=1-smoothstep(.38,1,r);
+        const scallop=Math.cos(tau*(along*Math.round(14+spacing*30)+r*r*.42));
+        h+=bead*(.16+.024*scallop)*profile;
+        shade+=bead*(24*scallop+13);
+        seam=smoothstep(.64,1,r)*(1-smoothstep(1,1.4,r))*.63;
+        edge=bead;
+        finish+=bead*.11;
+        t+=(1-smoothstep(1,3.6,r))*.43;
+      }else{
+        const land=smoothstep(gap-aa,gap+lip+aa,d);
+        seam=1-smoothstep(gap-aa,gap+aa+.003,d);
+        edge=4*land*(1-land);
+        h-=profile*(.26*(1-land)+.12*seam);
+        shade+=edge*16;
+        if(rivets>0){
+          const inset=gap+lip+.071,rad=.016+.04*rivets;
+          const count=1+Math.round(spacing*4);
+          const dist=(s,span)=>{
+            const step=(span-2*inset)/count;
+            return s-inset-clamp(Math.round((s-inset)/step),0,count)*step;
+          };
+          const horizontal=Math.abs(dy-inset)<Math.abs(dx-inset);
+          const X=horizontal?dist(x*sx,sx):dx-inset,Y=horizontal?dy-inset:dist(y*sy,sy);
+          const r=Math.hypot(X,Y)/rad;
+          if(r<1.65){
+            const soft=Math.min(.54,aa/rad+.06);
+            const disc=R=>1-smoothstep(R-soft,R+soft,r);
+            const washer=disc(1.21), ring=disc(1.46)-washer;
+            const hex=Math.max(Math.abs(X),Math.abs(X)*.5+Math.abs(Y)*.866)/rad;
+            const head=P==="bolted"?1-smoothstep(.73-soft,.73+soft,hex):disc(.83);
+            const socket=P==="bolted"?1-smoothstep(.3-soft*.58,.3+soft*.58,hex):0;
+            hardware=washer;
+            h+=.041*washer+.16*head*(P==="bolted"?1:Math.sqrt(Math.max(0,1-r*r)))-.07*socket;
+            shade+=washer*15-ring*39-head*9-socket*65+(disc(1.08)-disc(.88))*-24;
+            edge=Math.max(edge,head);
+          }
+        }
+      }
+    }else if(form){
+      const x=Math.abs(frac(u*cols*(P==="ribbed"?1:3))-.5)*2;
+      const w=.05+spacing*.45,b=.045+bevel*.23;
+      const rib=P==="corrugated"?Math.pow(.5+.5*Math.cos(Math.PI*x),.75+spacing*1.8):
+        1-smoothstep(w,w+b,x);
+      const fold=P==="ribbed"?smoothstep(w*.54,w*.86,x)*(1-smoothstep(w,w+b,x)):0;
+      h+=(rib-.32-fold*.21)*profile*.69;
+      edge=4*rib*(1-rib);
+      shade+=rib*9-fold*20;
+      t+=.16*(1-rib);
+    }else if(tread){
+      const nx=Math.max(4,2*Math.round(cols*1.5)),ny=Math.max(4,2*Math.round(rows*1.5));
+      const x=frac(u*nx)-.5,y=frac(v*ny)-.5;
+      const sign=mod(Math.floor(u*nx)+Math.floor(v*ny),2)?1:-1;
+      const len=Math.abs(x+y*sign)*.7071,cross=Math.abs(x-y*sign)*.7071;
+      const bars=P==="fiveBar";
+      const offset=bars?Math.abs(cross-Math.min(2,Math.round(cross/.115))*.115):cross;
+      const size=bars?.018+.022*spacing:.056+spacing*.082;
+      const r=Math.hypot(offset,Math.max(0,len-(bars?.285:.407)+size));
+      const raised=1-smoothstep(size*(.93-bevel*.48),size+.45*nx/W,r);
+      h+=raised*profile*.53;
+      edge=raised;
+      shade+=raised*24;
+    }else if(P==="perforated"){
+      const ny=2*Math.max(1,Math.round(rows*1.5)),nx=cols*3;
+      const x=frac(u*nx+.5*mod(Math.floor(v*ny),2))-.5,y=frac(v*ny)-.5;
+      const d=Math.hypot(x,y)-(.095+spacing*.31);
+      const feather=Math.max(nx,ny)*.45/W;
+      alpha=smoothstep(-feather,feather,d);
+      edge=1-smoothstep(0,.025+.056*bevel,d);
+      h-=edge*.18*profile;
+      shade-=edge*41;
+    }else if(zinc || P==="hammered"){
+      const X=u*cells+fb*.36,Y=v*cells+(a-.5)*.29;
+      let best=9,next=9,face=0;
+      for(let j=Math.floor(Y)-1;j<=Math.floor(Y)+1;j++)
+        for(let i=Math.floor(X)-1;i<=Math.floor(X)+1;i++){
+          const I=mod(i,cells),J=mod(j,cells);
+          const dx=X-i-.06-.88*hash2(I,J,seed+5),dy=Y-j-.06-.88*hash2(I,J,seed+6);
+          const d=dx*dx+dy*dy;
+          if(d<best){next=best;best=d;face=hash2(I,J,seed+7)}
+          else next=Math.min(next,d);
+        }
+      const facet=(face-.5)*smoothstep(0,.08,next-best);
+      if(zinc){
+        t+=.74*facet+.18;shade+=facet*49;
+        finish+=facet*.25;
+        h+=facet*.008;
+      }else{
+        const dish=1-smoothstep(.012,.49,best);
+        h-=dish*.24*profile;
+        edge=1-dish;
+        shade+=facet*15-dish*18;
+        finish+=dish*.08;
+      }
+    }else if(P==="turned" || P==="perlage"){
+      // Overlapping circular tool passes. Wrap row parity for odd repeat counts.
+      const py=v*rows,j=Math.floor(py);
+      const center=row=>frac(u*cols+.5*mod(mod(row,rows),2))-.5;
+      let x=frac(u*cols)-.5,y=frac(py)-.5;
+      if(P==="perlage"){
+        x=center(j);
+        const next=center(j+1);
+        if(next*next+(y-1)**2<.66**2){x=next;y-=1}
+        else if(x*x+y*y>.66**2){x=center(j-1);y+=1}
+      }
+      const r=Math.hypot(x,y);
+      const freq=9+scale*49;
+      const grooves=Math.sin(tau*r*freq)*smoothstep(1.8,4,W/(Math.max(cols,rows)*freq));
+      const glint=(x*x-y*y)/(.001+r*r);
+      const rings=P==="perlage"?glint*glint-.5:glint;
+      line=.31*grooves+.46*rings+.26*line;
+      finish+=rings*.115;
+      if(P==="perlage")h+=(1-smoothstep(.34,.52,r))*.036;
+    }else if(P==="mill"){
+      const skin=smoothstep(.37,.51,a*.47+m*.32+n*.21+tex*.15);
+      t+=skin*.54;finish+=skin*.18;h+=skin*.03;
+      edge=4*skin*(1-skin);
+    }
+    const scratch=smoothstep(.78,.96,mix(scratches(u,v),scratches(v,u),grainDirection))*scuffs;
+    const pit=smoothstep(.64,.86,f*.5+a*.32+q*.18);
+    const dent=smoothstep(.56,.89,m*.72+a*.28)*dents;
+    const rust=corrosion*smoothstep(.69-corrosion*.29,.89-corrosion*.29,
+      m*.34+a*.28+n*.23+f*.15+tex*.19+seam*.29+dent*.14);
+    const exposed=clamp(edge*polish+scratch+.32*hardware,0,1);
+    const paint=coating*(1-exposed);
+    const smooth=P==="polished";
+    if(!smooth)h-=.074*dent+pit*.013*wear+scratch*.004;
+    shade+=line*brush*(smooth?10:65)+tex*grain*33+fb*wear*46+scratch*46+exposed*13-pit*wear*52;
+    for(let i=0;i<3;i++){
+      const body=mix(base[i],alt[i],clamp(t+fb*.23,0,1));
+      const iron=mix(body,190,clamp(coating*exposed+hardware*.31,0,1));
+      result.rgb[i]=mix(mix(iron+shade,joint[i],seam),[148,74,36][i]+tex*71+fb*47,rust);
+    }
+    result.h=.5+h;
+    result.alpha=alpha;
+    result.metallic=metal*(1-seam*.91)*(1-rust)*(1-paint);
+    result.rough=clamp(mix(rough+finish+line*brush*.26+tex*grain*.19+dent*.09-exposed*.19,.84,
+      Math.max(rust,seam)),.035,.99);
+    result.id=seam>.5?2:hardware>.45?3:rust>.5?10:paint>.5?6:8;
+    return result;
+  };
+}
+
+// Integral wave vectors keep the spectrum periodic even at oblique wind angles.
+// Periodic directional wave spectrum. Synthesize the height and the three
+// independent entries of the horizontal compression tensor with two packed
+// complex inverse FFTs. The spatial fields are reused for every output pixel.
+function waveSpectrum(W,k,angle,spread,grain,seed,cycle,river,refraction) {
+  const N=W<=128 ? 128 : 256, mask=N-1, tau=Math.PI*2;
+  const field=()=>new Float32Array(N*N);
+  const elevation=field(),xx=field(),xy=field(),yy=field();
+  const slopeX=refraction && field(),slopeY=refraction && field();
+  const windX=Math.cos(angle),windY=Math.sin(angle);
+  const limit=Math.min(N*.36,W*.48,Math.ceil(k*10+8));
+  let power=0;
+  // A tapered band of swells plus a broader, shorter wind-driven tail.
+  // Both directions in each pair share a phase so the fields are real.
+  for(let y=0;y<limit;y++) for(let x=y ? -Math.floor(limit) : 1;x<limit;x++){
+    const r=Math.sqrt(x*x+y*y);
+    if(r>=limit) continue;
+    const d=(x*windX+y*windY)/r,ratio=r/k;
+    const width=(river ? .12 : .17)+spread*(river ? .38 : .68);
+    const alignment=Math.exp((d*d-1)/(2*width*width));
+    const tail=smoothstep(1.1,3.2,ratio);
+    const dir=mix(alignment,.38+.62*alignment,tail);
+    const amp=Math.exp(-.34/(ratio**4))/(ratio**2)*dir*
+      mix(1,grain*.63,tail)*(1-smoothstep(.66,1,r/limit))*
+      Math.sqrt(-Math.log(Math.max(1e-7,hash2(x,y,seed+44))));
+    const harmonic=Math.max(1,Math.round(1.6*Math.sqrt(ratio)));
+    const phase=tau*(hash2(x,y,seed+45)-Math.sign(d)*cycle*harmonic);
+    const a=amp*Math.cos(phase),b=amp*Math.sin(phase);
+    const weight=1/(k*r),tx=x*x*weight,ty=y*y*weight,txy=x*y*weight;
+    const p=y*N+(x&mask),q=(-y&mask)*N+(-x&mask);
+    // Pack H + iDxx and Dxy + iDyy before the transform.
+    elevation[p]=a-b*tx; elevation[q]=a+b*tx;
+    xx[p]=b+a*tx; xx[q]=-b+a*tx;
+    xy[p]=a*txy-b*ty; xy[q]=a*txy+b*ty;
+    yy[p]=b*txy+a*ty; yy[q]=-b*txy+a*ty;
+    if(refraction){
+      // Differentiate these same modes for refraction. Suppress short waves
+      // that would scatter the projected light into subpixel speckles.
+      const low=1-smoothstep(.9,2.3,ratio);
+      slopeX[p]=(-b*x-a*y)*low; slopeX[q]=(-b*x+a*y)*low;
+      slopeY[p]=(a*x-b*y)*low; slopeY[q]=(-a*x-b*y)*low;
+    }
+    power+=2*amp*amp;
+  }
+  const gain=power ? .33/Math.sqrt(power) : 0;
+  const reverse=new Uint16Array(N),cos=new Float32Array(N),sin=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    reverse[i]=(reverse[i>>1]>>1)|((i&1)*(N>>1));
+    cos[i]=Math.cos(tau*i/N);sin[i]=Math.sin(tau*i/N);
+  }
+  function inverse(re,im,stride){
+    for(let line=0;line<N;line++){
+      const base=stride===1 ? line*N : line;
+      for(let j=0;j<N;j++) if(reverse[j]>j){
+        const p=base+j*stride,q=base+reverse[j]*stride;
+        const a=re[p],b=im[p]; re[p]=re[q];im[p]=im[q];re[q]=a;im[q]=b;
+      }
+      for(let half=1;half<N;half*=2){
+        const step=N/(2*half);
+        for(let start=0;start<N;start+=2*half) for(let j=0;j<half;j++){
+          const p=base+(start+j)*stride,q=p+half*stride,c=cos[j*step],s=sin[j*step];
+          const a=c*re[q]-s*im[q],b=s*re[q]+c*im[q];
+          re[q]=re[p]-a;im[q]=im[p]-b;re[p]+=a;im[p]+=b;
+        }
+      }
+    }
+  }
+  for(const stride of [1,N]){
+    inverse(elevation,xx,stride);
+    inverse(xy,yy,stride);
+    if(refraction) inverse(slopeX,slopeY,stride);
+  }
+  const bed=refraction && waterLightField(slopeX,slopeY,N,gain,refraction.height,refraction.scale,k,refraction.chop);
+  // Cubic interpolation avoids grid seams in derivatives at high resolution.
+  const cubic=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
+  const result={};
+  let l,i,j,r,t,top,mid,next,bottom,s;
+  function row(f,y){return cubic(f[y+l],f[y+i],f[y+j],f[y+r],t);}
+  function sample(f){return gain*cubic(row(f,top),row(f,mid),row(f,next),row(f,bottom),s);}
+  function sampleWave(u,v){
+    const x=frac(u)*N,y=frac(v)*N;
+    i=Math.floor(x);l=(i-1)&mask;j=(i+1)&mask;r=(i+2)&mask;t=x-i;
+    const m=Math.floor(y);
+    top=((m-1)&mask)*N;mid=m*N;next=((m+1)&mask)*N;bottom=((m+2)&mask)*N;s=y-m;
+    result.h=sample(elevation);result.xx=sample(xx);result.xy=sample(xy);result.yy=sample(yy);
+    return result;
+  }
+  return {sampleWave,bed};
+}
+
+function makeWaterSampler(g, W, base, deep, white, params) {
+  const [frequency, height, distortion, foam, direction, spread, chop, breakup,
+    roughness, contrast, light, scale, density, radius, strength] = params.map(x=>x/100);
+  const P=g.surfacePattern, seed=g.seed, tau=2*Math.PI;
+  const rain=g.waterRain ?? (P==="rain"), caustics=g.waterCaustics ?? (P==="caustics");
+  const impactStrength=params[15]==null ? (P==="rain" ? strength : .78) : params[15]/100;
+  const river=P==="rapids", ocean=P==="waves", surf=P==="surf", swirl=P==="eddy";
+  const k=(ocean?1.6:river?5:3)+frequency*(ocean?6:14);
+  const cycle=g.previewCycle || 0;
+  const angle=direction*tau/3.6, grain=g.grain/100, variation=g.wear/100;
+  const refraction=caustics && height && light ? {height,scale,chop} : null;
+  const {sampleWave,bed}=waveSpectrum(W,k,angle,spread,grain,seed,cycle,river,refraction);
+  const impacts=rain ? makeRainField(seed,density,radius,W,cycle) : null;
+  const crosswind=rain ? periodicField(seed+87,17) : null;
+  const waveScale=Math.min(1,(ocean?3.1:river?6:surf?6.5:10)/k);
+  const warp=periodicField(seed+73,6), drift=periodicField(seed+77,4);
+  // Integer rotations of periodic domains preserve both seams while avoiding
+  // aligned rows of foam. Fade out octaves too fine for the output resolution.
+  const bubbles=periodicField(seed+89,27), froth=periodicField(seed+90,13);
+  const spray=periodicField(seed+91,37), eddies=periodicField(seed+92,9);
+  const fine=1-smoothstep(.25,.55,185/W), middle=1-smoothstep(.25,.55,85/W);
+  const flowX=Math.cos(angle)*.016,flowY=Math.sin(angle)*.016;
+  const driftPhase=Math.sin(tau*cycle), driftCross=Math.cos(tau*cycle)-1;
+  const color=[0,0,0], result={rgb:color,h:0,rough:0,id:1};
+  return (u,v,n,m)=>{
+    let dx=warp(u,v)-.5, dy=drift(u,v)-.5;
+    if(swirl){
+      const x=frac(u)-.5,y=frac(v)-.5;
+      const turn=strength*5*(1-smoothstep(0,.49,Math.hypot(x,y)));
+      const c=Math.cos(turn),s=Math.sin(turn);
+      u=.5+x*c-y*s; v=.5+x*s+y*c;
+    }
+    const U=u+distortion*dx*.046,V=v+distortion*dy*.046;
+    const {h:swell,xx,xy,yy}=sampleWave(U,V);
+    let crest=swell+chop*(swell*swell-.14)*.68;
+    let relief=(swell+(crest-swell)*.62)*waveScale;
+    let focus=0, breaker=0;
+    // Keep the sheltered rain layout quiet. Adding drops to another layout
+    // must not attenuate its underlying swell, current or breaking waves.
+    if(P==="rain"){
+      relief*=.32;
+      crest*=.24+.25*(rain ? density : 0);
+    }
+    let rainLight=0;
+    if(impacts && impactStrength){
+      const wind=crosswind(u,v)-.5;
+      const ripple=.22*(xx+yy-swell);
+      const impact=impacts(u+distortion*(dx*.047+wind*.012+swell*.009),
+                           v+distortion*(dy*.048+wind*.007-ripple*.011),wind+swell+ripple);
+      relief+=impact.height*impactStrength*1.32;
+      rainLight=impactStrength*height*(impact.light*1.74+impact.height*.36);
+    }
+    if(bed){
+      const gain=bed(U,V)-1;
+      focus=light*(gain>0 ? gain/(gain+2.1) : gain*.15);
+    }
+    if(surf || river){
+      // Break where overlapping swells steepen over shallows. Use the
+      // existing wave phases so foam and displacement follow the same crests.
+      const shoal=smoothstep(-.34,.34,dx*.52+dy*.63+(n-.5)*.46);
+      const lift=mix(swell-.24*(xx+yy),swell,river?.78:.38);
+      const energy=lift*(.54+.64*shoal)+.24*(m-.5);
+      breaker=strength*smoothstep(.03,.69,energy)*(.46+.54*shoal);
+      const surge=strength*lift*(shoal-.25)*(river?.31:.68);
+      crest+=surge;
+      relief+=surge*waveScale;
+    }
+    // Largest compressive strain (1 - minimum eigenvalue of the horizontal
+    // Jacobian). Crossing waves can concentrate foam away from the highest peak.
+    const compression=.5*(xx+yy+Math.sqrt((xx-yy)**2+4*xy*xy));
+    const energy=height*(.59+.51*chop);
+    const X=U-flowX*(swell+driftPhase)+flowY*driftCross;
+    const Y=V-flowY*(swell+driftPhase)-flowX*driftCross;
+    const eddy=eddies(2*X+Y,2*Y-X)-.5;
+    const x=X+.026*eddy, y=Y+.021*(m-.5)-.013*eddy;
+    const lace=froth(2*x-y,2*y+x)-.5;
+    const flecks=middle ? middle*(bubbles(3*x+y,3*y-x)-.5) : 0;
+    const mist=fine ? fine*(spray(4*x-3*y,4*y+3*x)-.5) : 0;
+    const bits=.5+flecks*.55+mist*.45;
+    const turbulence=.38*eddy+.39*lace+.31*flecks+.25*mist;
+    const breaking=energy*(.56*compression+.18*crest)+breaker*.57;
+    const field=breaking+breakup*turbulence;
+    const cut=(P==="foam"?.46:.69)-foam*.68;
+    const cap=smoothstep(cut-.18,cut+.2,field)*Math.min(1,foam*5);
+    const foamMask=cap*(1-breakup*.74*smoothstep(-.12,.43,flecks*.55+mist*.45-lace*.32));
+    const tone=(P==="rain" ? crest : crest*.76+(xx+yy)*.095)+rainLight;
+    const depth=clamp(.54-contrast*(tone*.72+breaker*.24)+variation*((n-.5)*.66+(m-.5)*.31+eddy*.22),0,1);
+    const shine=focus*.89+foamMask*(1-focus*.89);
+    for(let i=0;i<3;i++)color[i]=mix(mix(base[i],deep[i],depth),white[i],shine)+foamMask*(bits-.5)*31;
+    result.h=clamp(.5+height*(relief*.44+foamMask*(.003+bits*.001)),.02,.98);
+    result.rough=mix(roughness,.61+.13*bits,foamMask);
+    result.id=foamMask>.5?2:1;
+    return result;
+  };
+}
+
 function advancedPixel(
   g,
   u,
@@ -882,28 +1388,6 @@ function advancedPixel(
       emission = P === "cooled" ? 0 : hot * p4;
       break;
     }
-    case "water": {
-      const k = Math.round(3 + p1 * 11),
-        w1 = wave(u * k + v * 2 + cloud(u, v) * p3 * 2),
-        w2 = wave(v * Math.max(2, k - 1) - u * 3 + mid(u, v) * p3),
-        crest = w1 * 0.56 + w2 * 0.44;
-      const caustic = 1 - smoothstep(0.01, 0.1, Math.abs(w1 - w2));
-      h = 0.5 + (crest - 0.5) * p2 * 0.3;
-      shade += (crest - 0.5) * p2 * 74;
-      t = clamp(0.15 + (1 - crest) * 0.61 + fb * 0.16, 0, 1);
-      if (P === "waves") {
-        shade += (w1 - 0.5) * 28;
-        h += (w1 - 0.5) * p2 * 0.15;
-      }
-      if (P === "caustics") {
-        mask = caustic * 0.75;
-        shade += caustic * 30;
-      }
-      if (P === "foam" || p4 > 0.5) {
-        mask = Math.max(mask, smoothstep(0.67 - p4 * 0.08, 0.83, crest) * (0.5 + p4 * 0.5));
-      }
-      break;
-    }
     case "glass": {
       const scale = Math.round(4 + p3 * 15),
         opacity = (g.detail?.[4] ?? 53) / 100,
@@ -1040,7 +1524,122 @@ function advancedPixel(
       alpha = g.surfaceCutout ? alpha * (1 - glassGap) : 1;
       break;
     }
+    case "cane": {
+      // A repeat contains a complete over-under cycle, even with odd counts.
+      const open = P === "classic", cycle = P === "twill" ? 3 : 2,
+        X = u*cols*cycle, Y = v*rows*cycle, x = Math.round(X), y = Math.round(Y),
+        width = open ? 0.065+p1*0.135 : 0.23+0.26*p1,
+        aa = Math.min(width, Math.max(cols,rows)*cycle*0.45/W),
+        phase = mod(x-y,cycle), top = phase === 0;
+      let cover = 0, level = -1;
+      function reed(offset, along, strand, family, lift, half) {
+        const d = Math.abs(offset), visible = 1-smoothstep(half-aa,half+aa,d);
+        if (!visible) return;
+        cover = Math.max(cover,visible);
+        const s = offset/half, crown = Math.sqrt(Math.max(0,1-s*s)),
+          raise = lift + (0.04+0.11*p2)*crown;
+        if (raise < level) return;
+        level = raise;
+        const tint = hash2(strand,family,seed+73),
+          fibers = wave(s*3.5+0.16*wave(along)+tint)*0.6+wave(s*7+tint)*0.4;
+        t = 0.19+(tint-0.3)*p4*0.94+fb*0.12;
+        shade = (crown-0.78)*68 - s*9 + (fibers-0.5)*p3*42 + (lift-0.4)*90 + tex*14;
+        microHeight = (fibers-0.5)*0.027*p3;
+        rgh = 0.41+0.18*tint+(1-crown)*0.19;
+      }
+      if (open) {
+        // Paired rails anchor two diagonal binding strips.
+        const A = (X+Y)*0.5, B = (X-Y)*0.5,
+          px = mod(X,2)-1, py = mod(Y,2)-1,
+          lift = 0.08*Math.cos(Math.PI*X);
+        reed((A-Math.floor(A)-0.5)*1.414,B,0,2,0.455+lift,width*0.86);
+        reed((B-Math.floor(B)-0.5)*1.414,A,0,3,0.455-lift,width*0.86);
+        for (const side of [-1,1]) {
+          reed(px-side*0.31,Y,mod(x,cycle*cols),0,0.37+0.12*side*Math.sin(Math.PI*Y),width*0.83);
+          reed(py-side*0.31,X,mod(y,cycle*rows),1,0.37-0.12*side*Math.sin(Math.PI*X),width*0.83);
+        }
+      } else {
+        const dx = X-x, dy = Y-y, rise = 0.15*(top?1:-1);
+        reed(dx,Y,mod(x,cycle*cols),0,0.34+rise*Math.cos(dy*Math.PI),width);
+        reed(dy,X,mod(y,cycle*rows),1,0.34-rise*Math.cos(dx*Math.PI),width);
+      }
+      h = level<0 ? 0.15 : mix(0.15,level,cover);
+      if (g.surfaceCutout) alpha = cover;
+      else mask = 1-cover;
+      break;
+    }
+    case "upholstery": {
+      const diamond=P==="classic", channel=P==="channel",
+        X=u*cols, Y=v*rows, A=diamond?X+Y:X, B=diamond?Y-X:Y,
+        dx=A-Math.round(A), dy=B-Math.round(B),
+        ax=Math.abs(dx), ay=Math.abs(dy), seam=0.009+p2*0.049,
+        radius=Math.hypot(dx,dy), angle=Math.atan2(dy,dx),
+        fold=Math.cos(12*angle+0.9*Math.sin(5*angle)+radius*7),
+        gathers=p3*Math.exp(-radius*10)*fold,
+        aPad=Math.sin(ax*Math.PI), bPad=Math.sin(ay*Math.PI),
+        bulge=Math.pow(aPad*(channel?0.88+0.12*bPad:bPad),0.44),
+        edge=channel?ax:Math.min(ax,ay),
+        crease=ridge(edge,seam), pull=Math.exp(-radius*13)*p3,
+        buttonR=p4*0.108, button=p4?ridge(radius,buttonR):0,
+        rim=p4?ridge(Math.abs(radius-buttonR),0.012):0,
+        stitchStrength=(g.detail?.[4]??64)/100,
+        stitch=stitchStrength*ridge(Math.abs(edge-seam*1.3),0.009)*
+          smoothstep(0.24,0.57,wave((channel||ax<ay?B:A)*13))*(1-button);
+      t = 0.15+0.52*(1-bulge)+0.23*pull+fb*0.13;
+      shade = 21*bulge-33*crease-56*pull-27*rim+gathers*60+tex*25;
+      h = 0.32+bulge*(0.11+0.51*p1)-crease*0.06-pull*0.17+gathers*0.088;
+      if (button) h=mix(h,0.34+0.084*Math.sqrt(Math.max(0,1-(radius/buttonR)**2)),button);
+      microHeight=tex*0.004+stitch*0.009;
+      mask=Math.max(stitch,button*(0.97-0.28*rim));
+      ornament=button;
+      rgh=0.51+0.17*(1-bulge)+0.055*noise;
+      break;
+    }
     case "leather": {
+      if (["chester","diamond","doubleDiamond","ventilated","chevron"].includes(P)) {
+        const tuft=P==="chester", chevron=P==="chevron", double=P==="doubleDiamond",
+          pad=(g.detail?.[4]??70)/100, seam=0.009+0.047*(g.detail?.[5]??37)/100,
+          buttonR=tuft?(g.detail?.[6]??56)*0.00125:0, polish=(g.detail?.[7]??52)/100,
+          X=u*cols, Y=v*rows, A=chevron?Y+dist(X)*1.16:X+Y, B=chevron?X:Y-X,
+          dx=A-Math.round(A), dy=B-Math.round(B), ax=Math.abs(dx), ay=Math.abs(dy),
+          edge=chevron?ax:Math.min(ax,ay), radius=Math.hypot(dx,dy),
+          aa=Math.min(0.024,0.45*Math.hypot(cols,rows)/W),
+          // Thin folds fan out from the anchor and die away into the cushion.
+          theta=Math.atan2(dy,dx), phase=Math.sin(theta*5+noise*2+radius*8),
+          tuck=tuft?Math.exp(-radius*7.2)*p3:0,
+          pleat=tuck*(0.5+0.5*Math.cos(theta*13+phase*2.6))**3,
+          trough=1-smoothstep(0,seam+aa,edge),
+          lift=Math.pow(Math.sin(ax*Math.PI)*(chevron?1:Math.sin(ay*Math.PI)),tuft?0.34:0.53),
+          crease=Math.sin((chevron?B:ax<ay?B:A)*Math.PI*26+fb*8)*p3*Math.exp(-edge*16),
+          // Dash spacing is integral per lattice edge. Stitch pairs flank the central groove.
+          offset=double?seam+0.032:tuft?seam+0.008:0,
+          thread=(d,along)=> {
+            const lateral=Math.abs(d-offset), alongDash=dist(13*along)/13;
+            return (1-smoothstep(0.005,0.009+aa,lateral))*
+              (1-smoothstep(0.019,0.03+aa,alongDash))*Math.min(1,0.012/(aa+0.001));
+          },
+          stitch=p4*Math.max(thread(ax,B),chevron?0:thread(ay,A)),
+          capRadius=Math.hypot((dx-dy)*Math.sqrt(rows/cols),(dx+dy)*Math.sqrt(cols/rows))*Math.SQRT1_2,
+          button=buttonR?1-smoothstep(buttonR-aa,buttonR+aa,capRadius):0,
+          dome=buttonR?Math.sqrt(Math.max(0,1-(capRadius/buttonR)**2)):0,
+          rim=buttonR?ridge(Math.abs(capRadius-buttonR),0.016+aa):0,
+          pitch=Math.round(74+p1*129),
+          hide=poly(pitch,Math.round(pitch*1.19),0.0035),
+          pores=1-smoothstep(0.012,0.115,hide.ex),
+          tooth=p2*((pores-0.32)*Math.min(1,W/(pitch*2.5))+tex*0.56),
+          holeR=P==="ventilated"?(g.detail?.[8]??64)*0.00033:0,
+          bore=holeR?Math.hypot(dist(X*11),dist(Y*11))/11:1,
+          perforation=holeR?(1-smoothstep(holeR*0.45,holeR+aa,bore))*smoothstep(seam+0.022,seam+0.07,edge):0;
+        t=0.08+(1-lift)*0.49+tuck*0.48+0.07*fb+tooth*0.14;
+        shade=lift*13-36*trough-58*pleat-38*rim+crease*14+tex*17-tooth*25-88*perforation;
+        h=0.29+(0.13+pad*0.51)*lift-0.052*trough-0.17*tuck-0.065*pleat+crease*0.022;
+        h=mix(h,0.30+dome*0.105,button);
+        microHeight=(stitch*0.023-tooth*0.01-perforation*0.058)*(tuft?0.32:1);
+        mask=Math.max(stitch,button*(0.41+0.59*dome));
+        ornament=button;
+        rgh=clamp(0.72-0.47*polish+tooth*0.19+0.08*(1-lift)+0.26*perforation+stitch*0.12,0.18,0.96);
+        break;
+      }
       const size = P === "reptile" ? Math.round(4 + p1 * 9) : Math.round(12 + p1 * 18),
         c = poly(size, size, 0.014),
         grain = smoothstep(0.015, 0.2, c.ex);
@@ -1330,7 +1929,7 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
     tipRound,
     clearancePct,
     rotation,
-    spokes,
+    guardSpokes,
     rings,
     wireWidth,
     guardAngle,
@@ -1339,6 +1938,8 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
     rimScrews,
     depthPct,
   ] = controls;
+  const detached = opt.fanParts === 1 || opt.fanParts === 2;
+  const spokes = detached ? 0 : guardSpokes;
   const rad = Math.PI / 180,
     tau = Math.PI * 2;
   const hubRadius = hubSize / 100,
@@ -1382,7 +1983,8 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
       metal = 0,
       edge = 0,
       light = 0,
-      lens = 0;
+      lens = 0,
+      lensTint = 1;
     if (standalone) {
       h = 0.5;
       shade = 0;
@@ -1529,7 +2131,9 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
       const inset = round ? radius - Math.hypot(x, y) : Math.min(rx - Math.abs(x), ry - Math.abs(y));
       const border =
         (0.025 + 0.078 * ((standalone ? params[4] : bay.lit ? opt.lightTrim : opt.ventTrim) / 100)) * scaleAt;
-      const cover = step(inset),
+      const rotorOnly = kind === "fan" && detached;
+      const housingOnly = kind === "fan" && opt.fanParts >= 3;
+      let cover = step(inset),
         inner = step(inset - border);
       const rim = step(inset - border * 0.27) - step(inset - border * 0.62);
       const mounting =
@@ -1540,7 +2144,7 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
             : 0.52;
       const plate = bay.fullTile ? railLevel - 0.008 : standalone ? 0.64 : mounting + 0.044;
       // Round terminals sit on a solid rectangular replacement tile.
-      if (round && bay.fullTile) {
+      if (round && bay.fullTile && !rotorOnly && !housingOnly) {
         const seat = step(d - clearance);
         hardware = seat;
         edge = mix(edge, 0.085, seat);
@@ -1581,7 +2185,11 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
         lens = glass * (0.79 + 0.21 * step(lensEdge - ring - aperture * 0.08, aperture * 0.1));
         value = (-14 + (26 * y) / radius + 19 * groove - radial * depth * 41 + lip * 38) * (1 - glass);
         body = mix(0.43 + depth * 0.32 - lip * 0.24, 0.2, glass);
-        recess = 0.035 + radial * depth * 0.19 + (groove * 0.009 - lip * 0.018) * (1 - glass);
+        const dome = glass * Math.max(0, 1 - ((boreSize - lensEdge) / aperture) ** 2);
+        lensTint = 0.85 + 0.15 * dome;
+        value += 31 * dome - 12 * glass;
+        recess = 0.035 + radial * depth * 0.19 + (groove * 0.009 - lip * 0.018) * (1 - glass)
+          - dome * (0.018 + depth * 0.08);
       } else if (kind === "fluorescent") {
         // One parabolic reflector per tube, with a cylindrical lamp and
         // non-emitting porcelain sockets at both ends.
@@ -1593,34 +2201,65 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
         const tubeRadius = Math.min(lane * (0.14 + opt.diameter * 0.0055), length * 0.32);
         const fromEnd = length - Math.abs(along);
         const socket = Math.min(length * 0.32, (0.05 + opt.socket * 0.0024) * boreSize);
-        const tube = step(tubeRadius - lateral * lane);
-        const socketBody = step(tubeRadius * 1.26 - lateral * lane) * step(socket - fromEnd);
-        const collar = tube * (step(fromEnd - socket) - step(fromEnd - socket - 0.034 * boreSize));
-        const active = tube * step(fromEnd - socket - 0.034 * boreSize);
-        const crown = Math.sqrt(1 - clamp((lateral * lane) / tubeRadius, 0, 1) ** 2);
+        const distance = lateral * lane;
+        const tube = step(tubeRadius - distance);
+        const normalized = distance / tubeRadius;
+        const crown = Math.sqrt(Math.max(0, 1 - normalized ** 2));
+        const sleeve = Math.min(boreSize * 0.055, tubeRadius * 0.55, length * 0.09);
+        const end = fromEnd - socket;
+        const porcelain = step(-end);
+        const socketBody = step(tubeRadius * 1.24 - distance) * porcelain;
+        const collar = step(tubeRadius * 1.07 - distance) * (step(end) - step(end - sleeve));
+        const active = tube * step(end - sleeve);
         const reflector = 1 - lateral * lateral,
           depth = opt.reflector / 100;
-        const divider = 1 - step(lane * (1 - lateral) - 0.014 * boreSize);
-        const endShadow = 1 - step(fromEnd - socket, socket);
-        const back = 0.087 + depth * (0.06 + 0.118 * reflector);
+        const dividerDist = lane * (1 - lateral);
+        const dividerWidth = Math.min(0.014 * boreSize, lane * 0.08);
+        const divider = step(dividerWidth - dividerDist);
+        const endShadow = 1 - step(end, socket);
+        // Keep the cylinder tangent to the socket and below the front grille.
+        // Its radius is a distance in the same tile coordinates as the bore.
+        const rise = clamp(tubeRadius * (standalone ? 8 : 14), 0.055, 0.23);
+        const axisDepth = 0.062 + rise;
+        const back = 0.095 + depth * 0.065 + reflector * (rise + depth * 0.18);
         const bayTone = 0.16 + depth * (0.4 * reflector + 0.16 * endShadow);
-        value = mix(19 - reflector * 41 - endShadow * 31, 10 - 47 * collar, Math.max(socketBody, tube));
-        body = mix(bayTone, 0.12 + 0.46 * collar, Math.max(socketBody, tube));
-        recess = mix(back, 0.094 - crown * 0.037, tube);
-        recess = mix(recess, 0.051, socketBody);
+        const occluded = 1 - smoothstep(tubeRadius, tubeRadius * 1.7, distance);
+        value = 19 - reflector * 41 - endShadow * 31 - occluded * 29;
+        body = bayTone;
+        recess = back;
+        // Opal glass retains a lighter crown even when the electrodes are off.
+        const shoulder = smoothstep(0, sleeve * 0.55, end - sleeve);
+        value = mix(value, -78 + 98 * crown - 16 * (1 - shoulder), tube);
+        body = mix(body, 0.1, tube);
+        recess = mix(recess, axisDepth - rise * crown * (0.94 + 0.06 * shoulder), tube);
+        const crimp = step(0.095 * sleeve - Math.abs(end - 0.72 * sleeve));
+        const cap = Math.sqrt(Math.max(0, 1 - (normalized / 1.07) ** 2));
+        value = mix(value, -76 + 113 * cap - 38 * crimp, collar);
+        body = mix(body, 0.43, collar);
+        recess = mix(recess, axisDepth - (rise + 0.009) * cap + 0.012 * crimp, collar);
+        const holder = Math.sqrt(Math.max(0, 1 - (normalized / 1.24) ** 2));
+        const bevel = smoothstep(0, Math.min(socket * 0.32, tubeRadius * 0.4), -end);
+        value = mix(value, -67 + 86 * holder - 25 * (1 - bevel), socketBody);
+        body = mix(body, 0.12, socketBody);
+        recess = mix(recess, axisDepth - (rise + 0.017) * holder + 0.021 * (1 - bevel), socketBody);
         const spacing = (2 * length) / (opt.bars + 1);
         const ribDist = Math.abs(
           along + length - spacing * clamp(Math.round((along + length) / spacing), 1, opt.bars),
         );
-        const crossbar = opt.bars ? 1 - step(ribDist - Math.min(spacing * 0.12, boreSize * 0.022)) : 0;
+        const ribWidth = Math.min(spacing * 0.12, boreSize * 0.022);
+        const crossbar = opt.bars ? step(ribWidth - ribDist) : 0;
+        const rib = Math.min(dividerDist / dividerWidth, opt.bars ? ribDist / ribWidth : 1);
+        const ridge = Math.sqrt(Math.max(0, 1 - rib * rib));
         const grille = Math.max(divider, crossbar);
         const frost = opt.frost / 100;
         body = mix(mix(body, 0.18, frost), 0.26, grille);
         // A failed lamp keeps its curved glass and darkened electrode ends.
         const aging = (1 - output) * (1 - frost);
-        value -= aging * active * (32 + 60 * (1 - step(fromEnd - socket - boreSize * 0.12, boreSize * 0.09)));
-        value = mix(value * (1 - frost), 10, grille);
-        recess = mix(mix(recess, 0.038, frost), 0.017, grille);
+        value -= aging * active * (12 + 60 * (1 - step(fromEnd - socket - boreSize * 0.12, boreSize * 0.09)));
+        const contactShade = 1 - smoothstep(1, 2.1, rib);
+        value = mix(value * (1 - frost) - 23 * contactShade, -54 + 80 * ridge, grille);
+        recess = mix(mix(recess, 0.038, frost), 0.034 - 0.032 * ridge, grille);
+        lensTint = mix(0.56 + 0.44 * crown, 1, frost);
         glass = inner * mix(active, 1, frost) * (1 - grille);
         lens =
           inner *
@@ -1649,6 +2288,13 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
         value = mix(-27, 14, step(dist)) + tex * 3;
         body = mix(0.38, 0.12, glass);
         recess = 0.013 + glass * 0.05;
+        if(strip){
+          // A curved diffuser runs across the narrow axis of a light bar.
+          const arch = Math.sqrt(Math.max(0, 1 - (across / breadth) ** 2));
+          recess -= glass * arch * 0.049;
+          value += glass * (arch * 47 - 38);
+          lensTint = 0.78 + 0.22 * arch;
+        }
       } else if (kind === "fan") {
         // Work inside the bezel, so trim changes cannot clip the rotor or cage.
         const bore = radius - border,
@@ -1663,21 +2309,27 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
         // Swept paddles have narrow roots, a pitched face and rounded tips.
         const t = clamp((r - hubRadius) / (tipRadius - hubRadius), 0, 1);
         const sweep = sweepAngle * rad * (1.33 * t * t - 0.33 * t);
-        const phase = frac(((angle - rotation * rad - sweep) * count) / tau + 0.5) - 0.5;
+        const phase = frac(((angle - rotation * rad - sweep) * count) / tau - (g.previewCycle || 0) + 0.5) - 0.5;
         // A fraction of one blade sector keeps even wide blades from overlapping.
         const halfChord = (0.16 + chordWidth * 0.0031) * (0.524 + 0.476 * Math.sin(2.45 * t));
         const chord = phase / halfChord;
         const side = ((halfChord - Math.abs(phase)) * 2 * Math.PI * r) / count;
         const tip = tipRadius - r - 0.00094 * tipRound * chord * chord;
-        const blade = aa(Math.min(side, tip) - 0.42 * Math.max(0, 0.0021 * tipRound - side - tip));
-        const pitch = clamp(chord, -1, 1) * pitchAmount * 0.02;
-        const lip = 1 - aa(Math.min(side, tip) - 0.013);
+        const bladeMask = aa(Math.min(side, tip) - 0.42 * Math.max(0, 0.0021 * tipRound - side - tip));
+        // Detached parts use silhouette coverage once, at composition time.
+        const blade = rotorOnly ? 1 : housingOnly ? 0 : bladeMask;
+        // A twisted airfoil has a round leading edge and a thinner trailing edge.
+        const span = clamp(chord, -1, 1);
+        const pitch = span * pitchAmount * 0.02 * (1.25 - 0.55 * t);
+        const camber = Math.sqrt(1 - span * span) * (1 - 0.25 * span);
+        const lip = 1 - smoothstep(0, 0.018, Math.min(side, tip));
+        const faceCurve = camber * (1 - 0.44 * lip) * (0.72 + 0.28 * t);
         const shroud = smoothstep(0.93, 1, r);
         body = mix(0.98 - 0.46 * shroud, 0.46, blade);
-        value = mix(-12 + 10 * shroud, 27 * pitch + 13 * lip - 22 * (1 - t), blade);
+        value = mix(-12 + 10 * shroud, 31 * pitch + 82 * faceCurve - 48 - 27 * (1 - t) + 9 * lip, blade);
         recess = mix(
           0.33 + 0.001 * depthPct - 0.1 * shroud,
-          0.111 + depthPct * 0.001 + pitch * 0.028 + 0.006 * pitch * pitch,
+          0.165 + depthPct * 0.001 + pitch * 0.032 - 0.068 * faceCurve,
           blade,
         );
 
@@ -1689,15 +2341,26 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
         const ringDist = spokes && rings ? Math.abs(r - hubRadius - (ringIndex + 0.5) * ringSpacing) : Infinity;
         const stay = aa(wireRadius * 1.5 - stayDist),
           ring = aa(wireRadius - ringDist);
-        const guard = Math.max(stay, ring);
+        const guardMask = Math.max(stay, ring);
+        const guard = housingOnly ? 1 : guardMask;
         const crown = mix(wireProfile(stayDist, wireRadius * 1.5), wireProfile(ringDist, wireRadius), ring);
         const shadow = 1 - smoothstep(wireRadius, wireRadius + 0.026, Math.min(stayDist, ringDist));
         body = mix(body, 0.19, guard);
-        value = mix(value - shadow * 24, -21 + crown * 46, guard);
-        recess = mix(recess, 0.048 - 0.014 * crown - 0.009 * ring, guard);
+        value = mix(value - shadow * 37, -71 + crown * 108 - 16 * (1 - ring), guard);
+        recess = mix(recess, 0.064 - 0.034 * crown - 0.012 * ring, guard);
 
-        const hub = aa(hubRadius - r),
+        const hubMask = aa(hubRadius - r),
+          hub = opt.fanParts === 2 || opt.fanParts === 3 ? 0 : hubMask,
           hr = r / hubRadius;
+        if (rotorOnly) cover = inner = mix(bladeMask, opt.fanParts === 2 ? 0 : 1, hubMask);
+        if (housingOnly) {
+          // Keep only the rim and wire silhouettes. Never bake the dark duct
+          // into the foreground pass or it would hide the moving rotor.
+          const rimMask = cover - inner;
+          const visible = mix(guardMask, 1, hub);
+          inner *= visible;
+          cover = rimMask + inner;
+        }
         const rimBand = smoothstep(0.79, 0.86, hr) - smoothstep(0.915, 0.98, hr);
         const seam = aa(0.006 - Math.abs(r - hubRadius * 0.775));
         const bevel = smoothstep(0.64, 0.775, hr);
@@ -1705,8 +2368,10 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
           Math.min(0.016, 0.055 * hubRadius) - boltDistance(r, angle - Math.PI / 4, hubBolts, hubRadius * 0.65),
         );
         body = mix(body, 0.22 + 0.25 * bevel, hub);
-        value = mix(value, 9 - 10 * hr ** 2 + rimBand * 39 - seam * 44 - bolt * 57, hub);
-        recess = mix(recess, 0.008 + bevel * 0.031 - rimBand * 0.022 + seam * 0.014 + bolt * 0.013, hub);
+        const dome = Math.max(0, 1 - (hr / 0.79) ** 2);
+        value = mix(value, -28 + 58 * dome + rimBand * 51 - seam * 44 - bolt * 57, hub);
+        const hubDepth = 0.024 - dome * 0.048 + bevel * 0.022 - rimBand * 0.028 + seam * 0.014 + bolt * 0.013;
+        recess = mix(recess, hubDepth, hub);
         // Blend in occlusion order, so hidden blades cannot change the
         // finish of a wire or the front of the hub.
         const bladeRough = 0.42 + 0.12 * wear - 0.09 * lip;
@@ -1719,17 +2384,28 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
         thickness = mix(1, mix(mix(mix(0.04, 0.32, blade), 0.14, guard), 0.86, hub), inner);
         // Flare the recess into the bezel and hub. Limit the relief of
         // narrow blades by local chord width so they cannot form spikes.
-        // The wire profile goes into the normal map only.
+        // Bound wire lift by diameter so a single mesh vertex never spans
+        // the full air gap. The normal map carries the remaining profile.
         const bowl = smoothstep(hubRadius, hubRadius + 0.16, r) *
           (1 - smoothstep(0.77, 1, r));
         const depth = 0.095 + 0.0017 * depthPct;
         const chordWidthAtR = halfChord * tau * r / count;
         const shoulder = Math.min(0.12, chordWidthAtR * 0.9);
         const bladeFace = smoothstep(-0.012, shoulder, Math.min(side, tip));
-        const lift = Math.min(spokes ? 0.023 : 0.062, chordWidthAtR * 0.27) * (1 - 0.28 * pitch);
-        const housing = mix(0.009 * (1 - smoothstep(0.84, 1, r)), depth - bladeFace * lift, bowl);
-        fanDetail = (housing - recess) * inner * 0.34;
-        recess = housing;
+        const lift = Math.min(depth * 0.76, chordWidthAtR * 0.82) *
+          clamp(0.27 + 0.72 * faceCurve - 0.22 * pitch, 0.08, 1.08);
+        const wireLift = Math.min(0.048, wireRadius * 4.2) * guard * (0.25 + 0.75 * crown);
+        const shell = mix(0.009 * (1 - smoothstep(0.84, 1, r)), depth - bladeFace * lift, bowl);
+        const housing = mix(shell - wireLift, hubDepth, hub);
+        if (housingOnly) {
+          recess = mix(-wireLift, hubDepth, hub);
+        } else if (rotorOnly) {
+          // Lift the exposed rotor above the mount instead of carving a duct.
+          recess = mix(-0.028 - 0.065 * faceCurve + pitch * 0.016, hubDepth - 0.14, hub);
+        } else {
+          fanDetail = (housing - recess) * inner * 0.34;
+          recess = housing;
+        }
       } else {
         const grille = kind === "grille";
         const verticalSlats = opt.ventAxis === 1;
@@ -1753,22 +2429,33 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
         const hub = grille ? 0 : step(lensEdge - activeWidth);
         const fold = grille ? 0.25 : round ? y / radius : axEdge < ayEdge ? Math.sign(x) : 0.55 * Math.sign(y);
         const pitch = 2 * clamp(mid, 0, 1) - 1;
-        const bevel = 1 - step(edgeDist - period * 0.08);
+        const roll = Math.sqrt(Math.max(0, 1 - pitch * pitch));
+        const endShade = 1 - smoothstep(0, Math.min(period, boreSize * 0.13), runSize - Math.abs(run));
         const spacing = (2 * runSize) / (opt.braces + 1);
         const supportDist = Math.abs(
           run + runSize - spacing * clamp(Math.round((run + runSize) / spacing), 1, opt.braces),
         );
-        const brace = grille && opt.braces ? 1 - step(supportDist - 0.032 * boreSize) : 0;
+        const braceWidth = 0.032 * boreSize;
+        const brace = grille && opt.braces ? step(braceWidth - supportDist) : 0;
+        const braceCrown = Math.sqrt(Math.max(0, 1 - (supportDist / braceWidth) ** 2));
+        const braceShade = grille && opt.braces ? 1 - smoothstep(braceWidth, 2 * braceWidth, supportDist) : 0;
+        const centerCurve = smoothstep(0, centerSize, lensEdge - activeWidth);
         const face = Math.max(brace, hub);
         ventFace = mix(fin, 1, face);
         thickness = mix(1, mix(0.05, 0.42, ventFace) + 0.25 * face, inner);
         body = mix(0.96 - 0.83 * fin, 0.14, face);
-        value = mix(-49 + fin * (32 + tilt * fold * 33 + resolved * (pitch * tilt * 32 + 18 * bevel)), 2, face);
-        recess = mix(
-          0.15 + depth * 0.17 - fin * (0.09 + depth * 0.14 + resolved * pitch * tilt * 0.034),
-          0.038,
-          face,
-        );
+        const bend = resolved * (roll - 0.7);
+        const finTone = -12 + tilt * fold * 32 + resolved * pitch * tilt * 38 + 98 * bend;
+        value = mix(mix(-49, finTone, fin) - 32 * braceShade - 26 * endShade,
+          grille ? -61 + 89 * braceCrown : -28 + 47 * centerCurve, face);
+        const arch = Math.min(0.091, period * (1 - gap) * 2.8);
+        const finDepth = 0.086 + depth * 0.036 - arch * bend - resolved * pitch * tilt * 0.05;
+        // A sharp step down to the duct produces saw teeth where a circular
+        // vane crosses a coarse displacement grid. Roll the gap into a trough.
+        const trough = round ? 0.117 + 0.042 * depth : 0.19 + depth * 0.19;
+        const profile = round ? smoothstep(-gap * 0.48, (1-gap) * 0.26, edgeDist / period) : fin;
+        recess = mix(mix(trough, finDepth, profile),
+          grille ? 0.046 - 0.052 * braceCrown : 0.054 - 0.059 * centerCurve, face);
       }
       if (glass && kind !== "fluorescent") {
         const cells = 24;
@@ -1811,16 +2498,17 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
       hardware = Math.max(hardware, cover);
       const frameTone = 0.07;
       const fill = inner / Math.max(cover, 0.00001);
-      if (!bay.fullTile || round) shade -= (step(inset + 0.018) - cover) * 42;
+      if (!rotorOnly && !housingOnly && (!bay.fullTile || round)) shade -= (step(inset + 0.018) - cover) * 42;
       shade = mix(shade, mix(11 + rim * 28 - screw * 106, value, fill) + tex * grain * 22 - dirt * 0.4, cover);
       tone = mix(tone, 0.14, cover);
       edge = mix(edge, mix(frameTone, body, fill), cover);
       const trimDetail = rim * 0.023 - screw * 0.02;
       if (kind === "fan") {
-        fanDetail += trimDetail * cover;
+        if (!rotorOnly) fanDetail += trimDetail * cover;
         // Extend the mounting plane under the transparent margin so mesh
         // triangles don't pull the silhouette backwards at the alpha edge.
-        h = mix(standalone ? plate : h, plate - recess * fill, cover);
+        const mount = rotorOnly && !standalone ? Math.max(h, plate) : plate;
+        h = mix(standalone ? plate : h, mount - recess * fill, cover);
       } else h = mix(h, plate + trimDetail - recess * fill, cover);
       if (kind === "fan") {
         rough = mix(rough, mix(0.36, fanRough, fill), cover);
@@ -1845,7 +2533,7 @@ function makeCeilingSampler(g, W, base, alt, trim, params) {
           mix(fixtureFinish[i], 27, edge),
           standalone ? 0 : hardware,
         ) + shade,
-        lampColor[i] * (0.49 + 0.51 * brightness * output) + tex * 4,
+        lampColor[i] * lensTint * (0.49 + 0.51 * brightness * output) + tex * 4,
         lens,
       ),
     );

@@ -80,8 +80,44 @@ function studioLight(rx, ry, rz, roughness) {
     return room + panels * (1 - roughness * 0.85);
   });
 }
+function softwareSunTree(mesh, eye) {
+  const groups = mesh.groups.filter(group => sceneGroupVisible(group,eye));
+  const key = groups.map(g => g.start).join(",");
+  if(visibilityCache?.mesh!==mesh)visibilityCache={mesh,lamps:[],lampKey:[]};
+  const cache = visibilityCache;
+  if (cache.sunGroups !== key) {
+    cache.sunGroups = key;
+    if (groups.length === mesh.groups.length) {
+      cache.sunTree = cache.tree ??= buildRayTree(mesh);
+    } else {
+      const indices = new Uint32Array(groups.reduce((sum,g) => sum+g.count, 0));
+      let offset = 0;
+      for (const group of groups) {
+        indices.set(mesh.indices.subarray(group.start,group.start+group.count), offset);
+        offset += group.count;
+      }
+      cache.sunTree = buildRayTree({vertices:mesh.vertices, indices});
+    }
+  }
+  return cache.sunTree;
+}
+function sunBlocked(light, pos, nx, ny, nz) {
+  if (!light.sunTree) return false;
+  const [x,y,z] = light.sun.dir, bias = light.bias;
+  return rayOccluded(light.sunTree,pos[0]+bias*nx,pos[1]+bias*ny,pos[2]+bias*nz,x,y,z,Infinity);
+}
+function diffuseSky(x, y, z, light, blocked) {
+  if (!light.skyPower || !light.atlas) return null;
+  const ray = rotateEnvironment(x,y,z,light.environmentRotation);
+  const cosine = blocked ? Math.max(0,dot([x,y,z],light.sun.dir)) : 0;
+  return skyRadiance(light.atlas,...ray).map((value,i) => {
+    const direct = blocked ? Math.min(.9*value, light.sun.energy[i]*cosine) : 0;
+    return (value-direct)*light.skyPower;
+  });
+}
 function environmentLight(x, y, z, roughness, light) {
   const direction = light.environmentRotation ? rotateEnvironment(x, y, z, light.environmentRotation) : [x, y, z];
+  if (light.atlas) return skyRadiance(light.atlas, ...direction, roughness);
   if (light.environment)
     return sampleEnvironment(light.environment, ...direction, roughness * 6).map((c) =>
       mix(c * c * (1.55 + 1.65 * smoothstep(0.62, 1, c)), 0.23, roughness * 0.85),
@@ -174,6 +210,8 @@ function rasterizeMaterial(
   sceneRange = 1,
   thumbnail = false,
   orthoDirection = null,
+  bloomBoost = false,
+  bake = null,
 ) {
   const rgba = new Uint8ClampedArray(w * h * 4),
     depth = new Float32Array(w * h).fill(Infinity),
@@ -197,8 +235,8 @@ function rasterizeMaterial(
   }
   const edge = (ax, ay, bx, by, x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - ax),
     inv255 = 1 / 255;
-  const mapMask = thumbnail ? allPreviewMaps : previewMapUsage(),
-    card = thumbnail || isCardMesh(meshState.type);
+  const mapMask = bake?.mask || (thumbnail ? allPreviewMaps : previewMapUsage()),
+    card = thumbnail || (!bake && isCardMesh(meshState.type));
   const wireOnly = mode === "wireframe";
   wire = wire || wireOnly;
   for (const group of mesh.groups) {
@@ -219,7 +257,7 @@ function rasterizeMaterial(
       brokenPane = tex.glassProfile === "broken";
     const cutout = pane && mask.opacity ? tex.maps?.source.glassCutout : null;
     const rep = group.imported ? 1 : repeat,
-      parallax = thumbnail ? null : parallaxDepth(group, tex, mask, rep, mode);
+      parallax = thumbnail || bake ? null : parallaxDepth(group, tex, mask, rep, mode);
     const clampRelief = rep === 1 && mesh.plane && tex.maps?.source.wrap === false;
     for (let t = group.start; t < group.start + group.count; t += 3) {
       let ia = idx[t],
@@ -303,13 +341,8 @@ function rasterizeMaterial(
                   light.shadowStrength ?? 0,
                 )
               : 1,
-            occ = visibility
-              ? mix(
-                  1,
-                  visibility[ia * 5 + 1] * k0 + visibility[ib * 5 + 1] * k1 + visibility[ic * 5 + 1] * k2,
-                  light.aoStrength ?? 0,
-                )
-              : 1;
+            access = visibility ? visibility[ia * 5 + 1] * k0 + visibility[ib * 5 + 1] * k1 + visibility[ic * 5 + 1] * k2 : 1,
+            occ = mix(1, Math.max(0, access) ** (light.aoContrast ?? 1), light.aoStrength ?? 0);
           let u = card ? clamp(interpolate(9), 0, 1) : frac(interpolate(9) * rep),
             v = card ? clamp(interpolate(10), 0, 1) : frac(interpolate(10) * rep);
           if (parallax) {
@@ -370,21 +403,23 @@ function rasterizeMaterial(
                 atten = light.point ? 1 / (1 + 0.19 * dot(delta, delta)) : 1;
               const L = light.point ? unit(delta) : light.dir,
                 H = unit(L.map((v, i) => v + view[i]));
-              const key = Math.max(0, dot(wall.normal, H)) ** 24 * 0.48 * light.power * atten;
+              const key = Math.max(0, dot(wall.normal, H)) ** 24 * 0.48 * light.power * atten * vis;
+              const specVis=mix(1,access*(light.specularMap ? (tex.aux?.[q] ?? 255)*inv255 : 1),light.specularStrength ?? 0);
               const lighting = environmentLight(...wall.reflected, 0.18, light).map((c) =>
-                clamp(c * (light.studio || 0) * wall.fresnel + key, 0, 0.85),
+                clamp(c * (light.studio || 0) * wall.fresnel * specVis + key, 0, 0.85),
               );
               const fog =
                 1 -
                 Math.exp(
                   -(light.fogDensity || 0) * Math.max(0, Math.hypot(...eye.map((v, i) => v - pos[i])) - 0.8),
                 );
+              const wallSky = diffuseSky(...wall.normal, light, sunBlocked(light,pos,...face));
               const tint = previewSampleAt(tw, th, wall.innerX, wall.innerY),
                 out = p * 4;
               for (let c = 0; c < 3; c++)
                 rgba[out + c] =
                   mix(
-                    (mask.albedo ? tint(color, c) * inv255 : 0.48) * [0.48, 0.56, 0.53][c] + lighting[c],
+                    (mask.albedo ? tint(color, c) * inv255 : 0.48) * ([0.48, 0.56, 0.53][c] + (wallSky?.[c] ?? 0)*.35) + lighting[c],
                     light.fogColor?.[c] ?? 0,
                     fog,
                   ) *
@@ -489,7 +524,7 @@ function rasterizeMaterial(
               ao =
                 mode === "geometry" || !mask.occlusion
                   ? 1
-                  : mix(1, (tex.aux?.[q] ?? 255) * inv255, +mask.occlusion),
+                  : mix(1, ((tex.aux?.[q] ?? 255) * inv255) ** (light.aoContrast ?? 1), +mask.occlusion),
               metal = mode === "geometry" || !mask.metallic ? 0 : (tex.aux?.[q + 1] ?? 0) * inv255,
               emission =
                 mode === "geometry" || !mask.emission ? 0 : (tex.aux?.[q + 2] ?? 0) * inv255 * +mask.emission;
@@ -515,7 +550,7 @@ function rasterizeMaterial(
                       visibility[ia * 5 + 2 + j] * k0 +
                         visibility[ib * 5 + 2 + j] * k1 +
                         visibility[ic * 5 + 2 + j] * k2,
-                      light.shadowStrength ?? 0,
+                      lamp.shadow?.strength ?? light.shadowStrength ?? 0,
                     )
                   : 1,
                 fall = (lamp.power / (1 + 0.85 * d2)) * lv,
@@ -538,12 +573,16 @@ function rasterizeMaterial(
               transmission = pane ? 0.53 + 0.47 * opacity : 1;
             const glazing =
               tex.hasGlazing && mode === "lit" ? (sample ? sample(rough, 1) : rough[q + 1]) * inv255 : 0;
-            const paneTransmission = 1 - clamp(glazing * light.studio * (0.32 + 0.36 * refl) * (1 - r), 0, 0.85);
+            const gloss = tex.glassProfile ? 0 : (1 - smoothstep(0.065, 0.21, r)) * (1 - metal) * (1 - glazing);
+            const paneTransmission = (1 - clamp(glazing * light.studio * (0.32 + 0.36 * refl) * (1 - r), 0, 0.85))
+              * (1 - gloss * (0.075 + 0.70 * refl) * Math.min(1, light.studio));
+            const specAccess=clamp(access*(light.specularMap ? (tex.aux?.[q] ?? 255)*inv255 : 1),0,1);
+            const specVis=mix(1,specAccess**(1+(1-r)*(1+refl)),light.specularStrength ?? 0);
             const studioScale =
                 mode === "geometry"
                   ? 0
                   : light.studio *
-                    ao *
+                    specVis *
                     mix(
                       (1 - r) ** 2 *
                         (tex.glassProfile ? 1.95 : mix(0.54, 1.95, Math.sqrt(glazing))) *
@@ -554,6 +593,14 @@ function rasterizeMaterial(
               studio = studioScale
                 ? environmentLight(2 * facing * X - vx, 2 * facing * Y - vy, 2 * facing * Z - vz, r, light)
                 : null;
+            const blocked = sunBlocked(light,pos,nx,ny,nz);
+            const sky = diffuseSky(X,Y,Z,light,blocked);
+            if (blocked && studio) {
+              const ray = [2*facing*X-vx,2*facing*Y-vy,2*facing*Z-vz];
+              const lobe = smoothstep(1-Math.max(.002,r*r*.65),1,dot(ray,light.sun.dir));
+              for (let i=0;i<3;i++) studio[i] *= 1-.92*lobe;
+            }
+            const limit = light.atlas ? sceneRange ** 2.2 : 1;
             const fog = 1 - Math.exp(-(light.fogDensity || 0) * Math.max(0, vl - 0.8));
             for (let channel = 0; channel < 3; channel++) {
               const source = (glassColor?.[channel] ?? color[q + channel]) * inv255,
@@ -561,12 +608,13 @@ function rasterizeMaterial(
                 key = light.color[channel],
                 ld = channel === 0 ? dr : channel === 1 ? dg : db,
                 ls = channel === 0 ? sr : channel === 1 ? sg : sb;
-              const reflected = (studio?.[channel] ?? 0) * studioScale *
-                mix(mix(0.04 + 0.36 * glazing, Math.pow(base, 2.2), metal), 1, refl);
+              const reflected = (studio?.[channel] ?? 0) * mix(
+                studioScale * mix(mix(0.04 + 0.36 * glazing, Math.pow(base, 2.2), metal), 1, refl),
+                light.studio * specVis * mix(0.125, 0.94, refl) * (1 - r), gloss);
               let val = Math.pow(
                 clamp(
                   (Math.pow(base, 2.2) *
-                    (light.ambient * occ + key * diff * 0.9 + fill * [0.6, 0.8, 1][channel] * occ + ld) *
+                    ((light.ambient + (sky?.[channel] ?? 0)) * occ + key * diff * 0.9 + fill * [0.6, 0.8, 1][channel] * occ + ld) *
                     ao *
                     (1 - metal * 0.72) *
                     transmission +
@@ -574,18 +622,19 @@ function rasterizeMaterial(
                     paneTransmission +
                     reflected,
                   0,
-                  1,
+                  limit,
                 ),
                 1 / 2.2,
               );
               if (mode !== "geometry") {
                 const emit = tex.emissive ? 1 : emission * gain;
+                const tint = tex.emissionRGB ? tex.emissionRGB[(q>>2)*3+channel]*inv255 : source;
                 const backlit = glazing && emit && mask.albedo
-                  ? Math.pow(Math.min(1, Math.pow(source, 2.2) + reflected * smoothstep(0, 0.12, glazing)), 1 / 2.2)
-                  : source;
+                  ? Math.pow(Math.min(limit, Math.pow(tint, 2.2) + reflected * smoothstep(0, 0.12, glazing)), 1 / 2.2)
+                  : tint;
                 val =
                   mix(val, backlit, Math.min(1, emit)) +
-                  source * (Math.max(0, emit - 1) + emit * 0.82 * (sceneRange - 1));
+                  tint * (Math.max(0, emit - 1) + emit * 0.82 * Number(bloomBoost));
               }
               rgba[out + channel] = mix(val, light.fogColor?.[channel] ?? 0, fog) * 255 * outScale;
             }
@@ -830,7 +879,7 @@ function needsLightBacking(albedo) {
 function setMeshBackdrop(live, sky, capture, post) {
   if (sky) post.transparent = true;
   if (capture) return;
-  const light = !sky && !live.wallPreview && genActive && gen.type === "decal" && !isScene(meshState.type) &&
+  const light = !sky && !live.wallPreview && genActive && projectGenerator().type === "decal" && !isScene(meshState.type) &&
     ["lit", "unlit"].includes(meshState.mode) && needsLightBacking(live.albedo);
   const stage = $("meshCanvas").parentElement;
   if (light) {
@@ -839,6 +888,7 @@ function setMeshBackdrop(live, sky, capture, post) {
   } else if (stage.style.background) stage.style.removeProperty("background");
 }
 function renderPostOptions(capture) {
+  if(capture?.bake)return {...capture.bake.post};
   const post = getPostSettings();
   if (capture) {
     post.grainFrame = 0;
@@ -851,7 +901,8 @@ function renderPostOptions(capture) {
 
 function drawSoftwareMesh(capture = null) {
   const canvas = capture ? exportCanvas(capture.width, capture.height) : $("meshSoftCanvas");
-  const live = viewportMaterial(capture);
+  const bake=capture?.bake,mode=bake?"lit":meshState.mode;
+  const live = bake?.live || viewportMaterial(capture);
   if (!live) return;
   if (!capture) {
     $("meshCanvas").hidden = true;
@@ -868,40 +919,54 @@ function drawSoftwareMesh(capture = null) {
     canvas.height = h;
   }
   const mats = sceneMaterials(live),
-    mesh = getDisplacedGeometry(mats),
-    camera = cameraProjection(mesh, w, h),
+    mesh = bake?.mesh || getDisplacedGeometry(mats),
+    camera = bake?.camera || cameraProjection(mesh, w, h, capture?.camera),
     { eye, mvp } = camera,
-    light = currentLighting(),
-    visibility = getVisibility(mesh, light),
+    light = bake?.light || currentLighting(capture),
+    visibility = getVisibility(mesh, light, !capture && lightingSettle),
     sky = paintSkybox(camera, w, h, light, capture),
-    clipped = meshState.cameraMode === "walk" ? clipSoftwareMesh(mesh, mvp, visibility) : { mesh, visibility };
+    clipped = !bake && meshState.cameraMode === "walk" ? clipSoftwareMesh(mesh, mvp, visibility) : { mesh, visibility };
+  if (light.sun && ["lit","geometry"].includes(mode))
+    light.sunTree = softwareSunTree(mesh,eye);
   const post = renderPostOptions(capture),
     usePost =
       (capture ? capture.post : !bypassPost) &&
-      (meshState.mode === "lit" || meshState.mode === "unlit") &&
+      (mode === "lit" || mode === "unlit") &&
       postEnabled(post),
     ctx = canvas.getContext("2d"),
-    sceneRange = usePost && post.bloom ? 2 : 1,
+    sceneRange = usePost && (post.bloom || (light.atlas && post.tone)) ? 2 : 1,
     pixels = rasterizeMaterial(
       clipped.mesh,
       mvp,
       eye,
       light,
-      meshState.repeat,
-      meshState.mode,
+      bake?1:meshState.repeat,
+      mode,
       mats,
       w,
       h,
-      meshState.wire,
+      !bake && meshState.wire,
       clipped.visibility,
       sceneRange,
       false,
       camera.orthoDirection,
+      !!(usePost && post.bloom),
+      bake,
     );
   setMeshBackdrop(live, sky, capture, post);
+  if (sky && usePost) {
+    ctx.drawImage(sky, 0, 0, w, h);
+    const background = ctx.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const alpha = pixels[i+3] / 255;
+      for (let c = 0; c < 3; c++)
+        pixels[i+c] = mix(background[i+c] / sceneRange, pixels[i+c], alpha);
+      pixels[i+3] = 255;
+    }
+  }
   if (capture) {
     if (usePost) applyScreenEffects(pixels, w, h, post, sceneRange);
-    if (sky) {
+    if (sky && !usePost) {
       const foreground = exportCanvas(w, h);
       foreground.getContext("2d").putImageData(new ImageData(pixels, w, h), 0, 0);
       ctx.drawImage(sky, 0, 0, w, h);

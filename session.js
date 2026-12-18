@@ -49,9 +49,10 @@ function validSessionPin(pin){
 function captureSession(){
  const state=captureMaterialState();
  // Number/text fields may not have blurred before the user refreshes.
- if(genActive)state.generator=validateGenerator({...gen,seed:$("genSeed").value,decalText:$("decalText").value,decalSubtext:$("decalSubtext").value});
- if(editingLayer&&state.generator.layers[selectedLayer])state.generator.layers[selectedLayer].name=$("layerName").value.trim().slice(0,36)||layerDefaults[state.generator.layers[selectedLayer].type].name;
- return {version:1,state,source:{name:filename,width:originalW,height:originalH},ui:{panel:activePanel,view:$("previews").dataset.view,tile:e.tile.checked,zoom:e.zoom.value,genPage,previewTab,mapTab,selectedLayer,editingLayer,camera:{pan:panOffset.slice(),mode:meshState.cameraMode,pos:meshState.walkPos.slice(),walkYaw:meshState.walkYaw,walkPitch:meshState.walkPitch,yaw:meshState.yaw,pitch:meshState.pitch,distance:meshState.distance,spin:meshState.spin}},assetKey:null};
+ const target=activeConnection(state.generator)?.generator ?? state.generator;
+ if(genActive)Object.assign(target,validateGenerator({...gen,seed:$("genSeed").value,decalText:$("decalText").value,decalSubtext:$("decalSubtext").value}));
+ if(editingLayer&&target.layers[selectedLayer]&&target.layers[selectedLayer].type!=="placed")target.layers[selectedLayer].name=$("layerName").value.trim().slice(0,36)||layerDefaults[target.layers[selectedLayer].type].name;
+ return {version:1,state,source:{name:filename,width:originalW,height:originalH},ui:{panel:activePanel,view:$("previews").dataset.view,tile:e.tile.checked,zoom:e.zoom.value,genPage,previewTab,mapTab,selectedLayer:connectionEdit?.index ?? selectedLayer,editingLayer:connectionEdit ? !connectionEdit.wall : editingLayer,camera:{pan:panOffset.slice(),mode:meshState.cameraMode,pos:meshState.walkPos.slice(),walkYaw:meshState.walkYaw,walkPitch:meshState.walkPitch,yaw:meshState.yaw,pitch:meshState.pitch,distance:meshState.distance,spin:meshState.spin}},assetKey:null};
 }
 function writeSessionJournal(snapshot){
  const signature=JSON.stringify(snapshot);if(signature===sessionLastSignature)return true;
@@ -124,6 +125,7 @@ async function restoreSession(saved,portable=null){
  scenePins=pins;
  originalW=Math.round(safeNum(saved.source?.width,source.width,1,100000));originalH=Math.round(safeNum(saved.source?.height,source.height,1,100000));
  filename=typeof saved.source?.name==="string"?saved.source.name.slice(0,200):"recovered-texture";$("fileinfo").textContent=filename+".png";
+ finishConnection();
  if(!saved.state.generated){gen=validateGenerator(saved.state.generator);layerSerial=Math.max(0,...gen.layers.flatMap(layer=>[layer.id,layer.maskSeed]));selectedLayer=-1;editingLayer=false;updateGenControls();}
  restoreMaterialState(saved.state);setVisibility();
  const ui=saved.ui;
@@ -153,7 +155,10 @@ async function initSessionRecovery(){
   try{primary=localStorage.getItem(SESSION_KEY);backup=localStorage.getItem(SESSION_BACKUP_KEY);}catch{sessionWritable=false;sessionError("Autosave unavailable. Export a preset to keep your work.");return;}
   if(primary||backup)$("startupLabel").textContent="Restoring your material";
   let restored=false;
-  for(const raw of [primary,backup]){if(!raw)continue;try{await restoreSession(parseSession(raw));restored=true;break;}catch(error){invalid=true;console.warn("Session recovery",error.message);}}
+  for(const raw of [primary,backup]){if(!raw)continue;try{const saved=parseSession(raw);
+    // Recovery link opens the existing work without starting the 3D renderer.
+    if(new URLSearchParams(location.search).get("safePreview")==="1") saved.ui.view="converted";
+    await restoreSession(saved);restored=true;break;}catch(error){invalid=true;console.warn("Session recovery",error.message);}}
   if(!restored&&invalid){sessionWritable=false;sessionError("Recovery failed. Previous save kept; use New session to start over.");}
   else if(!restored)sessionStatus("Autosave ready · stored in this browser","ready");
  }finally{

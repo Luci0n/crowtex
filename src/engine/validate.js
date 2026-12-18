@@ -1,5 +1,7 @@
 "use strict";
 
+const MAX_SURFACE_LAYERS=16;
+
 function safeNum(v, def, min, max) {
   return Number.isFinite(Number(v)) ? clamp(Number(v), min, max) : def;
 }
@@ -15,7 +17,7 @@ function glazingDefault(g) {
   return !facadeProfile(g.surfacePattern) && g.windowGlass === "frosted" ? 57 : 12;
 }
 
-function validateGenerator(raw) {
+function validateGenerator(raw, nested = false) {
   if (!raw || !Object.hasOwn(materials, raw.type)) throw Error("Unknown material type");
   // Expand the former fire layout before validating saved presets and autosaves.
   if (raw.type === "door" && raw.surfacePattern === "fire") {
@@ -30,6 +32,12 @@ function validateGenerator(raw) {
   }
   const type = raw.type,
     g = { ...materials[type], type, seed: Math.round(safeNum(raw.seed, 8241, 0, 999999999)), layers: [] };
+  for (const part of ["all","1","2","3","4","5","6","7","8","9"]) {
+    for (const key of ["roughness","metallic","emission"]) {
+      const value=raw.surfaceFinish?.[part]?.[key];
+      if (Number.isFinite(value)) ((g.surfaceFinish??={})[part]??={})[key]=Math.max(0,Math.min(100,Math.round(value)));
+    }
+  }
   for (const k of ["base", "alt", "joint"]) g[k] = safeHex(raw[k], g[k]);
   for (const [k, a, b] of [
     ["cols", 1, 16],
@@ -39,7 +47,7 @@ function validateGenerator(raw) {
     ["grain", 0, 100],
   ])
     g[k] = Math.round(safeNum(raw[k], g[k], a, b));
-  if (["fence", "glass", "window", "door", "plastic", "decal", "fabric", "mechanical"].includes(type))
+  if (["cane", "fence", "glass", "window", "door", "plastic", "decal", "fabric", "mechanical"].includes(type))
     g.surfaceCutout =
       type === "decal" ||
       (typeof raw.surfaceCutout === "boolean" ? raw.surfaceCutout : !!materials[type].surfaceCutout);
@@ -175,6 +183,11 @@ function validateGenerator(raw) {
   }
   if (type === "door" && g.stainPattern === "auto") g.stainPattern = "rose";
   if (type === "glass" && !raw.stainPattern && g.surfacePattern !== "stained") g.stainPattern = "diamond";
+  if ((type==="flat" || type==="fabric") && g.surfacePattern.startsWith("camo")) {
+    g.camo4=safeHex(raw.camo4,"#23231c");
+    g.camo5=safeHex(raw.camo5,"#879357");
+    g.camo6=safeHex(raw.camo6,"#f2e0c0");
+  }
   if (type === "fabric") {
     g.curtainEdges = ["tile", "hemmed"].includes(raw.curtainEdges)
       ? raw.curtainEdges
@@ -198,7 +211,7 @@ function validateGenerator(raw) {
         raw.detail?.[i],
         i === finishIndex ? glazingDefault(g) : v,
         glazing && i === 25 + panelOffset ? 4 : glazing && i === 15 + panelOffset && type !== "window" ? 1 : 0,
-        glazing && i === 25 + panelOffset
+        type === "water" && i === 4 ? 360 : glazing && i === 25 + panelOffset
           ? 12
           : glazing && i === 20 + panelOffset
             ? 400
@@ -208,12 +221,39 @@ function validateGenerator(raw) {
       ),
     ),
   );
+  if (type === "water") {
+    g.waterRain = typeof raw.waterRain === "boolean" ? raw.waterRain : g.surfacePattern === "rain";
+    g.waterCaustics = typeof raw.waterCaustics === "boolean" ? raw.waterCaustics : g.surfacePattern === "caustics";
+    // Older rain presets shared slot 14 with currents and eddies.
+    if (g.surfacePattern === "rain" && raw.detail?.[15] == null) {
+      g.detail[15] = g.detail[14];
+      g.detail[14] = detailDefaults(type)[14];
+    }
+  }
   if (type === "fabric") {
     g.detail[24]=Math.min(3,g.detail[24]);
     g.detail[25]=Math.min(7,g.detail[25]);
   }
+  if (type === "electrical") {
+    if (Array.isArray(raw.electricalSlots)) {
+      const slots = raw.electricalSlots.slice(0,3).map(value => {
+        const slot = {};
+        if (!value || typeof value !== "object") return slot;
+        if (typeof value.kind === "string" && Object.hasOwn(surfacePatterns.electrical,value.kind))
+          slot.kind = value.kind;
+        for (const key of ["insert","trim"]) if (safeHex(value[key])) slot[key]=safeHex(value[key]);
+        if (value.on === 0 || value.on === 1) slot.on=value.on;
+        if (Number.isFinite(value.depth)) slot.depth=Math.round(clamp(value.depth,0,100));
+        return slot;
+      });
+      if (slots.some(slot=>Object.keys(slot).length)) g.electricalSlots=slots;
+    }
+    for (const [index,max] of [[1,4],[2,3],[5,2],[7,1]]) g.detail[index]=Math.min(max,g.detail[index]);
+  }
   if (type === "wallpaper") g.detail[12]=Math.min(5,g.detail[12]);
   if (type === "mechanical") {
+    const mounts=mechanicalMounts[g.surfacePattern];
+    if (mounts && Object.hasOwn(mounts,raw.mounting)) g.mounting=raw.mounting;
     if (g.detail[16]===customDialUnit && cleanDialText(raw.dialText)) g.dialText=cleanDialText(raw.dialText);
     if (validDialBands(raw.dialBands)) g.dialBands=raw.dialBands.map(b=>b.slice());
     if (validDialRange(raw.dialRange)) g.dialRange=raw.dialRange.slice();
@@ -301,12 +341,34 @@ function validateGenerator(raw) {
     ].includes(raw.foliageType)
       ? raw.foliageType
       : "grass";
+  if (!nested && (type==="window" || type==="door") && raw.wallLink) {
+    const link=materialConnection(raw.wallLink,true);
+    if (link) g.wallLink=link;
+  }
   if (Array.isArray(raw.layers))
-    for (const [i, l] of raw.layers.slice(0, 8).entries()) {
+    for (const [i, l] of raw.layers.slice(0, MAX_SURFACE_LAYERS).entries()) {
+      const excluded=Array.isArray(l?.excludedMaps)?[...new Set(l.excludedMaps.filter(k=>
+        ["color","height","normal","roughness","metallic","occlusion","emission","opacity","thickness","materialId"].includes(k)))]:[];
+      const options=excluded.length?{excludedMaps:excluded}:{};
+      for(const key of ["color","height","normal","roughness","metallic","occlusion","emission","opacity","thickness"]) {
+        const value=l?.mapStrength?.[key];
+        if(Number.isFinite(value) && value<100) (options.mapStrength??={})[key]=Math.max(0,Math.round(value));
+      }
+      for (const key of ["roughness","metallic","emission"]) {
+        const value=l?.mapValues?.[key];
+        if (Number.isFinite(value)) (options.mapValues??={})[key]=Math.max(0,Math.min(100,Math.round(value)));
+      }
+      if (!nested && l?.type==="placed") {
+        const link=materialConnection(l.link);
+        if (link) g.layers.push({...options,type:"placed",id:i+1,maskSeed:i+1,link,
+          name:link.name,enabled:l.enabled!==false,color:link.generator.base,
+          opacity:safeNum(l.opacity,100,0,100)});
+        continue;
+      }
       if (!l || !Object.hasOwn(layerDefaults, l.type)) continue;
       const d = layerDefaults[l.type],
         n = {
-          ...d,
+          ...d,...options,
           type: l.type,
           id: i + 1,
           maskSeed: Math.round(safeNum(l.maskSeed ?? l.id, i + 1, 0, 999999999)),
@@ -321,8 +383,8 @@ function validateGenerator(raw) {
       for (const [k, a, b, def] of [
         ["opacity", 0, 100, d.opacity],
         ["scale", 1, 48, d.scale],
-        ["angle", 0, 180, d.angle],
-        ["coverage", 0, 100, 55],
+        ["angle", 0, l.type==="rain" ? 360 : 180, d.angle],
+        ["coverage", 0, 100, d.coverage ?? 55],
         ["softness", 0, 100, 45],
       ])
         n[k] = Math.round(safeNum(l[k], def, a, b));
@@ -331,9 +393,43 @@ function validateGenerator(raw) {
       n.maskFalloff = Math.round(safeNum(l.maskFalloff, 25, 0, 100));
       n.maskRadius = Math.round(safeNum(l.maskRadius, 5, 1, 16));
       n.maskInvert = l.maskInvert === true;
-      n.pattern = layerPatternValue(l.type, l.pattern);
+      if(l.type==="rain")for(const key of ["runLength","pinning","breakup"])
+        n[key]=Math.round(safeNum(l[key],d[key],0,100));
+      if (Object.hasOwn(d,"extendOpacity")) {
+        n.extendOpacity = l.extendOpacity === true;
+        n.outsideReach=Math.round(safeNum(l.outsideReach,d.outsideReach,0,100));
+      }
+      if (l.type === "coats") {
+        n.undercoat = safeHex(l.undercoat, d.undercoat);
+        n.primer = safeHex(l.primer, d.primer);
+      }
+      n.pattern = layerPatternValue(l.type, l.pattern, false, g.type);
       n.placement = l.placement === "patch" ? "patch" : "whole";
-      for (const [key, def] of Object.entries(layerExtraValues)) n[key] = Math.round(safeNum(l[key], def, 0, 100));
+      for (const [key, def] of Object.entries(layerExtraValues)) n[key] = Math.round(safeNum(l[key], d[key] ?? def, 0, 100));
+      if (l.type==="camo") {
+        const print=camoPaintSettings(n.pattern);
+        for (const key of ["color","alt","joint","camo4","camo5","camo6"])
+          n[key]=safeHex(l[key],print[key]);
+        for (const key of ["markSize","markWidth","detail","darkCoverage","paintRoughness","buildup"])
+          n[key]=Math.round(safeNum(l[key],print[key] ?? d[key],0,100));
+      }
+      if (l.type==="paint") {
+        for (const key of ["alt","joint"]) n[key]=safeHex(l[key],d[key]);
+        for (const key of ["markWidth","buildup","paintRoughness"])
+          n[key]=Math.round(safeNum(l[key],d[key],0,100));
+        n.stencil=l.stencil===true;
+        n.angle=Math.round(n.angle/45)*45;
+      }
+      if (l.type==="paint" || l.type==="camo") {
+        n.paintMetallic=Math.round(safeNum(l.paintMetallic,0,0,100));
+        // Older projects used one finish for all inks.
+        for (const slot of l.type==="paint" ? ["alt","joint"] : ["alt","joint","camo4","camo5","camo6"]) {
+          for (const channel of ["Metallic","Roughness"]) {
+            const key=slot+channel;
+            n[key]=Math.round(safeNum(l[key],n["paint"+channel],0,100));
+          }
+        }
+      }
       g.layers.push(n);
     }
   return g;

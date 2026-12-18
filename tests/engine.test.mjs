@@ -97,6 +97,251 @@ for (const [type, expected] of Object.entries(reference)) {
   });
 }
 
+test("metal layouts match worker bands and retain punch-through opacity",()=>{
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker);
+  const layouts=vm.runInContext("Object.keys(surfacePatterns.metal)",context);
+  for(const surfacePattern of layouts){
+    const g=validateGenerator({...materials.metal,type:"metal",surfacePattern,cols:3,rows:5,seed:8241});
+    if(surfacePattern==="perforated")g.detail[9]=60;
+    const full=makeSurfaceBuffers(64),band=makeSurfaceBuffers(64,32);
+    const rgba=makeProcedural(g,64,full);
+    assert.deepEqual(Buffer.from(render(g,64,band,32,64)),Buffer.from(rgba.subarray(32*64*4)),surfacePattern);
+    for(const key of ["height","roughness","metallic","materialId"])
+      assert.deepEqual(band[key],full[key].subarray(32*64),surfacePattern+" "+key);
+    const alpha=rgba.filter((_,i)=>i%4===3);
+    assert.equal(alpha.includes(0),surfacePattern==="perforated",surfacePattern);
+    assert.ok(alpha.includes(255));
+  }
+});
+
+test("GIF frames carry cumulative timing, transparency and repeat settings",async()=>{
+  const ui=vm.createContext({Blob,Uint8Array,Uint8ClampedArray});
+  vm.runInContext(read("src/export/gifenc.js")+read("src/export/animation-codecs.js"),ui);
+  for(const loop of [true,false]){
+    const gif=ui.animatedImage({format:"gif",w:2,fps:24,colors:32,loop});
+    for(let i=0;i<6;i++)gif.add(Uint8ClampedArray.of(i*20,45,90,255,0,0,0,0,255,255,255,255,32,90,240,255),i);
+    const bytes=Buffer.from(await gif.finish().arrayBuffer());
+    assert.equal(bytes.toString("ascii",0,6),"GIF89a");
+    assert.equal(bytes.includes("NETSCAPE2.0"),loop);
+    const marker=Buffer.from([33,249,4]);
+    let duration=0,count=0;
+    for(let offset=bytes.indexOf(marker);offset>=0;offset=bytes.indexOf(marker,offset+1)){
+      assert.equal(bytes[offset+3]&1,1);
+      duration+=bytes.readUInt16LE(offset+4);
+      count++;
+    }
+    assert.equal(count,6);
+    assert.equal(duration,25);
+    assert.equal(bytes.at(-1),59);
+  }
+});
+
+test("combined export preview uses selected channels and material orientation",()=>{
+  const ui=vm.createContext({
+    previewKinds:["albedo","normal","height","opacity"],genActive:true,
+    motionKind:g=>g,projectGenerator:()=>"water",meshState:{type:"plane"},
+    unit:x=>x,lookAt:x=>x,orthographic:()=>[],matMultiply:()=>[],
+    currentLighting:()=>({}),renderPostOptions:()=>({})
+  });
+  vm.runInContext(read("src/export/map-preview.js"),ui);
+  const scene=ui.proofScene(["normal","opacity","packed"]);
+  assert.equal(scene.floor,true);
+  assert.deepEqual({...scene.mask},{albedo:false,normal:true,height:false,opacity:true});
+  ui.projectGenerator=()=>"fan";
+  ui.meshState.type="floorPlane";
+  assert.equal(ui.proofScene(["albedo"]).floor,false);
+});
+
+test("sheet preview shows only the remaining frames on the last page",()=>{
+  const draws=[];
+  const controls={
+    proofFrame:{setAttribute(){}},
+    proofCanvas:{getContext:()=>({drawImage:(image,x,y)=>draws.push([image,x,y])})}
+  };
+  const ui=vm.createContext({$:id=>controls[id]??={}});
+  vm.runInContext(read("src/export/map-preview.js"),ui);
+  ui.showProofFrame({plan:{cols:3,rows:2,pages:2,count:8},grid:true,index:6,
+    frames:Array.from({length:8},(_,i)=>i+1)});
+  assert.deepEqual(draws,[[7,0,0],[8,240,0]]);
+  assert.equal(controls.proofCounter.textContent,"Page 2 / 2");
+  assert.equal(controls.proofFrame.max,1);
+});
+
+test("animation sheets paginate all channels together and respect memory limits",()=>{
+  const source=read("src/export/maps.js");
+  const values={materialFormat:"sheets",animationCount:24,animationFPS:12,animationSize:512,animationColumns:0};
+  const plan=vm.runInNewContext(source.slice(source.indexOf("function animationPlan"),source.indexOf("function syncAnimationExport"))+";animationPlan",
+    {innerWidth:1200,$:key=>({value:values[key]})});
+  const maps=Array(11).fill("map");
+  const {pages,cols,rows}=plan(maps);
+  assert.equal(pages,Math.ceil(24/(cols*rows)));
+  assert.ok(pages>1 && cols*rows*11<=144);
+  values.animationSize=2048;
+  assert.ok(plan(maps).error);
+  values.materialFormat="sequence";
+  values.animationCount=8;
+  assert.equal(plan(maps).pages,8);
+  values.animationCount=120;
+  assert.ok(plan(maps).error);
+  assert.ok(plan([]).error);
+});
+
+test("foam-free ocean relief spreads energy across waves and loops without a seam",()=>{
+  const sample=vm.runInContext("makeWaterSampler",context);
+  const g=validateGenerator({type:"water",surfacePattern:"waves",seed:8241,grain:83,
+    detail:[66,81,0,0,122,67,0,94,19,77]});
+  const at=cycle=>sample({...g,previewCycle:cycle},256,[100,150,170],[10,20,50],[255,255,255],g.detail);
+  const start=at(0),end=at(1);
+  const size=48,values=[];
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    const args=[x/size,y/size,.5,.5,.5,.5,.5];
+    const h=start(...args).h;
+    assert.ok(Math.abs(h-end(...args).h)<1e-6);
+    values.push(h-.5);
+  }
+  // A few full-tile sine waves produce persistent ribbons. Check that
+  // no single conjugate frequency pair carries a tenth of the variance.
+  const power=values.reduce((sum,h)=>sum+h*h,0)*values.length;
+  assert.ok(power>0);
+  for(let v=0;v<=12;v++) for(let u=-12;u<=12;u++){
+    let real=0,imag=0;
+    for(let i=0;i<values.length;i++){
+      const t=2*Math.PI*(u*(i%size)+v*Math.floor(i/size))/size;
+      real+=values[i]*Math.cos(t);imag+=values[i]*Math.sin(t);
+    }
+    assert.ok(2*(real*real+imag*imag)<power*.1);
+  }
+});
+
+test("water settings explain every slider and compare wave height on a shared scale",()=>{
+  const ui=vm.createContext({gen:{type:"water"},patternMetalSlots:{}});
+  vm.runInContext(read("src/editor/setting-help.js"),ui);
+  const names=vm.runInContext("materialDetails.water.map(row=>row[0])",context);
+  for(const name of [...names,"Depth variation","Fine ripples","Swirl","Impact strength"]){
+    const input={id:"materialDetail1",dataset:{},setAttribute(){},removeAttribute(){}};
+    ui.bindSettingHelp(input,{textContent:name,dataset:{}},"detail");
+    assert.ok(input.dataset.help,name);
+    if(name==="Wave height") assert.equal(input.dataset.exampleMap,"height");
+  }
+});
+
+test("short waves do not dominate storm water normals",()=>{
+  const g=validateGenerator({type:"water",surfacePattern:"waves",seed:8241,grain:83,
+    detail:[66,81,76,55,122,67,82,94,19,77]});
+  const w=192,s=makeSurfaceBuffers(w),pixels=makeProcedural(g,w,s);
+  const maps=createMaps({w,h:w,geometry:s.height,heightCalibration:s.heightCalibration,
+    roughness:s.roughness,luminance:s.height,alpha:pixels.filter((_,i)=>i%4===3),wrap:true},mapDefaults);
+  const nz=maps.normal.filter((_,i)=>i%4===2).sort();
+  // Keep the vast majority of slopes under 45 degrees and retain visible swell.
+  assert.ok(nz[Math.floor(nz.length*.05)]>218);
+  assert.ok(nz[Math.floor(nz.length*.25)]<254);
+});
+
+test("rain and caustics share spectral relief while keeping their own effects",()=>{
+  const sample=vm.runInContext("makeWaterSampler",context);
+  const g=validateGenerator({type:"water",seed:8241,grain:55});
+  const make=(surfacePattern,strength,light,previewCycle)=>{
+    const detail=[49,64,51,0,119,75,25,50,6,89,light,41,90,68,strength];
+    return sample({...g,surfacePattern,previewCycle,waterRain:surfacePattern==="rain",waterCaustics:surfacePattern==="caustics"},256,[80,190,233],[10,85,155],[245,255,255],detail);
+  };
+  for(const phase of [0,.375]){
+    const plain=make("classic",0,0,phase),quiet=make("rain",0,0,phase),rain=make("rain",90,0,phase);
+    const dark=make("caustics",0,0,phase),lit=make("caustics",0,95,phase);
+    let drops=0,refraction=0;
+    for(let i=0;i<512;i++){
+      const args=[i/512,(i*137%512)/512,.5,.5];
+      const base=plain(...args),calm=quiet(...args),wet=rain(...args);
+      const unlit=dark(...args),sunlit=lit(...args);
+      assert.ok(Math.abs(calm.h-.5-(base.h-.5)*.32)<1e-6);
+      assert.equal(unlit.h,base.h);
+      assert.equal(sunlit.h,base.h);
+      assert.equal(sunlit.rough,base.rough);
+      if(Math.abs(wet.h-calm.h)>.0001) drops++;
+      if(Math.abs(sunlit.rgb[0]-unlit.rgb[0])>1) refraction++;
+    }
+    assert.ok(drops>5 && refraction>5);
+  }
+});
+
+test("water effects stack independently and preserve legacy rain intensity",()=>{
+  const legacy=validateGenerator({type:"water",surfacePattern:"rain",detail:[49,64,51,0,119,75,25,50,6,89,95,41,90,68,91]});
+  assert.equal(legacy.waterRain,true);
+  assert.equal(legacy.waterCaustics,false);
+  assert.equal(legacy.detail[15],91);
+  assert.equal(validateGenerator({type:"water",surfacePattern:"caustics"}).waterCaustics,true);
+  const sample=vm.runInContext("makeWaterSampler",context);
+  for(const surfacePattern of ["waves","caustics","rain","rapids","eddy","surf","foam","classic"]){
+    function make(waterRain,waterCaustics){
+      const g=validateGenerator({...legacy,surfacePattern,waterRain,waterCaustics});
+      assert.equal(g.waterRain,waterRain);
+      assert.equal(g.waterCaustics,waterCaustics);
+      assert.equal(g.detail[15],91);
+      return sample(g,128,[80,190,233],[10,85,155],[245,255,255],g.detail);
+    }
+    const base=make(false,false),rain=make(true,false),both=make(true,true);
+    let drops=0,light=0;
+    for(let i=0;i<256;i++){
+      const args=[i/256,(i*137%256)/256,.5,.5];
+      const dry=base(...args),wet=rain(...args),lit=both(...args);
+      assert.equal(wet.h,lit.h);
+      assert.equal(wet.rough,lit.rough);
+      if(Math.abs(dry.h-wet.h)>.0001) drops++;
+      if(Math.abs(lit.rgb[0]-wet.rgb[0])>1) light++;
+    }
+    assert.ok(drops>0 && light>0,surfacePattern);
+  }
+});
+
+test("caustic light follows wave height without embossing the pool bed", () => {
+  const sample = vm.runInContext("makeWaterSampler",context);
+  const g = validateGenerator({type:"water",surfacePattern:"caustics",seed:8241});
+  const at = (height, light) => {
+    const params = [...g.detail];
+    params[1]=height;
+    params[10]=light;
+    return sample(g,512,[80,190,233],[10,85,155],[245,255,255],params)(.37,.25,.5,.5,.5,.5,.5);
+  };
+  assert.deepEqual(at(0,100),at(0,0));
+  const lit=at(29,100), unlit=at(29,0);
+  assert.notDeepEqual(lit.rgb,unlit.rgb);
+  assert.equal(lit.h,unlit.h);
+  assert.equal(lit.rough,unlit.rough);
+});
+
+test("water spectra repeat, agree with worker bands and distinguish foam from smooth water", () => {
+  const worker = vm.createContext({self:{}});
+  vm.runInContext(generatorSource(), worker);
+  const {makeWaterSampler, surfacePatterns} = vm.runInContext("({makeWaterSampler,surfacePatterns})", context);
+  const render = vm.runInContext("makeProcedural",worker);
+  const colors = new Set();
+  for (const surfacePattern of Object.keys(surfacePatterns.water)) {
+    const g = validateGenerator({type:"water", surfacePattern, seed:8241});
+    const sample = makeWaterSampler(g,128,[100,150,170],[10,20,50],[255,255,255],g.detail);
+    const at = (x,y) => {
+      const z = sample(x,y,.42,.66,.51,.77,.33);
+      return [z.h,z.rough,...z.rgb];
+    };
+    for (let i=0;i<16;i++) {
+      const x=i*.031,y=i*.057;
+      const a=at(x,y),b=at(x+1,y),c=at(x,y+1);
+      assert.ok(a.every((v,j)=>Math.abs(v-b[j])<1e-7 && Math.abs(v-c[j])<1e-7),surfacePattern);
+    }
+    const surface=makeSurfaceBuffers(48), band=makeSurfaceBuffers(48,24);
+    const pixels=makeProcedural(g,48,surface);
+    colors.add(hash(pixels));
+    assert.deepEqual(Buffer.from(render(g,48,band,24,48)),Buffer.from(pixels.subarray(48*24*4)));
+    for(const key of ["height","roughness"]) {
+      assert.ok(surface[key].every(Number.isFinite));
+      assert.deepEqual(surface[key].slice(48*24),band[key]);
+    }
+    assert.ok(Math.max(...surface.height)>Math.min(...surface.height));
+    if(surfacePattern==="foam") assert.ok(Math.max(...surface.roughness)>Math.min(...surface.roughness));
+  }
+  assert.equal(colors.size,Object.keys(surfacePatterns.water).length);
+});
+
 test("masonry, timber and panel profiles tile and reproduce every worker band", () => {
   const {surfacePatterns, patternCell} = vm.runInContext("({surfacePatterns,patternCell})",context);
   for (const type of ["brick","wood","panel"]) for (const surfacePattern of Object.keys(surfacePatterns[type])) {
@@ -301,6 +546,70 @@ test("extractor hub and bezel hide the blades in every surface channel", () => {
   }
 });
 
+test("export zoom keeps an off-center anchor fixed after panning",()=>{
+  const source=read("src/export/image.js");
+  const zoom=vm.runInNewContext("("+source.slice(source.indexOf("function zoomExportPan"),source.indexOf("function exportYaw"))+")");
+  const pan=[.18,-.12],cursor=[-.2,.32];
+  for(const factor of [.5,1.4,2]){
+    const moved=zoom(pan,cursor,factor);
+    for(let i=0;i<2;i++)assert.ok(Math.abs((cursor[i]-pan[i])*factor+moved[i]-cursor[i])<1e-9);
+  }
+});
+
+test("export camera fits displaced corners independently of viewport pan and zoom",()=>{
+  const gl=read("src/preview/webgl.js"),camera=read("src/preview/camera.js"),geometry=read("src/preview/geometry.js");
+  const meshState={type:"plane",distance:75,yaw:1,pitch:.4};
+  const ui=vm.createContext({meshState,sceneDefinitions:{},panOffset:[50,10,0]});
+  vm.runInContext(geometry.slice(geometry.indexOf("const cross ="),geometry.indexOf("const sceneDefinitions"))+
+    gl.slice(0,gl.indexOf("const meshVS"))+
+    camera.slice(camera.indexOf("function orbitTarget"),camera.indexOf("function backgroundSampler")),ui);
+  const vertices=[];
+  for(const x of [-1,1])for(const y of [-1,1])for(const z of [-.1,.25])vertices.push(x,y,z,0,0,0,0,0,0,0,0);
+  for(const ortho of [false,true])for(const pitch of [-Math.PI/2,.5,Math.PI/2])for(const w of [256,1024]){
+    const {mvp}=ui.cameraProjection({vertices},w,512,{yaw:.78,pitch,ortho,fill:.94,fov:38});
+    let extent=0;
+    for(let i=0;i<vertices.length;i+=11){
+      const at=j=>mvp[j]*vertices[i]+mvp[j+4]*vertices[i+1]+mvp[j+8]*vertices[i+2]+mvp[j+12];
+      assert.ok(at(3)>0 && Math.abs(at(2))<=at(3));
+      extent=Math.max(extent,Math.abs(at(0)/at(3)),Math.abs(at(1)/at(3)));
+    }
+    assert.ok(Math.abs(extent-.94)<1e-5);
+    const zoomed=ui.cameraProjection({vertices},w,512,{yaw:.78,pitch,ortho,fill:.94,fov:38,
+      crop:{scale:1.5,x:.1,y:-.2}}).mvp;
+    for(let i=0;i<16;i+=4){
+      assert.ok(Math.abs(zoomed[i]-(mvp[i]-.1*mvp[i+3])*1.5)<1e-5);
+      assert.ok(Math.abs(zoomed[i+1]-(mvp[i+1]+.2*mvp[i+3])*1.5)<1e-5);
+      assert.equal(zoomed[i+3],mvp[i+3]);
+    }
+  }
+  assert.deepEqual(meshState,{type:"plane",distance:75,yaw:1,pitch:.4});
+  assert.deepEqual(ui.panOffset,[50,10,0]);
+});
+
+test("orbit yaw stays fixed through off-center zoom at either pole",()=>{
+  const gl=read("src/preview/webgl.js"),camera=read("src/preview/camera.js");
+  const state={yaw:1.23,type:"plane",fov:60};
+  const geometry=read("src/preview/geometry.js");
+  const ui=vm.createContext({meshState:state,sceneDefinitions:{},clamp:vm.runInContext("clamp",context)});
+  vm.runInContext(geometry.slice(geometry.indexOf("const cross ="),geometry.indexOf("const sceneDefinitions"))+
+    gl.slice(0,gl.indexOf("const meshVS"))+
+    camera.slice(camera.indexOf("function movePivot"),camera.indexOf("function easeCamera"))+
+    camera.slice(camera.indexOf("function orbitTarget"),camera.indexOf("function backgroundSampler"))+
+    camera.slice(camera.indexOf("function orbitZoomLimits"),camera.indexOf("function sceneGroupVisible")),ui);
+  const stage={clientWidth:800,clientHeight:600,getBoundingClientRect:()=>({left:0,top:0,width:800,height:600})};
+  for(const sign of [-1,1])for(const projection of ["orthographic","perspective"]){
+    Object.assign(state,{pitch:sign*Math.PI/2,distance:4,projection});
+    ui.panOffset=[2,0,-3];
+    for(const distance of [1,7,2.5,4]){
+      ui.focusZoom(stage,600,180,distance);
+      const view=ui.cameraProjection({},800,600).skyView;
+      assert.ok(Math.abs(view[0]-Math.cos(state.yaw))<1e-6);
+      assert.ok(Math.abs(view[8]+Math.sin(state.yaw))<1e-6);
+    }
+    assert.ok(ui.panOffset.every((v,i)=>Math.abs(v-[2,0,-3][i])<1e-6));
+  }
+});
+
 test("fan settings migrate and clamp, and zero spokes remove the entire guard", () => {
   function fan(detail) {
     return validateGenerator({type:"fixture", surfacePattern:"fan", seed:8241, layers:[], detail});
@@ -318,9 +627,38 @@ test("fan settings migrate and clamp, and zero spokes remove the entire guard", 
   assert.deepEqual(makeProcedural(g,128,b),pixels);
   g.detail[14] = 9;
   makeProcedural(g,128,b);
-  // Adding the guard limits blade lift to avoid bending the wire pattern.
+  // The guard adds shallow crowns and fine normal detail.
   assert.notDeepEqual(a.height,b.height);
   assert.notDeepEqual(a.microHeight,b.microHeight);
+});
+
+test("fluorescent glass curves in color and height independently of power",()=>{
+  const controls=vm.runInContext("fixtureDetails",context);
+  const sampler=vm.runInContext("makeCeilingSampler",context);
+  for(const type of ["fixture","ceiling"]){
+    const g=validateGenerator({type,surfacePattern:type==="fixture"?"fluorescent":"coffer",
+      cols:1,rows:1,ceilingLight:"fluorescentTile",ceilingPlan:"1".padEnd(256,"0"),layers:[]});
+    for(const [key,value] of Object.entries({tubes:3,bars:0,frost:0,lightAxis:1,diameter:45})){
+      g.detail[g.detail.length-controls.length+controls.findIndex(row=>row[7]===key)]=value;
+    }
+    function section(power){
+      g.lightLevels={0:[100,100,power,100]};
+      const gray=[188,188,188];
+      const sample=sampler(g,2048,gray,gray,[48,48,48],g.detail);
+      return Array.from({length:200},(_,i)=>sample(.5,.5+i/2048,0,0,0,0,0));
+    }
+    const lit=section(100),off=section(0);
+    const radius=lit.findIndex(p=>p.emission<.05);
+    assert.ok(radius>10);
+    const side=Math.floor(radius*.85);
+    for(const points of [lit,off]){
+      assert.ok(points[0].h-points[side].h>.035);
+      assert.ok(points[0].rgb[0]-points[side].rgb[0]>18);
+      assert.ok(points[0].h>points[side>>1].h && points[side>>1].h>points[side].h);
+    }
+    assert.equal(off[0].emission,0);
+    assert.deepEqual(off.map(p=>p.h),lit.map(p=>p.h));
+  }
 });
 
 test("fluorescent fixtures have separate tubes and opaque, unlit sockets and baffles", () => {
@@ -425,6 +763,7 @@ test("idle resolution upgrade waits for release, joins exports and cancels on ne
       });
     }
   });
+  vm.runInContext(read("src/editor/connections.js"),state);
   vm.runInContext(read("src/render/pipeline.js"),state);
   state.syncResolution=()=>{};
   state.applyGeneratedPreview=(_,size)=>state.source.width=size;
@@ -452,7 +791,7 @@ test("idle resolution upgrade waits for release, joins exports and cancels on ne
 });
 
 test("continuous edits display a draft, then settle on the latest recipe", async () => {
-  let timer, finish;
+  let timer, finish, badgeUpdates = 0;
   const frames = [];
   const state = vm.createContext({
     genActive: true, genDirty: true, gen: { type: "door", seed: 2, wear: 1 },
@@ -460,12 +799,13 @@ test("continuous edits display a draft, then settle on the latest recipe", async
     previewWorkerBusy: false, lastRenderMs: 0, PREVIEW_MAX: 512,
     e: { resolution: { value: 512 } }, navigator: { deviceMemory: 8 },
     Worker: class {}, OffscreenCanvas: class {}, structuredClone, console,
-    historySchedule() {}, showRenderHint() {}, finishRenderHint() {},
+    scheduleDockChanges() { badgeUpdates++; }, historySchedule() {}, showRenderHint() {}, finishRenderHint() {},
     afterPaint: (fn) => fn(), setTimeout(fn) { timer = fn; return 1; }, clearTimeout() {},
     generateInWorker: (recipe, w) => new Promise((resolve) => {
       finish = () => resolve({ rgba: new Uint8Array(4), surface: {}, wear: recipe.wear, w });
     }),
   });
+  vm.runInContext(read("src/editor/connections.js"),state);
   vm.runInContext(read("src/render/pipeline.js"), state);
   state.applyGeneratedPreview = (frame) => { frames.push([frame.w, frame.wear]); state.genDirty = false; };
   state.render = () => {};
@@ -478,6 +818,7 @@ test("continuous edits display a draft, then settle on the latest recipe", async
   state.gen.wear = 3;
   state.job++;
   state.schedule();
+  assert.equal(badgeUpdates, 3);
   finish();
   await new Promise(setImmediate);
   assert.equal(state.genDirty, true);
@@ -488,6 +829,597 @@ test("continuous edits display a draft, then settle on the latest recipe", async
   assert.deepEqual(frames, [[256, 2], [512, 3]]);
   assert.equal(state.queued, false);
   assert.equal(state.genDirty, false);
+});
+
+test("crack layers taper, tile and reproduce partial worker renders", () => {
+  const worker = vm.createContext({self:{}});
+  vm.runInContext(generatorSource(), worker);
+  const render = vm.runInContext("makeProcedural", worker);
+  const w=96, g=validateGenerator({type:"brick",seed:8241,layers:[{type:"cracks",id:1}]});
+  const l=g.layers[0];
+  assert.equal(l.pattern,"fracture");
+  const bare=makeSurfaceBuffers(w);
+  const original=makeProcedural({...g,layers:[]},w,bare);
+  const outputs=[];
+  for(const pattern of ["fracture","directional","hairline","staircase"]) {
+    l.pattern=pattern;
+    const sf=makeSurfaceBuffers(w), band=makeSurfaceBuffers(w,39);
+    const color=makeProcedural(g,w,sf);
+    outputs.push(color);
+    assert.deepEqual(Array.from(render(g,w,band,57,w)),Array.from(color.slice(57*w*4)));
+    assert.deepEqual(band.height,sf.height.slice(57*w));
+    assert.deepEqual(band.roughness,sf.roughness.slice(57*w));
+    assert.notDeepEqual(original,color);
+    const sample=vm.runInContext("mineralMarks",context)(123,false,0.75,0,l);
+    let hits=0;
+    for(let i=0;i<512;i++) {
+      const y=i/512, v=sample(0,y,0.003,0);
+      if(v>0) hits++;
+      assert.equal(v,sample(1,y,0.003,0));
+      assert.equal(sample(y,0,0.003,0),sample(y,1,0.003,0));
+    }
+    assert.ok(hits>0);
+  }
+  assert.notDeepEqual(outputs[0],outputs[1]);
+  assert.notDeepEqual(outputs[0],outputs[2]);
+  assert.notDeepEqual(outputs[0],outputs[3]);
+  assert.equal(validateGenerator(g).layers[0].pattern,"staircase");
+  assert.equal(validateGenerator({...g,type:"plaster"}).layers[0].pattern,"fracture");
+  l.coverage=0;
+  assert.deepEqual(original,makeProcedural(g,w));
+});
+
+test("staircase cracks stay in mortar on every brick bond, including wrapped joints", () => {
+  const {brickCrackRoute,patternCell,surfacePatterns} =
+    vm.runInContext("({brickCrackRoute,patternCell,surfacePatterns})",context);
+  const layer={buildup:60,softness:45,detail:55,pattern:"fracture"};
+  assert.equal(brickCrackRoute("classic",4,8,0.5,0.045,{...layer,buildup:0},42),null);
+  for (const layout of Object.keys(surfacePatterns.brick)) {
+    for (const [cols,rows,offset] of [[4,8,0.5],[5,6,0.31],[3,4,0]]) {
+      const route=brickCrackRoute(layout,cols,rows,offset,0.045,layer,42);
+      let turns=0;
+      for(let id=0;id<7;id++) {
+        for(const line of route(id,0.92)) {
+          let prev;
+          assert.ok(line.length>1);
+          for(const [x,y] of line) {
+            const tile=patternCell("brick",layout,x,y,cols,rows,42,offset);
+            assert.ok(Math.min(tile.ex,tile.ey)<0.045,layout+" crossed face at "+x+","+y);
+            if (prev) {
+              assert.ok(Math.hypot(x-prev[0],y-prev[1])<0.015);
+              if (Math.abs(x-prev[0])>0.002) turns|=1;
+              if (Math.abs(y-prev[1])>0.002) turns|=2;
+            }
+            prev=[x,y];
+          }
+        }
+      }
+      assert.equal(turns,3,layout);
+    }
+  }
+});
+
+test("brick cracks wander inside the bed and lose corners only on the inside of turns", () => {
+  const {brickCrackRoute,crackChips}=vm.runInContext("({brickCrackRoute,crackChips})",context);
+  const l={buildup:60,softness:45,markSize:72,detail:0};
+  const route=(softness,chips)=>brickCrackRoute("classic",4,8,0.5,0.045,{...l,softness},42,chips)(0,1)[0];
+  const events=[];
+  const line=route(45,{corner:(...args)=>events.push(args)});
+  assert.ok(events.length>0);
+  assert.deepEqual(line,route(45));
+  const smooth=route(0);
+  assert.ok(line.some(([x,y],i)=>Math.hypot(x-smooth[i][0],y-smooth[i][1])>0.001));
+  const ink=crackChips("brick","classic",l,512,42,null);
+  assert.equal(crackChips("brick","classic",{...l,markSize:0},512,42,null),null);
+  for(let key=0;key<12;key++) ink.corner(0,0,1,-1,0.005,0.125,key);
+  const depth=(x,y)=>ink.sample(x,y,0.02,0)?.cornerDepth ?? 0;
+  assert.ok(depth(0.008,0.992)>0);
+  assert.equal(depth(0.992,0.992),0);
+  assert.equal(depth(0.008,0.008),0);
+});
+
+test("crack paths and fork density depend on the substrate without chips or cavity steering", () => {
+  const marks=vm.runInContext("mineralMarks",context);
+  function paths(type,detail) {
+    const l={scale:1,pattern:"fracture",detail,buildup:0,markSize:0};
+    const segments=[];
+    let forks=0;
+    const sampler=marks(8241,false,0.55,0,l,null,{scatter(x,y,angle,radius,key,level,first) {
+      segments.push([x,y]);
+      if (first && level>0) forks++;
+    }},type);
+    for(let i=0;i<128;i++) {
+      const t=i/128;
+      assert.equal(sampler(0,t,.004,0),sampler(1,t,.004,0));
+      assert.equal(sampler(t,0,.004,0),sampler(t,1,.004,0));
+    }
+    return {segments,forks};
+  }
+  const concrete=paths("concrete",50), plaster=paths("plaster",50);
+  assert.deepEqual(plaster,paths("plaster",50));
+  assert.ok(plaster.forks>concrete.forks);
+  assert.equal(paths("plaster",0).forks,0);
+  assert.equal(paths("concrete",0).forks,0);
+  assert.notDeepEqual(paths("plaster",0),paths("concrete",0));
+});
+
+test("crack chipping changes local color, relief and roughness without shifting the split", () => {
+  const w=128;
+  for (const type of ["brick","concrete","plaster","wood"]) {
+    const draw = (markSize,relief=50,opacity=100) => {
+      const g=validateGenerator({type,seed:8241,layers:[{type:"cracks",id:1,markSize,relief,opacity}]});
+      const sf=makeSurfaceBuffers(w);
+      return {color:makeProcedural(g,w,sf),sf};
+    };
+    const clean=draw(0), chipped=draw(80), flat=draw(80,0);
+    assert.notDeepEqual(clean.color,chipped.color);
+    assert.deepEqual(flat.color,chipped.color);
+    assert.notDeepEqual(clean.sf.roughness,chipped.sf.roughness);
+    assert.ok(chipped.sf.height.some((v,i)=>v<clean.sf.height[i]));
+    assert.ok(chipped.sf.height.every((v,i)=>v<=clean.sf.height[i]));
+    assert.deepEqual(draw(80,50,0),draw(0,50,0));
+  }
+});
+
+test("paint finishes follow individual inks, including worn and stenciled regions", () => {
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker);
+  const size=96, base={...materials.metal,type:"metal",surfacePattern:"classic",seed:8241};
+  const bare=makeSurfaceBuffers(size);
+  makeProcedural(validateGenerator(base),size,bare);
+  for (const [type,pattern,slot] of [["paint","classic","alt"],["paint","fan","joint"],["camo","desert","camo6"]]) {
+    const old=validateGenerator({...base,layers:[{type,pattern,paintRoughness:88,buildup:0,scale:2}]});
+    const l=old.layers[0];
+    assert.equal(l[slot+"Roughness"],88);
+    assert.equal(l[slot+"Metallic"],0);
+    const original=makeProcedural(old,size,makeSurfaceBuffers(size));
+    const next=validateGenerator({...base,layers:[{...l,[slot+"Metallic"]:100,[slot+"Roughness"]:18}]});
+    const maps=makeSurfaceBuffers(size);
+    assert.deepEqual(Buffer.from(render(next,size,maps)),Buffer.from(original));
+    assert.deepEqual(maps.height,bare.height);
+    assert.ok(maps.metallic.some(v=>v>190),pattern);
+    assert.ok(maps.metallic.some(v=>v===0));
+    for(let i=0;i<maps.metallic.length;i++)
+      assert.ok(Math.abs(maps.roughness[i]-(.88-.7*maps.metallic[i]/255))<.05);
+    const layer=next.layers[0];
+    layer.buildup=90;
+    layer.coverage=48;
+    layer.stencil=type==="paint";
+    render(next,size,maps);
+    assert.ok(maps.metallic.some((v,i)=>v===bare.metallic[i] && maps.roughness[i]===bare.roughness[i]));
+  }
+});
+
+test("paint patterns tile in workers and stencil gaps retain the substrate", () => {
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker);
+  const sample=vm.runInContext("paintedPattern",worker);
+  const options=vm.runInContext('layerPatterns("paint")',context);
+  const size=96, base={...materials.metal,type:"metal",surfacePattern:"classic",seed:8241};
+  const bare=makeSurfaceBuffers(size);
+  makeProcedural(validateGenerator(base),size,bare);
+  for (const pattern of Object.keys(options)) {
+    const g=validateGenerator({...base,layers:[{type:"paint",pattern,angle:45,stencil:true,
+      buildup:0,paintRoughness:72,scale:3}]});
+    const layer=g.layers[0], f=sample(layer,size);
+    assert.equal(layer.pattern,pattern);
+    for (let i=0;i<24;i++) {
+      const x=i/32,y=5/32, pixel=[...f(x,y)];
+      assert.deepEqual([...f(x+1,y)],pixel);
+      assert.deepEqual([...f(x,y+1)],pixel);
+    }
+    const maps=makeSurfaceBuffers(size);
+    const pixels=render(g,size,maps);
+    assert.deepEqual(maps.height,bare.height);
+    assert.deepEqual(maps.microHeight,bare.microHeight);
+    assert.deepEqual(Buffer.from(pixels),Buffer.from(makeProcedural(g,size,makeSurfaceBuffers(size))));
+    if (pattern==="solid") {
+      assert.ok(maps.metallic.every(x=>x===0));
+      assert.ok(maps.roughness.every(x=>Math.abs(x-.72)<.05));
+    } else if (pattern==="stripes") {
+      assert.ok(maps.metallic.some((x,i)=>x===0 && bare.metallic[i]>100));
+      assert.ok(maps.metallic.some((x,i)=>x>100 && x===bare.metallic[i] && maps.roughness[i]===bare.roughness[i]));
+    }
+  }
+});
+
+test("camouflage paint coats metal without replacing its relief or exposed finish", () => {
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker);
+  const checkpoint=vm.runInContext("layerCheckpoint",context);
+  const size=96, base={...materials.metal,type:"metal",surfacePattern:"classic",seed:8241};
+  const bare=makeSurfaceBuffers(size), original=makeProcedural(validateGenerator(base),size,bare);
+  const g=validateGenerator({...base,layers:[{type:"camo",pattern:"desert",buildup:0,paintRoughness:64}]});
+  const painted=makeSurfaceBuffers(size);
+  const first=checkpoint(g,size);
+  const rgba=makeProcedural(g,size,painted,0,size,[],first);
+  assert.ok(!Buffer.from(rgba).equals(Buffer.from(original)));
+  assert.deepEqual(painted.height,bare.height);
+  assert.deepEqual(painted.microHeight,bare.microHeight);
+  assert.ok(bare.metallic.some(x=>x>100));
+  assert.ok(painted.metallic.every(x=>x===0));
+  assert.ok(painted.roughness.every(x=>Math.abs(x-0.64)<0.05));
+  const layer=g.layers[0];
+  layer.buildup=85;
+  layer.camo6="#efacda";
+  const worn=makeSurfaceBuffers(size), band=makeSurfaceBuffers(size,32);
+  const result=makeProcedural(g,size,worn,0,size,[],checkpoint(g,size,first));
+  assert.deepEqual(worn.height,bare.height);
+  assert.ok(worn.metallic.some(x=>x>100));
+  assert.ok(worn.metallic.some(x=>x===0));
+  assert.deepEqual(Buffer.from(render(g,size,band,64,size)),Buffer.from(result.slice(64*size*4)));
+  assert.deepEqual(band.metallic,worn.metallic.slice(64*size));
+  assert.deepEqual(band.roughness,worn.roughness.slice(64*size));
+  layer.coverage=0;
+  const off=makeSurfaceBuffers(size);
+  assert.deepEqual(makeProcedural(g,size,off),original);
+  assert.deepEqual(off.metallic,bare.metallic);
+  assert.deepEqual(off.roughness,bare.roughness);
+});
+
+test("camouflage shares periodic inks across flat and fabric exports", () => {
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker);
+  const sample=vm.runInContext("camouflageSampler",context);
+  const size=64;
+  for (const family of ["Woodland","Tiger","Digital","Fleck","Desert"]) {
+    const settings={surfacePattern:"camo"+family,seed:8241,detail:[60,51,62,52],
+      base:"#9c7548",alt:"#676440",joint:"#524323",camo4:"#232620",camo5:"#454640",camo6:"#fffabe",layers:[]};
+    const g=validateGenerator({...settings,type:"flat"});
+    const cloth=validateGenerator({...settings,type:"fabric",grain:65,wear:16});
+    const ink=sample(g), print=sample(cloth);
+    for(let i=0;i<123;i++){
+      const u=(i+0.42)/123,v=(i*39%123+0.27)/123;
+      assert.deepEqual(ink(u,v),print(u+1,v-1));
+    }
+    for (const recipe of [g,cloth]) {
+      const sf=makeSurfaceBuffers(size),band=makeSurfaceBuffers(size,21);
+      const rgba=makeProcedural(recipe,size,sf);
+      assert.deepEqual(Buffer.from(render(recipe,size,band,43,size)),Buffer.from(rgba.slice(43*size*4)));
+      assert.deepEqual(band.height,sf.height.slice(43*size));
+      assert.deepEqual(band.roughness,sf.roughness.slice(43*size));
+      if(recipe===cloth) {
+        assert.ok(Math.max(...sf.height)>Math.min(...sf.height));
+      } else {
+        assert.equal(new Set(sf.height).size,1);
+        assert.equal(new Set(sf.roughness).size,1);
+        const colors=new Set();
+        for(let j=0;j<rgba.length;j+=4) colors.add("#"+Buffer.from(rgba.slice(j,j+3)).toString("hex"));
+        assert.equal(colors.size,family==="Desert"?6:family==="Fleck"?5:4);
+        for(const color of colors) assert.ok(Object.values(settings).includes(color),color);
+      }
+    }
+  }
+});
+
+test("quilted leather tiles, exports trim separately and matches worker rows", () => {
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker), pixel=vm.runInContext("advancedPixel",context);
+  for (const surfacePattern of ["chester","diamond","doubleDiamond","ventilated","chevron"]) {
+    const g=validateGenerator({...materials.leather,type:"leather",surfacePattern,cols:3,rows:5,seed:8241,layers:[]});
+    g.detail[9]=95;
+    const w=128,sf=makeSurfaceBuffers(w),band=makeSurfaceBuffers(w,32);
+    const rgba=makeProcedural(g,w,sf);
+    assert.deepEqual(Buffer.from(render(g,w,band,96,w)),Buffer.from(rgba.slice(96*w*4)));
+    assert.deepEqual(band.height,sf.height.slice(96*w));
+    assert.deepEqual(band.roughness,sf.roughness.slice(96*w));
+    assert.equal(sf.metallic.some(v=>v>100),surfacePattern==="chester");
+    const sample=(u,v)=>pixel(g,u,v,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0.5,0.5,0.5,0.5,512);
+    for (let i=0;i<41;i++) {
+      const u=(i+0.37)/41,v=(i*17%41+0.19)/41,z=sample(u,v);
+      for (const next of [sample(u+1,v),sample(u,v+1)])
+        for (const key of ["t","mask","h","microHeight","shade","rough","ornament"])
+          assert.ok(Math.abs(z[key]-next[key])<1e-7,surfacePattern+" "+key);
+    }
+  }
+});
+
+test("woven cane and padded upholstery tile across odd repeats and match worker bands", () => {
+  const worker = vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render = vm.runInContext("makeProcedural",worker);
+  const pixel = vm.runInContext("advancedPixel",context);
+  for (const type of ["cane","upholstery"]) {
+    for (const surfacePattern of type==="cane"?["classic","basket","twill"]:["classic","square","channel"]) {
+      const g=validateGenerator({...materials[type],type,surfacePattern,cols:5,rows:3,seed:8241,layers:[]});
+      const w=96, sf=makeSurfaceBuffers(w), band=makeSurfaceBuffers(w,32);
+      const rgba=makeProcedural(g,w,sf);
+      assert.deepEqual(Buffer.from(render(g,w,band,64,w)),Buffer.from(rgba.slice(64*w*4)));
+      assert.deepEqual(band.height,sf.height.slice(64*w));
+      assert.deepEqual(band.roughness,sf.roughness.slice(64*w));
+      assert.ok(Math.max(...sf.height)-Math.min(...sf.height)>0.05);
+      if(type==="cane"){
+        assert.ok(rgba.some((v,i)=>i%4===3&&v<200));
+        assert.ok(makeProcedural({...g,surfaceCutout:false},w).every((v,i)=>i%4!==3||v===255));
+      }
+      const sample=(u,v)=>pixel(g,u,v,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0.5,0.5,0.5,0.5,512);
+      for (let i=0;i<41;i++) {
+        const u=(i+0.37)/41,v=(i*17%41+0.19)/41,z=sample(u,v);
+        for (const next of [sample(u+1,v),sample(u,v+1)])
+          for (const key of ["t","mask","h","alpha","shade","rough"])
+            assert.ok(Math.abs(z[key]-next[key])<1e-7,surfacePattern+" "+key);
+      }
+    }
+  }
+});
+
+test("branching ice spreads, changes glass alpha and survives cached edits", () => {
+  const size = 128, checkpoint = vm.runInContext("layerCheckpoint",context);
+  const g = validateGenerator({...materials.glass,type:"glass",seed:8241,layers:[
+    {type:"frost",pattern:"ferns",detail:75,scale:11,markSize:72,coverage:28},
+    {type:"dust",opacity:0}
+  ]});
+  const bare = makeProcedural({...g,layers:[]},size);
+  const count = image => image.reduce((n,v,i)=>n+(i%4===3 && v>bare[i]+4),0);
+  const early = count(makeProcedural(g,size));
+  assert.ok(early>0);
+  g.layers[0].coverage=82;
+  const saved=checkpoint(g,size), sf=makeSurfaceBuffers(size);
+  const later = makeProcedural(g,size,sf,0,size,[],saved);
+  assert.ok(count(later)>early*1.3);
+  g.layers[1].opacity=25;
+  const next=checkpoint(g,size,saved);
+  assert.deepEqual(makeProcedural(g,size,makeSurfaceBuffers(size),0,size,[],next),makeProcedural(g,size));
+  const grow = vm.runInContext("frostGrowth",context);
+  const draw = (options,type="glass")=>Buffer.from(grow({...g.layers[0],...options},91,size,null,type,0,size));
+  for (const key of ["detail","markSize","markWidth","softness","scale"])
+    assert.ok(!draw({[key]:1}).equals(draw({})),key);
+  assert.ok(!draw({},"wood").equals(draw({},"stone")));
+});
+
+test("water keeps substrate color and produces low roughness and curved drop normals", () => {
+  const size = 128;
+  for (const type of ["rain","puddle"]) {
+    const g = validateGenerator({type:"flat",seed:8241,layers:[{type,coverage:72,opacity:100}]});
+    const s = makeSurfaceBuffers(size);
+    const rgba = makeProcedural(g,size,s);
+    const bare = makeProcedural({...g,layers:[]},size);
+    const maps = createMaps({w:size,h:size,geometry:s.height,heightCalibration:s.heightCalibration,
+      microGeometry:s.microHeight,roughness:s.roughness,luminance:s.height,wrap:s.wrap,
+      alpha:rgba.filter((v,i)=>i%4===3)},mapDefaults);
+    let wet=0, tilted=0;
+    for (let i=0;i<size*size;i++) {
+      if (maps.roughness[i*4]>26) continue;
+      wet++;
+      assert.ok(rgba[i*4]>=bare[i*4]*0.68-1);
+      if (Math.abs(maps.normal[i*4]-128)>5) tilted++;
+    }
+    assert.ok(wet>32,type);
+    if (type==="rain") assert.ok(tilted>12,"droplets must bend reflections");
+  }
+});
+
+test("running drops respond to flow settings and wrap on both axes",()=>{
+  const run=vm.runInContext("runningDrops",context);
+  const g=validateGenerator({type:"flat",layers:[{type:"rain",pattern:"runs",angle:280,breakup:55}]});
+  const layer=g.layers[0];
+  assert.equal(layer.angle,280);
+  const render=changes=>{
+    const sample=run({...layer,...changes},823,256,(u,v)=>.5+.5*Math.cos(40*Math.PI*u),.01,1);
+    const values=[];
+    for(let y=0;y<96;y++)for(let x=0;x<96;x++){
+      const u=x/96,v=y/96,d=sample(u,v)?.depth??0;
+      assert.ok(Number.isFinite(d));
+      if(!x || !y)assert.ok(Math.abs(d-(sample(u+1,v+1)?.depth??0))<1e-8);
+      values.push(d);
+    }
+    return values;
+  };
+  const baseline=render({});
+  for(const key of ["runLength","pinning","breakup","markWidth","buildup","angle"])
+    assert.notDeepEqual(render({[key]:0}),baseline,key);
+  assert.deepEqual(render({runLength:0}),render({runLength:0,angle:30}));
+});
+
+test("surface finishes match export bands and cached edits", () => {
+  const worker = vm.createContext({self:{}});
+  vm.runInContext(generatorSource(), worker);
+  const render = vm.runInContext("makeProcedural", worker);
+  const checkpoint = vm.runInContext("layerCheckpoint", context);
+  const patterns = vm.runInContext("layerPatterns", context);
+  const w = 64, bare = makeProcedural(validateGenerator({type:"brick",seed:8241}),w);
+  for (const type of ["frost","soot","patina","mud","lichen","mold","damp","salt","puddle","rain","coats","gilding","pits","sand","snow","oil"]) {
+    let prev;
+    for (const pattern of Object.keys(patterns(type))) {
+      const g = validateGenerator({type:"brick",seed:8241,layers:[{type,pattern,id:1}]});
+      const sf = makeSurfaceBuffers(w), band = makeSurfaceBuffers(w,17);
+      const rgba = makeProcedural(g,w,sf);
+      assert.ok(!Buffer.from(rgba).equals(Buffer.from(bare)),pattern);
+      if (prev) assert.ok(!Buffer.from(rgba).equals(Buffer.from(prev)),pattern);
+      prev = rgba;
+      assert.deepEqual(Buffer.from(render(g,w,band,47,w)),Buffer.from(rgba.slice(47*w*4)));
+      assert.deepEqual(band.height,sf.height.slice(47*w));
+      assert.deepEqual(band.roughness,sf.roughness.slice(47*w));
+      g.layers[0].coverage = 0;
+      assert.deepEqual(makeProcedural(g,w),bare);
+    }
+  }
+  const g = validateGenerator({type:"wood",layers:[{type:"cracks"},{type:"puddle",pattern:"flood"},{type:"coats",primer:"#867530"}]});
+  assert.equal(g.layers[2].primer,"#867530");
+  const saved = checkpoint(g,w);
+  makeProcedural(g,w,makeSurfaceBuffers(w),0,w,[],saved);
+  g.layers[2].undercoat = "#00ff83";
+  const next = checkpoint(g,w,saved);
+  const sf = makeSurfaceBuffers(w), cached = makeSurfaceBuffers(w);
+  const expected = makeProcedural(g,w,sf);
+  assert.deepEqual(makeProcedural(g,w,cached,0,w,[],next),expected);
+  assert.deepEqual(makeProcedural(g,w),expected);
+  assert.deepEqual(cached.microHeight,sf.microHeight);
+  assert.deepEqual(cached.height,sf.height);
+});
+
+test("optional layer coverage grows beyond a fan cutout and obeys opacity influence",()=>{
+  const size=96,worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const draw=vm.runInContext("makeProcedural",worker);
+  const g=validateGenerator({type:"fixture",surfacePattern:"fan",seed:8241,
+    layers:[{type:"ivy",scale:6,coverage:75,extendOpacity:true,opacity:60}]});
+  g.detail[vm.runInContext('materialDetails.fixture.findIndex(d=>d[7]==="fanParts")',context)]=1;
+  const sf=makeSurfaceBuffers(size), bare=makeProcedural({...g,layers:[]},size);
+  const extended=makeProcedural(g,size,sf);
+  assert.deepEqual(Array.from(draw(g,size,makeSurfaceBuffers(size))),Array.from(extended));
+  const ivy=g.layers[0];
+  const drawLayer=changes=>makeProcedural({...g,layers:[{...ivy,...changes}]},size);
+  const clipped=drawLayer({extendOpacity:false}),excluded=drawLayer({excludedMaps:["opacity"]});
+  const partial=drawLayer({mapStrength:{opacity:50}});
+  let outside=0;
+  for(let i=3;i<bare.length;i+=4){
+    assert.equal(clipped[i],bare[i]);
+    assert.equal(excluded[i],bare[i]);
+    assert.ok(Math.abs(partial[i]-(extended[i]+bare[i])/2)<=1);
+    if(bare[i]===0 && extended[i]>0){
+      outside++;
+      assert.ok(extended[i]<=153);
+      if(extended[i]>6)assert.ok(sf.materialId[i>>2]>=16);
+    }
+  }
+  assert.ok(outside>100);
+  assert.equal(validateGenerator(g).layers[0].extendOpacity,true);
+  const checkpoint=vm.runInContext("layerCheckpoint",context);
+  const stack=validateGenerator({...g,layers:[{type:"moss",extendOpacity:true},{type:"dust"}]});
+  const first=checkpoint(stack,size);
+  makeProcedural(stack,size,makeSurfaceBuffers(size),0,size,[],first);
+  stack.layers[1].opacity=5;
+  const next=checkpoint(stack,size,first);
+  assert.deepEqual(makeProcedural(stack,size,makeSurfaceBuffers(size),0,size,[],next),
+    makeProcedural(stack,size,makeSurfaceBuffers(size)));
+});
+
+test("outside reach bounds every extendable layer against the base cutout",()=>{
+  const size=48,base={type:"fixture",surfacePattern:"fan",seed:8241};
+  const bare=makeProcedural(validateGenerator(base),size);
+  const types=vm.runInContext('Object.keys(layerDefaults).filter(t=>layerDefaults[t].extendOpacity===false)',context);
+  const solid=[];
+  for(let i=0;i<size*size;i++)if(bare[4*i+3]>24)solid.push([i%size,Math.floor(i/size)]);
+  const near=Array.from({length:size*size},(_,i)=>solid.some(([x,y])=>
+    (x-i%size)**2+(y-Math.floor(i/size))**2<=(size*.08)**2));
+  for(const type of types){
+    const g=validateGenerator({...base,layers:[{type,extendOpacity:true,coverage:90,outsideReach:8}]});
+    assert.equal(g.layers[0].outsideReach,8,type);
+    const pixels=makeProcedural(g,size,makeSurfaceBuffers(size));
+    let added=0;
+    for(let i=0;i<near.length;i++){
+      if(bare[i*4+3] || !pixels[i*4+3])continue;
+      assert.ok(near[i],type+" exceeded reach");
+      added++;
+    }
+    if(type==="paint" || type==="moss") assert.ok(added>0,type);
+  }
+});
+
+test("ivy reach follows blade silhouettes, including gaps and cached reach edits",()=>{
+  const size=96,checkpoint=vm.runInContext("layerCheckpoint",context);
+  const g=validateGenerator({type:"fixture",surfacePattern:"fan",seed:8241,detail:[75,100,85,38,42,55,50],
+    layers:[{type:"ivy",extendOpacity:true,coverage:60,buildup:0}]});
+  g.detail[vm.runInContext('materialDetails.fixture.findIndex(d=>d[7]==="fanParts")',context)]=1;
+  const bare=makeProcedural({...g,layers:[]},size);
+  const solid=[];
+  for(let i=0;i<size*size;i++)if(bare[4*i+3]>24)solid.push([i%size,Math.floor(i/size)]);
+  assert.equal(g.layers[0].outsideReach,4);
+  let cache;
+  for(const reach of [4,0,10,100]){
+    g.layers[0].outsideReach=reach;
+    cache=checkpoint(g,size,cache);
+    const rgba=makeProcedural(g,size,makeSurfaceBuffers(size),0,size,[],cache);
+    assert.deepEqual(rgba,makeProcedural(g,size,makeSurfaceBuffers(size)));
+    let outside=0,far=0;
+    for(let i=0;i<size*size;i++){
+      if(bare[4*i+3] || !rgba[4*i+3])continue;
+      outside++;
+      const x=i%size,y=Math.floor(i/size);
+      if(!solid.some(([a,b])=>(x-a)**2+(y-b)**2<=(size*reach/100)**2))far++;
+    }
+    assert.equal(far,0);
+    assert.equal(outside>0,reach>0);
+  }
+});
+
+test("ivy follows the substrate and matches worker bands and cached edits", () => {
+  const worker = vm.createContext({self:{}});
+  vm.runInContext(generatorSource(), worker);
+  const render = vm.runInContext("makeProcedural", worker);
+  const checkpoint = vm.runInContext("layerCheckpoint", context);
+  const w = 80, g = validateGenerator({type:"brick", seed:8241, layers:[{type:"ivy", id:1}]});
+  const l = g.layers[0];
+  assert.equal(l.pattern, "climb");
+  let prev;
+  for (const pattern of ["climb", "trail", "spread"]) {
+    l.pattern = pattern;
+    const sf = makeSurfaceBuffers(w);
+    const rgba = makeProcedural(g, w, sf);
+    const band = makeSurfaceBuffers(w, 33);
+    assert.deepEqual(Array.from(render(g, w, band, 47, w)), Array.from(rgba.slice(47*w*4)));
+    assert.deepEqual(band.height, sf.height.slice(47*w));
+    assert.deepEqual(band.roughness, sf.roughness.slice(47*w));
+    assert.notDeepEqual(prev, rgba);
+    prev = rgba;
+  }
+  l.buildup = 0;
+  const saved = checkpoint(g, w);
+  assert.notDeepEqual(prev, makeProcedural(g,w,makeSurfaceBuffers(w),0,w,[],saved));
+  l.color = "#628033";
+  const next = checkpoint(g,w,saved);
+  assert.deepEqual(makeProcedural(g,w,makeSurfaceBuffers(w),0,w,[],next),makeProcedural(g,w,makeSurfaceBuffers(w)));
+  assert.equal(saved.ivy.ink, next.ivy.ink);
+  l.coverage = 0;
+  assert.deepEqual(makeProcedural(g,w),makeProcedural({...g,layers:[]},w));
+});
+
+test("weathering respects layer relief, coverage, crevices and partial worker rows", () => {
+  const w = 64;
+  for (const type of ["moss", "rust", "peel", "dust", "stains"]) {
+    const render = (options, start = 0) => {
+      const g = validateGenerator({type: type === "rust" ? "metal" : "brick", seed: 8241,
+        layers: [{type, id: 1, opacity: 100, ...options}]});
+      const sf = makeSurfaceBuffers(w, w - start);
+      const color = makeProcedural(g, w, sf, start, w);
+      return { sf, color };
+    };
+    const full = render({}), flat = render({relief: 0}), bare = render({enabled: false});
+    assert.deepEqual(full.color, flat.color);
+    assert.deepEqual(flat.sf.height, bare.sf.height);
+    assert.deepEqual(render({coverage: 0}).color, bare.color);
+    assert.notDeepEqual(full.color, render({buildup: 0}).color);
+    assert.notDeepEqual(full.sf.roughness, bare.sf.roughness);
+    if (type !== "stains") assert.notDeepEqual(full.sf.height, flat.sf.height);
+    if (type === "rust") assert.ok(full.sf.metallic.some((v, i) => v < bare.sf.metallic[i]));
+    const marks = render({pattern: "marks"}), half = render({pattern: "marks"}, w / 2);
+    assert.deepEqual(half.color, marks.color.slice(w * w * 2));
+    assert.deepEqual(half.sf.height, marks.sf.height.slice(w * w / 2));
+  }
+});
+
+test("layer gallery previews reuse the current painted stack and frame the changed area", () => {
+  const w=96;
+  let result;
+  const worker=vm.createContext({self:{postMessage(data){ result=data; }}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("layerDetailPreview",worker);
+  const checkpoint=vm.runInContext("layerCheckpoint",worker);
+  for (const type of ["brick","metal"]) {
+    for (const effect of ["edge","pits","cracks","scratches"]) {
+      const g=validateGenerator({type,seed:8241,layers:[
+        {type:"paint",pattern:"stripes",angle:45,maskSeed:3},
+        {type:effect,maskSeed:23,placement:"patch",positionX:77,positionY:22,patchSize:33}
+      ]});
+      result=null;
+      worker.self.onmessage({data:{g,W:w,start:0,end:w,incremental:true,layerPreview:true}});
+      assert.ok(result?.rgba,result?.error);
+      const sf=makeSurfaceBuffers(w), cp=checkpoint(g,w);
+      const original=makeProcedural(g,w,sf,0,w,[],cp);
+      const fresh=render(original,sf,cp,w,effect);
+      assert.deepEqual(Buffer.from(result.rgba),Buffer.from(fresh.rgba));
+      assert.equal(result.left,fresh.left);
+      assert.equal(result.top,fresh.top);
+      assert.equal(result.side,w/2,effect);
+      assert.ok(result.left>=w/4 && result.top<=w/4,effect);
+    }
+  }
 });
 
 test("incremental layer edits match fresh rendering after mask, order, visibility and base changes", () => {
@@ -756,7 +1688,7 @@ test("fixture power scales only the chosen lamp and tube, preserving the housing
   }
 });
 
-test("fan height exports match the mesh while guard detail stays in the normal map", () => {
+test("fan height exports include bounded guard relief and match the mesh", () => {
   const size = 128;
   for (const type of ["ceiling", "fixture"]) {
     const g = validateGenerator({type, surfacePattern:type === "fixture" ? "fan" : "classic",
@@ -776,7 +1708,10 @@ test("fan height exports match the mesh while guard detail stays in the normal m
     }
     const shallow = render(0,3), deep = render(100,3), dense = render(100,14);
     assert.ok(deep.heightField.some((v,i)=>shallow.heightField[i]-v > .03));
-    assert.deepEqual(deep.height,dense.height);
+    const wireChanges=deep.heightField.map((v,i)=>Math.abs(v-dense.heightField[i]));
+    assert.ok(wireChanges.some(v=>v>.0005));
+    assert.ok(wireChanges.every(v=>v<.025));
+    assert.notDeepEqual(deep.height,dense.height);
     assert.notDeepEqual(deep.normal,dense.normal);
   }
 });
@@ -829,6 +1764,80 @@ test("full tile lights and vents replace the field, preserve the rail and ignore
     const empty=draw();
     for (const x of [0,63,64,127]) assert.equal(a.height[10*size+x],empty.height[10*size+x]);
     for (const x of [3,67]) assert.notEqual(a.height[10*size+x],empty.height[10*size+x]);
+  }
+});
+
+test("fan housings keep the grille and optional stationary hub without rotor pixels",()=>{
+  const ui=vm.createContext({materialDetails:vm.runInContext("materialDetails",context)});
+  vm.runInContext(read("src/preview/motion.js"),ui);
+  for(const type of ["fixture","ceiling"]){
+    const g=validateGenerator({type,surfacePattern:type==="fixture"?"fan":"suspended",
+      ceilingLight:"none",ceilingVent:"fanTile",ceilingPlan:"2".padEnd(256,"0"),cols:1,rows:1,layers:[]});
+    const parts=ui.materialDetails[type].findIndex(d=>d[7]==="fanParts");
+    const start=type==="fixture"?7:12;
+    function draw(mode,previewCycle=0){
+      g.detail[parts]=mode;
+      const maps=makeSurfaceBuffers(96);
+      const rgba=makeProcedural({...g,previewCycle},96,maps);
+      return {rgba,maps};
+    }
+    const shell=draw(3);
+    assert.equal(ui.motionKind(g),"");
+    g.detail[start]=3;
+    const moved=draw(3,.35);
+    assert.deepEqual(shell.rgba,moved.rgba);
+    for(const key of ["height","roughness","metallic","microHeight","contactShadow"])
+      assert.deepEqual(shell.maps[key],moved.maps[key]);
+    g.detail[start+7]=0;
+    const rim=draw(3),fixed=draw(4);
+    assert.notDeepEqual(rim.rgba,shell.rgba);
+    assert.notDeepEqual(rim.rgba,fixed.rgba);
+    if(type==="fixture"){
+      const alpha=(frame,x)=>frame.rgba[(48*96+x)*4+3];
+      assert.equal(alpha(rim,48),0);
+      assert.equal(alpha(fixed,48),255);
+      assert.equal(alpha(fixed,69),0);
+      assert.ok(rim.rgba.some((v,i)=>i%4===3 && v===255));
+    }
+    g.detail[parts]=1;
+    assert.equal(ui.motionKind(g),"fan");
+  }
+});
+
+test("detached fan blades animate over transparent gaps or the original ceiling", () => {
+  const controls = vm.runInContext("fixtureDetails", context);
+  for (const type of ["fixture", "fan", "fanTile"]) {
+    const standalone = type === "fixture";
+    const g = validateGenerator({type: standalone ? "fixture" : "ceiling", surfacePattern: standalone ? "fan" : "suspended",
+      ceilingLight:"none", ceilingVent:type, ceilingPlan:"2".padEnd(256,"0"), cols:1, rows:1, layers:[]});
+    const start = g.detail.length - controls.length;
+    const parts = start + controls.findIndex(d => d[7] === "fanParts");
+    assert.equal(g.detail[parts], 0);
+    function render(mode, previewCycle = 0) {
+      g.detail[parts] = mode;
+      const s = makeSurfaceBuffers(96);
+      const rgba = makeProcedural({...g, previewCycle}, 96, s);
+      return {s, rgba};
+    }
+    const center = 48 * 96 + 48;
+    const withHub = render(1), blades = render(2), rotated = render(2, .4);
+    assert.notDeepEqual(blades.rgba, rotated.rgba);
+    assert.notDeepEqual(blades.s.height, rotated.s.height);
+    assert.ok(withHub.s.height[center] > blades.s.height[center]);
+    g.detail[start + 7] = 0;
+    g.detail[start + 12] = 0;
+    assert.deepEqual(render(2).rgba, blades.rgba);
+    if (standalone) {
+      assert.equal(withHub.rgba[center * 4 + 3], 255);
+      assert.equal(blades.rgba[center * 4 + 3], 0);
+      assert.notDeepEqual(blades.rgba.filter((_,i)=>i%4===3), rotated.rgba.filter((_,i)=>i%4===3));
+    } else {
+      const bare = makeSurfaceBuffers(96);
+      const pixels = makeProcedural({...g, ceilingVent:"none", ceilingPlan:"0".repeat(256)}, 96, bare);
+      assert.deepEqual(blades.rgba.slice(center*4,center*4+4), pixels.slice(center*4,center*4+4));
+      for (const map of ["height","metallic","roughness","contactShadow","thickness"])
+        assert.equal(blades.s[map][center], bare[map]?.[center] ?? 0, type + " " + map);
+    }
   }
 });
 
@@ -1320,6 +2329,221 @@ test("wallpaper prints repeat at both boundaries and render identically in worke
   assert.equal(seen.size,12);
 });
 
+test("decal walls displace on the wall grid at smaller and larger paint resolutions", async () => {
+  const src=read("src/preview/geometry.js");
+  const scope=vm.createContext({performance,setTimeout});
+  const {overlayDecal,displaceMesh}=vm.runInContext(read("src/engine/math.js")+
+    read("src/engine/maps.js")+
+    src.slice(src.indexOf("function sampleHeight("),src.indexOf("const neutralMaterial ="))+
+    src.slice(src.indexOf("async function overlayDecal("),src.indexOf("function viewportMaterial("))+
+    "\n;({overlayDecal,displaceMesh})",scope);
+  const mesh={plane:true,vertices:new Float32Array([
+    0,0,0, 0,0,1, 1,0,0, 0,0,
+    1,0,0, 0,0,1, 1,0,0, 1,0,
+    0,1,0, 0,0,1, 1,0,0, 0,1]),
+    indices:[0,1,2],taper:[1,1,1],groups:[{surface:"main",vertexStart:0,vertexCount:3,uvWidth:1}]};
+  const material=w=>{
+    const m={w,h:w,flip:1};
+    for(const key of ["aux","albedo","normal","roughness","height"])
+      m[key]=new Uint8ClampedArray(w*w*4).fill(255);
+    return m;
+  };
+  const wall=material(8);
+  wall.maps={source:{wrap:false},calibration:{range:0.1,width:1},
+    displacement:Float32Array.from({length:64},(_,i)=>(i%8)/7)};
+  const expected=displaceMesh(mesh,{main:wall},0.16,1).vertices;
+  for (const size of [4,8,16,32]) {
+    const ink=material(size);
+    ink.aux[3]=0;
+    ink.albedo.fill(35);
+    const combined=await overlayDecal(ink,wall,()=>false);
+    assert.equal(combined.albedo[0],255);
+    assert.equal(combined.albedo[4],35);
+    assert.equal(ink.aux[3],0);
+    assert.equal(ink.albedo[0],35);
+    const actual=displaceMesh(mesh,{main:combined},0.16,1).vertices;
+    assert.ok(actual.every(Number.isFinite));
+    assert.deepEqual(actual,expected);
+  }
+});
+
+test("floor plane displaces up with the same UVs and depth as the wall plane",()=>{
+  const src=read("src/preview/geometry.js");
+  const ui=vm.createContext({});
+  const {makeMesh,displaceMesh}=vm.runInContext(read("src/engine/math.js")+
+    src.slice(src.indexOf("const cross ="),src.indexOf("const sceneDefinitions"))+
+    src.slice(src.indexOf("function reliefGridAxis"),src.indexOf("const neutralMaterial"))+
+    "function isScene(){return false} function isComplex(){return false} ;({makeMesh,displaceMesh})",ui);
+  const main={w:2,h:1,height:[0,0,0,255,255,0,0,255],maps:{calibration:{range:.1,width:1}}};
+  const build=type=>displaceMesh(makeMesh(type,4),{main},.16,1,1).vertices;
+  const wall=build("plane"), floor=build("floorPlane");
+  assert.equal(floor.length,wall.length);
+  for(let j=0;j<floor.length;j+=11){
+    assert.equal(floor[j+1],wall[j+2]);
+    assert.ok(Math.abs(floor[j+2]+wall[j+1])<1e-6);
+    assert.equal(floor[j+9],wall[j+9]);
+    assert.equal(floor[j+10],wall[j+10]);
+  }
+  assert.notEqual(floor[1],0);
+});
+
+test("gallery thumbnails share pending work, skip stale cards and repaint synchronously",async()=>{
+  const source=read("src/library/thumbnails.js");
+  let draws=0,renders=0,open=true;
+  const canvas=()=>({dataset:{},getContext:()=>({drawImage(){draws++},putImageData(){}})});
+  const ui=vm.createContext({
+    renderedThumbnails:new Map(),previewCatalog:Promise.resolve(null),thumbnailQueue:Promise.resolve(),
+    navigator:{},innerWidth:1024,document:{createElement:canvas},requestAnimationFrame:fn=>fn(),
+    renderPreviewRecipe:async()=>{renders++;return {width:112,height:112}},
+  });
+  vm.runInContext(source.slice(source.indexOf("const thumbnailJobs"),source.indexOf("function observeThumbnails")),ui);
+  const paint=(target,current)=>ui.paintThumbnail(target,"builtin:metal:Steel",()=>({}),current,"#000");
+  const first=canvas(),second=canvas(),third=canvas();
+  const old=paint(first,()=>open);
+  open=false;
+  await Promise.all([old,paint(second,()=>true)]);
+  assert.equal(first.dataset.rendered,undefined);
+  assert.equal(second.dataset.rendered,"lit");
+  const hit=paint(third,()=>true);
+  assert.equal(third.dataset.rendered,"lit");
+  await hit;
+  assert.equal(draws,2);
+  assert.equal(renders,1);
+});
+
+test("switching editing panels preserves the active texture map",()=>{
+  const navigation=read("src/editor/navigation.js");
+  const ui=vm.createContext({picking:false,mapTab:"lit",setPanelUI(){},selectView:view=>ui.view=view,
+    view:"map",$:()=>({dataset:{view:ui.view}}),activateMapTab:kind=>ui.mapTab=kind});
+  vm.runInContext(navigation.slice(navigation.indexOf("function selectPanel("),
+    navigation.indexOf("let editorScrollBefore3D")),ui);
+  for(const channel of ["lit","height","normal","packed"]){
+    ui.mapTab=channel;
+    for(const panel of ["generate","palette","maps","resize","fx","texture"]){
+      ui.selectPanel(panel);
+      assert.equal(ui.view,"map");
+      assert.equal(ui.mapTab,channel);
+    }
+  }
+  ui.selectPanel("preview3d");
+  assert.equal(ui.view,"three");
+});
+
+test("playback quality respects texture size and device limits",()=>{
+  const ui=vm.createContext({});
+  vm.runInContext(read("src/preview/motion.js"),ui);
+  const plan=ui.motionQualityPlan;
+  for(const small of [false,true]){
+    for(const quality of ["full","high","auto","fast"]){
+      for(const size of [1024,2048]){
+        assert.ok(plan("water",quality,size,small).target<=512);
+        assert.ok(plan("fan",quality,size,small).target<=512);
+      }
+    }
+  }
+  assert.equal(plan("water","high",2048,false).target,512);
+  assert.equal(plan("water","high",2048,true).target,320);
+  assert.equal(plan("fan","auto",512,true).target,224);
+  assert.equal(plan("fan","fast",512,false).target,192);
+  assert.equal(plan("water","high",64,false).w,64);
+  assert.equal(plan("water","high",64,false).target,64);
+});
+
+test("motion prepares complete cycles out of order and releases workers on stop",()=>{
+  const workers=[],frames=[],controls={motionSpeed:{value:1}};
+  let draws=0;
+  const ui=vm.createContext({
+    $:key=>controls[key]??={},document:{querySelector:()=>null},navigator:{hardwareConcurrency:8},
+    innerWidth:1100,meshState:{type:"floorPlane"},isScene:()=>false,meshParameters:()=>({amount:0}),
+    projectGenerator:()=>({type:"water"}),getConfig:()=>({}),getPalette:()=>[],getMapConfig:()=>({}),
+    e:{tile:{}},URL,Blob,performance:{now:()=>0},requestAnimationFrame:cb=>frames.push(cb),cancelAnimationFrame:()=>{},
+    previewRoughness:()=>null,drawMesh:()=>draws++,
+    Worker:class{constructor(){workers.push(this)}postMessage(data){this.cycle=data.cycle}terminate(){this.stopped=true}},
+  });
+  vm.runInContext(read("src/preview/motion.js"),ui);
+  ui.motionWorkerSource=()=>"";
+  ui.startMaterialMotion({},"water");
+  const complete=w=>w.onmessage({data:{pixels:w.cycle,maps:{},fields:{}}});
+  const loop=vm.runInContext("motionLoop",ui);
+  for(let i=0;i<9;i++)complete(workers[1]);
+  assert.equal(draws,0);
+  complete(workers[0]);complete(workers[2]);
+  assert.equal(draws,1);
+  for(const w of workers)while(!w.stopped)complete(w);
+  assert.equal(loop.stride,1);
+  assert.ok(loop.frames.every(frame=>frame.w===320 && frame.h===320));
+  assert.ok(loop.frames.every((frame,i)=>frame.albedo===i/loop.frames.length));
+  controls.surfaceDialog={open:true};
+  frames.shift()(150);
+  assert.equal(draws,1);
+  controls.surfaceDialog.open=false;
+  frames.shift()(250);
+  assert.equal(draws,2);
+  const phase=loop.phase,workerCount=workers.length;
+  ui.pauseMaterialMotion();
+  frames.shift()(350);
+  assert.equal(loop.phase,phase);
+  ui.genActive=true;
+  controls.animateMaterial={checked:true};
+  assert.equal(ui.motionMaterial(loop.ink),loop.frames[loop.index]);
+  assert.equal(loop.phase,phase);
+  assert.equal(workers.length,workerCount);
+  assert.equal(loop.paused,false);
+  // An automatic full-resolution replacement supplies a different material
+  // object even though all the frame generation inputs are unchanged.
+  const nativeInk={w:1024};
+  assert.equal(ui.motionMaterial(nativeInk),loop.frames[loop.index]);
+  assert.equal(loop.ink,nativeInk);
+  assert.equal(workers.length,workerCount);
+  ui.projectGenerator=()=>({type:"water",seed:99});
+  assert.equal(ui.motionMaterial({w:1024}),null);
+  assert.ok(workers.length>workerCount);
+  ui.clearMaterialMotion();
+  frames.shift()(450);
+  assert.equal(draws,2);
+});
+
+test("animated substrates keep ivy, cracks and geometry masks anchored across worker frames",()=>{
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker);
+  const W=96;
+  for(const [type,surfacePattern] of [["water","surf"],["fixture","fan"]]){
+    const g=validateGenerator({type,surfacePattern,seed:8241,layers:[
+      {type:"ivy",buildup:100},{type:"cracks",buildup:100},
+      {type:"noise",maskMode:"height",maskThreshold:50,maskFalloff:80}
+    ]});
+    function frame(recipe,generate){
+      const sf=makeSurfaceBuffers(W);
+      sf.layerMasks=g.layers.map(()=>new Uint8Array(W*W));
+      const pixels=generate(recipe,W,sf);
+      return {pixels,masks:sf.layerMasks};
+    }
+    const still=frame(g,makeProcedural);
+    for(const previewCycle of [.43,.2]){
+      const next=frame({...g,previewCycle},render);
+      assert.notDeepEqual(next.pixels,still.pixels);
+      const changed=next.masks.map((mask,i)=>{
+        assert.ok(mask.some(Boolean),g.layers[i].type);
+        return mask.reduce((sum,v,j)=>sum+(v!==still.masks[i][j]),0);
+      });
+      assert.deepEqual([...changed],[0,0,0],type+" changed mask pixels: "+changed);
+    }
+  }
+});
+
+test("material preview loops move water and fan blades without changing the saved recipe",()=>{
+  for(const [type,surfacePattern] of [["water","surf"],["water","rain"],["water","caustics"],["fixture","fan"]]){
+    const g=validateGenerator({type,surfacePattern,seed:8241});
+    const frame=previewCycle=>makeProcedural({...g,previewCycle},96,makeSurfaceBuffers(96));
+    const still=makeProcedural(g,96,makeSurfaceBuffers(96));
+    assert.deepEqual(still,frame(0));
+    assert.notDeepEqual(still,frame(.5));
+    assert.deepEqual(still,frame(1));
+    assert.equal(g.previewCycle,undefined);
+  }
+});
+
 test("calibrated mesh normals retain the slope missing from the normal map",()=>{
   const geometry=read("src/preview/geometry.js");
   const displace=vm.runInContext(geometry.slice(geometry.indexOf("function sampleHeight("),
@@ -1448,4 +2672,1000 @@ test("curtain finishes preserve folds and worker bands reproduce full renders",(
   assert.ok(a.microHeight.some(n=>n>0));
   const meters=(Math.max(...a.height)-Math.min(...a.height))*a.heightCalibration.range;
   assert.ok(meters>.035 && meters<.11, String(meters));
+});
+
+test("shadow caching keeps lamps independent and supports specular occlusion without diffuse AO", () => {
+  const scope = vm.createContext({ unit: v => v });
+  vm.runInContext(read("src/preview/lighting.js"), scope);
+  const mesh = {vertices: new Float32Array(11)};
+  const calls = [];
+  scope.buildRayTree = () => ({});
+  scope.bakeAO = () => [0.5];
+  scope.bakeShadows = (_, tree, light) => {
+    calls.push(light.softness);
+    return [light.softness];
+  };
+  const lamps = [0.25,0.75].map(softness => ({pos:[0,0,1], shadow:{strength:1,softness}}));
+  const light = {shadowStrength:0, aoStrength:0, specularStrength:1, lamps, bias:0.005};
+  const visibility = () => Array.from(scope.getVisibility(mesh,light));
+  assert.deepEqual(visibility(), [1,0.5,0.25,0.75,1]);
+  lamps[0].shadow.strength = 0.4;
+  lamps[1].shadow.softness = 0.125;
+  assert.deepEqual(visibility(), [1,0.5,0.25,0.125,1]);
+  assert.deepEqual(calls,[0.25,0.75,0.125]);
+  light.bias = 0.01;
+  visibility();
+  assert.deepEqual(calls.slice(3),[0.25,0.125]);
+});
+
+test("panorama backgrounds wrap like reflections and blur without changing the source", () => {
+  const scope = vm.createContext({});
+  vm.runInContext(read("src/engine/math.js"), scope);
+  vm.runInContext(read("src/preview/lighting.js"), scope);
+  const camera = read("src/preview/camera.js");
+  vm.runInContext(camera.slice(camera.indexOf("function backgroundSampler"), camera.indexOf("function paintSkybox")), scope);
+  for (const [id, name] of vm.runInContext("skyboxPhotos", scope)) {
+    assert.ok(html.includes('value="' + id + '"'));
+    const bytes = readFileSync(new URL("../assets/environments/" + name + ".webp", import.meta.url));
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  }
+  const data = new Uint8Array(2048 * 1024 * 4);
+  for (let y = 0; y < 1024; y++) data[y * 2048 * 4] = 240;
+  const dst = new Uint8ClampedArray(4);
+  for (const level of [0, 2, 5]) {
+    const sample = scope.backgroundSampler(data, level);
+    for (const u of [0, 1]) {
+      sample(u, .5, dst, 0, 1);
+      assert.equal(dst[0], Math.round(120 / (1 << level)));
+    }
+  }
+  assert.equal(scope.sampleEnvironment(data, 0, 0, -1)[0], 120 / 255);
+});
+
+test("HDR atlases preserve bright radiance, independent diffuse light and roughness levels", () => {
+  const scope = vm.createContext({});
+  vm.runInContext(read("src/engine/math.js"), scope);
+  vm.runInContext(read("src/preview/lighting.js"), scope);
+  for (const name of vm.runInContext("[...skyboxPhotos.values()]", scope)) {
+    const png = readFileSync(new URL("../assets/environments/" + name + ".ibl.png", import.meta.url));
+    assert.equal(png.readUInt32BE(16), 1024);
+    assert.equal(png.readUInt32BE(20), 768);
+  }
+  const atlas = new Uint8Array(1024 * 768 * 4);
+  const rects = vm.runInContext("skyAtlasRects", scope);
+  for (const [level, code] of [[0, 140], [1, 85], [7, 60]]) {
+    const [x,y,h] = rects[level];
+    for (let j = y; j < y+h; j++) atlas.fill(code, (j*1024+x)*4, (j*1024+x+2*h)*4);
+  }
+  const sample = r => scope.skyRadiance(atlas, 0, 0, -1, r)[0];
+  assert.ok(sample(0) > 1);
+  assert.equal(sample(.5), 0);
+  assert.ok(Math.abs(sample(1/12) - (sample(0)+sample(1/6))/2) < 1e-6);
+  assert.ok(sample() > 0 && sample() < sample(1/6));
+});
+
+test("environment drags coalesce redraws and remove only the old mesh fade", () => {
+  const controls = read("src/preview/controls.js");
+  const stage = {}, other = {}, frames = [], events = [];
+  const previewFades = new Map([[other, {}], [stage, {
+    animation: {cancel: () => events.push("cancel")},
+    overlay: {remove: () => events.push("remove")},
+  }]]);
+  const scope = vm.createContext({
+    historyRestoring: false, previewFades,
+    $: id => id === "previews" ? {dataset:{view:"three"}} : {parentElement:stage},
+    requestAnimationFrame: cb => frames.push(cb),
+    drawMesh: () => events.push("draw"),
+  });
+  const motion=read("src/editor/motion.js");
+  vm.runInContext(motion.slice(motion.indexOf("function cancelStageFade"),motion.indexOf("function capturePreviewTransition")),scope);
+  vm.runInContext(controls.slice(controls.indexOf("let environmentFrame"), controls.indexOf("function initMeshControls")), scope);
+  for (let i=0; i<10; i++) scope.requestEnvironmentDraw();
+  assert.equal(frames.length, 1);
+  frames.shift()();
+  assert.deepEqual(events, ["cancel","remove","draw"]);
+  assert.equal(previewFades.has(stage), false);
+  assert.equal(previewFades.has(other), true);
+  scope.requestEnvironmentDraw();
+  frames.shift()();
+  assert.equal(events.length, 4);
+});
+
+test("live sky rotation eases over the seam while exports get exact angles", () => {
+  const scope = vm.createContext({
+    $: id => ({value: id === "reflectionYaw" ? "3" : "30"}),
+  });
+  vm.runInContext(read("src/engine/math.js"), scope);
+  vm.runInContext(read("src/preview/lighting.js"), scope);
+  const controls = read("src/preview/controls.js");
+  const run = source => vm.runInContext(source, scope);
+  run(controls.slice(controls.indexOf("let environmentFrame"), controls.indexOf("function initMeshControls")));
+  run("displayedSkyAngles = [359,0]; environmentAnimating = true; advanceEnvironment(1000)");
+  const [yaw, pitch] = run("displayedSkyAngles");
+  assert.ok(yaw < 3 || yaw > 359);
+  assert.ok(pitch > 0 && pitch < 30);
+  assert.ok(Math.abs(scope.environmentRotation(true)[3] - .5) < 1e-6);
+  assert.ok(scope.environmentRotation()[3] < .5);
+  run("for(let i=1; i<=30 && environmentAnimating; i++) advanceEnvironment(1000 + 16*i)");
+  assert.equal(run("environmentAnimating"), false);
+  assert.deepEqual(Array.from(run("displayedSkyAngles")), [3,30]);
+});
+
+test("skybox switches wait for decoding and ignore stale selections", async () => {
+  const source = read("src/preview/controls.js");
+  const pending = new Map(), frames = [], events = [];
+  const scope = vm.createContext({
+    skySwitch:null, liveSky:{skybox:"studio"}, environmentAnimating:false, historyRestoring:false,
+    $: id => id === "previews" ? {dataset:{view:"three"}} : {value:"night"},
+    loadSkybox: key => new Promise(resolve => pending.set(key,resolve)),
+    requestAnimationFrame: fn => frames.push(fn),
+    capturePreviewTransition: () => events.push("snapshot"),
+    drawMesh: () => events.push("draw"),
+    finishPreviewTransition: () => events.push("fade"),
+  });
+  vm.runInContext(source.slice(source.indexOf("async function switchSkybox"), source.indexOf("function initMeshControls")),scope);
+  const old = scope.switchSkybox("daylight");
+  const latest = scope.switchSkybox("night");
+  assert.equal(frames.length,0);
+  pending.get("night")();
+  await latest;
+  pending.get("daylight")();
+  await old;
+  assert.equal(frames.length,1);
+  frames[0]();
+  assert.deepEqual(events,["snapshot","draw","fade"]);
+  assert.equal(scope.skySwitch,null);
+});
+
+test("sky disc follows the visible panorama across yaw, pitch and the texture seam", () => {
+  const scope = vm.createContext({});
+  vm.runInContext(read("src/engine/math.js"), scope);
+  vm.runInContext(read("src/preview/lighting.js"), scope);
+  const atlas = new Uint8Array(1024 * 768 * 4);
+  atlas.set([255,255,255], (128 * 1024 + 1023) * 4);
+  atlas.set([220,0,0], 128 * 1024 * 4);
+  const disc = scope.skyDisc(atlas, 2);
+  assert.equal(scope.skyDisc(atlas, 2), disc);
+  assert.ok(disc.energy[0] > disc.energy[1] && disc.energy[1] > 0);
+  assert.ok(disc.dir[1] > 0 && disc.dir[2] < 0);
+  for (const [yaw, pitch] of [[0,0], [1.3,-.3], [-2,.7]]) {
+    const rotation = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+    const light = scope.worldSkyDirection(disc.dir, rotation);
+    const sky = scope.rotateEnvironment(...light, rotation);
+    disc.dir.forEach((v, i) => assert.ok(Math.abs(v - sky[i]) < 1e-6));
+  }
+});
+
+test("lighting drags reuse shadows until idle while captures always use the latest angle", () => {
+  const controls = read("src/preview/controls.js");
+  const timers = new Map(), frames = [];
+  let next = 0, bakes = 0;
+  const mesh = {vertices: new Float32Array(11)};
+  const light = {dir:[0,0,1], shadowStrength:1};
+  const scope = vm.createContext({
+    renderer:{}, historyRestoring:false, previewFades:new Map(),
+    $: () => ({dataset:{view:"three"}}),
+    setTimeout: cb => { timers.set(++next, cb); return next; },
+    clearTimeout: id => timers.delete(id),
+    requestAnimationFrame: cb => frames.push(cb),
+    drawMesh: () => scope.getVisibility(mesh, light, vm.runInContext("lightingSettle", scope)),
+  });
+  vm.runInContext(read("src/preview/lighting.js"), scope);
+  const motion=read("src/editor/motion.js");
+  vm.runInContext(motion.slice(motion.indexOf("function cancelStageFade"),motion.indexOf("function capturePreviewTransition")),scope);
+  vm.runInContext(controls.slice(controls.indexOf("let environmentFrame"), controls.indexOf("function initMeshControls")), scope);
+  scope.buildRayTree = () => ({});
+  scope.bakeShadows = () => { bakes++; return [light.dir[0]]; };
+  scope.drawMesh();
+  for (let i=1; i<=10; i++) {
+    light.dir[0] = i / 10;
+    scope.requestLightingDraw({target:{id:"meshLight",type:"range"}});
+    if (i % 2 === 0) frames.shift()();
+  }
+  assert.equal(bakes, 1);
+  assert.equal(timers.size, 1);
+  timers.get(next)();
+  frames.shift()();
+  assert.equal(bakes, 2);
+  assert.equal(scope.drawMesh()[0], 1);
+  light.dir[0] = .5;
+  scope.requestLightingDraw({target:{id:"meshLight",type:"range"}});
+  assert.equal(scope.getVisibility(mesh, light)[0], .5);
+});
+
+test("scene AO rebakes only for radius, ray count or mesh changes", () => {
+  const scope = vm.createContext({});
+  vm.runInContext(read("src/preview/lighting.js"), scope);
+  const calls = [];
+  scope.buildRayTree = () => ({});
+  scope.bakeAO = (_, tree, radius, rays) => {
+    calls.push([radius, rays]);
+    return [1 / rays];
+  };
+  const mesh = {scene:true, vertices:new Float32Array(11)};
+  const light = {aoStrength:1, aoRadius:1, aoSamples:6};
+  const initial = scope.getVisibility(mesh, light);
+  light.aoContrast = 2;
+  light.aoStrength = .5;
+  assert.equal(scope.getVisibility(mesh, light), initial);
+  light.aoRadius = .5;
+  assert.notEqual(scope.getVisibility(mesh, light), initial);
+  light.aoSamples = 12;
+  const fine = scope.getVisibility(mesh, light);
+  assert.ok(Math.abs(fine[1] - 1/12) < 1e-6);
+  scope.getVisibility({...mesh}, light);
+  assert.deepEqual(calls, [[1.15,6],[.575,6],[.575,12],[.575,12]]);
+});
+
+test("electrical faceplates retain transparent margins, contacts and map detail in worker strips", () => {
+  const types = vm.runInContext("Object.keys(surfacePatterns.electrical)",context);
+  const signatures = new Set();
+  let reply;
+  const self = {postMessage: data => {reply = data;}};
+  vm.runInNewContext(generatorSource(), {self});
+  for (const surfacePattern of types) {
+    const g = validateGenerator({type:"electrical",surfacePattern});
+    const W = 128, s = makeSurfaceBuffers(W);
+    const pixels = makeProcedural(g,W,s);
+    signatures.add(hash(pixels));
+    assert.equal(s.wrap,false);
+    for (let i=0;i<W;i++) for (const k of [i,i*W,i*W+W-1,W*(W-1)+i])
+      assert.equal(pixels[4*k+3],0,surfacePattern);
+    assert.ok(s.height.every(Number.isFinite) && Math.max(...s.height)>.53,surfacePattern);
+    assert.ok(s.contactShadow.some(x=>x>0),surfacePattern);
+    assert.ok(s.metallic.some(x=>x>180),surfacePattern);
+    assert.ok(s.roughness.every(Number.isFinite),surfacePattern);
+    self.onmessage({data:{g,W,start:32,end:96}});
+    assert.equal(hash(reply.rgba),hash(pixels.slice(W*32*4,W*96*4)),surfacePattern);
+  }
+  assert.equal(signatures.size,types.length);
+});
+
+test("mixed electrical slots preserve independent states, colors and worker maps", () => {
+  const W=192;
+  let reply;
+  const self = {postMessage: data => {reply = data;}};
+  vm.runInNewContext(generatorSource(), {self});
+  for (const arrangement of [2,4]) {
+    const raw = {type:"electrical",surfacePattern:"classic",detail:[90,arrangement,2,30,48,1,57,1],
+      electricalSlots:[{kind:"rocker",on:0,trim:"#cc7722"},{kind:"italy",depth:80},{kind:"usb",insert:"#121416"}]};
+    const g = validateGenerator(raw);
+    assert.deepEqual(JSON.parse(JSON.stringify(g.electricalSlots)),raw.electricalSlots);
+    const off=makeSurfaceBuffers(W), on=makeSurfaceBuffers(W);
+    const pixels=makeProcedural(g,W,off);
+    self.onmessage({data:{g,W,start:32,end:160}});
+    assert.ifError(reply.error);
+    assert.equal(hash(reply.rgba),hash(pixels.slice(W*32*4,W*160*4)));
+    g.electricalSlots[0].on=1;
+    const lit=makeProcedural(g,W,on);
+    assert.ok(on.emission.some(x=>x>0));
+    assert.ok(!off.emission.some(x=>x>0));
+    // The outer rim and transparent margin put the first slot boundary inside the middle third.
+    const boundary = Math.ceil(W * (.5 - 28*(.42+.0054*90)/190));
+    for(let i=0;i<W*W;i++){
+      if ((arrangement===2 ? i%W : Math.floor(i/W)) >= boundary) {
+        assert.equal(off.height[i],on.height[i]);
+        assert.equal(off.roughness[i],on.roughness[i]);
+        assert.equal(pixels[i*4],lit[i*4]);
+      }
+    }
+  }
+});
+
+test("rocker emission follows the four trim edges and indicator only when on", () => {
+  const W=256;
+  for (const on of [0,1]) {
+    const g=validateGenerator({type:"electrical",surfacePattern:"rocker",detail:[80,0,0,31,40,0,57,on]});
+    const sf=makeSurfaceBuffers(W);
+    makeProcedural(g,W,sf);
+    const at=(x,y)=>sf.emission[(128+y)*W+128+x];
+    for (const [x,y] of [[65,0],[-65,0],[0,68],[0,-68],[0,39]])
+      assert.equal(at(x,y)>0,!!on);
+    assert.equal(at(0,0),0);
+    assert.equal(at(82,0),0);
+  }
+});
+
+test("hardware layouts produce separate cutouts and reproduce in worker strips", () => {
+  let reply;
+  const self={postMessage:data=>{reply=data;}};
+  vm.runInNewContext(generatorSource(),{self});
+  const patterns=vm.runInContext("Object.keys(surfacePatterns.hardware)",context);
+  const unique=new Set(), W=96;
+  for (const surfacePattern of patterns) {
+    const g=validateGenerator({type:"hardware",surfacePattern});
+    const sf=makeSurfaceBuffers(W), pixels=makeProcedural(g,W,sf);
+    unique.add(hash(pixels));
+    assert.equal(pixels[3],0);
+    assert.ok(sf.metallic.some(v=>v>100));
+    assert.ok(sf.height.every(Number.isFinite));
+    self.onmessage({data:{g,W,start:20,end:76}});
+    assert.ifError(reply.error);
+    assert.equal(hash(reply.rgba),hash(pixels.slice(W*20*4,W*76*4)));
+  }
+  assert.equal(unique.size,patterns.length);
+});
+
+test("linked lighting keeps the bake orthographic and isolates view effects",()=>{
+  const controls={litOrientation:"auto",litEffects:"grade",litReflection:"camera"};
+  const ui=vm.createContext({
+    $:id=>({value:controls[id]}),meshState:{type:"floorPlane",quality:32,reliefMode:"mesh",displacement:.16},
+    currentLighting:()=>({studio:.9,normalInfluence:1}),previewMapUsage:()=>({normal:true,height:true}),
+    renderPostOptions:()=>({tone:2,bloom:1,vignette:.5,grainFrame:0}),
+    currentCamera:()=>[3,4,0],orbitTarget:()=>[0,0,0],unit:v=>v.map(x=>x/Math.hypot(...v)),
+    dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),visibilityCache:{original:true},
+    previewMaterialFromMaps:()=>({}),previewPlaneAspect:()=>1,
+    makeMesh:type=>({type}),displaceMesh:mesh=>mesh,drawMesh:capture=>capture,
+  });
+  const src=read("src/editor/maps.js"),gl=read("src/preview/webgl.js");
+  vm.runInContext(gl.slice(gl.indexOf("function matMultiply"),gl.indexOf("function lookAt"))+
+    "function lookAt(){return orthographic(-1,1,-1,1,.05,16)}\n"+
+    src.slice(src.indexOf("function linkedLighting"),src.indexOf("async function prepareLinkedLighting")),ui);
+  const bake=()=>ui.renderLinkedTexture({w:256,h:128},null,ui.linkedLighting());
+  const camera=bake();
+  assert.equal(camera.bake.mesh.type,"floorPlane");
+  assert.equal(camera.skybox,false);
+  assert.equal(camera.transparent,true);
+  assert.equal(camera.bake.post.vignette,0);
+  assert.equal(camera.bake.post.tone,2);
+  assert.deepEqual([...camera.bake.camera.orthoDirection],[.6,.8,0]);
+  controls.litEffects="all";
+  controls.litReflection="front";
+  const front=bake();
+  assert.equal(front.bake.post.vignette,.5);
+  assert.deepEqual([...front.bake.camera.orthoDirection],[0,1,0]);
+  assert.deepEqual(front.bake.camera.mvp,camera.bake.camera.mvp);
+  controls.litEffects="off";
+  controls.litReflection="off";
+  controls.litOrientation="wall";
+  const wall=bake();
+  assert.equal(wall.bake.mesh.type,"plane");
+  assert.equal(wall.bake.light.studio,0);
+  assert.equal(wall.post,false);
+});
+
+test("lit textures preserve cutouts, wrap shadows and respect the normal convention",()=>{
+  const bake=vm.runInContext("bakeLitMap",context);
+  const source=read("src/editor/maps.js");
+  vm.runInContext(source.slice(source.indexOf("function sampleScalar"),source.indexOf("function getMapPixels")),context);
+  const m={w:64,h:1,source:{alpha:new Uint8Array(64).fill(255),rgb:new Uint8Array(192).fill(96),wrap:true},
+    heightField:new Float32Array(64),normal:new Uint8Array(256),roughness:new Uint8Array(256).fill(138),
+    scalars:{occlusion:new Uint8Array(64).fill(255),metallic:new Uint8Array(64),emission:new Uint8Array(64)},
+    cfg:{...mapDefaults,litDirection:270,litElevation:25}};
+  const color=new Uint8ClampedArray(256).fill(96);
+  for(let i=0;i<64;i++){
+    m.normal.set([128,180,244,255],4*i);
+    color[4*i+3]=255;
+  }
+  color[7]=m.source.alpha[1]=0;
+  color[11]=m.source.alpha[2]=82;
+  m.heightField[63]=1;
+  const wrapped=bake(m,color);
+  assert.equal(wrapped[7],0);
+  assert.equal(wrapped[11],82);
+  m.source.wrap=false;
+  assert.ok(bake(m,color)[0]>wrapped[0]);
+  m.cfg.litDirection=0;
+  const gl=bake(m,color);
+  m.cfg.normalFormat="dx";
+  for(let p=1;p<256;p+=4)m.normal[p]=255-m.normal[p];
+  assert.deepEqual(bake(m,color),gl);
+  m.scalars.emission[3]=255;
+  assert.ok(bake(m,color)[12]>gl[12]);
+  assert.equal(color[12],96);
+});
+
+test("fixed palettes recolor emission without changing its peak", () => {
+  const source=read("src/editor/maps.js");
+  const tint=vm.runInNewContext(source.slice(source.indexOf("function paletteEmissionTint"),source.indexOf("function captureMapSource"))+";paletteEmissionTint");
+  const rgb=Uint8Array.from([0,102,255,200,50,50,0,0,0]);
+  tint(rgb,[30,40,50,255,0,0,0,255,255,255,255,255]);
+  assert.deepEqual([...rgb],[153,204,255,200,200,200,0,0,0]);
+});
+
+test("linked walls keep the opening and use the preset's color and maps",()=>{
+  const W=96;
+  for(const type of ["door","window"]){
+    const g=validateGenerator({type,surfaceCutout:false,wallLink:{name:"Brick",generator:{type:"brick",seed:32}}});
+    const wall=makeSurfaceBuffers(W), host=makeSurfaceBuffers(W);
+    const child=makeProcedural(g.wallLink.generator,W,wall),pixels=makeProcedural(g,W,host);
+    const plain=makeProcedural({...g,wallLink:null},W,makeSurfaceBuffers(W));
+    const center=(W*W/2+W/2)*4;
+    assert.deepEqual(pixels.slice(center,center+4),plain.slice(center,center+4));
+    assert.deepEqual(pixels.slice(0,4),child.slice(0,4));
+    assert.equal(host.roughness[0],wall.roughness[0]);
+    assert.ok(Math.abs((host.height[0]-.5)*host.heightCalibration.range-(wall.height[0]-.5)*wall.heightCalibration.range)<1e-6);
+    assert.deepEqual(JSON.parse(JSON.stringify(validateGenerator(g).wallLink)),JSON.parse(JSON.stringify(g.wallLink)));
+  }
+});
+test("a surface finish leaves the linked wall and its own overrides independent",()=>{
+  const W=64;
+  for (const type of ["door","window"]) {
+    const g=validateGenerator({type,surfaceCutout:false,surfaceFinish:{all:{roughness:15,metallic:100}},
+      wallLink:{generator:{type:"brick",surfaceFinish:{all:{roughness:82,metallic:0}}}}});
+    const s=makeSurfaceBuffers(W);
+    makeProcedural(g,W,s);
+    assert.ok(Math.abs(s.roughness[0]-.82)<1e-6);
+    assert.equal(s.metallic[0],0);
+    assert.equal(s.baseMaterialId[0],0);
+    const center=(W/2)*W+W/2;
+    assert.ok(Math.abs(s.roughness[center]-.15)<1e-6);
+    assert.equal(s.metallic[center],255);
+  }
+});
+test("placed hardware moves with maps, including worker and checkpoint renders",()=>{
+  const W=128;
+  const g=validateGenerator({type:"brick",layers:[{type:"placed",link:{name:"Rocker",size:32,x:25,generator:{type:"electrical",surfacePattern:"rocker",layers:[{type:"placed"}]}}}]});
+  assert.equal(g.layers[0].link.generator.layers.length,0);
+  const {layerCheckpoint}=vm.runInContext("({layerCheckpoint})",context);
+  let old, reply;
+  const self={postMessage:data=>{reply=data;}};
+  vm.runInNewContext(generatorSource(),{self});
+  for(const pos of [25,75,0]){
+    g.layers[0].enabled=pos!==0;
+    g.layers[0].link.x=pos;
+    const ck=layerCheckpoint(g,W,old), sf=makeSurfaceBuffers(W), ref=makeSurfaceBuffers(W);
+    const pixels=makeProcedural(g,W,sf,0,W,null,ck);
+    assert.equal(hash(pixels),hash(makeProcedural(g,W,ref)));
+    for(const key of ["height","metallic","emission","roughness","contactShadow"]) if(ref[key])
+      assert.deepEqual(sf[key],ref[key]);
+    const lit=sf.emission.findIndex(x=>x>0);
+    assert.deepEqual(sf.placementId,ref.placementId);
+    if(pos) {
+      assert.equal(sf.placementId[lit],1);
+      assert.equal(sf.placementId[0],0);
+    } else assert.equal(sf.placementId,undefined);
+    if(pos) assert.ok(lit>=0 && Math.abs(lit%W-pos*W/100)<W*.16);
+    else assert.equal(lit,-1);
+    self.onmessage({data:{g,W,start:0,end:W}});
+    assert.ifError(reply.error);
+    assert.equal(hash(reply.rgba),hash(pixels));
+    old=ck;
+  }
+});
+
+test("editing an embedded generator preserves placement, siblings and the root through history",()=>{
+  const root=validateGenerator({type:"door",wallLink:{generator:{type:"brick"}},layers:[
+    {type:"placed",link:{name:"Switch",generator:{type:"electrical"},x:15}},
+    {type:"placed",link:{name:"Pull",generator:{type:"hardware"}}},
+  ]});
+  const nodes=new Map();
+  const ui=vm.createContext({
+    gen:root,selectedLayer:0,editingLayer:true,layerSerial:2,materials,
+    $:id=>{
+      if (!nodes.has(id)) nodes.set(id,{classList:{toggle(){}},focus(){},setAttribute(){}});
+      return nodes.get(id);
+    },
+    historyCommit(){},updateGenControls(){},setGenPage(){},openLayer(){},
+  });
+  vm.runInContext(read("src/editor/connections.js"),ui);
+  ui.editConnection(false);
+  assert.equal(ui.gen.type,"electrical");
+  ui.gen={...ui.gen,surfacePattern:"italy",base:"#ff0022"};
+  ui.syncConnectionEdit();
+  const restored=validateGenerator(ui.projectGenerator());
+  ui.bindConnection(restored);
+  assert.equal(ui.gen.surfacePattern,"italy");
+  assert.equal(ui.resolvePlacement(-1),null);
+  assert.equal(ui.gen.type,"electrical");
+  assert.equal(ui.resolvePlacement(0),restored.layers[0]);
+  assert.equal(ui.gen.type,"door");
+  assert.equal(ui.selectedLayer,0);
+  assert.equal(ui.gen.layers[0].link.x,15);
+  assert.equal(ui.gen.layers[0].link.generator.base,"#ff0022");
+  assert.equal(ui.gen.layers[1].link.generator.type,"hardware");
+  ui.editConnection(true);
+  ui.gen.seed=910;
+  assert.equal(ui.resolvePlacement(1),restored.layers[1]);
+  assert.equal(ui.gen.wallLink.generator.seed,910);
+  assert.equal(ui.gen.layers[0].link.generator.surfacePattern,"italy");
+});
+
+test("wall transforms round-trip angled perspective and orthographic drags with relief and repeats",()=>{
+  const vertices=new Float32Array(4*11);
+  for (let i=0;i<4;i++) vertices.set([i%2?1:-1,i>1?.5:-.5,.125],i*11);
+  const mesh={plane:true,vertices,indices:[0,1,3,0,3,2],groups:[{uvWidth:2,uvHeight:1}]};
+  const canvas={getBoundingClientRect:()=>({left:30,top:40,width:640,height:480})};
+  const area={getBoundingClientRect:()=>({left:10,top:10})};
+  for (const perspective of [0,.4]) for (const repeat of [1,3]) {
+    const mvp=[.8,.1,0,perspective, .1,.9,0,-perspective, .4,0,1,0, 0,0,0,1];
+    const ui=vm.createContext({geometryCache:{mesh},meshState:{repeat},$:()=>canvas,cameraProjection:()=>({mvp})});
+    vm.runInContext(read("src/editor/connections.js"),ui);
+    const transform=ui.wallTransform(area,{x:50,y:50});
+    assert.deepEqual([...transform.screen(50,50)].map(Math.round),[356,270]);
+    for (const [x,y] of [[0,0],[45,58],[99,13],[100,100]]) {
+      const [u,v]=transform.local(...transform.screen(x,y));
+      assert.ok(Math.abs(u-x)<1e-6 && Math.abs(v-y)<1e-6);
+    }
+  }
+});
+
+test("floor and cube placement handles follow the clicked face and vertical repeat",()=>{
+  const src=read("src/preview/geometry.js");
+  const canvas={getBoundingClientRect:()=>({left:0,top:0,width:400,height:400})};
+  const ui=vm.createContext({$:()=>canvas,meshState:{repeat:2}});
+  vm.runInContext(read("src/engine/math.js")+
+    src.slice(src.indexOf("const cross ="),src.indexOf("const sceneDefinitions"))+
+    src.slice(src.indexOf("function reliefGridAxis"),src.indexOf("const neutralMaterial"))+
+    "function isScene(){return false} function isComplex(){return false}",ui);
+  vm.runInContext(read("src/editor/connections.js"),ui);
+  for(const type of ["cube","floorPlane"]){
+    ui.meshState.type=type;
+    const mesh=ui.makeMesh(type,4);
+    ui.geometryCache={mesh};
+    for(const [face,g] of mesh.groups.entries()){
+      const mvp=[0,1,2].flatMap(i=>[...g.placementAxes.map(axis=>axis[i]*.5),0]);
+      mvp.push(0,0,0,1);
+      ui.cameraProjection=()=>({mvp});
+      const transform=ui.wallTransform(canvas,{x:50,y:50},{face,tx:1,ty:0});
+      const [x,y]=transform.screen(50,50);
+      assert.ok(x>200 && y>200);
+      const [u,v]=transform.local(x,y);
+      assert.ok(Math.abs(u-50)<1e-6 && Math.abs(v-50)<1e-6);
+    }
+  }
+});
+
+test("3D picking respects cutouts, overlap, repeated tiles and the nearest displaced face",()=>{
+  const ui=vm.createContext({});
+  vm.runInContext(read("src/editor/connections.js"),ui);
+  const vertices=[];
+  for(const z of [.4,-.4]) for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]])
+    vertices.push(x,y,z,0,0,1,1,0,0,(1+(z<0?x:-x))/2,(1+y)/2);
+  const mesh={vertices,indices:[0,1,3,0,3,2,4,5,7,4,7,6]};
+  const matrix=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  const surface={size:2,placementId:[1,2,0,1]};
+  const pick=(x,y,n=1)=>ui.pickWallPlacement(mesh,matrix,x,y,n,surface);
+  assert.equal(pick(-.5,.5).index,0);
+  assert.equal(pick(.5,.5).index,1);
+  assert.equal(pick(-.5,-.5),null);
+  assert.equal(pick(1.1,0),null);
+  assert.deepEqual({...pick(.25,-.25,2)},{index:0,tx:1,ty:0});
+});
+
+test("placement uses the displayed texture and keeps color sprites off data maps",()=>{
+  const ui=vm.createContext({});
+  vm.runInContext(read("src/editor/connections.js"),ui);
+  assert.ok(ui.isTexturePlacementView("converted"));
+  assert.ok(ui.isTexturePlacementView("map"));
+  for (const view of ["source","compare","three"]) assert.equal(ui.isTexturePlacementView(view),false);
+  assert.equal(ui.canPreviewPlacement("map","lit"),false);
+  assert.ok(ui.canPreviewPlacement("converted","normal"));
+  for (const mode of ["lit","unlit"]) assert.ok(ui.canPreviewPlacement("three",mode));
+  for (const mode of ["normal","roughness","height","occlusion","metallic","emission","opacity","thickness","materialId","packed"])
+    assert.equal(ui.canPreviewPlacement("three",mode),false);
+});
+
+test("setting comparisons isolate the selected layer and preserve the original material",()=>{
+  const gen={seed:42,detail:[12],layers:[
+    {type:"ivy",coverage:60},
+    {type:"placed",enabled:false,link:{size:40}},
+    {type:"paint",paintRoughness:34}
+  ]};
+  const original=structuredClone(gen);
+  const ctx=vm.createContext({gen,structuredClone,selectedLayer:1,$:()=>({value:"paint"}),storedSliderValue:(_,v)=>v});
+  vm.runInContext(read("src/editor/setting-help.js"),ctx);
+  const sample=(id,exampleScope="layer")=>ctx.settingExample({id,dataset:{exampleScope}},75);
+  const placed=sample("placement-size");
+  assert.equal(placed.layers.length,2);
+  assert.equal(placed.layers[0].coverage,60);
+  assert.equal(placed.layers[1].enabled,true);
+  assert.equal(placed.layers[1].link.size,75);
+  assert.equal(sample("placement-opacity").layers[1].opacity,75);
+  ctx.selectedLayer=2;
+  const paint=sample("layerPaintRoughness").layers[2];
+  assert.equal(paint.paintRoughness,75);
+  assert.equal(paint.altRoughness,34);
+  const base=sample("materialDetail0","detail");
+  assert.equal(base.layers.length,0);
+  assert.equal(base.detail[0],75);
+  assert.equal(base.seed,42);
+  assert.equal(sample("gencols","surface").cols,75);
+  assert.deepEqual(gen,original);
+});
+
+test("output selection maps scaled and tiled canvas coordinates to visible placements",()=>{
+  const ui=vm.createContext({});
+  vm.runInContext(read("src/editor/connections.js"),ui);
+  const surface={size:2,placementId:[1,2,0,1]};
+  const pick=(x,y,n=1)=>ui.outputPlacementIndex(surface,x,y,n);
+  assert.equal(pick(.25,.25),0);
+  assert.equal(pick(.75,.25),1);
+  assert.equal(pick(.25,.75),-1);
+  assert.equal(pick(1,.25),-1);
+  assert.equal(pick(-.1,.25),-1);
+  assert.equal(pick(1.75/3,2.25/3,3),1);
+});
+
+test("wrapped placements preserve cutouts and material channels across both seams",()=>{
+  const W=128;
+  const g=validateGenerator({type:"brick",layers:[{type:"placed",link:{name:"Rocker",size:40,
+    rotation:37,x:0,y:0,wrapEdges:true,generator:{type:"electrical",surfacePattern:"rocker"}}}]});
+  const restored=validateGenerator(JSON.parse(JSON.stringify(g)));
+  assert.equal(restored.layers[0].link.wrapEdges,true);
+  const sf=makeSurfaceBuffers(W);
+  const pixels=makeProcedural(restored,W,sf);
+  for (const i of [0,W-1,W*(W-1),W*W-1]) assert.equal(sf.placementId[i],1);
+  const link=restored.layers[0].link;
+  link.x=link.y=100;
+  const other=makeSurfaceBuffers(W);
+  assert.equal(hash(makeProcedural(restored,W,other)),hash(pixels));
+  for(const channel of ["height","metallic","roughness","emission","placementId"])
+    assert.deepEqual(sf[channel],other[channel]);
+  let response;
+  const self={postMessage:r=>response=r};
+  vm.runInNewContext(generatorSource(),{self});
+  self.onmessage({data:{g:restored,W,start:0,end:W}});
+  assert.ifError(response.error);
+  assert.equal(hash(response.rgba),hash(pixels));
+  link.wrapEdges=false;
+  const clipped=makeSurfaceBuffers(W);
+  makeProcedural(restored,W,clipped);
+  assert.equal(clipped.placementId[0],0);
+  assert.equal(clipped.placementId[W*W-1],1);
+});
+
+test("sixteen surface layers survive validation, serialization and rendering",()=>{
+  const layers=Array.from({length:17},(_,i)=>({type:"placed",link:{name:"Switch "+i,x:10+i*5,
+    size:8,generator:{type:"electrical",surfacePattern:"rocker"}}}));
+  const g=validateGenerator(JSON.parse(JSON.stringify(validateGenerator({type:"brick",layers}))));
+  assert.equal(g.layers.length,16);
+  assert.equal(g.layers[15].link.name,"Switch 15");
+  const surface=makeSurfaceBuffers(128);
+  makeProcedural(g,128,surface);
+  assert.ok(surface.placementId.includes(16));
+});
+
+test("motion budget coalesces draws, adapts between gestures and restores full quality", () => {
+  const frames=[], timers=new Map(), draws=[];
+  let id=0;
+  const ui=vm.createContext({
+    navigator:{deviceMemory:4}, performance:{now:()=>0},
+    requestAnimationFrame:cb=>frames.push(cb),
+    setTimeout:cb=>{timers.set(++id,cb);return id;},
+    clearTimeout:key=>timers.delete(key),
+    drawMesh:()=>draws.push(vm.runInContext("motionLimit",ui)),
+  });
+  vm.runInContext(read("src/render/interaction.js")+";this.request=requestViewDraw;this.budget=previewBudget",ui);
+  for (let i=1;i<=26;i++) {
+    ui.request(); ui.request();
+    assert.equal(frames.length,1);
+    frames.shift()(i*16);
+  }
+  assert.equal(ui.budget.limit,1024);
+  assert.ok(draws.every(n=>n===768));
+  assert.equal(timers.size,1);
+  [...timers.values()][0]();
+  assert.equal(draws.at(-1),1400);
+  ui.request(); frames.shift()(1000);
+  assert.equal(draws.at(-1),1024);
+  for (let i=0;i<4;i++) ui.budget.sample(50);
+  assert.equal(ui.budget.limit,768);
+  assert.equal(vm.runInContext("motionLimit",ui),1400);
+});
+
+test("placement height offsets are physical and independent of relief",()=>{
+  const w=96,g=validateGenerator({type:"brick",layers:[{type:"placed",link:{
+    size:64,depth:0,generator:{type:"electrical",surfacePattern:"rocker"}}}]});
+  const link=g.layers[0].link;
+  assert.equal(link.offsetMM,0);
+  function render(offsetMM) {
+    link.offsetMM=offsetMM;
+    const surface=makeSurfaceBuffers(w);
+    makeProcedural(validateGenerator(JSON.parse(JSON.stringify(g))),w,surface);
+    return surface;
+  }
+  const a=render(-10),b=render(15),i=w*w/2+w/2;
+  assert.equal(a.placementId[i],1);
+  assert.ok(Math.abs((b.height[i]-a.height[i])*a.heightCalibration.range-.025)<1e-6);
+  assert.equal(a.height[0],b.height[0]);
+  assert.deepEqual(a.roughness,b.roughness);
+});
+
+test("compute skips constrained devices and falls back without WebGL 2",()=>{
+  for (const cores of [2,8]) {
+    let attempts=0;
+    const env=vm.createContext({
+      navigator:{hardwareConcurrency:cores,deviceMemory:8},
+      window:{addEventListener:(name,fn)=>fn()},
+      document:{createElement:()=>({getContext:()=>{attempts++;return null;}})},
+      requestIdleCallback:fn=>fn(),
+    });
+    vm.runInContext(read("src/render/compute.js")+";this.api=materialGPU",env);
+    assert.equal(attempts,cores===2?0:1);
+    assert.equal(env.api.enabled.size,0);
+    assert.equal(env.api.run("gradients",512,512),null);
+  }
+});
+
+test("precomputed noise strips use local indices and preserve worker material output",()=>{
+  const W=96,start=23,end=67,g=validateGenerator({type:"brick",seed:3456});
+  const field=vm.runInContext("periodicField",context);
+  const fs=[1,2,6,7].map((k,i)=>field(g.seed+k,[4,9,12,12][i]));
+  const noise=new Float32Array(W*(end-start)*4);
+  for(let y=start;y<end;y++) for(let x=0;x<W;x++) for(let j=0;j<4;j++)
+    noise[4*((y-start)*W+x)+j]=fs[j]((x+.5)/W,(y+.5)/W);
+  let result;
+  const self={postMessage:r=>result=r};
+  vm.runInNewContext(generatorSource(),{self});
+  self.onmessage({data:{g,W,start,end}});
+  const cpu=result;
+  self.onmessage({data:{g,W,start,end,noise}});
+  assert.ok(!result.error);
+  for(const [a,b,tolerance] of [[cpu.rgba,result.rgba,1],[cpu.surface.height,result.surface.height,1e-6]]) {
+    assert.equal(a.length,b.length);
+    for(let i=0;i<a.length;i++) assert.ok(Math.abs(a[i]-b[i])<=tolerance);
+  }
+  noise.fill(0);
+  self.onmessage({data:{g,W,start,end,noise}});
+  assert.notEqual(hash(cpu.rgba),hash(result.rgba));
+});
+
+test("ivy and mounted objects shade the receiver without moving it or staining the next edit",()=>{
+  const w=96,checkpoint=vm.runInContext("layerCheckpoint",context);
+  for(const layer of [{type:"ivy",coverage:95,markSize:65},
+    {type:"placed",link:{size:48,rotation:28,generator:{type:"electrical",surfacePattern:"rocker"}}}]) {
+    const g=validateGenerator({type:"door",layers:[layer]});
+    const l=g.layers[0],control=l.link || l;
+    const render=previous=>{
+      const state=checkpoint(g,w,previous),sf=makeSurfaceBuffers(w);
+      const color=makeProcedural(g,w,sf,0,w,[],state);
+      return {state,sf,color};
+    };
+    control.contact=0;
+    const off=render();
+    control.contact=85;
+    const on=render(off.state);
+    let shaded=0;
+    for(let i=0;i<w*w;i++){
+      if (on.sf.contactShadow[i]<=off.sf.contactShadow[i] || on.sf.placementId?.[i]) continue;
+      if(on.color[i*4]<off.color[i*4]) shaded++;
+    }
+    assert.ok(shaded>5,layer.type);
+    assert.deepEqual(on.sf.height,off.sf.height);
+    assert.deepEqual(on.sf.roughness,off.sf.roughness);
+    control.contact=0;
+    const reverted=render(on.state);
+    assert.deepEqual(reverted.sf.contactShadow,off.sf.contactShadow);
+    assert.deepEqual(reverted.color,off.color);
+  }
+});
+
+test("native finishing worker processes palette, maps, displacement and shadow buffers",()=>{
+  const ui=vm.createContext({});
+  for(const file of [...engine,"src/render/compute.js","src/render/workers.js","src/editor/maps.js","src/preview/lighting.js"])
+    vm.runInContext(read(file),ui);
+  const geometry=read("src/preview/geometry.js"),palette=read("src/editor/palette.js");
+  vm.runInContext(geometry.slice(geometry.indexOf("const cross ="),geometry.indexOf("const sceneDefinitions"))+
+    geometry.slice(geometry.indexOf("const isComplex ="),geometry.indexOf("const approvedPropData"))+
+    geometry.slice(geometry.indexOf("function reliefGridAxis"),geometry.indexOf("const neutralMaterial"))+
+    geometry.slice(geometry.indexOf("function previewAux"),geometry.indexOf("let previewHeightSource"))+
+    geometry.slice(geometry.indexOf("function previewPlaneAspect"),geometry.indexOf("function meshParameters"))+
+    palette.slice(palette.indexOf("function topPalette"),palette.indexOf("function updatePalette"))+
+    'function isCardMesh(type){return type==="crossed"}',ui);
+  let result;
+  const job=vm.createContext({self:{postMessage:(r,transfer)=>{result=structuredClone(r,{transfer});}},
+    ImageData:class {constructor(data){this.data=data;}},
+    OffscreenCanvas:class {getContext(){return this;} putImageData(im){this.im=im;} getImageData(){return this.im;}}});
+  vm.runInContext(ui.nativeWorkerSource(),job);
+  const w=48,surface=makeSurfaceBuffers(w);
+  const rgba=makeProcedural(validateGenerator({type:"brick"}),w,surface);
+  const cfg={mode:"palette",method:"diffusion",bits:4,dither:.5,scale:1,alpha:0,contrast:1,sat:1,gamma:1,bright:1};
+  const colors=[[0,0,0],[255,255,255]],ref=rgba.slice();
+  ui.process(ref,w,w,cfg,colors);
+  const params={type:"plane",q:8,amount:.16,repeat:1,mappedInfluence:1};
+  job.self.onmessage({data:{generated:{rgba,surface},w,h:w,config:cfg,palette:colors,mapConfig:mapDefaults,
+    kernels:[],params,light:{dir:[0,0,1],shadowStrength:1,aoStrength:1}}});
+  assert.equal(hash(result.pixels),hash(ref));
+  assert.equal(result.stats.count,2);
+  assert.equal(result.maps.aux.length,w*w*4);
+  const mesh=result.maps.preparedMesh.mesh;
+  assert.equal(mesh.baked.values.length,mesh.vertices.length/11*5);
+  assert.equal(result.fields.geometry,result.generated.surface.height);
+});
+
+test("Substance graphs only reference packaged maps and expose connected controls", () => {
+  const ui = vm.createContext({});
+  vm.runInContext(read("src/export/substance.js"), ui);
+  const kinds = ["albedo", "normal", "height", "roughness", "metallic", "occlusion"];
+  for (const channels of [kinds, [...kinds, "opacity", "emission"]]) {
+    const graph = ui.painterGraph('test&"<', channels, 2048, 1024);
+    assert.equal(graph.split('<constantValueInt2 v="11 10"/>').length - 1, channels.length);
+    assert.ok(!graph.includes('test&'));
+    assert.deepEqual([...graph.matchAll(/<filepath v="maps\/(\w+)\.png"/g)].map(m => m[1]), channels);
+    const ids = [...graph.matchAll(/<uid v="(\d+)"/g)].map(m => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const [, id] of graph.matchAll(/<(?:connRef|connRefOutput|rootnode|output) v="(\d+)"/g))
+      assert.ok(ids.includes(id));
+    for (const key of [...channels.map(k => k + "_amount"), "roughness_color", "albedo_color"]) {
+      assert.ok(graph.includes('<identifier v="' + key + '"/>'));
+      assert.ok(graph.includes('<constantValueString v="' + key + '"/>'));
+    }
+  }
+});
+
+test("Substance layer masks preserve the composite and isolate stacked adjustments", () => {
+  const w=96, g=validateGenerator({type:"brick", layers:[
+    {type:"ivy",coverage:90}, {type:"rust",enabled:false},
+    {type:"placed",link:{size:50,generator:{type:"electrical",surfacePattern:"rocker"}}}
+  ]});
+  const sf=makeSurfaceBuffers(w);
+  sf.layerMasks=g.layers.map(l=>l.enabled?new Uint8Array(w*w):null);
+  assert.deepEqual(makeProcedural(g,w,sf),makeProcedural(g,w,makeSurfaceBuffers(w)));
+  assert.equal(sf.layerMasks[1],null);
+  for(const i of [0,2]){
+    assert.ok(sf.layerMasks[i].some(a=>a===255));
+    assert.ok(sf.layerMasks[i].some(a=>a===0));
+  }
+  const ui=vm.createContext({});
+  vm.runInContext(read("src/export/substance.js"),ui);
+  const xml=ui.painterGraph("test",["albedo","roughness","layer1_ivy","layer3_placed"]);
+  for(const id of ["layer1_ivy","layer3_placed"]) {
+    assert.equal(xml.split("maps/"+id+".png").length-1,1);
+    for(const kind of ["albedo","roughness"]) assert.ok(xml.includes(id+"_"+kind+"_amount"));
+  }
+  assert.equal(xml.split('<identifier v="opacity"/>').length-1,4);
+});
+
+test("forged straps stay on timber around glazing and above kick plates", () => {
+  const config=vm.runInContext("doorConfig",context);
+  for(const surfacePattern of ["plank","arched","gothic"])
+    for(const doorStraps of ["lily","scroll","spear"])
+      for(const doorGlazingShape of ["circle","diamond","flat","round","pointed"])
+        for(const doorPane of ["half","full","narrow","wide"])
+          for(const size of [0,50,100]) {
+            const g=validateGenerator({type:"door",surfacePattern,doorGlass:"stained",doorStraps,doorGlazingShape,doorPane,doorKick:"metal"});
+            for(const i of [8,10,11,13]) g.detail[i]=size;
+            const c=config(g);
+            for(const {row,scale,end} of c.strapRows) {
+              assert.ok(end>0 && scale>0);
+              const reach=(doorStraps==="scroll"?.06:.036)*scale;
+              if(c.kickHeight>.002) assert.ok(row+reach<c.B-c.frame-c.kickHeight-.004);
+              const x=c.leafHalf-end-.024*scale, y=Math.max(0,Math.abs(row-c.paneCenter)-reach);
+              if(doorGlazingShape==="circle") assert.ok(Math.hypot(Math.max(0,x),y)>c.paneRadius+.012);
+              else if(doorGlazingShape==="diamond") assert.ok(Math.max(0,x)+y>c.paneRadius+.017);
+              else assert.ok(x>c.paneHalf+.008 || row+reach<c.paneTop-.008 || row-reach>c.paneBottom+.008);
+            }
+          }
+  const plain=config(validateGenerator({type:"door",surfacePattern:"gothic",doorGlass:"none"}));
+  assert.equal(plain.strapRows[0].end,plain.strapRows[1].end);
+});
+
+test("Texture FX drag worker samples the original on each update and matches final processing", () => {
+  let output;
+  const worker=vm.createContext({self:{postMessage:(pixels)=>{output=pixels;}}});
+  const ui=vm.createContext({
+    Worker:class { constructor(code){ vm.runInContext(code,worker); } },
+    Blob:class { constructor(code){ this.js=code.join(""); } },
+    URL:{createObjectURL:blob=>blob.js,revokeObjectURL(){}}
+  });
+  for(const file of [...engine,"src/editor/effects.js"]) vm.runInContext(read(file),ui);
+  ui.makeFxWorker();
+  const w=48, original=makeProcedural(validateGenerator({type:"brick"}),w,makeSurfaceBuffers(w));
+  const palette=[[10,18,24],[187,97,50],[225,211,197]];
+  const defaults={mode:"full",bits:4,contrast:1,sat:1,gamma:1,bright:1};
+  let pixels=original.slice();
+  for(const effect of [{bleed:.72},{blur:.35,grain:.4,jitter:.3,seam:.1},
+    {mode:"palette",method:"bayer4",dither:.7,scale:1,hue:70},{}]) {
+    const config={...defaults,...effect},expected=original.slice();
+    ui.process(expected,w,w,config,palette);
+    worker.self.onmessage({data:{pixels,w,h:w,config,palette}});
+    assert.equal(hash(output),hash(expected));
+    pixels=null;
+  }
+});
+
+test("mechanical mounting cuts away plates and preserves the dial",()=>{
+  const w=96;
+  for(const [surfacePattern,options] of Object.entries(vm.runInContext("mechanicalMounts",context))){
+    for(const mounting of Object.keys(options)){
+      const g=validateGenerator({type:"mechanical",surfacePattern,cols:1,rows:1,mounting});
+      assert.equal(g.mounting,mounting);
+      const rgba=makeProcedural(g,w,makeSurfaceBuffers(w));
+      assert.equal(rgba[3],0,surfacePattern);
+      assert.ok(rgba.some((v,i)=>i%4===3&&v===255),surfacePattern);
+      if(surfacePattern==="gauge"){
+        assert.equal(rgba[(48*w+48)*4+3],255);
+        assert.equal(rgba[(48*w+87)*4+3],mounting==="bare"?0:255);
+      }
+    }
+  }
+});
+test("excluded maps stay on the base for layers and mounted objects",()=>{
+  const w=96;
+  function sample(layers){
+    const g=validateGenerator({type:"brick",layers}),s=makeSurfaceBuffers(w);
+    const rgba=makeProcedural(g,w,s);
+    return {s,rgba};
+  }
+  const base=sample([]);
+  for(const layer of [{type:"rust",coverage:95},{type:"placed",link:{name:"Meter",size:82,generator:{type:"mechanical",surfacePattern:"gauge",mounting:"bezel",cols:1,rows:1}}}]){
+    const {s,rgba}=sample([{...layer,excludedMaps:["height","roughness","metallic","emission","materialId","thickness"]}]);
+    assert.notDeepEqual(rgba,base.rgba);
+    for (const key of ["height","roughness","metallic","emission","materialId","thickness"]) assert.ok(s[key].every((v,i)=>v===base.s[key][i]),key);
+    assert.ok(s.normalGeometry.some((v,i)=>v!==s.height[i]));
+    const mapped=({s,rgba})=>createMaps({...s,w,h:w,geometry:s.height,microGeometry:s.microHeight,
+      alpha:rgba.filter((_,i)=>i%4===3),luminance:s.height,wrap:true},mapDefaults);
+    const ref=mapped(base), changed=mapped({s,rgba});
+    assert.equal(hash(changed.height),hash(ref.height));
+    assert.notEqual(hash(changed.normal),hash(ref.normal));
+    const bare=sample([{...layer,excludedMaps:["color","opacity","normal","occlusion"]}]);
+    assert.ok(bare.rgba.every((v,i)=>v===base.rgba[i]));
+    assert.ok(bare.s.height.some((v,i)=>v!==bare.s.normalGeometry[i]));
+    const other=mapped(bare);
+    assert.equal(hash(other.normal),hash(ref.normal));
+    assert.notEqual(hash(other.height),hash(ref.height));
+  }
+});
+
+test("surface finishes target original IDs before objects and survive incremental rendering",()=>{
+  const w=96, checkpoint=vm.runInContext("layerCheckpoint",context);
+  const g=validateGenerator({type:"brick",surfaceFinish:{all:{roughness:23,metallic:100},2:{metallic:0,emission:80}},
+    layers:[{type:"placed",mapValues:{emission:100,metallic:0},link:{size:40,generator:{type:"electrical",surfacePattern:"rocker"}}}]});
+  const copy=validateGenerator(JSON.parse(JSON.stringify(g)));
+  assert.deepEqual(copy.surfaceFinish,g.surfaceFinish);
+  assert.deepEqual(copy.layers[0].mapValues,g.layers[0].mapValues);
+  const render=previous=>{
+    const state=checkpoint(g,w,previous),s=makeSurfaceBuffers(w);
+    const pixels=makeProcedural(g,w,s,0,w,[],state);
+    return {state,s,pixels};
+  };
+  const {s,state,pixels}=render();
+  const joint=s.baseMaterialId.findIndex((id,i)=>id===2&&!s.placementId[i]);
+  const base=s.baseMaterialId.findIndex((id,i)=>id===1&&!s.placementId[i]);
+  const center=w*w/2+w/2;
+  assert.equal(s.metallic[joint],0);
+  assert.equal(s.emission[joint],204);
+  assert.equal(s.metallic[base],255);
+  assert.ok(Math.abs(s.roughness[base]-.23)<1e-6);
+  assert.equal(s.metallic[center],0);
+  assert.equal(s.emission[center],255);
+  g.layers[0].mapValues.emission=0;
+  const next=render(state);
+  assert.equal(next.s.emission[center],0);
+  assert.deepEqual(next.s.baseMaterialId,s.baseMaterialId);
+  assert.deepEqual(next.pixels,pixels);
+  delete g.surfaceFinish;
+  delete g.layers[0].mapValues;
+  assert.deepEqual(render(next.state).pixels,pixels);
+});
+test("optional layer values respect masks, opacity and per-map influence",()=>{
+  const w=64;
+  function render(layer){
+    const s=makeSurfaceBuffers(w);
+    const pixels=makeProcedural(validateGenerator({type:"brick",layers:[layer]}),w,s);
+    return {s,pixels};
+  }
+  const layer={type:"rust",coverage:88,opacity:70,mapValues:{emission:100,metallic:100}};
+  const full=render(layer),partial=render({...layer,mapStrength:{emission:30},excludedMaps:["metallic"]});
+  assert.ok(full.s.emission.some(v=>v>30));
+  assert.ok(full.s.emission.every(v=>v<=179));
+  assert.ok(partial.s.emission.every((v,i)=>Math.abs(v-full.s.emission[i]*.3)<=1));
+  assert.ok(partial.s.metallic.every(v=>!v));
+  assert.deepEqual(full.pixels,partial.pixels);
+});
+
+test("layer channel percentages interpolate relief and finish independently of color",()=>{
+  const w=64;
+  const render=layers=>{
+    const g=validateGenerator({type:"brick",layers});
+    const s=makeSurfaceBuffers(w);
+    const rgba=makeProcedural(g,w,s);
+    return {s,rgba};
+  };
+  const base=render([]).s;
+  for(const item of [{type:"rust",coverage:95},{type:"placed",link:{name:"Gauge",size:80,
+      generator:{type:"mechanical",surfacePattern:"gauge",mounting:"bezel",cols:1,rows:1}}}]){
+    const full=render([item]);
+    const {s,rgba}=render([{...item,mapStrength:{normal:30,roughness:55,metallic:20}}]);
+    assert.equal(hash(rgba),hash(full.rgba));
+    assert.equal(hash(s.height),hash(full.s.height));
+    const baseline=base.heightCalibration.range/s.heightCalibration.range;
+    assert.ok(s.normalGeometry.every((v,i)=>Math.abs(v-(.5+(base.height[i]-.5)*baseline)*.7-s.height[i]*.3)<1e-6));
+    assert.ok(s.roughness.every((v,i)=>Math.abs(v-base.roughness[i]*.45-full.s.roughness[i]*.55)<1e-6));
+    assert.ok(s.metallic.every((v,i)=>Math.abs(v-base.metallic[i]*.8-full.s.metallic[i]*.2)<=1));
+    const off=render([{...item,mapStrength:{normal:0,height:0,color:0}}]);
+    assert.equal(hash(off.s.height),hash(base.height));
+    assert.equal(hash(off.rgba),hash(render([]).rgba));
+  }
 });

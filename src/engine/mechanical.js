@@ -133,6 +133,15 @@ function makeDialPrint(count,radius,pixel,unitIndex,range=dialRanges[unitIndex |
 
 // Sample in units of the shorter module dimension. Positive distances are
 // inside a part. All channels use the same front-to-back coverage boundaries.
+const mechanicalMounts = {
+  gauge: {bezel:"Bezel only", bare:"Dial only"},
+  gear: {bezel:"With housing", bare:"Gear only"},
+  turbine: {bezel:"With housing", bare:"Rotor only"},
+  classic: {bare:"Grille only"}, honeycomb: {bare:"Screen only"},
+  heatsink: {bare:"Heat sink only"}, breaker: {bare:"Breakers only"},
+  machinery: {bare:"Hatch only"}, cables: {bare:"Cables only"}, pipes: {bare:"Pipes only"}
+};
+
 function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = null) {
   if (g.surfacePattern.startsWith("pcb")) return makeBoardSampler(g,W,base,accent,gap,params);
   if (Object.hasOwn(mechanicalPanels, g.surfacePattern)) return makePanelSampler(g,W,base,accent,gap,params);
@@ -140,6 +149,9 @@ function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = nu
   const [width, relief, bolts, dirt, , bevel, frame, scuff, polish, , power, position, variation] =
     detailDefaults("mechanical").map((v, i) => (params[i] ?? v) / 100);
   const count = params[4] ?? 8;
+  // A component embedded in a designed console keeps its backing plate.
+  const mounting=!proportions && !g.component && (g.mounting==="bezel" || g.mounting==="bare") ? g.mounting : null;
+  const bare=mounting==="bare";
   const settings=g.component;
   const switchColors=settings?.switches?.map(sw=>sw?.color ? hexRGB(sw.color) : accent);
   const fixed=settings?.position!=null;
@@ -208,6 +220,7 @@ function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = nu
     part(border,base,.37+.06*raised,.53,.36,offset*35-30*(1-raised));
     const opening = box(x,y,X-edge,Y-edge,.026);
     const w=X-edge, b=Y-edge;
+    if (mounting) alpha=0;
     if (layout==="blank") {
       part(opening,base,.43,.53,.36,offset*35);
     } else if (layout==="loom") {
@@ -282,9 +295,9 @@ function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = nu
         part(Math.min(opening-.008,-hole),base,.48,.41,.64,0,.006);
         const cut=Math.min(opening-.008,hole);
         part(cut,gap,.32,.86,.06,-18,-.03,.9);
-        if(g.surfaceCutout) alpha=1-cover(cut);
+        if(g.surfaceCutout) alpha=(bare?cover(opening):1)*(1-cover(cut));
       } else {
-        if (!fins && g.surfaceCutout) alpha=1-cover(opening);
+        if (!fins && g.surfaceCutout) alpha=bare?0:1-cover(opening);
         const pitch=2*(fins?w:b)/count, t=frac(((fins?x:y)+(fins?w:b))/pitch);
         const fracWidth=.25+.56*width;
         const dist=Math.min(opening,(fracWidth*.5-Math.abs(t-.5))*pitch);
@@ -304,6 +317,7 @@ function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = nu
       part(R-.029-r,base,.545,.42,.61);
       part(inside+.009-r,gap,.26,.84,.09,-12,-.018,.86);
       if(layout==="gear") {
+        if(bare) alpha=0;
         const n=count*2, cog=wrap(phase*n);
         const tooth=inside-.067+(.038+.025*width)*smoothstep(.34,.16,Math.abs(cog));
         const cut=Math.min(tooth-r,Math.max(r-(inside-.13),.154-r,
@@ -317,7 +331,8 @@ function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = nu
         const hole=wrap(phase*6)*tau/6;
         screw(r*Math.cos(hole)-.116,r*Math.sin(hole),.49);
       } else if(layout==="turbine") {
-        if(g.surfaceCutout) alpha=1-cover(inside-r);
+        if(bare) alpha=0;
+        else if(g.surfaceCutout) alpha=(mounting?cover(R-r):1)*(1-cover(inside-r));
         const t=clamp((r-.08)/(inside-.08),0,1);
         const p=wrap((phase+t*t*.075)*count);
         const blade=Math.min(inside-r,(.19+width*.27-Math.abs(p))*tau*r/count);
@@ -340,6 +355,7 @@ function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = nu
         part(ring(r,inside,.007),rubber,.482,.65,.16,-6,0,.45);
         part(ring(r,inside-.01,.005),metal,.46,.37,.9,steel-22);
         const margin=dial-r;
+        if (bare) alpha=0;
         if (margin>-aa) {
           const face=.422;
           const shade=-58*Math.exp(-Math.max(0,margin)*59)*(.8+.32*Math.cos(angle+1.4));
@@ -445,7 +461,7 @@ function makeMechanicalSampler(g, W, base, accent, gap, params, proportions = nu
       part(box(ax-w+.01,ay-b*.58,.032,.075,.009),metal,.59,gloss,.77);
       lamp(.02-Math.hypot(x-w*.72,y-b*.44),roll>.32?1:0);
     }
-    if (layout!=="pipes" && layout!=="cables") {
+    if (!mounting && layout!=="pipes" && layout!=="cables") {
       const inset=.034+frame*.033;
       screw(dx-inset,dy-inset,.83);
     }

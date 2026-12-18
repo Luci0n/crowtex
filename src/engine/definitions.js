@@ -920,7 +920,7 @@ const materials = {
     grain: 14,
   },
   metal: {
-    label: "Metal plates",
+    label: "Metal",
     base: "#848e98",
     alt: "#515960",
     joint: "#303438",
@@ -1272,6 +1272,14 @@ Object.assign(materials, {
     advanced: true,
     surfaceCutout: true,
   },
+  cane: {
+    label: "Woven cane", base: "#d7ac6d", alt: "#885126", joint: "#312419",
+    cols: 7, rows: 7, gap: 0, grain: 40, wear: 20, rough: 0.54, advanced: true, surfaceCutout: true,
+  },
+  upholstery: {
+    label: "Tufted upholstery", base: "#42675e", alt: "#102623", joint: "#bf9756",
+    cols: 4, rows: 4, gap: 0, grain: 30, wear: 16, rough: 0.58, advanced: true,
+  },
   leather: {
     label: "Leather",
     base: "#886044",
@@ -1377,6 +1385,13 @@ Object.assign(materials, {
     rough: 0.35,
     advanced: true,
     surfaceCutout: false,
+  },
+  hardware: {
+    label:"Levers & handles",base:"#514d47",alt:"#9f8762",joint:"#bcac8c",cols:1,rows:1,gap:0,wear:14,grain:18,rough:.36,advanced:true,surfaceCutout:true,
+  },
+  electrical: {
+    label: "Sockets & switches", base: "#eeeae0", alt: "#dedbd1", joint: "#594f46",
+    cols: 1, rows: 1, gap: 0, wear: 9, grain: 14, rough: .4, advanced: true, surfaceCutout: true,
   },
   fixture: {
     label: "Lights & vents", base: "#dbd9d0", alt: "#71787b", joint: "#25282b",
@@ -1496,6 +1511,15 @@ const surfacePatterns = {
     polished: "Polished sheet",
     brushed: "Brushed sheet",
     hammered: "Hammered sheet",
+    bolted: "Hex-bolted plates",
+    welded: "Welded seams",
+    boxRib: "Box rib roofing",
+    fiveBar: "Five-bar tread",
+    perforated: "Punched sheet",
+    galvanized: "Galvanized spangle",
+    turned: "Lathe finish",
+    perlage: "Engine turning",
+    mill: "Hot-rolled mill scale",
   },
   concrete: {
     classic: "Poured concrete",
@@ -1555,6 +1579,11 @@ const surfacePatterns = {
     gradient: "Periodic gradient",
     bands: "Striped surface",
     marbled: "Marbled surface",
+    camoWoodland: "Camo · Woodland",
+    camoTiger: "Camo · Tiger stripe",
+    camoFleck: "Camo · Flecktarn",
+    camoDigital: "Camo · Digital",
+    camoDesert: "Camo · Desert chips",
   },
 };
 Object.assign(surfacePatterns, {
@@ -1582,6 +1611,11 @@ Object.assign(surfacePatterns, {
     carpet: "Carpet pile",
     knit: "Knitted textile",
     upholstery: "Upholstery",
+    camoWoodland: "Camo · Woodland",
+    camoTiger: "Camo · Tiger stripe",
+    camoFleck: "Camo · Flecktarn",
+    camoDigital: "Camo · Digital",
+    camoDesert: "Camo · Desert chips",
   },
   fence: {
     classic: "Chain link",
@@ -1634,7 +1668,8 @@ Object.assign(surfacePatterns, {
   },
   moss: { classic: "Cushion moss", carpet: "Dense moss carpet", patches: "Patchy moss", lichen: "Crusty lichen" },
   lava: { classic: "Crusted lava", flow: "Molten flow", pahoehoe: "Rope lava", cooled: "Cooling basalt" },
-  water: { classic: "Rippling water", waves: "Ocean waves", caustics: "Shallow caustics", foam: "Foamy water" },
+  water: { classic: "Rippling water", waves: "Ocean waves", caustics: "Shallow caustics", foam: "Foamy water",
+    rain: "Rain rings", rapids: "River rapids", surf: "Breaking surf", eddy: "Tidal eddy" },
   glass: {
     classic: "Frosted glass",
     cracked: "Impact cracks",
@@ -1647,11 +1682,18 @@ Object.assign(surfacePatterns, {
     hammered: "Hammered glass",
     block: "Glass blocks",
   },
+  cane: { classic: "Vienna octagons", basket: "Basket weave", twill: "Diagonal twill" },
+  upholstery: { classic: "Diamond tufting", square: "Box quilting", channel: "Channel stitching" },
   leather: {
     classic: "Pebbled leather",
     smooth: "Smooth leather",
     stitched: "Stitched leather",
     reptile: "Reptile leather",
+    chester: "Chesterfield diamonds",
+    diamond: "Quilted diamonds",
+    doubleDiamond: "Double-stitched diamonds",
+    ventilated: "Perforated diamonds",
+    chevron: "Chevron quilting",
   },
   rubber: { classic: "Anti-slip studs", tire: "Tire tread", mat: "Ribbed mat", smooth: "Smooth rubber" },
   plastic: {
@@ -1681,6 +1723,16 @@ Object.assign(surfacePatterns, {
     residential: "Residential sash",
     industrial: "Industrial factory",
     shutter: "Closed shutters",
+  },
+  hardware: {
+    classic:"Lever handle", bar:"Grab handle", ring:"Ring pull", knob:"Fluted knob", button:"Push button", toggle:"Toggle switch", isolator:"Rotary disconnect",
+  },
+  electrical: {
+    classic: "Type B · US duplex", japan: "Type A · Japan", italy: "Type L · Chile & Italy",
+    uk: "Type G · UK", schuko: "Type F · Schuko", france: "Type E · France",
+    au: "Type I · Australia", china: "Type I · China", india: "Type D · India",
+    swiss: "Type J · Switzerland", brazil: "Type N · Brazil",
+    rocker: "Rocker switch", usb: "USB-A & USB-C charger", data: "Ethernet jack",
   },
   fixture: {
     classic: "Recessed downlight", led: "LED panel", fluorescent: "Fluorescent troffer", strip: "Light bar",
@@ -1763,22 +1815,64 @@ Object.assign(surfacePatterns, {
 });
 surfacePatterns.door = doorDefinitions.patterns;
 
+// Keep print keys stable in saved projects. Presets share these inks with both substrates.
+const camoPrints = {
+  woodland: ["M81 woodland","Woodland","b49b68 555f37 684934 22241c",[68,59,51,48]],
+  winter: ["Winter woodland","Woodland","e2e3dc a9b0ad 6c7272 303639",[55,71,38,38]],
+  jungle: ["Jungle tiger stripe","Tiger","b7ad72 576037 68482d 20231b",[62,77,52,59]],
+  gold: ["Gold tiger stripe","Tiger","d0ae69 837548 68422f 27231e",[78,64,70,48]],
+  flecktarn: ["Five-color flecktarn","Fleck","989565 405730 834731 26291f 64743c",[55,32,57,55]],
+  autumn: ["Autumn fleck","Fleck","b7a173 736239 814328 352d22 d3924e",[64,43,69,43]],
+  digital: ["Digital woodland","Digital","a18d60 515b36 664933 272520",[57,40,74,52]],
+  urban: ["Digital urban","Digital","b5b6ae 707774 434d51 252932",[70,62,57,63]],
+  desert: ["Six-color desert","Desert","dec091 cba275 9e6844 724833 31271f f7e7c7",[78,62,48,53]],
+  basalt: ["Basalt desert","Desert","ae9983 907d6c 735944 513c32 252120 e9d7b2",[58,64,66,46]],
+};
+function camoPaintSettings(key) {
+  const [, , inks, [markSize,markWidth,detail,darkCoverage]] = camoPrints[key];
+  const [color,alt,joint,camo4,camo5="#879357",camo6="#f2e0c0"] = inks.split(" ").map(s=>"#"+s);
+  return {pattern:key,color,alt,joint,camo4,camo5,camo6,markSize,markWidth,detail,darkCoverage};
+}
 const layerDefaults = {
+  paint: { extendOpacity:false, outsideReach:4,name:"Paint",pattern:"solid",color:"#215658",alt:"#efdfb9",joint:"#cc863d",
+    blend:"normal",opacity:100,scale:4,angle:0,coverage:100,paintMetallic:0,paintRoughness:58,buildup:14,markWidth:50},
+  camo: { extendOpacity:false, outsideReach:4,name:"Camouflage paint", ...camoPaintSettings("woodland"), blend:"normal", opacity:100,
+    coverage:100, scale:12, angle:0, paintMetallic:0, paintRoughness:58, buildup:14},
+  gilding: { name:"Metal leaf", color:"#e4b452", blend:"normal", opacity:100, scale:5, angle:0 },
+  pits: { name:"Corrosion pits", color:"#49392b", blend:"normal", opacity:92, scale:6, angle:0 },
+  snow: { extendOpacity:false, outsideReach:4, name:"Snow", color:"#e4ebf1", blend:"normal", opacity:100, scale:4, angle:0 },
+  sand: { extendOpacity:false, outsideReach:4, name:"Windblown sand", color:"#cbae7d", blend:"normal", opacity:98, scale:5, angle:0 },
+  oil: { name:"Oil film", color:"#504438", blend:"normal", opacity:92, scale:4, angle:0 },
   gradient: { name: "Gradient", color: "#d2b893", blend: "normal", opacity: 45, scale: 1, angle: 90 },
   noise: { name: "Noise", color: "#808080", blend: "overlay", opacity: 45, scale: 16, angle: 0 },
   stains: { name: "Stains", color: "#4c4434", blend: "multiply", opacity: 65, scale: 5, angle: 0 },
-  scratches: { name: "Scratches", color: "#c5c4ba", blend: "screen", opacity: 60, scale: 11, angle: 15 },
-  moss: { name: "Moss", color: "#59633b", blend: "normal", opacity: 75, scale: 7, angle: 0 },
-  cracks: { name: "Cracks", color: "#2b2927", blend: "multiply", opacity: 88, scale: 7, angle: 0 },
+  scratches: { name: "Scratches", color: "#c5c4ba", blend: "screen", opacity: 82, scale: 14, angle: 15, markWidth: 45, markSize: 61, coverage: 68 },
+  frost: { extendOpacity:false, outsideReach:4, name: "Frost", color: "#c8ddea", blend: "normal", opacity: 91, scale: 7, angle: 0 },
+  soot: { name: "Soot", color: "#242122", blend: "multiply", opacity: 88, scale: 4, angle: 0 },
+  patina: { name: "Copper patina", color: "#498f80", blend: "normal", opacity: 100, scale: 5, angle: 0 },
+  mud: { extendOpacity:false, outsideReach:4, name: "Mud", color: "#594433", blend: "normal", opacity: 98, scale: 6, angle: 0 },
+  lichen: { extendOpacity:false, outsideReach:4, name: "Lichen", color: "#babe74", blend: "normal", opacity: 92, scale: 8, angle: 0 },
+  mold: { name: "Mold & mildew", color: "#343d30", blend: "normal", opacity: 85, scale: 6, angle: 0 },
+  damp: { name: "Dampness", color: "#898473", blend: "multiply", opacity: 80, scale: 4, angle: 0 },
+  salt: { name: "Efflorescence", color: "#e6e0cd", blend: "normal", opacity: 83, scale: 6, angle: 0 },
+  puddle: { name: "Puddles", color: "#899ba3", blend: "multiply", opacity: 100, scale: 4, angle: 0 },
+  rain: { runLength:55, pinning:40, breakup:45, name: "Rain droplets", color: "#c1d2d7", blend: "multiply", opacity: 95, scale: 16, angle: 0 },
+  coats: { name: "Layered peeling paint", color: "#507d78", undercoat: "#b87a49", primer: "#ded6b9", blend: "normal", opacity: 100, scale: 6, angle: 0 },
+  ivy: { extendOpacity:false, outsideReach:4, name: "Ivy", color: "#49662f", blend: "normal", opacity: 100, scale: 5, angle: 0 },
+  moss: { extendOpacity:false, outsideReach:4, name: "Moss", color: "#59633b", blend: "normal", opacity: 75, scale: 7, angle: 0 },
+  cracks: { name: "Cracks", color: "#241e19", blend: "multiply", opacity: 97, scale: 7, angle: 0, markWidth: 51, markSize: 63, coverage: 68 },
   rust: { name: "Rust", color: "#a05b2f", blend: "normal", opacity: 70, scale: 8, angle: 0 },
   dust: { name: "Dust", color: "#c4b7a0", blend: "screen", opacity: 35, scale: 9, angle: 0 },
-  speckles: { name: "Speckles", color: "#34312b", blend: "normal", opacity: 65, scale: 32, angle: 0 },
+  speckles: { extendOpacity:false, outsideReach:4, name: "Speckles", color: "#34312b", blend: "normal", opacity: 65, scale: 32, angle: 0 },
   peel: { name: "Peeling paint", color: "#6a5947", blend: "normal", opacity: 65, scale: 10, angle: 0 },
-  edge: { name: "Edge wear", color: "#b1a28d", blend: "normal", opacity: 55, scale: 14, angle: 0 },
+  edge: { name: "Edge wear", color: "#d6c5a9", blend: "normal", opacity: 86, scale: 17, coverage: 62, angle: 0 },
   water: { name: "Water streaks", color: "#3f4946", blend: "multiply", opacity: 65, scale: 7, angle: 90 },
-  gravel: { name: "Gravel", color: "#79736a", blend: "normal", opacity: 70, scale: 35, angle: 0 },
+  gravel: { extendOpacity:false, outsideReach:4, name: "Gravel", color: "#79736a", blend: "normal", opacity: 70, scale: 35, angle: 0 },
 };
 const layerExtraValues = {
+  contact: 70,
+  buildup: 60,
+  relief: 50,
   markSize: 48,
   markWidth: 27,
   detail: 50,
@@ -1788,17 +1882,45 @@ const layerExtraValues = {
   patchFalloff: 44,
 };
 const layerMarkTypes = new Set(["stains", "moss", "rust", "dust", "speckles", "peel", "gravel"]);
-function layerPatterns(type) {
+function layerPatterns(type, surface) {
+  if (type==="paint") return {solid:"Solid color",stripes:"Stripes",checker:"Checkerboard",
+    dots:"Polka dots",chevron:"Chevrons",...surfacePatterns.wallpaper};
+  if (type==="camo") return Object.fromEntries(Object.entries(camoPrints).map(([key,[name]])=>[key,name]));
+  if (type === "gilding") return { sheets:"Gold leaf sheets", flakes:"Metal flakes" };
+  if (type === "pits") return { pitted:"Pitted metal", cavities:"Deep cavities" };
+  if (type === "snow") return { powder:"Fresh powder", thaw:"Melting snow" };
+  if (type === "sand") return { ripples:"Wind ripples", grit:"Loose grit" };
+  if (type === "oil") return { slick:"Iridescent slick", grease:"Dark grease" };
+  if (type === "frost") return { rime: "White rime", ferns: "Branching crystals" };
+  if (type === "soot") return { plumes: "Smoke plumes", char: "Scorched patches" };
+  if (type === "patina") return { verdigris: "Verdigris", runoff: "Copper runoff" };
+  if (type === "mud") return { packed: "Wet earth", spray: "Mud spray" };
+  if (type === "lichen") return { crust: "Crustose", leafy: "Leafy lobes" };
+  if (type === "mold") return { colony: "Dark colonies", mildew: "Powdery mildew" };
+  if (type === "damp") return { patches: "Seepage", rising: "Rising damp" };
+  if (type === "salt") return { bloom: "Salt bloom", tide: "Drying rings" };
+  if (type === "puddle") return { pools: "Scattered pools", flood: "Flood low spots" };
+  if (type === "rain") return { beads: "Beaded rain", runs: "Running drops" };
+  if (type === "coats") return { flakes: "Flaking coats", strips: "Splitting paint" };
+  if (type === "cracks") {
+    const patterns = { fracture: "Branching fractures", directional: "Directional splits", hairline: "Hairline cracks" };
+    if (surface === "brick") patterns.staircase = "Mortar staircase";
+    return patterns;
+  }
+  if (type === "ivy") return { climb: "Climbing", trail: "Trailing", spread: "Spreading" };
   if (type === "scratches")
     return { scattered: "Scattered scratches", directional: "Directional scuffs", parallel: "Parallel lines" };
   if (layerMarkTypes.has(type)) return { marks: "Individual patches", field: "Continuous texture" };
   return {};
 }
-function layerPatternValue(type, value, newLayer = false) {
-  const options = layerPatterns(type);
+function layerPatternValue(type, value, newLayer = false, surface) {
+  const options = layerPatterns(type, surface);
+  if (type === "ivy" && !Object.hasOwn(options, value)) return "climb";
   if (Object.hasOwn(options, value)) return value;
+  if (type === "cracks") return "fracture";
   if (type === "scratches") return newLayer ? "scattered" : "parallel";
-  return layerMarkTypes.has(type) ? (newLayer ? "marks" : "field") : "";
+  if (newLayer && ["moss", "rust", "dust", "peel", "stains"].includes(type)) return "field";
+  return layerMarkTypes.has(type) ? (newLayer ? "marks" : "field") : Object.keys(options)[0] ?? "";
 }
 
 const materialDetails = {
@@ -1842,9 +1964,19 @@ const materialDetails = {
   ],
   metal: [
     ["Brush texture", 58],
-    ["Rivets", 70],
-    ["Corrosion", 40],
-    ["Dents", 42],
+    ["Fastener size", 70],
+    ["Corrosion", 24],
+    ["Dents", 32],
+    ["Roughness", 34],
+    ["Metallic", 100],
+    ["Finish scale", 46],
+    ["Bevel", 44],
+    ["Profile depth", 62],
+    ["Fastener density", 0],
+    ["Scratches", 35],
+    ["Edge polish", 38],
+    ["Vertical grain", 0],
+    ["Paint coverage", 0],
   ],
   concrete: [
     ["Aggregate", 66],
@@ -2051,6 +2183,18 @@ Object.assign(materialDetails, {
     ["Wave height", 55],
     ["Distortion", 57],
     ["Foam", 23],
+    ["Wind direction", 72],
+    ["Wave spread", 66],
+    ["Crest sharpness", 46],
+    ["Foam breakup", 72],
+    ["Roughness", 12],
+    ["Depth contrast", 67],
+    ["Caustic intensity", 82],
+    ["Focus depth", 33],
+    ["Drop density", 46],
+    ["Ring radius", 69],
+    ["Current strength", 78],
+    ["Impact strength", 78],
   ],
   glass: [
     ["Surface haze", 55],
@@ -2069,11 +2213,19 @@ Object.assign(materialDetails, {
     ["Edge buildup", 0],
     ["Shattering", 48],
   ],
+  cane: [
+    ["Strand width", 54], ["Crown", 60], ["Fiber grooves", 45], ["Strand variation", 46],
+  ],
+  upholstery: [
+    ["Padding", 70], ["Seam width", 36], ["Gathering", 56], ["Button size", 43], ["Stitching", 64],
+  ],
   leather: [
     ["Pore scale", 65],
     ["Pore depth", 55],
     ["Creases", 45],
     ["Stitching", 51],
+    ["Padding", 70], ["Seam width", 37], ["Button size", 56],
+    ["Polish", 52], ["Perforations", 64],
   ],
   rubber: [
     ["Tread depth", 65],
@@ -2130,6 +2282,13 @@ Object.assign(materialDetails, {
     ["Panel variation", 34],
     ["Light size", 85],
     ["Vent size", 82],
+  ],
+  hardware: [
+    ["Size",85],["Rotation",50],["Grip thickness",48],["Length",70],["Grip metalness",87],["Polish",65],
+  ],
+  electrical: [
+    ["Plate size", 86], ["Arrangement", 0], ["Finish", 0], ["Corner radius", 30],
+    ["Edge bevel", 48], ["Screws", 1], ["Recess depth", 57], ["Switch position", 1],
   ],
   fixture: [
     ["Size", 94], ["Aspect", 100], ["Brightness", 85], ["Light warmth", 38],
@@ -2248,6 +2407,7 @@ const fixtureDetails = [
   ["Opening", 36, 5, 80, "%", "Louvers", ["grille","diffuser","roundVent"], "opening"],
   ["Light screws", 4, 0, 8, "", "Mount", ["led","downlight","strip","fluorescent"], "lightScrews"],
   ["Vent screws", 4, 0, 8, "", "Mount", ["grille","diffuser","roundVent"], "ventScrews"],
+  ["Fan parts", 0, 0, 4, "", "Rotor", ["fan"], "fanParts", ["Complete fan", "Blades + hub", "Blades only", "Housing + grille", "Housing + grille + hub"]],
 ];
 for (const type of ["ceiling", "fixture"]) materialDetails[type].push(...fixtureDetails);
 const fabricDesignDefaults = {
@@ -2325,6 +2485,8 @@ for (const [type, targets] of Object.entries({
   panel: ["Trim", "Joints"],
   tile: ["Grout"],
   checker: ["Grout", "Alternate tiles"],
+  upholstery: ["Buttons"],
+  leather: ["Buttons"],
   wallpaper: ["Ink", "Accent"],
   fabric: ["Pattern", "Trim"],
   marble: ["Veins"],

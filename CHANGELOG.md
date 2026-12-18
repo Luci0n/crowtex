@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0-beta.1
+
+- Connect wall presets to doors and windows. Place sockets, switches, levers and decals on other materials, then edit, move, rotate and resize them in Texture or 3D.
+- Browse layers on the current material, drag to reorder and control each layer’s influence on individual maps. Limit ivy and other layers to a chosen distance beyond transparent edges.
+- Build water with directional waves, rain and caustics. Adjust running drops, camouflage, patterned paint, surface wear and contact shadows.
+- Preview materials on a floor plane with HDR lighting, environment shadows and post effects. Frame 3D exports with orbit, pan, cursor zoom and automatic trimming.
+- Animate water and fans, preview combined maps and export sprite sheets, PNG sequences, GIF or WebP. Separate fan blades from the housing for engine animation.
+- Use the redesigned workspace with Smoked glass or Graphite, new setting explanations, Quick add previews and an updated CrowTex logo.
+- Export linked bitmap graphs and separate layer masks for Substance workflows. Direct SBSAR publishing requires a local Windows setup with Designer.
+- Playback uses a capped preview resolution. Set the output resolution separately when exporting animations.
+
 ## 0.13.0-beta.1
 
 - Design wallpaper, tune paper grain and ink sheen separately, and adjust the removable dust layer on Dusty cinema.

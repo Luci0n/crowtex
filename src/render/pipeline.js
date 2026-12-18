@@ -1,18 +1,31 @@
 "use strict";
 
-function queueMeshUpdate(heavy = false) {
+// Carry the interaction through worker completion and the final resolution
+// upgrade, even if the pointer has already been released.
+let placementJob=-1, skipMeshFade=false;
+function placementChange() {
+  genChange();
+  placementJob=job;
+}
+function queueMeshUpdate(heavy = false, direct = false) {
+  if ($("previews").dataset.view==="three" && (direct || placementJob===job)) {
+    skipMeshFade=true;
+    cancelStageFade($("meshCanvas").parentElement);
+  }
   if (historyRestoring || $("previews").dataset.view !== "three" || meshUpdateQueued || (queued && genDirty))
     return;
   meshUpdateQueued = true;
   const slow = heavy || lastMeshMs > 85;
-  if (slow && !fullRendering) showRenderHint("Updating 3D");
+  if (slow && !fullRendering && !skipMeshFade) showRenderHint("Updating 3D");
   const run = () => {
     meshUpdateQueued = false;
     const now = performance.now();
     try {
       if ($("previews").dataset.view === "three") {
         const oldCanvas = $("meshCanvas").hidden ? $("meshSoftCanvas") : $("meshCanvas"),
-          snapshot = capturePreviewTransition(oldCanvas, true);
+          snapshot = skipMeshFade ? null : capturePreviewTransition(oldCanvas, true);
+        skipMeshFade=false;
+        $("transformArea").finishPlacement?.();
         refreshMeshTextures();
         drawMesh();
         finishPreviewTransition($("meshCanvas").hidden ? $("meshSoftCanvas") : $("meshCanvas"), snapshot);
@@ -27,7 +40,12 @@ function queueMeshUpdate(heavy = false) {
   else requestAnimationFrame(run);
 }
 function queueMapUpdate() {
-  mapCache = null;
+  // Never invalidate a displayed 2K map before the replacement is ready.
+  if (fullRendering || result.width>PREVIEW_MAX || result.height>PREVIEW_MAX) {
+    updateMapSetting();
+    return;
+  }
+  mapCache=null;
   if (mapUpdateQueued) return;
   mapUpdateQueued = true;
   const slow = +e.resolution.value >= 512 || $("previews").dataset.view === "three";
@@ -43,9 +61,8 @@ function queueMapUpdate() {
   if (slow) afterPaint(run);
   else requestAnimationFrame(run);
 }
-function targetDimensions() {
-  const size = +e.resolution.value,
-    sw = source.width || 1,
+function targetDimensions(size = +e.resolution.value) {
+  const sw = source.width || 1,
     sh = source.height || 1,
     ratio = size / Math.max(sw, sh);
   return e.sizing.value === "fit"
@@ -60,7 +77,7 @@ function syncResolution() {
     .forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.resolution === size)));
   $("highResNote").hidden = size <= PREVIEW_MAX;
   $("renderFull").textContent = fullRendering
-    ? "Rendering full resolution…"
+    ? "Rendering full resolutionâ€¦"
     : renderedFull && renderedTarget === size
       ? "Full resolution rendered"
       : "Render now";
@@ -105,6 +122,7 @@ async function renderNative(signal,automatic) {
   try {
     await new Promise((r) => afterPaint(r));
     if (signal.aborted) return false;
+    let generated=null, prepared=null;
     const desired = +e.resolution.value,
       revision = job;
     if (
@@ -115,21 +133,40 @@ async function renderNative(signal,automatic) {
       (genDirty || source.width !== desired)
     ) {
       try {
-        const data = await generateInWorker(gen, desired, null, signal);
+        generated = await generateInWorker(projectGenerator(), desired, null, signal);
         if (signal.aborted) return false;
         if (revision !== job || desired !== +e.resolution.value || !genActive) {
           notify("Settings changed. Render again for the new texture.");
           return false;
         }
-        applyGeneratedPreview(data,desired);
+
       } catch (err) {
         if (signal.aborted) return false;
         if (automatic) throw err;
         console.warn("Background renderer unavailable; rendering locally.", err);
       }
     }
+    if (desired>PREVIEW_MAX && typeof Worker!=="undefined" && typeof OffscreenCanvas!=="undefined" &&
+        typeof prepareNativeFrame==="function" && (generated || !genActive || (!genDirty && source.width===desired))) {
+      try {
+        prepared=await prepareNativeFrame(generated,desired,signal);
+        if (signal.aborted || revision!==job || desired!==+e.resolution.value) return false;
+        generated=prepared.generated;
+        try { await stageNativeTextures(prepared,signal); }
+        catch (error) { console.warn("Using direct texture upload",error); }
+        if (signal.aborted || revision!==job || desired!==+e.resolution.value) return false;
+      } catch (error) {
+        if (signal.aborted) return false;
+        // Transferred buffers are no longer owned here. An explicit render
+        // can regenerate locally. Idle upgrades must never lock the editor.
+        if (automatic) throw error;
+        generated=null;
+        console.warn("Native worker unavailable; rendering locally.",error);
+      }
+    }
+    if (generated) applyGeneratedPreview(generated,desired);
     queued = false;
-    render(true);
+    render(true,0,prepared);
     return true;
   } catch (err) {
     $("error").textContent = "Full-resolution render failed. Try a smaller resolution.";
@@ -145,7 +182,7 @@ async function renderNative(signal,automatic) {
   }
 }
 
-function render(full = false, draftSize = 0) {
+function render(full = false, draftSize = 0, prepared = null) {
   if (!full) cancelUpgrade();
   const start = performance.now();
   try {
@@ -165,38 +202,48 @@ function render(full = false, draftSize = 0) {
     result.width = w;
     result.height = h;
     const rc = result.getContext("2d", { willReadFrequently: true });
-    rc.imageSmoothingEnabled = e.filter.value === "smooth";
-    if (e.sizing.value === "crop") {
-      let crop = Math.min(sw, sh);
-      rc.drawImage(source, (sw - crop) / 2, (sh - crop) / 2, crop, crop, 0, 0, w, h);
-    } else rc.drawImage(source, 0, 0, w, h);
-    const image = rc.getImageData(0, 0, w, h);
-    captureMapSource(image.data, w, h);
-    process(image.data, w, h, getConfig(), getPalette());
-    if (mapSource) {
-      for (let i = 0; i < w * h; i++) mapSource.alpha[i] = image.data[i * 4 + 3];
+    let image;
+    if (prepared) {
+      image=new ImageData(prepared.pixels,w,h);
+      mapSource=prepared.fields;
+      installMaps(prepared.maps,prepared.mapConfig);
+    } else {
+      rc.imageSmoothingEnabled = e.filter.value === "smooth";
+      if (e.sizing.value === "crop") {
+        const crop = Math.min(sw, sh);
+        rc.drawImage(source, (sw - crop) / 2, (sh - crop) / 2, crop, crop, 0, 0, w, h);
+      } else rc.drawImage(source, 0, 0, w, h);
+      image=rc.getImageData(0,0,w,h);
+      mapSource=finishPixels(image.data,w,h,genActive ? generatedSurface : null,getConfig(),getPalette(),e.tile.checked);
+      mapCache=null;
+    }
+    if(motionLoop?.paused && motionLoop.ink.maps.source!==mapSource){
+      const kind=genActive && motionKind(projectGenerator());
+      if(!kind || motionLoop.key!==motionRecipe(kind).key)clearMaterialMotion();
     }
     rc.putImageData(image, 0, 0);
+    if ($("previews").dataset.view!=="three") $("transformArea").finishPlacement?.();
+    refreshTransformImage();
     const sourceFade = capturePreviewTransition(e.before),
       sourceScale = Math.min(1, 1024 / Math.max(sw, sh));
     e.before.width = Math.max(1, Math.round(sw * sourceScale));
     e.before.height = Math.max(1, Math.round(sh * sourceScale));
     e.before.getContext("2d").drawImage(source, 0, 0, e.before.width, e.before.height);
     drawOutput();
-    $("sourceSize").textContent = originalW + " × " + originalH;
-    $("resultSize").textContent = w + " × " + h;
-    $("summary").textContent = w + " × " + h + " · " + outputColorMode();
+    $("sourceSize").textContent = originalW + " Ã— " + originalH;
+    $("resultSize").textContent = w + " Ã— " + h;
+    $("summary").textContent = w + " Ã— " + h + " Â· " + outputColorMode();
     for (const k of ["brightness", "contrast", "saturation", "dither", "seam", ...textureFxIds])
-      $(k + "Out").textContent = e[k].value + (k === "fxHue" ? "°" : k === "fxPoster" ? "" : "%");
+      $(k + "Out").textContent = e[k].value + (k === "fxHue" ? "Â°" : k === "fxPoster" ? "" : "%");
     syncFxFields();
-    $("ditherScaleOut").textContent = e.ditherScale.value + "×";
+    $("ditherScaleOut").textContent = e.ditherScale.value + "Ã—";
     $("bitsOut").textContent = e.bits.value;
     $("gammaOut").textContent = (+e.gamma.value / 100).toFixed(2);
     $("alphaOut").textContent = +e.alpha.value === 0 ? "Off" : e.alpha.value;
     setVisibility();
     syncOutputLook();
     syncResolution();
-    updatePalette(image.data);
+    updatePalette(image.data,prepared?.stats);
     updateZoom();
     finishPreviewTransition(e.before, sourceFade);
     updateMaterialView();
@@ -204,7 +251,7 @@ function render(full = false, draftSize = 0) {
     if (!renderedFull) {
       if (!draftSize) queueUpgrade();
       const [tw, th] = targetDimensions();
-      $("summary").textContent = tw + " × " + th + " · " + size + " px preview";
+      $("summary").textContent = tw + " Ã— " + th + " Â· " + size + " px preview";
     }
   } finally {
     lastRenderMs = performance.now() - start;
@@ -216,7 +263,7 @@ function applyGeneratedPreview(data, W) {
   generatedSurface = data.surface;
   source.getContext("2d").putImageData(new ImageData(data.rgba, W, W), 0, 0);
   originalW = originalH = W;
-  filename = gen.type + "-" + gen.seed;
+  filename = projectGenerator().type + "-" + projectGenerator().seed;
   $("fileinfo").textContent = filename + ".png";
   genDirty = false;
 }
@@ -247,10 +294,28 @@ async function rawPreview(g, w, stale) {
   if (data && !stale()) rememberPreview(key, data);
   return data;
 }
+// The preview cache owns its buffers. Copy the small draft into the
+// finishing worker, transfer only dedicated native jobs.
+let draftController;
+async function finishDraft(data,w) {
+  const controller=draftController=new AbortController();
+  try {
+    return await prepareNativeFrame(data,w,controller.signal,true);
+  } catch (error) {
+    if (!controller.signal.aborted) console.warn("Using local preview processing",error);
+    return null;
+  } finally {
+    if (draftController===controller) draftController=null;
+  }
+}
 async function renderScheduled(seq) {
   if (!queued || fullRendering || seq !== renderSequence || previewWorkerBusy) return;
   const W = Math.max(256, Math.min(+e.resolution.value, PREVIEW_MAX)),
-    revision = job;
+    revision = job,
+    background = +e.resolution.value>PREVIEW_MAX && typeof prepareNativeFrame==="function" &&
+      typeof Worker!=="undefined" && typeof OffscreenCanvas!=="undefined" &&
+      $("previews").dataset.view==="three";
+  let prepared=null;
   if (
     genActive &&
     (genDirty || source.width !== W) &&
@@ -258,12 +323,13 @@ async function renderScheduled(seq) {
     typeof OffscreenCanvas !== "undefined"
   ) {
     previewWorkerBusy = true;
-    showRenderHint("Updating texture");
+    const placing=placementJob===revision;
+    if (!placing) showRenderHint("Updating texture");
     try {
       const stale = () => !queued || fullRendering || seq !== renderSequence || revision !== job || !genActive;
-      const recipe = structuredClone(gen);
+      const recipe = structuredClone(projectGenerator());
       if (
-        W === 512 &&
+        !placing && W === 512 &&
         historyDragging &&
         ["door", "window", "grass", "fabric"].includes(recipe.type) &&
         !previewLRU.has(W + ":" + JSON.stringify(recipe))
@@ -272,7 +338,7 @@ async function renderScheduled(seq) {
         // the exact current revision can ever become the settled preview.
         const drag = historyDragging;
         const cancelled = () => stale() && (!queued || fullRendering || !genActive ||
-          historyDragging !== drag || gen.type !== recipe.type || gen.seed !== recipe.seed);
+          historyDragging !== drag || projectGenerator().type !== recipe.type || projectGenerator().seed !== recipe.seed);
         const draft = await rawPreview(recipe, 256, cancelled);
         if (cancelled()) return;
         applyGeneratedPreview(draft, 256);
@@ -284,8 +350,23 @@ async function renderScheduled(seq) {
         await new Promise((resolve) => afterPaint(resolve));
         if (stale()) return;
       }
-      const data = await rawPreview(recipe, W, stale);
+      // Finish one stable-resolution sample during a continuous drag instead
+      // of cancelling every worker band as the next pointer event arrives.
+      const gesture=placing && historyDragging;
+      const cancelled=()=>stale() && (!gesture || historyDragging!==gesture ||
+        !queued || fullRendering || !genActive || placementJob!==job);
+      const data = await rawPreview(recipe, W, cancelled);
+      if (gesture && stale() && !cancelled()) {
+        applyGeneratedPreview(data,W);
+        render(false,Math.min(+e.resolution.value,PREVIEW_MAX));
+        genDirty=true;
+        return;
+      }
       if (!queued || fullRendering || seq !== renderSequence || revision !== job || !genActive) return;
+      if (background) {
+        prepared=await finishDraft(data,W);
+        if (stale()) return;
+      }
       applyGeneratedPreview(data, W);
     } catch (err) {
       console.warn("Background preview unavailable; rendering locally.", err);
@@ -294,13 +375,17 @@ async function renderScheduled(seq) {
       if (queued && !fullRendering && (seq !== renderSequence || revision !== job)) schedule();
       else finishRenderHint();
     }
+  } else if (background && (!genActive || source.width===W)) {
+    prepared=await finishDraft(null,W);
   }
   if (!queued || fullRendering || seq !== renderSequence) return;
   queued = false;
-  render();
+  render(false,0,prepared);
 }
 let renderTimer;
 function schedule() {
+  draftController?.abort();
+  scheduleDockChanges();
   cancelUpgrade();
   historySchedule();
   renderedFull = false;
@@ -312,11 +397,11 @@ function schedule() {
   if (dragging && (renderTimer || previewWorkerBusy)) return;
   clearTimeout(renderTimer);
   const slow =
-    (genDirty && gen.type === "door") ||
+    (genDirty && projectGenerator().type === "door") ||
     lastRenderMs > 85 ||
     +e.resolution.value >= 512 ||
     $("previews").dataset.view === "three" ||
-    (genDirty && (gen.type === "foliage" || gen.type === "leaves"));
+    (genDirty && (projectGenerator().type === "foliage" || projectGenerator().type === "leaves"));
   renderTimer = setTimeout(
     () => {
       renderTimer = null;

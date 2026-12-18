@@ -155,13 +155,15 @@ function regenerate(size = +e.resolution.value) {
   const W = Math.max(256, size);
   source.width = source.height = W;
   generatedSurface = makeSurfaceBuffers(W);
-  source.getContext("2d").putImageData(new ImageData(makeProcedural(gen, W, generatedSurface), W, W), 0, 0);
+  source.getContext("2d").putImageData(new ImageData(makeProcedural(projectGenerator(), W, generatedSurface), W, W), 0, 0);
   originalW = originalH = W;
-  filename = gen.type + "-" + gen.seed;
+  filename = projectGenerator().type + "-" + projectGenerator().seed;
   $("fileinfo").textContent = filename + ".png";
   genDirty = false;
 }
 function genChange() {
+  syncConnectionEdit();
+  if (gen.type === "electrical" && gen.detail[1]) $("slotEditor")?.drawModules?.();
   if (gen.type==="mechanical" && gen.surfacePattern==="gauge") updateDialReading();
   if (gen.type === "ceiling") syncCeilingPlan();
   if (gen.type === "ceiling" || gen.type === "fixture") syncLightPower();
@@ -214,6 +216,7 @@ function storedSliderValue(input, value) {
 }
 function sliderDefault(input) {
   const id = input.id;
+  if (id.startsWith("placement-")) return placementDefaults[id.slice(10)];
   if ((gen.type === "door" && id === "materialDetail22") || (gen.type === "window" && id === "materialDetail29"))
     return glazingDefault(gen);
   const count=wallpaperCount(input);
@@ -226,6 +229,11 @@ function sliderDefault(input) {
   if (id.startsWith("layer")) {
     const l = gen.layers[selectedLayer],
       key = id[5].toLowerCase() + id.slice(6);
+    if (l && typeof layerDefaults[l.type]?.[key]==="number" && l.type!=="camo") return layerDefaults[l.type][key];
+    if (l?.type==="camo") {
+      const value=camoPaintSettings(l.pattern)[key] ?? layerDefaults.camo[key];
+      if (typeof value==="number") return value;
+    }
     return key === "coverage"
       ? 55
       : key === "softness"
@@ -269,7 +277,80 @@ function inputDisplay(input) {
   const factor = sliderDisplayScale(input);
   return String(Math.round((+input.value / factor) * 10000) / 10000);
 }
+// Compare with reset values, independent of undo history and the last preset.
+const placementDefaults={size:32,x:50,y:50,rotation:0,offsetMM:0,opacity:100,depth:100,contact:70,wrap:false};
+let markerFrame=0, markerBase, markerKey;
+function scheduleSettingMarkers() {
+  if(!markerFrame) markerFrame=requestAnimationFrame(syncSettingMarkers);
+}
+function syncSettingMarkers() {
+  markerFrame=0;
+  const grid=document.querySelector(".settings-grid");
+  if(!grid) return;
+  const layer=gen.layers[selectedLayer];
+  const key=gen.type+":"+layer?.type;
+  if(key!==markerKey) {
+    markerBase=validateGenerator({type:gen.type,layers:layer && layer.type!=="placed"?[{type:layer.type}]:[]});
+    markerKey=key;
+  }
+  const base=markerBase;
+  const reference={...base,...defaults,...mapDefaults,...postDefaults,...environmentControlDefaults,
+    resolution:DEFAULT_RESOLUTION,genSeed:base.seed,openingWallMaterial:base.wallMaterial,wallRepeat:1};
+  const active=new Set();
+  for(const input of grid.querySelectorAll("input[id],select[id],textarea[id]")) {
+    const id=input.id;
+    let def=reference[id];
+    if (id.startsWith("placement-")) def=placementDefaults[id.slice(10)];
+    else if (id.startsWith("materialDetail") || id.startsWith("roadControl-")) def=sliderDefault(input);
+    else if (id.startsWith("gen") && id!=="genSeed") def=base[id.slice(3)];
+    else if (id.startsWith("layer") && id.length>5) {
+      const key=id[5].toLowerCase()+id.slice(6);
+      def=base.layers[0]?.[key];
+      if(input.type==="range") def=sliderDefault(input) ?? def;
+    } else if(def==null && presetPreviewIds.includes(id)) {
+      if(input.type==="checkbox") def=input.defaultChecked;
+      else if(input.options) def=Array.from(input.options).find(o=>o.defaultSelected)?.value ?? input.options[0]?.value;
+      else def=input.defaultValue;
+    }
+    if(def==null || typeof def==="object") continue;
+    const check=input.type==="checkbox";
+    const value=check?input.checked:input.value;
+    const changed=input.type==="range" || input.type==="number" ? +value!==+def :
+      String(value).toLowerCase()!==String(def).toLowerCase();
+    if(!changed) continue;
+    // Anchor to the value itself. A field can have several unrelated inputs,
+    // and a label can span the whole row or put its swatch before its text.
+    const mark=id==="resolution" ? grid.querySelector('[data-resolution][aria-pressed="true"]') :
+      input.type==="range" ? input.closest(".range-set")?.querySelector(".precise-number") || input : input;
+    const display=check ? (def?"on":"off") : input.options ?
+      Array.from(input.options).find(option=>option.value===String(def))?.textContent || def :
+      input.type==="range" ? +def/sliderDisplayScale(input) : def;
+    const description="Modified. Default "+display;
+    if(mark) {
+      active.add(mark);
+      if(mark.dataset.modified!==description) mark.dataset.modified=description;
+    }
+    for(const control of [input,input.closest(".range-set")?.querySelector(".precise-number")]) {
+      if(!control || (control.hasAttribute("aria-description")&&!control.hasAttribute("data-setting-change"))) continue;
+      if(control.getAttribute("aria-description")!==description) {
+        control.setAttribute("aria-description",description);
+        control.setAttribute("data-setting-change","");
+      }
+      active.add(control);
+    }
+  }
+  for(const el of grid.querySelectorAll("[data-modified],[data-setting-change]")) {
+    if(active.has(el)) continue;
+    delete el.dataset.modified;
+    if(el.hasAttribute("data-setting-change")) {
+      el.removeAttribute("aria-description");
+      el.removeAttribute("data-setting-change");
+    }
+  }
+}
+
 function syncPrecise() {
+  scheduleSettingMarkers();
   document.querySelectorAll(".range-set input[type=range]").forEach((input) => {
     const group = input.parentElement;
     if (!group.classList.contains("precise")) augmentSlider(input);
@@ -292,6 +373,64 @@ function syncPrecise() {
     }
   });
   if (activeValueInput?.isConnected) $("valueCurrent").textContent = inputDisplay(activeValueInput);
+}
+// Render examples only while the user is inspecting a detail. Use the same
+// cached lighting pass as the material browser, without editing the recipe.
+async function compareMapExamples(samples,valid,map) {
+  const size=160;
+  const data=await Promise.all(samples.map(({recipe})=>rawPreview(recipe,size,()=>!valid())));
+  if (!valid() || !data.every(Boolean)) return;
+  // A shared scale preserves differences in amplitude between the two settings.
+  let span=0.001;
+  if (map==="height") for (const {surface,rgba} of data)
+    for (let i=0;i<surface.height.length;i++)
+      if (rgba[4*i+3]) span=Math.max(span,Math.abs(surface.height[i]-.5));
+  data.forEach(({surface,rgba},index)=>{
+    const {canvas,caption}=samples[index];
+    canvas.width=canvas.height=size;
+    const image=new ImageData(size,size);
+    for (let i=0;i<surface.height.length;i++) {
+      const v=map==="height" ? 128+(surface.height[i]-.5)*124/span :
+        map==="roughness" ? surface.roughness[i]*255 : surface.metallic[i], j=i*4;
+      image.data[j]=image.data[j+1]=image.data[j+2]=v;
+      image.data[j+3]=rgba[j+3];
+    }
+    canvas.getContext("2d").putImageData(image,0,0);
+    caption.textContent=map[0].toUpperCase()+map.slice(1)+" · "+caption.textContent;
+  });
+}
+function showValueExamples(input) {
+  const examples=$("valueExamples"), help=$("valueHelp");
+  examples.replaceChildren();
+  examples.hidden=true;
+  help.textContent=input.dataset.help || "";
+  help.hidden=!help.textContent;
+  if (!input.dataset.exampleScope || !genActive) return;
+  const {min,max,step}=sliderBounds(input);
+  const inset=Math.round((max-min)*.12/step)*step;
+  const unit=input.dataset.unit??"";
+  const valid=()=>examples.firstChild===first && $("valueActions").open;
+  const first=document.createElement("figure"),samples=[];
+  examples.hidden=false;
+  for (const value of [min+inset,max-inset]) {
+    const figure=examples.children.length?document.createElement("figure"):first;
+    const canvas=document.createElement("canvas"),caption=document.createElement("figcaption");
+    caption.textContent=Number((value/sliderDisplayScale(input)).toFixed(2))+unit;
+    canvas.width=canvas.height=128;
+    figure.append(canvas,caption);
+    examples.append(figure);
+    const recipe=settingExample(input,value);
+    samples.push({canvas,recipe,caption});
+  }
+  const showLit=()=>{
+    if (!valid()) return;
+    for (const {canvas,recipe} of samples)
+      paintThumbnail(canvas,"example:"+JSON.stringify(recipe),()=>recipe,valid,recipe.base).then(()=>{
+        if (valid() && !canvas.dataset.rendered) examples.hidden=true;
+      });
+  };
+  if (input.dataset.exampleMap) compareMapExamples(samples,valid,input.dataset.exampleMap).catch(showLit);
+  else showLit();
 }
 function augmentSlider(input) {
   const group = input.parentElement;
@@ -340,6 +479,7 @@ function augmentSlider(input) {
       document.querySelector('label[for="' + input.id + '"]')?.textContent.trim() || label;
     $("valueCurrent").textContent = inputDisplay(input);
     $("valueActions").showModal();
+    showValueExamples(input);
   });
   group.append(num, menu);
 }
@@ -358,6 +498,7 @@ function resetGeneratorMaterial() {
     detail: detailDefaults(type),
     ...(group ? decalGroupRecipe(group).settings : {}),
   };
+  delete gen.surfaceFinish;
   if (group) gen.detail = gen.detail.slice();
   updateGenControls();
   genChange();
@@ -411,10 +552,12 @@ const fenceColorways = [
   ["#a6a08c", "#746c59", "#413b32"],
   ["#aaa39b", "#665c57", "#382f2a"],
 ];
-function materialColorways() {
-  if (gen.type === "fence") return fenceColorways.map(([base, alt, joint]) => ({ base, alt, joint }));
-  if (gen.type === "fabric") {
-    const pattern = gen.surfacePattern,
+function materialColorways(material=gen) {
+  if (material.surfacePattern?.startsWith("camo"))
+    return builtinMaterials[material.type].map(card=>card.settings).filter(s=>s.surfacePattern===material.surfacePattern);
+  if (material.type === "fence") return fenceColorways.map(([base, alt, joint]) => ({ base, alt, joint }));
+  if (material.type === "fabric") {
+    const pattern = material.surfacePattern,
       layout = fabricLayout(pattern);
     const family =
       layout === "rug"
@@ -426,21 +569,21 @@ function materialColorways() {
             : "cloth";
     return fabricColorways[family].map(([base, alt, joint, rugAccent]) => ({ base, alt, joint, rugAccent }));
   }
-  const palettes = (builtinMaterials[gen.type] || []).map((card) => card.settings);
-  if (gen.type === "road") return palettes.filter((settings) => settings.roadLayout === gen.roadLayout);
-  if (gen.type === "decal")
+  const palettes = (builtinMaterials[material.type] || []).map((card) => card.settings);
+  if (material.type === "road") return palettes.filter((settings) => settings.roadLayout === material.roadLayout);
+  if (material.type === "decal")
     return palettes.filter(
-      (settings) => decalGroupKey(settings.surfacePattern) === decalGroupKey(gen.surfacePattern),
+      (settings) => decalGroupKey(settings.surfacePattern) === decalGroupKey(material.surfacePattern),
     );
   return palettes;
 }
-function shuffledColorway(keys, current) {
+function shuffledColorway(keys, current, material=gen) {
   const reference = current.map(hexRGB);
-  const recipes = materialColorways(),
-    defaults = materials[gen.type];
+  const recipes = materialColorways(material),
+    defaults = materials[material.type];
   const anchors = recipes.length
     ? recipes
-    : [gen.type === "road" ? { ...defaults, ...roadPaintDefaults(gen.roadLayout) } : defaults];
+    : [material.type === "road" ? { ...defaults, ...roadPaintDefaults(material.roadLayout) } : defaults];
   const palettes = anchors.map((palette) => keys.map((key, i) => hexRGB(safeHex(palette[key], current[i]))));
   const difference = (palette) =>
     palette.reduce(
@@ -453,9 +596,9 @@ function shuffledColorway(keys, current) {
   const choices = distinct.length ? distinct : palettes;
   const primary = choices[Math.floor(Math.random() * choices.length)];
   const secondary = palettes[Math.floor(Math.random() * palettes.length)];
-  const blend = gen.type === "road" ? 0 : 0.08 + Math.random() * 0.22;
+  const blend = material.type === "road" ? 0 : 0.08 + Math.random() * 0.22;
   const shift = (Math.random() < 0.5 ? -1 : 1) * (0.06 + Math.random() * 0.13);
-  const accents = gen.type === "road" ? [keys.indexOf("alt"), keys.indexOf("joint")] : [];
+  const accents = material.type === "road" ? [keys.indexOf("alt"), keys.indexOf("joint")] : [];
   const colors = primary.map((color, i) =>
     rgbHex(
       color.map((channel, j) => {
@@ -544,6 +687,7 @@ function varyValue(v, min, max, spread = 0.32, current = v) {
   return shuffledRange(first, first + span, 1, current);
 }
 function varyMaterialValues(randomType = false) {
+  if (connectionEdit) randomType=false;
   const previous = { type: gen.type, surfacePattern: gen.surfacePattern, foliageType: gen.foliageType };
   const type = randomType ? differentOption(Object.keys(materials), gen.type) : gen.type;
   const cards = builtinMaterials[type] || [];
@@ -588,6 +732,17 @@ function sectionControlAvailable(input, pane) {
 function varyLayerSettings(reset) {
   const layers = editingLayer ? [gen.layers[selectedLayer]] : gen.layers;
   for (const layer of layers) {
+    if(reset) { delete layer.excludedMaps; delete layer.mapStrength; delete layer.mapValues; }
+    if (layer.type==="placed") {
+      if(reset) {
+        Object.assign(layer.link,{x:50,y:50,rotation:0,size:32,depth:100,contact:70,offsetMM:0,wrapEdges:false});
+        layer.opacity=100;
+      } else {
+        for(const key of ["x","y"]) layer.link[key]=varyValue(layer.link[key],15,85,.5);
+        layer.link.size=varyValue(layer.link.size,10,75,.35);
+      }
+      continue;
+    }
     if (reset) {
       const { id, maskSeed, name, enabled, type } = layer;
       const [defaults] = validateGenerator({
@@ -596,7 +751,24 @@ function varyLayerSettings(reset) {
       }).layers;
       Object.assign(layer, defaults, { id, maskSeed, name, enabled });
     } else {
+      if (layer.type==="paint") {
+        layer.pattern=differentOption(Object.keys(layerPatterns("paint")),layer.pattern);
+        for (const key of ["color","alt","joint"]) layer[key]=varyColor(layer[key],18);
+        layer.scale=varyValue(layer.scale,1,12,0.35);
+        continue;
+      }
+      if (layer.type==="camo") {
+        const key=differentOption(Object.keys(camoPrints),layer.pattern);
+        Object.assign(layer,camoPaintSettings(key));
+        layer.buildup=varyValue(layer.buildup,0,100,0.25);
+        layer.paintRoughness=varyValue(layer.paintRoughness,0,100,0.25);
+        continue;
+      }
       layer.color = varyColor(layer.color, 18);
+      if (layer.type === "coats") {
+        layer.undercoat = varyColor(layer.undercoat, 22);
+        layer.primer = varyColor(layer.primer, 15);
+      }
       layer.opacity = varyValue(layer.opacity, 0, 100, 0.45);
       layer.scale = varyValue(layer.scale, 1, 48, 0.45);
       layer.pattern = differentOption(Object.keys(layerPatterns(layer.type)), layer.pattern);
@@ -637,9 +809,20 @@ function varyGeneratorSection(pane, reset) {
   historyCommit();
 }
 function initPrecision() {
+  document.addEventListener("input",event=>{
+    if(!fxDrag) scheduleSettingMarkers();
+  });
   document.querySelectorAll(".range-set input[type=range]").forEach(augmentSlider);
   document.addEventListener("input", (ev) => {
-    if (ev.target.matches("input[type=range]")) syncPrecise();
+    const input=ev.target;
+    if (!input.matches("input[type=range]")) return;
+    if (!fxDrag) return syncPrecise();
+    const number=input.closest(".range-set")?.querySelector(".precise-number");
+    if(number) {
+      number.value=inputDisplay(input);
+      if(input.value===defaults[input.id]) delete number.dataset.modified;
+      else number.dataset.modified="Modified. Default "+defaults[input.id];
+    }
   });
   document.addEventListener("change", () => requestAnimationFrame(syncPrecise));
   document.addEventListener("click", () => requestAnimationFrame(syncPrecise));

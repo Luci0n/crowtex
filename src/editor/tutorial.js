@@ -375,5 +375,5 @@ function welcomeFirstVisit() {
     ready.disconnect();
     show();
   });
-  ready.observe(previews, { childList: true });
+  ready.observe(document.body, { childList: true });
 }

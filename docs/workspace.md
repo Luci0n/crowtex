@@ -48,3 +48,39 @@ node tools/audit-catalog.mjs http://127.0.0.1:5186/ 9234 audit --workspace
 The catalog check uses an isolated browser context and writes a searchable index.html, images and rows.json. Each row includes a 2D swatch, a software-rendered lit 3D thumbnail, normal, AO, roughness, normalized displacement and a 3 × 3 repeat. The numeric checks include both normal axes and a downsampled 256 versus 128 comparison. The boundary ratio is a screening metric. Regular grout, borders and cutouts need visual interpretation. A uniform displacement map can be correct for smooth glass. Range checks cannot judge artistic quality.
 
 The workspace test covers project recovery, truncated files, layers, original bytes, pins, custom colors, camera, keyboard-accessible controls, design shuffles and the raw preview cache. Its final probe reports milliseconds for one WebGL band function including readback, equivalent CPU math, a column lookup, and maximum byte deviation. It does not measure the entire rendering pipeline.
+
+## Connected materials and interactive previews
+
+Open **Layers** and select a placed material. Its thumbnail shows the embedded material with its own settings. Enable **Wrap across tile edges** to continue it across either edge, including corners. Existing placements stay clipped until enabled. The stack holds up to 16 layers. Each active layer adds generation work.
+
+During a drag, CrowTex reuses the background and moves a projected copy of the object. When available, WebGL samples the previous lit view for the visible parts of an opaque placement. Covered areas use the original material color. Shadows and material maps update on release.
+
+Camera and relief changes share a draw per animation frame. Memory and processor hints set the initial preview budget. Sustained slow or fast frames adjust the next gesture's viewport and placement preview limits. The viewport returns to normal after movement stops. These limits do not change project settings or export resolution.
+
+**Height (mm)** moves a placed material up or down by up to 50 mm at the default physical scale. Negative values recess it. **Relief** scales the object's own surface detail independently. Height is baked into the composed map, so a recessed object stays visible and cannot create an undercut.
+
+### GPU acceleration
+
+CrowTex tests WebGL 2 during idle time. It checks four periodic noise fields, normal and roughness generation, and ambient occlusion separately against CPU results. The timing includes transfers. Unsupported, inaccurate or slow passes use the CPU. The 512 px worker preview caches the shared noise by seed. Smaller previews and larger native generations calculate noise directly in workers.
+
+The GPU handles eligible maps up to 2048 px, with a 1024 px memory limit on smaller devices or where memory is unknown. Glass with individual pane tilt uses the CPU normal calculation. Height encoding, physical displacement and mesh edge reductions stay on the CPU. Small rounding differences in the 8-bit maps are possible.
+
+**Contact shadows** controls shading underneath ivy and raised placements. It affects the color and occlusion maps. Set it to zero for unshaded color. Flush paint decals do not cast a shadow.
+
+### Background rendering
+
+At 1K and 2K, CrowTex keeps the preview available while a worker processes the full image, counts colors and builds material maps. For a single 3D object the worker can also prepare displacement and lighting. Changing a material cancels stale work. Export waits for the current full-resolution result. Browsers without worker support use local processing.
+
+## Substance 3D Painter
+
+Choose **Export > Material maps > Format**. The Designer ZIP includes a linked .sbs graph and PNG maps. Extract the whole ZIP before opening the graph in Designer. Keep the maps folder next to the graph. To retain editable seeds, layers and imported images, check **Include .crowtex project** and reopen that file in CrowTex. Share the project only if you intend to share those sources.
+
+On Windows, run `python tools/preview.py` with Node.js on PATH and Adobe Substance 3D Designer installed in its default location. Open http://127.0.0.1:5186/ to enable direct .sbsar publishing. The local publisher sends the maps to your own machine and runs Designer's sbscooker in a temporary folder. The public site and LAN clients can use the Designer ZIP.
+
+Import the .sbsar as a base material in Painter. Match the normal convention to your project. Use Tint mix and Override mix to blend in the chosen color and roughness. Adjust normal, height, metallic and ambient occlusion strength independently. For materials with transparency or glow, enable the corresponding opacity or emissive channel in Painter. The default graph uses baked textures, so choose a suitable resolution before exporting.
+
+### Layer adjustments in Painter
+
+**Separate layer colors and roughness** adds masked controls to a single Substance material. Use **Base material** for the exposed substrate and **Layer 1 - Ivy** (for example) for the leaves and stems. Raise **Tint mix** or **Roughness mix** to apply the corresponding target. Layers are numbered from the bottom up. Hidden and empty masks are skipped.
+
+For individual Painter fill layers, extract the Designer ZIP, import the layer mask PNGs as textures and use them in grayscale mask fills above the material. Masks represent coverage over a baked composite. They do not reconstruct hidden pixels, change growth, or let you remove a layer.

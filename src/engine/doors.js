@@ -287,8 +287,29 @@ function prepareDoor(c, g) {
   const k = sideMounted ? Math.min(hardwareScale, handleOffset / mountHalf) : hardwareScale;
   const hingeTop =
       head === "flat" ? -B * 0.66 : Math.max(-B * 0.66, spring + frame + 0.023 * hardwareScale + 0.012),
-    hingeBottom = B * 0.62;
+    hingeBottom = c.straps && kickHeight > 0.002
+      ? Math.min(B * 0.62, B - frame - kickHeight - 0.012 - (c.straps === "scroll" ? 0.06 : 0.036) * hardwareScale)
+      : B * 0.62;
   const hingeRows = c.hasHinges ? [hingeTop, (hingeTop + hingeBottom) * 0.5, hingeBottom] : [];
+  // Fit the entire forged silhouette (including the tip and scrolls) on
+  // solid timber. Both straps stay aligned to their own hinge knuckles.
+  function fitStrap(row) {
+    const nominal = leafHalf * (c.straps === "spear" ? 1.68 : 1.52);
+    const scale = Math.min(hardwareScale, leafHalf * 6.4);
+    const reach = 0.012 * scale * (c.straps === "scroll" ? 5 : 3);
+    let room = leafHalf * 2 - 0.006;
+    if (hasGlass && row + reach >= actualPaneTop - glazingBorder - 0.006 &&
+        row - reach <= actualPaneBottom + glazingBorder + 0.006) {
+      const dy = Math.max(0, Math.abs(row - paneCenter) - reach);
+      const radius = paneRadius + glazingBorder + 0.006;
+      const half = paneShape === "circle" ? Math.sqrt(Math.max(0, radius * radius - dy * dy))
+        : paneShape === "diamond" ? Math.max(0, radius - dy) : paneHalf + glazingBorder + 0.006;
+      room = Math.min(room, leafHalf - half);
+    }
+    const fitted = Math.min(scale, room / (c.straps === "scroll" ? 0.16 : 0.115));
+    return { row, scale: fitted, end: Math.min(nominal, room - 0.024 * fitted) };
+  }
+  const strapRows = c.straps ? [fitStrap(hingeTop),fitStrap(hingeBottom)] : null;
   const realistic = g.doorDetailStyle !== "stylized",
     finishRough = { matte: 0.76, satin: 0.54, gloss: 0.28 }[g.doorFinish] ?? 0.54;
   const stain = c.glass === "stained" ? glassPanelConfig(g) : null;
@@ -301,6 +322,7 @@ function prepareDoor(c, g) {
   }
   return Object.assign(c, {
     stain,
+    strapRows,
     hingeTop,
     hingeBottom,
     arch,
@@ -464,6 +486,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     );
     return {
       rgb,
+      wallMask: 1,
       h: -damageMask * 0.004 + (wall?.height ?? 0),
       microHeight: 0,
       fittingHeight: 0,
@@ -636,12 +659,10 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
     panelEdge = groove * 0.1;
     // Taper from the hinge knuckle toward a forged finial. Mirror with the leaf.
     if (c.straps) {
-      const dy = y - (y < (c.hingeTop + c.hingeBottom) * 0.5 ? c.hingeTop : c.hingeBottom);
-      const scale = Math.min(hardwareScale, leafHalf * 6.4),
-        w = 0.012 * scale;
-      if (Math.abs(dy) < w * 6.5) {
-        const along = leafHalf + lx * hingeSide,
-          end = leafHalf * (c.straps === "spear" ? 1.68 : 1.52);
+      const {row, scale, end} = c.strapRows[y < (c.hingeTop + c.hingeBottom) * 0.5 ? 0 : 1];
+      const dy = y - row, w = 0.012 * scale;
+      if (end > 0 && Math.abs(dy) < w * 6.5) {
+        const along = leafHalf + lx * hingeSide;
         const t = clamp(along / end, 0, 1),
           xTip = along - end,
           ay = Math.abs(dy);
@@ -1520,6 +1541,7 @@ function doorPixel(g, c, u, v, W, n, m, a, f, q, tex, fb) {
   return {
     rgb,
     h,
+    wallMask,
     microHeight: microHeight * 0.12,
     fittingHeight,
     contact: localContact,

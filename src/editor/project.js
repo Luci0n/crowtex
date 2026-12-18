@@ -102,7 +102,7 @@ async function openProject(file) {
 async function saveProject() {
   $("options").open = false;
   try {
-    const name = genActive ? gen.type + "-" + gen.seed : filename;
+    const name = genActive ? projectGenerator().type + "-" + projectGenerator().seed : filename;
     download(await projectBlob(), name + ".crowtex");
   } catch (error) {
     notify("Could not save project · " + error.message);
