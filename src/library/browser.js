@@ -799,7 +799,9 @@ function revealSavedPreset(id) {
   refreshPresetList(id);
 }
 function builtinGenerator(type, card) {
-  return validateGenerator({ ...materials[type], type, seed: 8241, layers: [], ...card.settings });
+  const g=validateGenerator({ ...materials[type], type, seed: 8241, layers: [], ...card.settings });
+  if(type==="electrical" && card.plateText) g.plateMark=plateTextMask(card.plateText);
+  return g;
 }
 function showPresetLibraryTab(name) {
   $("presetScroll").scrollTop = 0;

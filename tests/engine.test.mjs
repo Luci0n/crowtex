@@ -2987,6 +2987,47 @@ test("socket contact centers stay in millimeter space across plate sizes",()=>{
   }
 });
 
+test("custom plate marks survive validation, affect relief and reproduce worker bands",()=>{
+  const mark={type:"text",text:"X",w:3,h:3,bits:"f0f0f0f0f"};
+  const g=validateGenerator({type:"electrical",surfacePattern:"universal",plateMark:mark});
+  assert.deepEqual(JSON.parse(JSON.stringify(g.plateMark)),mark);
+  for(const bad of [{w:300},{bits:"x"},{type:"other"},{h:0}])
+    assert.equal(validateGenerator({...g,plateMark:{...mark,...bad}}).plateMark,undefined);
+  const w=192,off=makeSurfaceBuffers(w),on=makeSurfaceBuffers(w);
+  makeProcedural(g,w,off);
+  g.detail[14]=90;
+  const pixels=makeProcedural(g,w,on);
+  assert.ok(on.height.some((v,i)=>v>off.height[i]));
+  assert.ok(on.roughness.some((v,i)=>v!==off.roughness[i]));
+  let reply;
+  const self={postMessage:r=>reply=r};
+  vm.runInNewContext(generatorSource(),{self});
+  self.onmessage({data:{g,W:w,start:128,end:w}});
+  assert.equal(hash(reply.rgba),hash(pixels.slice(w*128*4)));
+  const logo=validateGenerator({...g,plateMark:{...mark,type:"logo"}});
+  assert.equal(logo.plateMark.bits,mark.bits);
+  assert.equal(logo.plateMark.text,undefined);
+});
+
+test("plate imprints stay centered between the insert and lower seam",()=>{
+  const make=vm.runInContext("makeElectricalSampler",context);
+  for(const [kind,insert] of [["p40",26],["japan",46.15],["brazil",46.15],["uk",31]]){
+    const g=validateGenerator({type:"electrical",surfacePattern:kind,plateMark:{type:"logo",w:10,h:1,bits:"ffffffffff"}});
+    const sample=level=>{
+      const p=g.detail.slice();p[14]=level;p[4]=100;p[5]=1;
+      return make(g,2048,[200,200,200],[200,200,200],[60,60,60],p);
+    };
+    const on=sample(100),off=sample(0),{hh,extent}=on.bounds;
+    const embossed=(x,y)=>on(.5+x/extent,.5+y/extent,0,0,0).h>off(.5+x/extent,.5+y/extent,0,0,0).h;
+    const seam=hh-6.9;
+    assert.ok(embossed(0,(insert+seam)/2),kind);
+    for(let y=insert-1;y<=seam+1;y+=.25){
+      assert.equal(embossed(-8,y),embossed(8,y));
+      if(y<insert+1 || y>seam-1)assert.ok(!embossed(0,y),kind);
+    }
+  }
+});
+
 test("hybrid socket openings, contact finishes and independent strip switches",()=>{
   const make=vm.runInContext("makeElectricalSampler",context);
   const at=(kind,i,value)=>{

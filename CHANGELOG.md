@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0-beta.5
+
+- Socket plates now support custom embossed text and uploaded logos. Marks fit the lower rail and save with the project.
+- Five presets include editable maker names. The other 51 start unbranded.
+- The 3D camera toolbar now uses matching icons and larger touch targets, including the wall preview picker.
+
 ## 0.14.0-beta.4
 
 - Added nine socket layouts and 13 presets, bringing Sockets & switches to 56 presets. Explore universal outlets, hybrid plates, aircraft power and individually switched power strips.
