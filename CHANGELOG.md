@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0-beta.2
+
+- Inspect a map in the Maps panel and return to your previous canvas view when you leave. Selections made through the Texture and 3D canvas menus stay in place.
+- See a brief performance tip when CrowTex detects software rendering or falls back from WebGL. Open 3D Settings → View for more help. Browsers that hide renderer details may prevent detection.
+
 ## 0.14.0-beta.1
 
 - Connect wall presets to doors and windows. Place sockets, switches, levers and decals on other materials, then edit, move, rotate and resize them in Texture or 3D.

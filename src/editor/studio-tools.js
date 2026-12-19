@@ -347,12 +347,13 @@ new MutationObserver(grips).observe(list,{childList:true});grips();
   updateInfo();
   choose.hidden=view==="three";
   if(view!=="three"){
-   last=view==="map"?mapTab:view;
-   choose.value=last;
+   choose.value=view==="map"?mapTab:view;
+   if (!mapReturnView) last=choose.value;
    if(texture.getAttribute("aria-pressed")!=="true")texture.setAttribute("aria-pressed","true");
   }
  }
  function show(key){
+  mapReturnView=null;
   if(["source","compare","converted"].includes(key))selectView(key);
   else {setMapTabUI(key);selectView("map")}
   sync();

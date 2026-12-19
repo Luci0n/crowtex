@@ -264,6 +264,33 @@ void main(){
 // A separate drawing buffer lets a texture bake run while 3D is visible
 // without resizing it or replacing the live post-processing buffers.
 let bakeRenderer;
+// Only inspect the live preview context once. A masked renderer is inconclusive.
+function softwareRenderer(gl) {
+  try {
+    const info=gl.getExtension("WEBGL_debug_renderer_info");
+    const name=gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+    return /\b(swiftshader|llvmpipe|softpipe|swrast|software rasterizer|microsoft basic render driver|microsoft warp)\b/i.test(name);
+  } catch {
+    return false;
+  }
+}
+let graphicsTipShown=false;
+function updateGraphicsAdvice(reason) {
+  const advice=$("graphicsAdvice");
+  advice.hidden=!reason;
+  if (!reason) return;
+  const software=reason==="software";
+  $("graphicsStatus").textContent=software ? "Software rendering detected" : "WebGL preview unavailable";
+  if (graphicsTipShown || $("previews").dataset.view!=="three") return;
+  graphicsTipShown=true;
+  try {
+    if(sessionStorage.getItem("crowtex.graphicsTip")) return;
+    sessionStorage.setItem("crowtex.graphicsTip","shown");
+  } catch { /* Restrictive storage settings still allow one tip per page. */ }
+  notify(software
+    ? "3D is using software rendering. Check hardware acceleration in your browser for faster previews."
+    : "3D is using the fallback renderer. See 3D Settings for performance tips.", 8500);
+}
 function initRenderer(bake=false) {
   if (bake && bakeRenderer!==undefined) return bakeRenderer;
   if (!bake && renderer) return renderer;
@@ -373,12 +400,14 @@ function initRenderer(bake=false) {
       return bakeRenderer=instance;
     }
     $("meshFallback").hidden = true;
+    updateGraphicsAdvice(softwareRenderer(gl) ? "software" : null);
     return renderer=instance;
   } catch (err) {
     if(bake)return bakeRenderer=null;
     console.warn("3D preview unavailable", err);
     meshUnsupported = true;
     $("meshFallback").hidden = false;
+    updateGraphicsAdvice("fallback");
     return null;
   }
 }
@@ -945,6 +974,7 @@ function drawMesh(capture = null, fxPreview = null) {
       if (capture) return drawSoftwareMesh(capture);
       console.warn("Post processing unavailable in WebGL; using software preview", err);
       meshUnsupported = true;
+      updateGraphicsAdvice("fallback");
       renderer = null;
       drawSoftwareMesh();
       return;
