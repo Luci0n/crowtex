@@ -2944,6 +2944,18 @@ test("scene AO rebakes only for radius, ray count or mesh changes", () => {
   assert.deepEqual(calls, [[1.15,6],[.575,6],[.575,12],[.575,12]]);
 });
 
+test("socket layouts cover families A through O and survive mixed plate validation",()=>{
+  const profiles=vm.runInContext("surfacePatterns.electrical",context);
+  const sockets=Object.keys(profiles).filter(k=>profiles[k].startsWith("Type "));
+  for(const letter of "ABCDEFGHIJKLMNO")
+    assert.ok(sockets.some(k=>profiles[k].startsWith("Type "+letter+" ")),letter);
+  for(const kind of sockets){
+    const g=validateGenerator({type:"electrical",surfacePattern:"usb",detail:[85,2],
+      electricalSlots:[{kind:"rocker"},{kind},{kind:"usb"}]});
+    assert.equal(g.electricalSlots[1].kind,kind);
+  }
+});
+
 test("electrical faceplates retain transparent margins, contacts and map detail in worker strips", () => {
   const types = vm.runInContext("Object.keys(surfacePatterns.electrical)",context);
   const signatures = new Set();

@@ -8,7 +8,7 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
   const modules = Array.from({length:count}, (_,i) => {
     const slot = (count > 1 && g.electricalSlots?.[i]) || {};
     const kind = slot.kind || g.surfacePattern;
-    const duplex = kind === "classic" || kind === "japan";
+    const duplex = kind === "classic" || kind === "japan" || kind === "tslot";
     const switched = kind === "uk" || kind === "au";
     return {kind, duplex, switched, rocker:kind==="rocker", euro:kind==="schuko" || kind==="france",
       insert:slot.insert ? hexRGB(slot.insert) : insert, trim:slot.trim ? hexRGB(slot.trim) : trim,
@@ -82,8 +82,10 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
       const yy=Math.abs(y)-19.2, r=Math.sqrt(x*x+yy*yy);
       seat(Math.max(r-18.2,Math.abs(yy)-14.9),insert,.79);
       const cy=y-(y>0?19.2:-19.2);
-      opening(rect(Math.abs(x)-6.35,cy+(kind==="classic"?3.6:0),1.12,x<0?4.35:3.65,.43));
-      if(kind==="classic")opening(rect(x,cy-8.5,2.75,2.95,cy<8.5?2.7:.65));
+      const slots=cy+(kind==="japan"?0:3.6);
+      const blade=rect(Math.abs(x)-6.35,slots,1.12,x<0?4.35:3.65,.43);
+      opening(kind==="tslot" ? Math.min(blade,rect(x+4.45,slots,2.85,1.14,.4)) : blade);
+      if(kind!=="japan")opening(rect(x,cy-8.5,2.75,2.95,cy<8.5?2.7:.65));
     } else if(euro) {
       seat(rect(x,y,26,26,4),insert,.785);
       const r=Math.sqrt(x*x+y*y);
@@ -104,6 +106,40 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
           if(pin<2.45)shade+=36*sat(1-Math.abs(pin-1.8)/.5)-17*x;
         }
       }
+    } else if(kind==="europlug" || kind==="denmark") {
+      const danish=kind==="denmark", r=Math.hypot(x,y);
+      seat(rect(x,y,24,24,danish?5:11),insert,.78);
+      seat(r-(danish?18.5:19.5),insert,.78-depth*(danish?.05:.115),1);
+      const lip=sat((r-15)/(danish?3.5:4.5));
+      if(r<(danish?18.5:19.5)){
+        shade-=lip*34;
+        h+=lip*lip*.04*depth;
+      }
+      opening(Math.hypot(Math.abs(x)-9.5,y+(danish?5:0))-(danish?2.62:2.35));
+      // Flattened top and curved lower edge of the Danish earth contact.
+      if(danish)opening(Math.max(Math.hypot(x,y-7)-3.55,6.45-y));
+    } else if(kind==="israel" || kind==="thai" || kind==="thaiHybrid"){
+      const israeli=kind==="israel", hybrid=kind==="thaiHybrid";
+      seat(rect(x,y,24,22,israeli?4:7),insert,.785);
+      const dx=Math.abs(x)-9.5,dy=y+5;
+      let slot=Math.hypot(dx,dy)-2.55, earth=Math.hypot(x,dy-(israeli?9.5:11.9))-2.65;
+      if(israeli){
+        // Combined round and legacy angled blade openings.
+        slot=Math.min(slot,rect((dx-dy)*.707,(dx+dy)*.707,1.05,3.94,.34));
+        earth=Math.min(earth,rect(x,dy-10.55,1.05,4.2,.34));
+      } else if(hybrid){
+        slot=Math.min(slot,rect(Math.abs(x)-6.35,dy,1.13,x<0?4.26:3.7,.4));
+        earth=Math.min(earth,rect(x,dy-12.3,2.65,2.9,dy<12?2.6:.55));
+      }
+      opening(Math.min(slot,earth));
+    } else if(kind==="southAfrica"){
+      seat(rect(x,y,24,24,6),insert,.78);
+      opening(Math.min(Math.hypot(Math.abs(x)-12.7,y-14.3)-3.8,Math.hypot(x,y+14.3)-4.6));
+    } else if(kind==="fivePin"){
+      seat(rect(x,y,24,25,3),insert,.775);
+      const dx=Math.abs(x)-6.9,dy=14-y;
+      opening(Math.min(rect(Math.abs(x)-6.35,y+15,1.15,3.85,.45),
+        rect(dx*.866-dy*.5,dx*.5+dy*.866,1.28,4,.4),rect(x,y,1.28,4,.36)));
     } else if(rocker) {
       const outer=rect(x,y,25,26,3.7), inner=rect(x,y,21.6,23.1,2.2);
       seat(outer,trim,.715);
@@ -136,7 +172,7 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
       }
     } else {
       const cy=y-(switched?8:0);
-      if(!switched)seat(rect(x,y,24,kind==="italy"?16:22,4),insert,.77);
+      if(!switched)seat(rect(x,y,24,["italy","italy16","bipasso"].includes(kind)?16:22,4),insert,.77);
       if(switched) {
         const dy=y+21;
         seat(rect(x,dy,10.8,9,kind==="au"?6:1.9),dark,.73);
@@ -154,15 +190,17 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         const dx=Math.abs(x)-6.9,dy=(kind==="au"?cy:-cy)+4.7;
         opening(rect(dx*.866-dy*.5,dx*.5+dy*.866,1.28,4,.4));
         opening(rect(x,(kind==="au"?cy:-cy)-9.3,1.28,4,.36));
-      } else if(kind==="italy") {
-        opening(Math.sqrt(Math.min(x*x,(Math.abs(x)-9.5)**2)+cy*cy)-2.53);
+      } else if(kind==="italy" || kind==="italy16" || kind==="bipasso") {
+        const narrow=Math.hypot(Math.abs(x)-9.5,cy)-2.22,wide=Math.hypot(Math.abs(x)-13,cy)-2.72;
+        opening(Math.min(Math.hypot(x,cy)-(kind==="italy"?2.22:2.72),
+          kind==="bipasso"?Math.min(narrow,wide):kind==="italy"?narrow:wide));
       } else {
         const india=kind==="india", swiss=kind==="swiss";
-        const offset=india?-11:swiss?3:-2;
-        const dy=cy-(india?6:swiss?-2:1);
+        const offset=india?-12.2:swiss?3:kind==="zaCompact"?2:-2;
+        const dy=cy-(india?10:swiss?-2:kind==="zaCompact"?-1:1);
         if (!india) {
           const ax=Math.abs(x), ay=Math.abs(cy);
-          const lip=Math.max(ay-10,ax-17.7,(ax+ay-21.7)*.707);
+          const lip=kind==="zaCompact" ? rect(x,cy,18,10,6) : Math.max(ay-10,ax-17.7,(ax+ay-21.7)*.707);
           seat(lip,insert,.75-.15*depth);
           if(lip<0) {
             contact=Math.max(contact,sat(1+lip/3)*.55);
