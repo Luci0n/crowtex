@@ -2411,6 +2411,32 @@ test("gallery thumbnails share pending work, skip stale cards and repaint synchr
   assert.equal(renders,1);
 });
 
+test("Maps inspector previews return to the original canvas selection",()=>{
+  const maps=read("src/editor/maps.js"),preview={dataset:{view:"converted"}};
+  const ctx=vm.createContext({
+    mapTab:"height",mapNames:{normal:true,lit:true,height:true,roughness:true},
+    $:()=>preview,selectView:view=>preview.dataset.view=view,
+    setMapTabUI:key=>ctx.mapTab=key,syncMapViewToggle(){},
+    document:{querySelector:()=>({})}
+  });
+  vm.runInContext(maps.slice(maps.indexOf("let mapReturnView"),maps.indexOf("function updateMaterialView")),ctx);
+  for(const view of ["converted","source","compare","map","three"]){
+    preview.dataset.view=view;
+    ctx.mapTab="lit";
+    ctx.activateMapTab("normal");
+    ctx.activateMapTab("roughness");
+    if(view==="three"){
+      assert.equal(preview.dataset.view,"three");
+      ctx.previewInspectorMap(ctx.mapTab);
+    }
+    assert.equal(preview.dataset.view,"map");
+    assert.equal(ctx.mapTab,"roughness");
+    ctx.finishMapInspection();
+    assert.equal(preview.dataset.view,view);
+    if(view==="map")assert.equal(ctx.mapTab,"lit");
+  }
+});
+
 test("switching editing panels preserves the active texture map",()=>{
   const navigation=read("src/editor/navigation.js");
   const ui=vm.createContext({picking:false,mapTab:"lit",setPanelUI(){},selectView:view=>ui.view=view,
@@ -2834,6 +2860,27 @@ test("sky disc follows the visible panorama across yaw, pitch and the texture se
     const sky = scope.rotateEnvironment(...light, rotation);
     disc.dir.forEach((v, i) => assert.ok(Math.abs(v - sky[i]) < 1e-6));
   }
+});
+
+test("graphics advice distinguishes software from hardware and hidden renderers",()=>{
+  const source=read("src/preview/webgl.js"),tips=[];
+  const nodes={graphicsAdvice:{},graphicsStatus:{},previews:{dataset:{view:"three"}}};
+  const scope=vm.createContext({$:key=>nodes[key],notify:msg=>tips.push(msg)});
+  vm.runInContext(source.slice(source.indexOf("function softwareRenderer"),source.indexOf("function initRenderer")),scope);
+  const detect=name=>scope.softwareRenderer({getExtension:()=>({UNMASKED_RENDERER_WEBGL:42}),
+    getParameter:key=>key===42?name:"WebGL"});
+  for(const name of ["ANGLE (Google, Vulkan SwiftShader Device (Subzero))","llvmpipe (LLVM 17)","Microsoft Basic Render Driver"])
+    assert.equal(detect(name),true);
+  for(const name of ["ANGLE (Intel, Intel UHD Graphics)","Apple GPU","Mesa Intel","WebGL","Adreno (TM) 740"])
+    assert.equal(detect(name),false);
+  assert.equal(scope.softwareRenderer({getExtension:()=>null,getParameter:()=>"WebKit WebGL"}),false);
+  assert.equal(scope.softwareRenderer({getExtension(){throw Error("blocked")}}),false);
+  scope.updateGraphicsAdvice("software");
+  scope.updateGraphicsAdvice("fallback");
+  assert.equal(tips.length,1);
+  assert.equal(nodes.graphicsStatus.textContent,"WebGL preview unavailable");
+  scope.updateGraphicsAdvice(null);
+  assert.equal(nodes.graphicsAdvice.hidden,true);
 });
 
 test("lighting drags reuse shadows until idle while captures always use the latest angle", () => {

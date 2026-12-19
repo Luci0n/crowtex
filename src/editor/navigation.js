@@ -532,6 +532,7 @@ let lastTexturePanel = "generate";
 function setPanelUI(name) {
   editorEvents.dispatchEvent(new Event("before-panel-change"));
   const changed = name !== activePanel;
+  if (changed && activePanel === "maps") finishMapInspection();
   activePanel = name;
   if (name !== "preview3d") lastTexturePanel = name;
   document.body.classList.toggle("generator-open", name === "generate");

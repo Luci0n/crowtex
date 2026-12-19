@@ -429,10 +429,31 @@ function syncMapViewToggle() {
   b.textContent = $("previews").dataset.view === "three" ? "Show map" : "Show 3D";
   b.setAttribute("aria-label", b.textContent);
 }
-function activateMapTab(tab) {
+// The inspector borrows the canvas. Only explicit canvas selections replace
+// the user's preferred view, even across several consecutive map edits.
+let mapReturnView = null;
+function previewInspectorMap(tab) {
+  const view = $("previews").dataset.view;
+  mapReturnView ??= view === "map" ? mapTab : view;
   setMapTabUI(tab);
-  if ($("previews").dataset.view !== "three") selectView("map");
-  else syncMapViewToggle();
+  selectView("map");
+}
+function finishMapInspection() {
+  const key = mapReturnView;
+  mapReturnView = null;
+  if (!key || $("previews").dataset.view !== "map") return;
+  if (Object.hasOwn(mapNames,key)) {
+    if (mapTab === key) return;
+    setMapTabUI(key);
+    selectView("map");
+  } else selectView(key);
+}
+function activateMapTab(tab) {
+  if ($("previews").dataset.view !== "three") previewInspectorMap(tab);
+  else {
+    setMapTabUI(tab);
+    syncMapViewToggle();
+  }
   document.querySelector(".settings-grid").scrollTop = 0;
 }
 function updateMaterialView() {
@@ -551,7 +572,7 @@ function initMaps() {
   syncLitControls();
   $("mapSelector").addEventListener("change", () => activateMapTab($("mapSelector").value));
   $("mapViewToggle").addEventListener("click", () =>
-    selectView($("previews").dataset.view === "three" ? "map" : "three"),
+    $("previews").dataset.view === "three" ? previewInspectorMap(mapTab) : selectView("three"),
   );
   $("packPreset").addEventListener("change", () => {
     const p = packingPresets[$("packPreset").value];

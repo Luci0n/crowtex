@@ -116,10 +116,10 @@ let customColors = ["#15171b", "#46505a", "#8b9293", "#ded5b7"],
   pickPreviousView = "converted",
   toastTimer;
 const rgbHex = (rgb) => "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-function notify(message) {
+function notify(message, duration = 1800) {
   $("toast").textContent = message;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ($("toast").textContent = ""), 1800);
+  toastTimer = setTimeout(() => ($("toast").textContent = ""), duration);
 }
 function refreshCustomUI(writeText = true) {
   selectedColor = clamp(selectedColor, 0, customColors.length - 1);

@@ -1199,6 +1199,23 @@ summary:active {
   animation: toast-in 0.17s ease-out;
   pointer-events: none;
 }
+#toast {
+  width: max-content;
+  max-width: min(400px, calc(100vw - 30px));
+  white-space: normal;
+  line-height: 1.45;
+}
+#graphicsAdvice {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  background: #ffffff06;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#graphicsAdvice summary { cursor: pointer; font-weight: 600; }
+#graphicsAdvice p { margin: 8px 0 0; }
 .toast:empty {
   display: none;
 }

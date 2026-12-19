@@ -52,7 +52,7 @@ function captureSession(){
  const target=activeConnection(state.generator)?.generator ?? state.generator;
  if(genActive)Object.assign(target,validateGenerator({...gen,seed:$("genSeed").value,decalText:$("decalText").value,decalSubtext:$("decalSubtext").value}));
  if(editingLayer&&target.layers[selectedLayer]&&target.layers[selectedLayer].type!=="placed")target.layers[selectedLayer].name=$("layerName").value.trim().slice(0,36)||layerDefaults[target.layers[selectedLayer].type].name;
- return {version:1,state,source:{name:filename,width:originalW,height:originalH},ui:{panel:activePanel,view:$("previews").dataset.view,tile:e.tile.checked,zoom:e.zoom.value,genPage,previewTab,mapTab,selectedLayer:connectionEdit?.index ?? selectedLayer,editingLayer:connectionEdit ? !connectionEdit.wall : editingLayer,camera:{pan:panOffset.slice(),mode:meshState.cameraMode,pos:meshState.walkPos.slice(),walkYaw:meshState.walkYaw,walkPitch:meshState.walkPitch,yaw:meshState.yaw,pitch:meshState.pitch,distance:meshState.distance,spin:meshState.spin}},assetKey:null};
+ return {version:1,state,source:{name:filename,width:originalW,height:originalH},ui:{panel:activePanel,view:$("previews").dataset.view,tile:e.tile.checked,zoom:e.zoom.value,genPage,previewTab,mapTab,mapReturnView,selectedLayer:connectionEdit?.index ?? selectedLayer,editingLayer:connectionEdit ? !connectionEdit.wall : editingLayer,camera:{pan:panOffset.slice(),mode:meshState.cameraMode,pos:meshState.walkPos.slice(),walkYaw:meshState.walkYaw,walkPitch:meshState.walkPitch,yaw:meshState.yaw,pitch:meshState.pitch,distance:meshState.distance,spin:meshState.spin}},assetKey:null};
 }
 function writeSessionJournal(snapshot){
  const signature=JSON.stringify(snapshot);if(signature===sessionLastSignature)return true;
@@ -129,6 +129,7 @@ async function restoreSession(saved,portable=null){
  if(!saved.state.generated){gen=validateGenerator(saved.state.generator);layerSerial=Math.max(0,...gen.layers.flatMap(layer=>[layer.id,layer.maskSeed]));selectedLayer=-1;editingLayer=false;updateGenControls();}
  restoreMaterialState(saved.state);setVisibility();
  const ui=saved.ui;
+ mapReturnView=null;
  e.tile.checked=ui.tile===true;assignControl(e.zoom,ui.zoom);
  if(["material","pattern","detail","layers"].includes(ui.genPage))setGenPage(ui.genPage);
  if(Object.hasOwn(mapNames,ui.mapTab))setMapTabUI(ui.mapTab);
@@ -136,6 +137,11 @@ async function restoreSession(saved,portable=null){
  const panels=[...document.querySelectorAll("button[data-panel]")].map(node=>node.dataset.panel);
  if(panels.includes(ui.panel))selectPanel(ui.panel);
  if(["source","converted","compare","map","three"].includes(ui.view))selectView(ui.view);
+ if(ui.panel==="maps"){
+  const key=ui.mapReturnView;
+  mapReturnView=Object.hasOwn(mapNames,key)||["source","compare","converted","three"].includes(key)
+    ? key : (key===undefined && ui.view==="map" ? "converted" : null);
+ }
  if(ui.editingLayer&&Number.isInteger(ui.selectedLayer)&&ui.selectedLayer>=0&&ui.selectedLayer<gen.layers.length)openLayer(ui.selectedLayer);
  const camera=ui.camera||{};meshState.yaw=safeNum(camera.yaw,.65,-10000,10000);meshState.pitch=safeNum(camera.pitch,.32,-Math.PI/2,Math.PI/2);meshState.distance=safeNum(camera.distance,4.1,.3,30);meshState.spin=camera.spin===true;$("meshSpin").checked=meshState.spin;
  panOffset=Array.isArray(camera.pan)&&camera.pan.length===3?camera.pan.map(v=>safeNum(v,0,-100,100)):[0,0,0];
