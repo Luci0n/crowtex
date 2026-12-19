@@ -15,14 +15,14 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
     const japan=kind==="japan", aussie=kind==="au", uk=kind==="uk";
     const italian=["italy","italy16","bipasso"].includes(kind);
     const compact=kind==="brazil" || kind==="zaCompact";
-    const square86=uk || kind==="china" || kind==="fivePin" || kind==="southAfrica";
+    const square86=kind==="universal" || kind==="dualDM" || uk || kind==="china" || kind==="fivePin" || kind==="southAfrica";
     return {kind, duplex, switched, italian, compact, rocker:kind==="rocker", euro:kind==="schuko" || kind==="france",
       insert:slot.insert ? hexRGB(slot.insert) : insert, trim:slot.trim ? hexRGB(slot.trim) : trim,
       on:slot.on ?? p[7], depth:.35+.009*(slot.depth ?? p[6]),
-      hw:aussie ? 58 : square86 ? 43 : duplex || compact ? 35 : italian ? 41 : 39,
-      hh:japan ? 60 : duplex || compact ? 57 : aussie ? 38 : square86 ? 43 : 39,
-      pitchX:aussie ? 74 : uk ? 60.3 : duplex ? 48 : 56,
-      pitchY:duplex ? 100 : switched ? 68 : 56};
+      hw:kind==="rsaBank"?50:aussie ? 58 : square86 ? 43 : duplex || compact ? 35 : italian ? 41 : 39,
+      hh:kind==="rsaBank"?50:japan ? 60 : duplex || compact ? 57 : aussie ? 38 : square86 ? 43 : 39,
+      pitchX:kind==="stripUnit"?66:kind==="rsaBank"?86:aussie ? 74 : uk ? 60.3 : duplex ? 48 : 56,
+      pitchY:kind==="rsaBank"?86:duplex ? 100 : switched ? 68 : 56};
   });
   const ukPlate=modules.every(m=>m.kind==="uk");
   const max = key => Math.max(...modules.map(m=>m[key]));
@@ -42,6 +42,8 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
     const a=hash2(i,17,g.seed)*Math.PI;
     return [Math.cos(a),Math.sin(a)];
   });
+  const [closure,exposure,rounding,grime,scuffs,aging,brand,jointLine]=
+    [0,0,50,0,0,0,0,50].map((v,i)=>(p[i+8]??v)/100);
   const sample = (u,v,tex,fb,q)=>{
     const X=(u-.5)*extent,Y=(v-.5)*extent;
     const edge=-rect(X,Y,hw,hh,corner);
@@ -56,7 +58,7 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
     let shade=brush-48*(1-lip)+20*Math.sin(lip*Math.PI)-38*sat(1-Math.abs(edge-.85)/.45);
     let id=1,emission=0,contact=0;
     // A fine perimeter joint separates the moulded rim from the backing plate.
-    const seam = sat(1-Math.abs(edge-bevel-1.1)/(.22+aa));
+    const seam = 2*jointLine*sat(1-Math.abs(edge-bevel-1.1)/(.22+aa));
     h-=seam*.012;
     shade-=seam*24;
     if (!metal) shade+=(X/hw+Y/hh)*-1.9;
@@ -72,17 +74,37 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
     }
     // Rounded entry, moulded throat and a recessed shutter. Keep the
     // bevel in the height field so the rim also catches moving light.
-    function opening(d) {
-      if(d>.95+aa)return;
-      const t=sat(.5-d/(2*aa)), bevel=sat((.63-d)/.85), wall=sat(-d/.55);
-      const ring=sat(1-Math.abs(d-.5)/(.18+aa));
+    function opening(d,power=true,travel=y/3) {
+      const width=power ? .32+rounding*1.06 : .85;
+      if(power && d>0 && d<10 && (grime || scuffs)){
+        const fall=(1-d/10)**2;
+        const soot=grime*fall*sat(.64+fb*2+tex*.46+q*.28)*(kind==="universal" && y>-9?.42:1);
+        // Short, tapered gouges at different angles in neighboring patches.
+        let scratch=0;
+        if(scuffs){
+          const cx=Math.floor(X/5),cy=Math.floor(Y/5);
+          const a=hash2(cx,cy,g.seed)*6.28,dx=X-cx*5-2.5+.5*Math.cos(7*a),dy=Y-cy*5-2.5+.5*Math.sin(3*a);
+          const along=dx*Math.cos(a)+dy*Math.sin(a),cross=dx*Math.sin(a)-dy*Math.cos(a);
+          scratch=scuffs*fall*sat(1-Math.abs(along)/1.85)*sat(1-Math.abs(cross+.17*Math.sin(along))/(.11+aa));
+        }
+        shade-=soot*81+scratch*92;
+        rough=sat(rough+.18*soot-.14*scratch);
+        h-=scratch*.019;
+      }
+      if(d>width+aa)return;
+      const t=sat(.5-d/(2*aa)), bevel=sat(.74-d/width), wall=sat(-d/.55);
+      const ring=sat(1-Math.abs(d-width*.59)/(.18+aa));
       const bounce=8+19*(1-wall)+5*tex+4*sat(.5-d);
-      rgb=rgb.map(c=>(c+shade+ring*12-bevel*34)*(1-t)+bounce*t);
+      // A straight shutter sweeps the local slot, independent of its outline.
+      const cover=power && closure ? (closure===1?1:sat(.5+(closure*2-1-travel)/(.045+aa*.6))):0;
+      const glint=power ? exposure*(1-cover)*sat(1-Math.abs(d+.68)/.43)*sat(.35+.65*Math.sin(x*1.6+y*.32)):0;
+      const inside=bounce+cover*(36+tex*5+6*Math.sin(y*.42));
+      rgb=rgb.map((c,k)=>(c+shade+ring*12-bevel*34)*(1-t)+(inside+brass[k]*glint)*t);
       shade=0;
-      h=mix(h-.044*bevel*bevel,Math.min(h-.055,.54-.175*depth)+.023*(1-wall),t);
-      rough=mix(rough,.56+.24*wall,t);
-      metallic*=1-t;
-      contact=Math.max(contact,t*(.58+.34*wall));
+      h=mix(h-.044*bevel*bevel,mix(Math.min(h-.055,.54-.175*depth)+.023*(1-wall),h-.095,cover),t);
+      rough=mix(rough,.56+.24*wall-.43*glint-.22*cover,t);
+      metallic=mix(metallic,glint,t);
+      contact=Math.max(contact,t*(.58+.34*wall-.31*cover));
       if(t>.5)id=2;
     }
     function hardware(d,level,col,polish=.28) {
@@ -123,9 +145,45 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
       }
       const slots=cy+(japan?0:3.6);
       const blade=rect(Math.abs(x)-6.35,slots,.99,x<0?4.18:3.46,.29);
-      opening(kind==="tslot" ? Math.min(blade,rect(x+8.06,slots,2.52,1.02,.26)) : blade);
-      if(!japan)opening(rect(x,slots-11.9,2.65,2.82,slots<11.9?2.63:.52));
-    } else if(euro) {
+      opening(kind==="tslot" ? Math.min(blade,rect(x+8.06,slots,2.52,1.02,.26)) : blade,true,slots/4.2);
+      if(!japan)opening(rect(x,slots-11.9,2.65,2.82,slots<11.9?2.63:.52),true,(slots-11.9)/3);
+    } else if(kind==="universal" || kind==="travelMulti" || kind==="stripUnit" || kind==="cabin"){
+      const stacked=kind==="universal", plane=kind==="cabin", strip=kind==="stripUnit";
+      const sx=strip?x+9:x, ax=Math.abs(sx);
+      if(strip)switchKey(x-20,y,false);
+      if(plane){
+        seat(Math.hypot(x,y)-25.5,trim,.765,.96);
+        seat(Math.hypot(x,y)-22.8,insert,.727,.62);
+        const led=Math.hypot(x,y+18.6);
+        seat(led-2,dark,.75,.35);
+        if(led<1.48){rgb=on?[97,235,102]:[26,54,28];emission=on?.91:0;h=.79-.018*led;}
+      }else seat(rect(sx,y,stacked?25:19,stacked?26:21,stacked?.74:2),insert,.769,.72);
+      // Stacked plate traced in local coordinates relative to the 19 mm upper pair.
+      if(stacked)opening(Math.min(Math.hypot(ax-9.5,y+19.1)-2.83,rect(ax-6.35,y+19.1,1.28,3.48,.18)),true,(y+19.1)/3.5);
+      const v=y-(stacked?20.4:9);
+      const lower=Math.min(rect(ax-11.1,v,3.49,2.28,.19),Math.hypot(ax-9.5,v)-2.66,
+        rect(ax-6.35,v,1.32,3.53,.17),rect((ax-6.86)*.866+(v-.35)*.5,-(ax-6.86)*.5+(v-.35)*.866,1.06,3.65,.22));
+      const middle=Math.min(rect(sx,v+19.2,2.3,4.04,.24),Math.hypot(sx,v+17.1)-3.67,
+        rect(sx,v+13.5,.98,3,.28),Math.hypot(sx,v+10.5)-2.7);
+      const extra=stacked || plane ? 99 : Math.min(Math.hypot(ax-13,v)-2.64,Math.hypot(sx,v)-2.56,rect(sx,v+3,1.99,3.4,.62));
+      opening(Math.min(lower,middle,extra),true,v<-7 ? (v+15.5)/8 : v/6.5);
+    } else if(kind==="twinAC" || kind==="argentina"){
+      const angled=kind==="argentina", dx=Math.abs(x)-6.86, dy=y+(angled?4:0);
+      seat(rect(x,y,22,angled?20:12,2),insert,.776,.88);
+      const blade=angled?rect(dx*.866-dy*.5,dx*.5+dy*.866,1.14,3.68,.3):rect(Math.abs(x)-6.35,y,1.1,3.62,.24);
+      opening(Math.min(blade,Math.hypot(Math.abs(x)-9.5,dy)-2.54,angled?rect(x,y-10.27,1.12,3.55,.28):99),true,angled && y>4?(y-10.27)/3.6:dy/4);
+    } else if(kind==="dualDM"){
+      seat(rect(x,y,24,26,3),insert,.774);
+      const ax=Math.abs(x);
+      opening(Math.min(Math.hypot(ax-12.7,y-15.7)-3.78,Math.hypot(ax-9.55,y-9.3)-2.8,Math.hypot(x,y+12.9)-4.57),true,y<0?(y+12.9)/4.6:(y-13)/7);
+    } else if(kind==="rsaBank"){
+      seat(rect(x+19,y,19.35,24,2.2),insert,.775);
+      opening(Math.min(Math.hypot(Math.abs(x+19)-12.7,y-14.3)-3.78,Math.hypot(x+19,y+14.3)-4.57),true,(y-Math.sign(y)*14.3)/4.6);
+      const dx=x-20,dy=y-23*Math.max(-1,Math.min(1,Math.round(y/23)));
+      const rim=Math.max(Math.abs(dx)-17.7,Math.abs(dy)-9.35,(Math.abs(dx)+Math.abs(dy)-22.4)*.707);
+      seat(rim,insert,.748-.14*depth,.83);
+      opening(Math.min(Math.hypot(Math.abs(dx)-9.5,dy+1),Math.hypot(dx,dy-2))-2.48,true,dy/4.6);
+    } else if(euro || kind==="p40") {
       seat(rect(x,y,26,26,4),insert,.785);
       const r=Math.sqrt(x*x+y*y);
       seat(r-20.1,insert,.76-.22*depth,1.05);
@@ -134,20 +192,21 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         shade-=bowl*(46+18*depth)-y*.42;
         contact=Math.max(contact,bowl*.45);
         h+=bowl*bowl*.13*depth;
-        opening(Math.sqrt((Math.abs(x)-9.5)**2+y*y)-2.65);
-        if(kind==="schuko") {
+        const p40=kind==="p40";
+        opening(p40?Math.min(Math.hypot(x,y)-2.72,Math.hypot(x,Math.abs(y)-9.5)-2.25,Math.hypot(x,Math.abs(y)-13)-2.72):Math.sqrt((Math.abs(x)-9.5)**2+y*y)-2.65,true,p40?x/2.8:y/2.7);
+        if(p40 || kind==="schuko") {
           // Side keys and the sprung earth strips on the recessed cup.
-          const ax=Math.abs(x),ay=Math.abs(y);
+          const along=p40?y:x,ax=Math.abs(along),ay=Math.abs(p40?x:y);
           if(ax>14 && ay<6){
             const rail=rect(ax-18.8,y,2.48,4.95,.66);
             seat(rail,insert,.755,.55);
             if(rail<0)shade-=14+ay;
           }
-          opening(rect(x,ay-18,3.12,3.12,.53));
-          const clip=rect(x,ay-17.7,1.92,2.64,.6);
+          opening(rect(along,ay-18,3.12,3.12,.53),false);
+          const clip=rect(along,ay-17.7,1.92,2.64,.6);
           const arch=sat((ay-15.06)/5.28);
           hardware(clip,.66+.106*arch+.036*Math.sin(arch*Math.PI),steel,.22);
-          if(clip<0)shade+=26*Math.sin(arch*Math.PI*2)-18*x;
+          if(clip<0)shade+=26*Math.sin(arch*Math.PI*2)-18*along;
         } else {
           const pin=Math.sqrt(x*x+(y+10)**2);
           shade-=sat(1-Math.abs(pin-2.45)/2.4)*75;
@@ -164,9 +223,9 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         shade-=lip*34;
         h+=lip*lip*.04*depth;
       }
-      opening(Math.hypot(Math.abs(x)-9.5,y+(danish?5:0))-(danish?2.62:2.35));
+      opening(Math.hypot(Math.abs(x)-9.5,y+(danish?5:0))-(danish?2.62:2.35),true,(y+(danish?5:0))/2.7);
       // Flattened top and curved lower edge of the Danish earth contact.
-      if(danish)opening(Math.max(Math.hypot(x,y-7)-3.55,6.45-y));
+      if(danish)opening(Math.max(Math.hypot(x,y-7)-3.55,6.45-y),true,(y-8.5)/2.1);
     } else if(kind==="israel" || kind==="thai" || kind==="thaiHybrid"){
       const israeli=kind==="israel", hybrid=kind==="thaiHybrid";
       seat(rect(x,y,25,25,israeli?6:1.4),insert,.785);
@@ -181,10 +240,10 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         slot=Math.min(slot,rect(Math.abs(x)-6.35,dy,1.06,x>0?4.18:3.52,.32));
         earth=Math.min(earth,rect(x,dy-11.9,2.66,2.92,dy<11.9?2.6:.55));
       }
-      opening(Math.min(slot,earth));
+      opening(Math.min(slot,earth),true,(dy>5?dy-(israeli?9.5:11.9):dy)/4.2);
     } else if(kind==="southAfrica"){
       seat(rect(x,y,24,25,4),insert,.78);
-      opening(Math.min(Math.hypot(Math.abs(x)-12.7,y-14.3)-3.78,Math.hypot(x,y+14.3)-4.57));
+      opening(Math.min(Math.hypot(Math.abs(x)-12.7,y-14.3)-3.78,Math.hypot(x,y+14.3)-4.57),true,(y-Math.sign(y)*14.3)/4.6);
     } else if(kind==="fivePin" || kind==="china" || kind==="au"){
       const australian=kind==="au", five=kind==="fivePin";
       const sx=australian?x-15:x, sy=australian?y:five?10-y:-y;
@@ -196,14 +255,14 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         if(five){
           const upper=Math.min(rect(Math.abs(x)-6.35,y+15,1.02,3.49,.32),
             Math.hypot(Math.abs(x)-9.5,y+15)-2.42);
-          opening(upper);
+          opening(upper,true,(y+15)/3.5);
         }
       }
       // AS/NZS reference circle radius 7.92. The two tilted contacts
       // sit half a radius above its center, earth 10.31 below center.
       const dx=Math.abs(sx)-6.86,dy=sy+3.96;
       opening(Math.min(rect(dx*.8660254-dy*.5,dx*.5+dy*.8660254,1.04,3.45,.33),
-        rect(sx,sy-10.31,1.04,3.45,.33)));
+        rect(sx,sy-10.31,1.04,3.45,.33)),true,(sy>3?sy-10.31:dy)/3.6);
     } else if(rocker) {
       const outer=rect(x,y,25,26,3.7), inner=rect(x,y,21.6,23.1,2.2);
       seat(outer,trim,.715);
@@ -222,7 +281,7 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         const top=y<0, cy=y+(top?7:-7);
         const d=rect(x,cy,top?8:5.5,top?3.55:2.25,top ? .5 : 2.2);
         hardware(d-.75,.8,steel);
-        opening(d);
+        opening(d,false);
         if(rect(x,cy-(top?1.15:0),top?6.6:3.9,top?1.1:.49,.3)<0){
           rgb=trim;h=.71;shade=0;id=3;
           if(top&&Math.abs(x)<5&&Math.abs((x+10)%2.5-1.25)<.42)hardware(-1,.72,brass);
@@ -231,15 +290,15 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         seat(rect(x,y+10.8,13,3.5,.4),base,.766,.48);
         if (x < -7 && x > -12 && Math.abs(y+10.8)<2.8) rgb=trim;
         hardware(rect(x,y-3,9.4,7.35,.52),.76,steel);
-        opening(Math.min(rect(x,y-3,8.6,6.4,.3),rect(x,y-10,3.8,2,.3)));
+        opening(Math.min(rect(x,y-3,8.6,6.4,.3),rect(x,y-10,3.8,2,.3)),false);
         if(Math.abs(x)<6&&y>-3&&y<1.8&&Math.abs((x+6)%1.5-.75)<.29)hardware(-.5,.6,brass);
       }
     } else {
       if(kind==="uk") {
         const sx=x+7.25;
         switchKey(x-17.2,y+18,false);
-        opening(rect(sx,y+4.7,2.28,4.28,.37));
-        opening(rect(Math.abs(sx)-11.1,y-17.5,3.47,2.27,.32));
+        opening(rect(sx,y+4.7,2.28,4.28,.37),true,(y+4.7)/4.3);
+        opening(rect(Math.abs(sx)-11.1,y-17.5,3.47,2.27,.32),true,(y-17.5)/2.3);
       } else if(italian) {
         seat(rect(x,y,22.4,14.6,1.35),insert,.777,.78);
         const narrow=Math.hypot(Math.abs(x)-9.5,y)-2.22,wide=Math.hypot(Math.abs(x)-13,y)-2.72;
@@ -247,7 +306,7 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
           kind==="bipasso"?Math.min(narrow,wide):kind==="italy"?narrow:wide));
       } else if(kind==="india") {
         seat(rect(x,y,25,22,2),insert,.77);
-        opening(Math.min(Math.hypot(Math.abs(x)-9.55,y-10)-2.78,Math.hypot(x,y+12.2)-3.78));
+        opening(Math.min(Math.hypot(Math.abs(x)-9.55,y-10)-2.78,Math.hypot(x,y+12.2)-3.78),true,(y<0?y+12.2:y-10)/3.8);
       } else {
         const swiss=kind==="swiss", za=kind==="zaCompact";
         seat(rect(x,y,swiss?26:22,swiss?26:16,swiss?3:2),insert,.77);
@@ -261,7 +320,7 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
           h+=.07*wall*wall*depth;
         }
         const dy=y+(swiss?0:za?1:-1), radius=swiss||!za?2.22:2.48;
-        opening(Math.min(Math.hypot(ax-9.5,dy),Math.hypot(x,dy-(swiss?5:za?3:-3)))-radius);
+        opening(Math.min(Math.hypot(ax-9.5,dy),Math.hypot(x,dy-(swiss?5:za?3:-3)))-radius,true,(dy-(ax<4?(swiss?5:za?3:-3):0))/radius);
       }
     }
     if(p[5]){
@@ -285,6 +344,20 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
           rough+=.16*cut;
         }
       }
+    }
+    // Small molded, unbranded three-bar maker mark on the lower rail.
+    if(brand && Y>hh-11){
+      const mx=X-hw*.48,my=Y-hh+8;
+      const stroke=rect(Math.abs(mx+my*.55)-1.45,my,.69,1.5,.31);
+      const logo=Math.min(stroke,rect(mx+my*.55-4.34,my,.69,1.5,.31));
+      const emboss=brand*sat(.55-logo/(.42+aa));
+      h+=emboss*.026;
+      shade+=emboss*(my*18+mx*2);
+      rough-=emboss*.07;
+    }
+    if(aging && metallic<.5 && id!==2){
+      const age=aging*sat(.61+fb*.58+sat(1-edge/8)*.31);
+      rgb=[rgb[0],rgb[1]*(1-.13*age),rgb[2]*(1-.37*age)];
     }
     const soil=wear*(sat((fb-.05)*4)*29+sat((q-.63)*8)*35+sat(1-edge/3)*28);
     shade+=tex*grain*26+fb*wear*18-soil;

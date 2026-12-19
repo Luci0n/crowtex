@@ -2987,6 +2987,41 @@ test("socket contact centers stay in millimeter space across plate sizes",()=>{
   }
 });
 
+test("hybrid socket openings, contact finishes and independent strip switches",()=>{
+  const make=vm.runInContext("makeElectricalSampler",context);
+  const at=(kind,i,value)=>{
+    const g=validateGenerator({type:"electrical",surfacePattern:kind});
+    if(i!=null)g.detail[i]=value;
+    const white=[225,225,225],s=make(g,2048,white,white,white,g.detail);
+    return (x,y)=>s(.5+x/s.bounds.extent,.5+y/s.bounds.extent,0,0,0);
+  };
+  for(const [kind,points] of Object.entries({
+    universal:[[9.5,-19.1],[-6.35,-19.1],[0,3.3],[0,9.9],[11.1,20.4]],
+    travelMulti:[[13,9],[0,9]],stripUnit:[[-9,9]],cabin:[[10,9]],
+    argentina:[[9.5,-4],[0,10.27]],dualDM:[[0,-12.9],[9.55,9.3],[12.7,15.7]],
+    twinAC:[[6.35,0],[9.5,0]],p40:[[0,0],[0,13]],rsaBank:[[-19,-14.3],[20,25],[20,-21]]
+  })){
+    const sample=at(kind);
+    for(const [x,y] of points)assert.equal(sample(x,y).id,2,kind);
+  }
+  assert.equal(at("p40")(17.7,0).id,8);
+  assert.ok(at("cabin")(0,-18.6).emission>0);
+  assert.equal(at("cabin",7,0)(0,-18.6).emission,0);
+  const plain=at("universal");
+  for(const [i,key] of [[8,"h"],[9,"metallic"],[10,"h"],[11,"rough"],[12,"h"],[13,"rgb"],[14,"h"],[15,"h"]]){
+    const changed=at("universal",i,100);
+    let found=false;
+    for(let x=0;x<42 && !found;x+=.22)for(let y=-24;y<43;y+=.24){
+      if(String(plain(x,y)[key])!==String(changed(x,y)[key])){found=true;break;}
+    }
+    assert.ok(found,"inactive control "+i);
+  }
+  const g=validateGenerator({type:"electrical",surfacePattern:"stripUnit",detail:[93,2],
+    electricalSlots:[{on:1},{on:0},{on:1}]});
+  const c=[222,222,222],sample=make(g,2048,c,c,c,g.detail);
+  assert.deepEqual([-66,0,66].map(x=>sample(.5+(x+20)/sample.bounds.extent,.5-9.6/sample.bounds.extent,0,0,0).emission),[.5,0,.5]);
+});
+
 test("socket layouts cover families A through O and survive mixed plate validation",()=>{
   const profiles=vm.runInContext("surfacePatterns.electrical",context);
   const sockets=Object.keys(profiles).filter(k=>profiles[k].startsWith("Type "));

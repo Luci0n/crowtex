@@ -476,6 +476,7 @@ const presetSubfolders = {
     ["Types D, M & N", ["india","southAfrica","zaCompact","brazil"], "South Africa · Dual standard"],
     ["Types G, H & I", ["uk","israel","au","china","fivePin"], "UK · Switched double"],
     ["Types J, K & L", ["swiss","denmark","italy","italy16","bipasso"], "Italy · Twin bipasso"],
+    ["Universal & hybrid sockets", ["universal","travelMulti","stripUnit","cabin","twinAC","argentina","dualDM","p40","rsaBank"], "Mongolia · Worn universal"],
     ["Type O & hybrids", ["thai","thaiHybrid"], "Thailand · Hybrid pair"],
     ["Switches & ports", ["rocker","usb","data"], "Bedside · USB charging"],
   ],

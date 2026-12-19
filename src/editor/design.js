@@ -139,7 +139,7 @@ const designGroups = {
   organic: { Shape: [0, 1], Surface: [2, 3, ...wear] },
   crystal: { Facets: [0, 1], Finish: [2, 3, ...wear] },
   hardware: { Shape: [0,1,2,3], Finish: [4,5,...wear] },
-  electrical: { Plate: [0,1,"slotEditor",3,4,5], Finish: [2,6,7,...wear] },
+  electrical: { Plate: [0,1,"slotEditor",3,4,5,15,14], Contacts: [6,8,9,10], Finish: [2,7,13,11,12,...wear] },
   fixture: { Shape: [0,1,4,5,6], Light: [2,3], Power: ["fixturePowerEditor"], Surface: [...wear] },
   ceiling: { Grid: [...repeats, 0, 1, 7], Fixtures: ["ceilingLight","ceilingVent","fixtureFinish",3,10,4,5,6,11], Placement: ["bayEditor"], Power: ["fixturePowerEditor"], Surface: [2, 8, 9, ...wear] },
   decal: {
@@ -243,6 +243,7 @@ for (const [icon, names] of Object.entries({
 }))
   for (const name of names.split(" ")) partIcons[name] = designIcons[icon];
 partIcons.Metallic = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM6 17 17 6M10 19l9-9M5 13l8-8";
+partIcons.Contacts = "M9 3v5m6-5v5M5 8h14v4a7 7 0 0 1-14 0ZM12 19v3";
 partIcons.Paint = partIcons.Finish;
 partIcons.Stain = "M12 2 22 12 12 22 2 12Z M7 7 17 17 M17 7 7 17 M12 2V22 M2 12H22";
 partIcons.Light =
@@ -768,7 +769,7 @@ function electricalEditor() {
 
   for (const [value,name] of Object.entries(layouts)) type.add(new Option(name,value));
   type.value = kind;
-  type.onchange = ()=>{ change("kind",type.value); refresh(type.id); };
+  type.onchange = ()=>{ change("kind",type.value); updateGenControls(); $(type.id)?.focus({preventScroll:true}); };
   const choice=document.createElement("div");
   choice.className="layout-choice";
   type.setAttribute("aria-label","Module");
@@ -783,7 +784,7 @@ function electricalEditor() {
   };
   choice.append(type,shuffle);
   field("Module",choice);
-  if (["uk","au","rocker"].includes(kind)) {
+  if (["uk","au","rocker","cabin","stripUnit"].includes(kind)) {
     const power = document.createElement("select");
     power.add(new Option("Off","0"));
     power.add(new Option("On","1"));
@@ -815,7 +816,7 @@ function electricalEditor() {
   reset.onclick=()=>{
     if (gen.electricalSlots) gen.electricalSlots[index]={};
     genChange();
-    refresh("slotTab"+index);
+    updateGenControls(); $("slotTab"+index)?.focus({preventScroll:true});
   };
   colors.append(reset);
   row.append(colors);
@@ -1174,7 +1175,12 @@ function materialDetailsUI() {
           5: ["Concealed", "Slotted", "Cross head"],
           7: ["Off", "On"],
         }[i];
-        if (i === 7) row.hidden = !!gen.detail[1] || !["uk","au","rocker"].includes(gen.surfacePattern);
+        if ([8,9,10,11,12].includes(i)) {
+          const n=[1,2,3,2,3][gen.detail[1]];
+          row.hidden=Array.from({length:n},(_,j)=>n>1 && gen.electricalSlots?.[j]?.kind || gen.surfacePattern)
+            .every(k=>["rocker","data","usb"].includes(k));
+        }
+        if (i === 7) row.hidden = !!gen.detail[1] || !["uk","au","rocker","cabin","stripUnit"].includes(gen.surfacePattern);
         if (i === 6) row.hidden = !!gen.detail[1] || gen.surfacePattern === "rocker";
         if (choices) {
           const select = document.createElement("select");
