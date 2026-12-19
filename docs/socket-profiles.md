@@ -33,3 +33,15 @@ The round-only Type O illustrates the pin arrangement. Choose the hybrid for a t
 - [Australian and New Zealand inclined contact drawing](https://www.china-mark.com/?a=down&id=65&m=common)
 
 The engine tests sample each profile at two plate sizes. For visual review, render at 2048 px and compare the same opening in base colour, height, normal and roughness.
+
+## Universal and combination plates
+
+In **Sockets & switches**, open **Presets → Universal & hybrid sockets**. The Mongolia preset takes its silhouette and concentrated wear from a photographed outlet. The Pakistan twin, travel adapter, aircraft outlet and switched strip are representative designs. Their cutouts are visual approximations. The Vietnam preset reuses the existing grounded hybrid.
+
+- **Plate** controls the outline, seam, screw drive and embossed emblem. With a multi-module arrangement, select a position to set its insert, colors, recess and switch state.
+- **Contacts** adjusts the lip width, visible brass and shutter position. Closing a shutter covers the metal behind it.
+- **Finish** controls discoloration, residue around openings and short insertion scratches. These controls apply across the plate.
+
+The Italian P40 combines 19 and 26 mm pitches with side contacts. The Indian combination shares an earth opening across the two triangle sizes. The South African bank puts three compact sockets beside one large one. See [BTicino P40](https://www.bticino.com/products/bt-kw4140a16f), [multi-standard socket photographs](https://www.worldstandards.eu/electricity/plugs-and-sockets/universal-sockets/) and [Legrand Ysalis](https://www.legrand.co.za/download/switches-sockets/ysalis-catalogue-2022.pdf#page=11).
+
+A country name identifies the setting of the preset. Socket geometry alone cannot establish supply voltage, grounding or electrical compatibility.

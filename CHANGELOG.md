@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0-beta.4
+
+- Added nine socket layouts and 13 presets, bringing Sockets & switches to 56 presets. Explore universal outlets, hybrid plates, aircraft power and individually switched power strips.
+- Adjust shutter closure, brass contacts, opening bevels, grime, scratches, plastic yellowing, embossed marks and plate seams.
+- Updated preset thumbnails and [socket geometry notes](docs/socket-profiles.md).
+
 ## 0.14.0-beta.3
 
 - Choose from 22 socket layouts covering international Types A through O, including Thai hybrid, Italian Bipasso, Chinese five-hole and US 20 A outlets.

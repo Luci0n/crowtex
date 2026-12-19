@@ -1736,6 +1736,9 @@ Object.assign(surfacePatterns, {
     italy: "Type L · Chile & Italy", italy16: "Type L · Italy 16 A", bipasso: "Type L · Bipasso",
     southAfrica: "Type M · South Africa", brazil: "Type N · Brazil",
     zaCompact: "Type N · South Africa", thai: "Type O · Thailand", thaiHybrid: "Type O · Thai hybrid",
+    universal:"Universal · Stacked", travelMulti:"Universal · Compact", cabin:"Universal · Aircraft", stripUnit:"Universal · Switched",
+    twinAC:"Hybrid · Flat and round", argentina:"Hybrid · Argentina C/I", dualDM:"Hybrid · India D/M",
+    p40:"Hybrid · Italian P40", rsaBank:"Combination · South Africa",
     rocker: "Rocker switch", usb: "USB-A & USB-C charger", data: "Ethernet jack",
   },
   fixture: {
@@ -2293,6 +2296,8 @@ Object.assign(materialDetails, {
   electrical: [
     ["Plate size", 86], ["Arrangement", 0], ["Finish", 0], ["Corner radius", 30],
     ["Edge bevel", 48], ["Screws", 1], ["Recess depth", 57], ["Switch position", 1],
+    ["Shutter closure", 0], ["Contact metal", 0], ["Opening bevel", 50], ["Socket grime", 0],
+    ["Plug scratches", 0], ["Plastic yellowing", 0], ["Raised mark", 0], ["Plate seam", 50],
   ],
   fixture: [
     ["Size", 94], ["Aspect", 100], ["Brightness", 85], ["Light warmth", 38],
