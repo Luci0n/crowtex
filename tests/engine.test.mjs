@@ -2944,6 +2944,61 @@ test("scene AO rebakes only for radius, ray count or mesh changes", () => {
   assert.deepEqual(calls, [[1.15,6],[.575,6],[.575,12],[.575,12]]);
 });
 
+test("socket contact centers stay in millimeter space across plate sizes",()=>{
+  const make=vm.runInContext("makeElectricalSampler",context);
+  const centers={
+    classic:[-6.35,-22.65,0,-10.75],
+    japan:[-6.35,-15,6.35,15],
+    tslot:[-6.35,-22.65,-10,-22.65],
+    europlug:[9.5,0],
+    india:[9.55,10,0,-12.2],
+    france:[9.5,0],
+    schuko:[9.5,0],
+    uk:[-7.25,-4.7,3.85,17.5],
+    israel:[9.5,-2.4,0,7.1],
+    au:[21.86,-3.96,15,10.31],
+    china:[6.86,3.96,0,-10.31],
+    fivePin:[6.86,13.96,6.35,-15],
+    swiss:[9.5,0,0,5],
+    denmark:[9.5,-5,0,8],
+    italy:[9.5,0],
+    italy16:[13,0],
+    bipasso:[13,0,9.5,0],
+    southAfrica:[12.7,14.3,0,-14.3],
+    brazil:[9.5,1,0,-2],
+    zaCompact:[9.5,-1,0,2],
+    thai:[9.5,5,0,-6.9],
+    thaiHybrid:[6.35,5,0,-6.9],
+  };
+  const layouts=vm.runInContext("surfacePatterns.electrical",context);
+  assert.deepEqual(Object.keys(centers).sort(),Object.keys(layouts).filter(k=>layouts[k].startsWith("Type ")).sort());
+  for(const [kind,points] of Object.entries(centers))for(const size of [60,95]){
+    const g=validateGenerator({type:"electrical",surfacePattern:kind,detail:[size,0]});
+    const white=[230,230,230],sample=make(g,2048,white,white,white,g.detail);
+    const at=(x,y)=>sample(.5+x/sample.bounds.extent,.5+y/sample.bounds.extent,0,0,0).id;
+    for(let i=0;i<points.length;i+=2){
+      const x=points[i],y=points[i+1];
+      assert.equal(at(x,y),2,kind+" opening at "+x+","+y);
+      assert.notEqual(at(x,y+5),2,kind+" edge");
+    }
+    if(kind==="france")assert.equal(at(0,-10),8);
+    if(kind==="schuko")assert.equal(at(0,17.7),8);
+    if(kind==="tslot")assert.notEqual(at(-3,-22.65),2);
+  }
+});
+
+test("socket layouts cover families A through O and survive mixed plate validation",()=>{
+  const profiles=vm.runInContext("surfacePatterns.electrical",context);
+  const sockets=Object.keys(profiles).filter(k=>profiles[k].startsWith("Type "));
+  for(const letter of "ABCDEFGHIJKLMNO")
+    assert.ok(sockets.some(k=>profiles[k].startsWith("Type "+letter+" ")),letter);
+  for(const kind of sockets){
+    const g=validateGenerator({type:"electrical",surfacePattern:"usb",detail:[85,2],
+      electricalSlots:[{kind:"rocker"},{kind},{kind:"usb"}]});
+    assert.equal(g.electricalSlots[1].kind,kind);
+  }
+});
+
 test("electrical faceplates retain transparent margins, contacts and map detail in worker strips", () => {
   const types = vm.runInContext("Object.keys(surfacePatterns.electrical)",context);
   const signatures = new Set();

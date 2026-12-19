@@ -1728,10 +1728,14 @@ Object.assign(surfacePatterns, {
     classic:"Lever handle", bar:"Grab handle", ring:"Ring pull", knob:"Fluted knob", button:"Push button", toggle:"Toggle switch", isolator:"Rotary disconnect",
   },
   electrical: {
-    classic: "Type B · US duplex", japan: "Type A · Japan", italy: "Type L · Chile & Italy",
-    uk: "Type G · UK", schuko: "Type F · Schuko", france: "Type E · France",
-    au: "Type I · Australia", china: "Type I · China", india: "Type D · India",
-    swiss: "Type J · Switzerland", brazil: "Type N · Brazil",
+    classic: "Type B · US duplex", japan: "Type A · Japan", tslot: "Type B · US 20 A",
+    europlug: "Type C · Europe", india: "Type D · India", france: "Type E · France",
+    schuko: "Type F · Schuko", uk: "Type G · UK", israel: "Type H · Israel",
+    au: "Type I · Australia", china: "Type I · China", fivePin: "Type A/I · China",
+    swiss: "Type J · Switzerland", denmark: "Type K · Denmark",
+    italy: "Type L · Chile & Italy", italy16: "Type L · Italy 16 A", bipasso: "Type L · Bipasso",
+    southAfrica: "Type M · South Africa", brazil: "Type N · Brazil",
+    zaCompact: "Type N · South Africa", thai: "Type O · Thailand", thaiHybrid: "Type O · Thai hybrid",
     rocker: "Rocker switch", usb: "USB-A & USB-C charger", data: "Ethernet jack",
   },
   fixture: {

@@ -8,14 +8,23 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
   const modules = Array.from({length:count}, (_,i) => {
     const slot = (count > 1 && g.electricalSlots?.[i]) || {};
     const kind = slot.kind || g.surfacePattern;
-    const duplex = kind === "classic" || kind === "japan";
+    const duplex = kind === "classic" || kind === "japan" || kind === "tslot";
     const switched = kind === "uk" || kind === "au";
-    return {kind, duplex, switched, rocker:kind==="rocker", euro:kind==="schuko" || kind==="france",
+    // Nominal dimensions in mm. These surrounds represent particular styles,
+    // while the contacts stay at the same pitch for every plate finish.
+    const japan=kind==="japan", aussie=kind==="au", uk=kind==="uk";
+    const italian=["italy","italy16","bipasso"].includes(kind);
+    const compact=kind==="brazil" || kind==="zaCompact";
+    const square86=uk || kind==="china" || kind==="fivePin" || kind==="southAfrica";
+    return {kind, duplex, switched, italian, compact, rocker:kind==="rocker", euro:kind==="schuko" || kind==="france",
       insert:slot.insert ? hexRGB(slot.insert) : insert, trim:slot.trim ? hexRGB(slot.trim) : trim,
       on:slot.on ?? p[7], depth:.35+.009*(slot.depth ?? p[6]),
-      hw:duplex ? 35 : switched ? 43 : 39, hh:duplex ? 57 : switched ? 43 : 39,
-      pitchX:duplex ? 48 : switched ? 62 : 56, pitchY:duplex ? 100 : switched ? 68 : 56};
+      hw:aussie ? 58 : square86 ? 43 : duplex || compact ? 35 : italian ? 41 : 39,
+      hh:japan ? 60 : duplex || compact ? 57 : aussie ? 38 : square86 ? 43 : 39,
+      pitchX:aussie ? 74 : uk ? 60.3 : duplex ? 48 : 56,
+      pitchY:duplex ? 100 : switched ? 68 : 56};
   });
+  const ukPlate=modules.every(m=>m.kind==="uk");
   const max = key => Math.max(...modules.map(m=>m[key]));
   const span = max(vertical ? "pitchY" : "pitchX");
   const hw = max("hw") + (vertical ? 0 : count-1)*span/2;
@@ -40,7 +49,7 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
     if (!alpha) return {rgb:base,alpha:0,h:.5,rough:.8,metallic:0,microHeight:0,id:0};
     const index=Math.round(Math.min(count-1,Math.max(0,(vertical?Y:X)/span+(count-1)/2)));
     const center=(index-(count-1)/2)*span;
-    const {kind,duplex,switched,rocker,euro,insert,trim,on,depth}=modules[index];
+    const {kind,duplex,switched,italian,compact,rocker,euro,insert,trim,on,depth}=modules[index];
     const x=X-(vertical?0:center),y=Y-(vertical?center:0);
     const lip=sat(edge/bevel), brush=p[2]===2 ? (Math.sin(Y*19+fb*2)*.5+tex)*9 : 0;
     let rgb=base, h=.57+.19*(1-(1-lip)**2), rough=[.41,.22,.32,.21][p[2]], metallic=metal ? .88 : 0;
@@ -61,14 +70,19 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
       shade+=-65*seam-26*a+19*sat(1-Math.abs(d+rim)/.5)-12*sat(1-Math.abs(d-rim)/1.3);
       h-=.055*a;
     }
+    // Rounded entry, moulded throat and a recessed shutter. Keep the
+    // bevel in the height field so the rim also catches moving light.
     function opening(d) {
-      if(d>1+aa)return;
-      const t=sat(.5-d/(2*aa)), rim=sat(1-Math.abs(d-.38)/(.45+aa));
-      const b=9+14*sat(d+1.6)+tex*6;
-      rgb=rgb.map(c=>(c+shade+12*rim)*(1-t)+b*t);
-      shade=0;h=mix(h-.035*rim,.53-.18*depth,t);rough=mix(rough,.76,t);
+      if(d>.95+aa)return;
+      const t=sat(.5-d/(2*aa)), bevel=sat((.63-d)/.85), wall=sat(-d/.55);
+      const ring=sat(1-Math.abs(d-.5)/(.18+aa));
+      const bounce=8+19*(1-wall)+5*tex+4*sat(.5-d);
+      rgb=rgb.map(c=>(c+shade+ring*12-bevel*34)*(1-t)+bounce*t);
+      shade=0;
+      h=mix(h-.044*bevel*bevel,Math.min(h-.055,.54-.175*depth)+.023*(1-wall),t);
+      rough=mix(rough,.56+.24*wall,t);
       metallic*=1-t;
-      contact=Math.max(contact,t*.87);
+      contact=Math.max(contact,t*(.58+.34*wall));
       if(t>.5)id=2;
     }
     function hardware(d,level,col,polish=.28) {
@@ -78,12 +92,39 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
       rgb=col;metallic=.91;rough=polish;h=level-.04*sat(1+d/.6);id=8;
       shade=24*sat(1-Math.abs(d)*1.6)+tex*13;
     }
+    function switchKey(dx,dy,round) {
+      const w=round?7.55:6.35,b=round?8:12;
+      seat(rect(dx,dy,w+1,b+1,round?7:2.5),dark,.73,.68);
+      const d=rect(dx,dy,w,b,round?6:1.85);
+      seat(d,insert,.81,.64);
+      if(d<0) {
+        const tilt=(on?dy:-dy)/b;
+        h+=tilt*.065-.021*sat(1+d/1.1);
+        shade+=tilt*14;
+        const lamp=rect(dx,dy+b-2.4,w*.54,.75,.5);
+        if(lamp<0){rgb=trim;emission=on?.5:0;h-=.014;}
+      }
+    }
     if(duplex) {
-      const yy=Math.abs(y)-19.2, r=Math.sqrt(x*x+yy*yy);
-      seat(Math.max(r-18.2,Math.abs(yy)-14.9),insert,.79);
-      const cy=y-(y>0?19.2:-19.2);
-      opening(rect(Math.abs(x)-6.35,cy+(kind==="classic"?3.6:0),1.12,x<0?4.35:3.65,.43));
-      if(kind==="classic")opening(rect(x,cy-8.5,2.75,2.95,cy<8.5?2.7:.65));
+      const japan=kind==="japan", pitch=japan ? 30 : 38.1;
+      const cy=y-(y>0?pitch/2:-pitch/2);
+      if(japan){
+        seat(rect(x,y,20,30.5,1.4),trim,.721,.74);
+        seat(rect(x,cy,19.4,14.65,1.2),insert,.786,.68);
+        seat(rect(x,cy,12.5,7.6,6.4),insert,.765,.47);
+      }else{
+        const face=Math.max(Math.hypot(x,cy)-16.65,Math.abs(cy)-13.25);
+        seat(face,insert,.79,.93);
+        if(face<0){
+          const roll=sat(1+face/1.4);
+          h-=.029*roll*roll;
+          shade-=roll*12;
+        }
+      }
+      const slots=cy+(japan?0:3.6);
+      const blade=rect(Math.abs(x)-6.35,slots,.99,x<0?4.18:3.46,.29);
+      opening(kind==="tslot" ? Math.min(blade,rect(x+8.06,slots,2.52,1.02,.26)) : blade);
+      if(!japan)opening(rect(x,slots-11.9,2.65,2.82,slots<11.9?2.63:.52));
     } else if(euro) {
       seat(rect(x,y,26,26,4),insert,.785);
       const r=Math.sqrt(x*x+y*y);
@@ -95,15 +136,74 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         h+=bowl*bowl*.13*depth;
         opening(Math.sqrt((Math.abs(x)-9.5)**2+y*y)-2.65);
         if(kind==="schuko") {
-          if(Math.abs(x)<3.3&&Math.abs(y)>15)opening(rect(x,Math.abs(y)-18.2,3.3,2.7,.4));
-          hardware(rect(x,Math.abs(y)-18.2,2.12,2.45,.45),.745,steel);
+          // Side keys and the sprung earth strips on the recessed cup.
+          const ax=Math.abs(x),ay=Math.abs(y);
+          if(ax>14 && ay<6){
+            const rail=rect(ax-18.8,y,2.48,4.95,.66);
+            seat(rail,insert,.755,.55);
+            if(rail<0)shade-=14+ay;
+          }
+          opening(rect(x,ay-18,3.12,3.12,.53));
+          const clip=rect(x,ay-17.7,1.92,2.64,.6);
+          const arch=sat((ay-15.06)/5.28);
+          hardware(clip,.66+.106*arch+.036*Math.sin(arch*Math.PI),steel,.22);
+          if(clip<0)shade+=26*Math.sin(arch*Math.PI*2)-18*x;
         } else {
           const pin=Math.sqrt(x*x+(y+10)**2);
           shade-=sat(1-Math.abs(pin-2.45)/2.4)*75;
-          hardware(pin-2.45,.88,steel,.2);
+          hardware(pin-2.4,.88-.035*(pin/2.4)**2,steel,.2);
           if(pin<2.45)shade+=36*sat(1-Math.abs(pin-1.8)/.5)-17*x;
         }
       }
+    } else if(kind==="europlug" || kind==="denmark") {
+      const danish=kind==="denmark", r=Math.hypot(x,y);
+      seat(rect(x,y,24,24,danish?5:11),insert,.78);
+      seat(r-(danish?18.5:19.5),insert,.78-depth*(danish?.05:.115),1);
+      const lip=sat((r-15)/(danish?3.5:4.5));
+      if(r<(danish?18.5:19.5)){
+        shade-=lip*34;
+        h+=lip*lip*.04*depth;
+      }
+      opening(Math.hypot(Math.abs(x)-9.5,y+(danish?5:0))-(danish?2.62:2.35));
+      // Flattened top and curved lower edge of the Danish earth contact.
+      if(danish)opening(Math.max(Math.hypot(x,y-7)-3.55,6.45-y));
+    } else if(kind==="israel" || kind==="thai" || kind==="thaiHybrid"){
+      const israeli=kind==="israel", hybrid=kind==="thaiHybrid";
+      seat(rect(x,y,25,25,israeli?6:1.4),insert,.785);
+      if(israeli)seat(Math.hypot(x,y)-19.6,insert,.777,.55);
+      const dx=Math.abs(x)-9.5,dy=israeli?y+2.4:5-y;
+      let slot=Math.hypot(dx,dy)-2.55, earth=Math.hypot(x,dy-(israeli?9.5:11.9))-2.65;
+      if(israeli){
+        // Combined round and legacy angled blade openings.
+        slot=Math.min(slot,rect((dx+dy)*.707,(dx-dy)*.707,1.05,3.94,.34));
+        earth=Math.min(earth,rect(x,dy-9.5,1.05,3.95,.34));
+      } else if(hybrid){
+        slot=Math.min(slot,rect(Math.abs(x)-6.35,dy,1.06,x>0?4.18:3.52,.32));
+        earth=Math.min(earth,rect(x,dy-11.9,2.66,2.92,dy<11.9?2.6:.55));
+      }
+      opening(Math.min(slot,earth));
+    } else if(kind==="southAfrica"){
+      seat(rect(x,y,24,25,4),insert,.78);
+      opening(Math.min(Math.hypot(Math.abs(x)-12.7,y-14.3)-3.78,Math.hypot(x,y+14.3)-4.57));
+    } else if(kind==="fivePin" || kind==="china" || kind==="au"){
+      const australian=kind==="au", five=kind==="fivePin";
+      const sx=australian?x-15:x, sy=australian?y:five?10-y:-y;
+      if(australian){
+        seat(Math.max(Math.hypot(sx,sy)-15.7,Math.abs(sx)-12.8),insert,.777,.72);
+        switchKey(x+14,y,true);
+      } else {
+        seat(rect(x,y,24,26,1.8),insert,.775);
+        if(five){
+          const upper=Math.min(rect(Math.abs(x)-6.35,y+15,1.02,3.49,.32),
+            Math.hypot(Math.abs(x)-9.5,y+15)-2.42);
+          opening(upper);
+        }
+      }
+      // AS/NZS reference circle radius 7.92. The two tilted contacts
+      // sit half a radius above its center, earth 10.31 below center.
+      const dx=Math.abs(sx)-6.86,dy=sy+3.96;
+      opening(Math.min(rect(dx*.8660254-dy*.5,dx*.5+dy*.8660254,1.04,3.45,.33),
+        rect(sx,sy-10.31,1.04,3.45,.33)));
     } else if(rocker) {
       const outer=rect(x,y,25,26,3.7), inner=rect(x,y,21.6,23.1,2.2);
       seat(outer,trim,.715);
@@ -135,56 +235,54 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         if(Math.abs(x)<6&&y>-3&&y<1.8&&Math.abs((x+6)%1.5-.75)<.29)hardware(-.5,.6,brass);
       }
     } else {
-      const cy=y-(switched?8:0);
-      if(!switched)seat(rect(x,y,24,kind==="italy"?16:22,4),insert,.77);
-      if(switched) {
-        const dy=y+21;
-        seat(rect(x,dy,10.8,9,kind==="au"?6:1.9),dark,.73);
-        const d=rect(x,dy,8.8,7.6,kind==="au"?5:1.4);
-        seat(d,insert,.81,.82);
-        if(d<0) {
-          const tilt=dy*(on?1:-1);h+=tilt*.009;shade+=tilt*2;
-          if(Math.abs(x)<5&&Math.abs(dy+4)<1.15){rgb=trim;emission=on ? .5 : 0;}
-        }
-      }
       if(kind==="uk") {
-        opening(rect(x,cy+10,2.45,4.45,.42));
-        opening(rect(Math.abs(x)-11.1,cy-6.2,4.25,2.46,.36));
-      } else if(kind==="au"||kind==="china"){
-        const dx=Math.abs(x)-6.9,dy=(kind==="au"?cy:-cy)+4.7;
-        opening(rect(dx*.866-dy*.5,dx*.5+dy*.866,1.28,4,.4));
-        opening(rect(x,(kind==="au"?cy:-cy)-9.3,1.28,4,.36));
-      } else if(kind==="italy") {
-        opening(Math.sqrt(Math.min(x*x,(Math.abs(x)-9.5)**2)+cy*cy)-2.53);
+        const sx=x+7.25;
+        switchKey(x-17.2,y+18,false);
+        opening(rect(sx,y+4.7,2.28,4.28,.37));
+        opening(rect(Math.abs(sx)-11.1,y-17.5,3.47,2.27,.32));
+      } else if(italian) {
+        seat(rect(x,y,22.4,14.6,1.35),insert,.777,.78);
+        const narrow=Math.hypot(Math.abs(x)-9.5,y)-2.22,wide=Math.hypot(Math.abs(x)-13,y)-2.72;
+        opening(Math.min(Math.hypot(x,y)-(kind==="italy"?2.22:2.72),
+          kind==="bipasso"?Math.min(narrow,wide):kind==="italy"?narrow:wide));
+      } else if(kind==="india") {
+        seat(rect(x,y,25,22,2),insert,.77);
+        opening(Math.min(Math.hypot(Math.abs(x)-9.55,y-10)-2.78,Math.hypot(x,y+12.2)-3.78));
       } else {
-        const india=kind==="india", swiss=kind==="swiss";
-        const offset=india?-11:swiss?3:-2;
-        const dy=cy-(india?6:swiss?-2:1);
-        if (!india) {
-          const ax=Math.abs(x), ay=Math.abs(cy);
-          const lip=Math.max(ay-10,ax-17.7,(ax+ay-21.7)*.707);
-          seat(lip,insert,.75-.15*depth);
-          if(lip<0) {
-            contact=Math.max(contact,sat(1+lip/3)*.55);
-            shade-=sat(1+lip/3)*48;
-          }
+        const swiss=kind==="swiss", za=kind==="zaCompact";
+        seat(rect(x,y,swiss?26:22,swiss?26:16,swiss?3:2),insert,.77);
+        const ax=Math.abs(x),ay=Math.abs(y);
+        const lip=Math.max(ay-10,ax-17.7,(ax+ay-(swiss?21.7:22.6))*.707);
+        seat(lip,insert,.75-.15*depth,.82);
+        if(lip<0){
+          const wall=sat(1+lip/3);
+          contact=Math.max(contact,wall*.55);
+          shade-=wall*48;
+          h+=.07*wall*wall*depth;
         }
-        opening(Math.min(Math.sqrt((Math.abs(x)-9.5)**2+dy*dy)-(india?2.85:2.45),
-          Math.sqrt(x*x+(cy-offset)**2)-(india?3.9:2.55)));
+        const dy=y+(swiss?0:za?1:-1), radius=swiss||!za?2.22:2.48;
+        opening(Math.min(Math.hypot(ax-9.5,dy),Math.hypot(x,dy-(swiss?5:za?3:-3)))-radius);
       }
     }
     if(p[5]){
-      const centerScrew=duplex||euro;
-      const dx=centerScrew?x:Math.abs(X)-(hw-6.8),dy=centerScrew?y:Y;
+      const centerScrew=(duplex && kind!=="japan") || euro;
+      const endScrews=count===1 && (compact || kind==="japan");
+      const dx=centerScrew || endScrews ? x : Math.abs(X)-(ukPlate?30.15+(vertical?0:(count-1)*span/2):hw-6.8);
+      const dy=centerScrew ? y : endScrews ? Math.abs(y)-41.65 : Y;
       const r=Math.sqrt(dx*dx+dy*dy);
-      if(r<4.5 && (centerScrew || !modules.some(m=>m.duplex||m.euro))) {
-        const a=centerScrew?angles[0]:angles[X>0?1:2];
-        seat(r-3.35,trim,h-.03,.6);
+      if(r<4.5 && (centerScrew || !modules.some(m=>(m.duplex&&m.kind!=="japan")||m.euro))) {
+        const a=centerScrew?angles[index]:angles[(endScrews?Y:X)>0?1:2];
+        const plane=h;
+        seat(r-3.35,trim,plane-.033,.58);
         if(r<2.94){
-          hardware(r-2.94,h+.032,steel);
+          hardware(r-2.94,plane+.039-.044*(r/2.94)**2,steel,.24);
           const tx=dx*a[0]-dy*a[1],ty=dx*a[1]+dy*a[0];
-          shade+=19*(1-r/3);
-          if(Math.abs(tx)<.44||(p[5]===2&&Math.abs(ty)<.44)){shade-=104;h-=.055;}
+          const drive=p[5]===2 ? Math.min(rect(tx,ty,.43,2.06,.14),rect(tx,ty,2.06,.43,.14)) : Math.abs(tx)-.37;
+          const cut=sat(.5-drive/(2*aa));
+          shade+=15*(1-r/3)+8*Math.sin(10*r)+17*sat(1-Math.abs(drive-.14)/.17)-115*cut;
+          h-=.048*cut;
+          contact=Math.max(contact,cut*.68);
+          rough+=.16*cut;
         }
       }
     }

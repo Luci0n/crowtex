@@ -408,6 +408,7 @@ function presetSearchText(name, g, extra = "") {
       decals: "decals",
     }[family],
     surfacePatterns[g.type]?.[g.surfacePattern],
+    ...(g.electricalSlots || []).map(slot=>surfacePatterns.electrical[slot?.kind]),
     grassStyle,
     g.foliageType,
     ...(g.layers || []).map((l) => layerDefaults[l.type]?.name),
@@ -470,8 +471,12 @@ const presetFolders = new Map(
 );
 const presetSubfolders = {
   electrical: [
-    ["Flat & angled pins", ["classic","japan","uk","au","china"], "USA · Ivory duplex"],
-    ["Round pins", ["italy","schuko","france","india","swiss","brazil"], "Germany · White Schuko"],
+    ["Types A & B", ["classic","japan","tslot"], "USA · Ivory duplex"],
+    ["Types C, E & F", ["europlug","schuko","france"], "Germany · White Schuko"],
+    ["Types D, M & N", ["india","southAfrica","zaCompact","brazil"], "South Africa · Dual standard"],
+    ["Types G, H & I", ["uk","israel","au","china","fivePin"], "UK · Switched double"],
+    ["Types J, K & L", ["swiss","denmark","italy","italy16","bipasso"], "Italy · Twin bipasso"],
+    ["Type O & hybrids", ["thai","thaiHybrid"], "Thailand · Hybrid pair"],
     ["Switches & ports", ["rocker","usb","data"], "Bedside · USB charging"],
   ],
   flat: [

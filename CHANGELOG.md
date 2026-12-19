@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0-beta.3
+
+- Choose from 22 socket layouts covering international Types A through O, including Thai hybrid, Italian Bipasso, Chinese five-hole and US 20 A outlets.
+- Browse 43 Sockets & switches presets in seven groups, with new thumbnails and mixed plates for charging and dual-standard outlets.
+- Combine socket types, switches, USB chargers and Ethernet ports on one plate.
+- Updated all 22 socket profiles with reference-based contact spacing, recessed openings, beveled rims and detailed hardware. See the [socket geometry notes](docs/socket-profiles.md).
+
 ## 0.14.0-beta.2
 
 - Inspect a map in the Maps panel and return to your previous canvas view when you leave. Selections made through the Texture and 3D canvas menus stay in place.
