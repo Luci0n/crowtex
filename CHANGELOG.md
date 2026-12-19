@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0-beta.6
+
+- Circuit boards now print scannable QR codes on chips and RF shields. Choose CrowTex, CrowPSX, alternating links, a custom URL or Off under Design → Advanced → Parts.
+- Custom HTTP and HTTPS links are encoded locally and saved with the project. Short links and large components at 2K scan best.
+
 ## 0.14.0-beta.5
 
 - Socket plates now support custom embossed text and uploaded logos. Marks fit the lower rail and save with the project.

@@ -10,7 +10,7 @@ const engine = scripts.filter((s) => s.startsWith("src/engine/"));
 const reference = JSON.parse(read("tests/reference.json").replace(/^\uFEFF/, ""));
 
 // Run the same classic scripts, in page order, without an editor or browser.
-const context = vm.createContext({});
+const context = vm.createContext({URL});
 for (const file of [...engine, "src/render/workers.js"]) {
   vm.runInContext(read(file), context, { filename: file });
 }
@@ -1942,6 +1942,41 @@ test("PCB lid etching stays flush and socket hardware adds relief at 2K",()=>{
   assert.ok(dark>50 && light>50);
   const rod=read(1024+Math.round(d*.489),1024);
   assert.ok(rod.h>lid.h && rod.metallic>.7);
+});
+
+test("custom PCB links survive project validation, scale with URL length and render in workers",()=>{
+  const g=validateGenerator({type:"mechanical",surfacePattern:"pcbDisc",cols:1,rows:1});
+  g.detail[19]=4;
+  const saved=qrLink=>validateGenerator(JSON.parse(JSON.stringify({...g,qrLink})));
+  const project=saved("https://example.org/portfolio?project=42#film");
+  assert.equal(project.qrLink,"https://example.org/portfolio?project=42#film");
+  assert.equal(project.detail[19],4);
+  const off=makeProcedural({...g,detail:[...g.detail.slice(0,19),3]},128);
+  const worker=vm.createContext({self:{}});
+  vm.runInContext(generatorSource(),worker);
+  const render=vm.runInContext("makeProcedural",worker);
+  for(const board of [project,saved("http://example.org/"+"a".repeat(237))]) {
+    const pixels=makeProcedural(board,128);
+    assert.ok(pixels.some((v,i)=>v!==off[i]));
+    assert.deepEqual(Buffer.from(render(board,128)),Buffer.from(pixels));
+  }
+  for(const invalid of ["", "javascript:alert(1)", "https://", "https://a:b@example.org", "https://example.org/"+"x".repeat(237)])
+    assert.equal(saved(invalid).qrLink,undefined);
+  assert.deepEqual(makeProcedural(saved("invalid"),128),off);
+});
+
+test("PCB product labels change ink without changing relief and can be removed",()=>{
+  const g=validateGenerator({type:"mechanical",surfacePattern:"pcbRadio",cols:1,rows:1});
+  const pixels=[0,1,2,3].map(choice=>{
+    g.detail[19]=choice;
+    const saved=validateGenerator(JSON.parse(JSON.stringify(g)));
+    assert.equal(saved.detail[19],choice);
+    const maps=makeSurfaceBuffers(160);
+    const image=makeProcedural(saved,160,maps);
+    return {image,height:maps.height};
+  });
+  for(const {height} of pixels) assert.deepEqual(height,pixels[3].height);
+  assert.equal(new Set(pixels.map(({image})=>Buffer.from(image).toString("base64"))).size,4);
 });
 
 test("board layouts share one surface, validate regions and render consistently in workers",()=>{

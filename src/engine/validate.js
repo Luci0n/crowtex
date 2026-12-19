@@ -17,6 +17,14 @@ function glazingDefault(g) {
   return !facadeProfile(g.surfacePattern) && g.windowGlass === "frosted" ? 57 : 12;
 }
 
+function boardLink(value) {
+  if(typeof value!=="string" || !/^https?:\/\/[^/]/i.test(value) || /\s|\\/.test(value)) return "";
+  try {
+    const url=new URL(value);
+    return url.username || url.password ? "" : url.href;
+  } catch { return ""; }
+}
+
 function validateGenerator(raw, nested = false) {
   if (!raw || !Object.hasOwn(materials, raw.type)) throw Error("Unknown material type");
   // Expand the former fire layout before validating saved presets and autosaves.
@@ -261,6 +269,8 @@ function validateGenerator(raw, nested = false) {
   }
   if (type === "wallpaper") g.detail[12]=Math.min(5,g.detail[12]);
   if (type === "mechanical") {
+    const link=boardLink(raw.qrLink);
+    if (link && link.length<=256 && g.surfacePattern.startsWith("pcb")) g.qrLink=link;
     const mounts=mechanicalMounts[g.surfacePattern];
     if (mounts && Object.hasOwn(mounts,raw.mounting)) g.mounting=raw.mounting;
     if (g.detail[16]===customDialUnit && cleanDialText(raw.dialText)) g.dialText=cleanDialText(raw.dialText);
@@ -272,7 +282,7 @@ function validateGenerator(raw, nested = false) {
         if (Object.keys(settings).length) copy.push(settings);
         return copy;
       });
-    for (const i of [4,9,13,14,16,17]) {
+    for (const i of [4,9,13,14,16,17,19]) {
       const [,def,min,max] = materialDetails.mechanical[i];
       g.detail[i] = Math.round(safeNum(raw.detail?.[i], def, min, max));
     }

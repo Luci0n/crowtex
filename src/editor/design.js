@@ -27,7 +27,7 @@ const detailLayouts = {
     14: ["console","powerRack","driveBay"],
     15: ["console","powerRack","driveBay"],
     16: ["gauge","console","powerRack","driveBay"],
-    17: Object.keys(boardLayouts), 18: Object.keys(boardLayouts),
+    17: Object.keys(boardLayouts), 18: Object.keys(boardLayouts), 19: Object.keys(boardLayouts),
   },
   sand: { 0: ["classic", "dunes", "wet"], 3: ["classic", "wet"] },
   snow: { 0: ["drifts"], 3: ["classic", "drifts"] },
@@ -113,7 +113,7 @@ const designGroups = {
   fence: { Mesh: [...repeats, 0, 1, 2], Finish: [3, ...wear] },
   bark: { Bark: [...repeats, 0, 1, 2], Wear: [3, ...wear] },
   rock: { Formation: [0, 1, 3], Finish: [2, ...wear] },
-  mechanical: { Grid: [...repeats, 9, 12], Parts: [0,4,13,14,11,16,15,10], Housing: [17,18,1,2,5,6], Finish: [3,7,8,...wear] },
+  mechanical: { Grid: [...repeats, 9, 12], Parts: [0,4,13,14,11,16,15,10,19], Housing: [17,18,1,2,5,6], Finish: [3,7,8,...wear] },
   sand: { Ripples: [0, 1], Surface: [2, 3, ...wear] },
   snow: { Drifts: [0, 1], Surface: [2, 3, ...wear] },
   ice: { Cracks: [0, 1], Surface: [2, 3, ...wear] },
@@ -407,6 +407,10 @@ function varyDesignPart(reset, defaults) {
       : ".field[data-design-part]:not(.design-away)",
   )) {
     const input = row.querySelector("select,input[type=range],input[type=checkbox]");
+    if (gen.type==="mechanical" && input?.id==="materialDetail19") {
+      if (!reset) continue;
+      delete gen.qrLink;
+    }
     if (input?.id==="waterRain" || input?.id==="waterCaustics") {
       const layout=input.id==="waterRain" ? "rain" : "caustics";
       if (reset) gen[input.id]=gen.surfacePattern===layout;
@@ -733,6 +737,34 @@ function plateTextMask(text){
   ctx.fillText(text,12,82,1776);
   return {...(plateMask(canvas,"text") || {type:"text",w:1,h:1,bits:"0"}),text};
 }
+function boardLinkEditor() {
+  const field=document.createElement("label");
+  field.className="dial-text";
+  field.innerHTML=`Destination URL
+    <input id="boardLinkInput" type="text" inputmode="url" placeholder="https://example.com"
+      autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="boardLinkHint">
+    <small class="hinttext" id="boardLinkHint" aria-live="polite"></small>`;
+  const input=field.querySelector("input"),hint=field.querySelector("small");
+  input.value=gen.qrLink || "";
+  function update() {
+    const text=input.value.trim(),link=boardLink(text);
+    const error=!text ? "" : !link ? "Use a full http:// or https:// address without login details." :
+      link.length>256 ? "Shorten the link to 256 characters or fewer after URL encoding." : "";
+    input.setAttribute("aria-invalid",String(!!error));
+    hint.textContent=error || "Short links scan best. Use 2K for small chips.";
+    return error ? "" : link;
+  }
+  update();
+  input.oninput=()=>{
+    const link=update();
+    if(link===(gen.qrLink || "")) return;
+    if(link) gen.qrLink=link;
+    else delete gen.qrLink;
+    genChange();
+  };
+  return field;
+}
+
 function plateMarkEditor(){
   const row=document.createElement("div");
   row.id="plateMarkEditor";
@@ -1348,17 +1380,18 @@ function materialDetailsUI() {
         if (i === 0) label = names[0];
         if (i === 4) label = names[1];
         if (i === 11) label = names[2] || label;
-        if (i === 9 || i === 16 || i === 17) {
+        if (i === 9 || i === 16 || i === 17 || i === 19) {
           const select = document.createElement("select");
           select.id = lab.htmlFor = "materialDetail"+i;
           lab.textContent = label;
-          const choices=i===9 ? ["Original","Quarter turn"] : i===17 ? ["Layout default","Rectangle","Rounded","Chamfered","Side notches","Stepped","Slotted"] : gaugeUnits;
+          if(i===19) select.title="Print product links on chips and RF shields. Use large components and 2K for easier scanning.";
+          const choices=i===19 ? ["Alternate products","CrowTex","CrowPSX","Off","Custom link"] : i===9 ? ["Original","Quarter turn"] : i===17 ? ["Layout default","Rectangle","Rounded","Chamfered","Side notches","Stepped","Slotted"] : gaugeUnits;
           choices.forEach((name,j)=>select.add(new Option(name,j)));
           select.value = gen.detail[i];
           select.onchange = () => {
             const previous=gen.detail[i];
             gen.detail[i] = +select.value;
-            if (i===17) materialDetailsUI();
+            if (i===17 || i===19) materialDetailsUI();
             if (i===16) {
               if (+select.value===customDialUnit) {
                 const fallback=gen.surfacePattern==="powerRack"?7:gen.surfacePattern==="driveBay"?4:2;
@@ -1371,6 +1404,7 @@ function materialDetailsUI() {
           row.hidden = !detailLayouts.mechanical[i].includes(gen.surfacePattern) ||
             (i===16 && !!gen.panelPlan && !gen.panelPlan.some(([part])=>part==="gauge"));
           row.append(lab,select);
+          if (i===19 && !row.hidden && gen.detail[19]===4) row.append(boardLinkEditor());
           if (i===16 && !row.hidden) {
             if (gen.detail[16]===customDialUnit) row.append(dialTextEditor(gen.dialText,text=>{
               gen.dialText=text;
