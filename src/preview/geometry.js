@@ -1502,7 +1502,12 @@ function viewportMaterial(capture) {
   if (!picker.hidden && $("quickWall").value !== key) {
     $("quickWall").value = key;
   }
-  picker.classList.toggle("selected", active && key !== "none");
+  const wallSelected = active && key !== "none";
+  picker.classList.toggle("selected", wallSelected);
+  if (!picker.hidden && picker.dataset.wall !== key) {
+    picker.dataset.wall = key;
+    picker.title = wallSelected ? "Wall preview · " + $("quickWall").selectedOptions[0].textContent : "Preview on a wall";
+  }
   const showWall = key && key !== "none" && !picker.hidden;
   if (decalWallRequest && (!showWall || decalWallRequest.key !== key)) {
     decalWallRequest.controller.abort();

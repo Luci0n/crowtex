@@ -235,6 +235,15 @@ function validateGenerator(raw, nested = false) {
     g.detail[25]=Math.min(7,g.detail[25]);
   }
   if (type === "electrical") {
+    const mark=raw.plateMark;
+    if (mark && (mark.type==="text" || mark.type==="logo")) {
+      const {type,w,h,bits}=mark;
+      if (Number.isInteger(w) && w>0 && w<=256 && Number.isInteger(h) && h>0 && h<=72 &&
+          typeof bits==="string" && bits.length===w*h && /^[0-9a-f]+$/.test(bits)) {
+        g.plateMark={type,w,h,bits};
+        if(type==="text") g.plateMark.text=typeof mark.text==="string"?mark.text.slice(0,24):"";
+      }
+    }
     if (Array.isArray(raw.electricalSlots)) {
       const slots = raw.electricalSlots.slice(0,3).map(value => {
         const slot = {};

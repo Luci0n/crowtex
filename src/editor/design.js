@@ -139,7 +139,7 @@ const designGroups = {
   organic: { Shape: [0, 1], Surface: [2, 3, ...wear] },
   crystal: { Facets: [0, 1], Finish: [2, 3, ...wear] },
   hardware: { Shape: [0,1,2,3], Finish: [4,5,...wear] },
-  electrical: { Plate: [0,1,"slotEditor",3,4,5,15,14], Contacts: [6,8,9,10], Finish: [2,7,13,11,12,...wear] },
+  electrical: { Plate: [0,1,"slotEditor",3,4,5,15,"plateMarkEditor",14], Contacts: [6,8,9,10], Finish: [2,7,13,11,12,...wear] },
   fixture: { Shape: [0,1,4,5,6], Light: [2,3], Power: ["fixturePowerEditor"], Surface: [...wear] },
   ceiling: { Grid: [...repeats, 0, 1, 7], Fixtures: ["ceilingLight","ceilingVent","fixtureFinish",3,10,4,5,6,11], Placement: ["bayEditor"], Power: ["fixturePowerEditor"], Surface: [2, 8, 9, ...wear] },
   decal: {
@@ -411,6 +411,10 @@ function varyDesignPart(reset, defaults) {
       const layout=input.id==="waterRain" ? "rain" : "caustics";
       if (reset) gen[input.id]=gen.surfacePattern===layout;
       else if (!document.body.classList.contains("simple-design")) gen[input.id]=true;
+      continue;
+    }
+    if (row.id === "plateMarkEditor") {
+      if(reset){ delete gen.plateMark; gen.detail[14]=0; }
       continue;
     }
     if (row.id === "slotEditor") {
@@ -686,6 +690,122 @@ function updateDialReading() {
   input.closest(".field").querySelector("label").textContent=(multiple?"Base reading":"Reading")+" · "+value;
   input.setAttribute("aria-valuetext",value);
 }
+// Rasterize only on edit. Projects carry the trimmed coverage rather than a file URL.
+function plateMask(canvas,type){
+  const {width:w,height:h}=canvas;
+  const pixels=canvas.getContext("2d").getImageData(0,0,w,h).data;
+  const gray=i=>pixels[i]*.299+pixels[i+1]*.587+pixels[i+2]*.114;
+  let transparent=false;
+  for(let i=3;i<pixels.length;i+=4) if(pixels[i]<128){transparent=true;break;}
+  const bg=[0,w-1,w*(h-1),w*h-1].reduce((sum,k)=>sum+gray(k*4),0)/4;
+  const mask=new Uint8Array(w*h);
+  let left=w,right=-1,top=h,bottom=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x;
+    const value=transparent?pixels[4*i+3]:Math.abs(gray(4*i)-bg);
+    mask[i]=Math.round(value/17);
+    if(mask[i]>1){
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+  }
+  if(right<0) return null;
+  const scale=Math.min(256/(right-left+1),72/(bottom-top+1),1);
+  const width=Math.max(1,Math.round((right-left+1)*scale)),height=Math.max(1,Math.round((bottom-top+1)*scale));
+  const tmp=document.createElement("canvas");
+  tmp.width=width;tmp.height=height;
+  const ctx=tmp.getContext("2d");
+  const src=canvas.getContext("2d"),data=src.createImageData(w,h);
+  for(let i=0;i<mask.length;i++) data.data[i*4+3]=mask[i]*17;
+  src.putImageData(data,0,0);
+  ctx.imageSmoothingQuality="high";
+  ctx.drawImage(canvas,left,top,right-left+1,bottom-top+1,0,0,width,height);
+  const result=ctx.getImageData(0,0,width,height).data;
+  let bits="";
+  for(let i=3;i<result.length;i+=4) bits+=Math.round(result[i]/17).toString(16);
+  return {type,w:width,h:height,bits};
+}
+function plateTextMask(text){
+  const canvas=document.createElement("canvas");
+  canvas.width=1800;canvas.height=112;
+  const ctx=canvas.getContext("2d");
+  ctx.font="bold 72px Arial, sans-serif";
+  ctx.fillText(text,12,82,1776);
+  return {...(plateMask(canvas,"text") || {type:"text",w:1,h:1,bits:"0"}),text};
+}
+function plateMarkEditor(){
+  const row=document.createElement("div");
+  row.id="plateMarkEditor";
+  row.className="field";
+  row.innerHTML=`<label for="plateMarkKind">Plate mark</label>
+    <select id="plateMarkKind"><option value="none">None</option><option value="bars">Three bars</option><option value="text">Text</option><option value="logo">Logo</option></select>
+    <input type="text" id="plateMarkText" aria-label="Embossed text" maxlength="24" placeholder="Enter your text" hidden>
+    <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+    <button type="button" hidden>Replace logo</button>
+    <small role="status" hidden></small>`;
+  const kind=row.querySelector("select"),input=row.querySelector("input[type=text]"),file=row.querySelector("input[type=file]");
+  const button=row.querySelector("button"),hint=row.querySelector("small");
+  const strength=$("materialDetail14");
+  const current=()=>gen.plateMark?.type || (gen.detail[14]?"bars":"none");
+  function display(message=""){
+    kind.value=current();
+    input.hidden=kind.value!=="text";
+    button.hidden=kind.value!=="logo";
+    strength.closest(".field").hidden=kind.value==="none";
+    hint.textContent=message || (button.hidden?"":"Use transparency or a high-contrast background.");
+    hint.hidden=!hint.textContent;
+  }
+  function change(mark,level){
+    if(mark) gen.plateMark=mark;
+    else delete gen.plateMark;
+    gen.detail[14]=level;
+    updateGenControls();
+    genChange();
+    historyCommit();
+  }
+  input.value=gen.plateMark?.text||"";
+  input.oninput=()=>{
+    gen.plateMark=plateTextMask(input.value);
+    genChange();
+  };
+  input.onchange=()=>historyCommit();
+  kind.onchange=()=>{
+    if(kind.value==="logo"){
+      kind.value=current();
+      file.click();
+      return;
+    }
+    const text=kind.value==="text";
+    change(text?plateTextMask(""):null,kind.value==="none"?0:gen.detail[14]||75);
+    $(text?"plateMarkText":"plateMarkKind")?.focus({preventScroll:true});
+  };
+  button.onclick=()=>file.click();
+  file.onchange=async()=>{
+    const source=file.files[0];
+    if(!source)return;
+    const url=URL.createObjectURL(source);
+    file.value="";
+    try{
+      const img=new Image();
+      img.src=url;
+      await img.decode();
+      if(!row.isConnected)return;
+      const scale=Math.min(1024/img.naturalWidth,512/img.naturalHeight);
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      const mark=plateMask(canvas,"logo");
+      if(!mark)return display("No shape found. Try a transparent or high-contrast logo.");
+      change(mark,gen.detail[14]||75);
+    }catch{
+      display("Could not read the logo. Try PNG, JPEG, WebP or SVG.");
+    }finally{URL.revokeObjectURL(url);}
+  };
+  display();
+  return row;
+}
+
 let electricalPosition = 0;
 function electricalEditor() {
   const row = document.createElement("div");
@@ -1707,7 +1827,10 @@ function materialDetailsUI() {
     $("materialDetail13").closest(".field").after($("materialDetail21").closest(".field"));
   }
   if (gen.type === "road") $("materialDetailControls").append(roadControl("wear"), roadControl("grain"));
-  if (gen.type === "electrical") $("materialDetail1").closest(".field").after(electricalEditor());
+  if (gen.type === "electrical") {
+    $("materialDetail1").closest(".field").after(electricalEditor());
+    $("materialDetail14").closest(".field").before(plateMarkEditor());
+  }
   updateDialReading();
   syncDesignParts(win?.facade ? "facade" : gen.type);
 }

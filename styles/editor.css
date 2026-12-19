@@ -7540,30 +7540,46 @@ body.desktop-inspector .gen-section-row .gen-section-head {
 }
 #cameraNavigation .gizmo-actions {
   position: relative;
-  top: auto;
-  left: 15px;
-  width: auto;
-  padding: 2px;
-  border-radius: 8px;
+  inset: auto;
+  width: max-content;
+  padding: 3px;
   pointer-events: auto;
 }
-#wallPicker:not([hidden]) {
+#cameraNavigation .gizmo-actions :is(#cameraIso, summary, #wallPicker:not([hidden])) {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 7px;
+  color: #ddd;
+  transition: background .14s, color .14s;
+}
+#cameraNavigation #wallPicker {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 8px;
-  min-height: 32px;
-  color: inherit;
-  border-left: 1px solid #ffffff26;
-  font-size: 12px;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
 }
-#wallPicker.selected, #wallPicker:focus-within {
-  background: #ffffff24;
-  border-radius: 5px;
+#cameraNavigation .gizmo-actions :is(#cameraIso, summary, #wallPicker):hover {
+  background: #ffffff19;
+  color: white;
 }
-#wallPicker:focus-visible, #wallPicker:focus-within {
+#cameraNavigation .gizmo-actions :is(details[open] summary, #wallPicker.selected) {
+  background: #ffffff26;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff13;
+}
+#cameraNavigation .gizmo-actions :is(#cameraIso:focus-visible, summary:focus-visible, #wallPicker:has(:focus-visible)) {
   outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  #cameraNavigation .gizmo-actions :is(#cameraIso, summary, #wallPicker:not([hidden])) {
+    width: 40px;
+    height: 40px;
+  }
 }
 #cameraNavigation #quickWall {
   position: absolute;
@@ -7681,9 +7697,7 @@ body.desktop-inspector .gen-section-row .gen-section-head {
     width: 82px;
     height: 82px;
   }
-  #cameraNavigation .gizmo-actions {
-    left: 6px;
-  }
+
 }
 @container viewport (max-width:500px) {
   #cameraStepTools .orbit-step-group,
@@ -8122,6 +8136,19 @@ body.desktop-inspector .gen-section-row .gen-section-head {
   #paletteChoices span { font-size: 13px; padding-block: 9px; }
 }
 
+#plateMarkEditor:not([hidden],.design-away,.basic-away) {
+  display:grid;
+  grid-template-columns: 36% minmax(0,1fr);
+  align-items:center;
+  gap:7px;
+}
+#plateMarkEditor :is(input,select,button) {width:100%; min-width:0}
+#plateMarkEditor :is(input,button,small) {grid-column:1/-1}
+#plateMarkEditor input[type=text] {
+  border:1px solid #ffffff29; border-radius:7px; padding:9px;
+  color:inherit; background:#0003; font:inherit;
+}
+#plateMarkEditor small {color:var(--muted);line-height:1.4}
 #slotEditor:not([hidden],.design-away,.basic-away) {
   display:grid; grid-template-columns:minmax(0,1fr); gap:9px;
   padding:10px; background:#0003; border:1px solid #ffffff18; border-radius:9px;

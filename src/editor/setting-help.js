@@ -82,7 +82,7 @@ const settingNotes = {
   "Socket grime":"Collects fingerprints and dark residue close to the plug openings.",
   "Plug scratches":"Adds short scuffs around the openings where plug tips miss the slots.",
   "Plastic yellowing":"Warms aged plastic while keeping exposed metal neutral.",
-  "Raised mark":"Embosses a small maker emblem on the lower rim of the plate.",
+  "Raised mark":"Controls the relief of the text, logo or bars on the lower rim. Zero hides the mark.",
   "Plate seam":"Controls the strength of the fine joint around the faceplate.",
   "Recess depth":"Moves the inset part farther behind the faceplate.",
   "Sipe width":"Sizes the fine cuts inside each raised tread block.",

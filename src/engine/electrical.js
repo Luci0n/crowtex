@@ -44,6 +44,27 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
   });
   const [closure,exposure,rounding,grime,scuffs,aging,brand,jointLine]=
     [0,0,50,0,0,0,0,50].map((v,i)=>(p[i+8]??v)/100);
+  // Portable 4-bit coverage, shared by the preview, workers and export bands.
+  const mark=brand && g.plateMark;
+  const mask=mark && Uint8Array.from(mark.bits,c=>parseInt(c,16));
+  // Center the imprint on the flat rail between the lowest insert and the seam.
+  // Limit the rail depth on tall plates so the mark stays near the lower edge.
+  const railEnd=hh-bevel-1.1;
+  const railStart=Math.max(railEnd-12,...modules.map((m,i)=>{
+    const offset=vertical?(i-(count-1)/2)*span:0;
+    if(count===1 && p[5] && (m.compact || m.kind==="japan")) return 46.15;
+    return offset+(m.kind==="rsaBank"?33:m.duplex?33:m.kind==="uk"?31:26);
+  }));
+  const centerY=(railEnd+railStart)/2;
+  const markHeight=Math.min(3.6,(railEnd-railStart)*.38);
+  const scale=mark && Math.min(markHeight/mark.h,19/mark.w);
+  function coverage(x,y){
+    if(Math.abs(x)>mark.w*scale/2 || Math.abs(y)>mark.h*scale/2)return 0;
+    const u=x/scale+(mark.w-1)/2,v=y/scale+(mark.h-1)/2;
+    const i=Math.floor(u),j=Math.floor(v);
+    const at=(a,b)=>a<0 || a>=mark.w || b<0 || b>=mark.h ? 0 : mask[b*mark.w+a];
+    return mix(mix(at(i,j),at(i+1,j),u-i),mix(at(i,j+1),at(i+1,j+1),u-i),v-j)/15;
+  }
   const sample = (u,v,tex,fb,q)=>{
     const X=(u-.5)*extent,Y=(v-.5)*extent;
     const edge=-rect(X,Y,hw,hh,corner);
@@ -345,9 +366,17 @@ function makeElectricalSampler(g, W, base, insert, trim, p) {
         }
       }
     }
-    // Small molded, unbranded three-bar maker mark on the lower rail.
-    if(brand && Y>hh-11){
-      const mx=X-hw*.48,my=Y-hh+8;
+    if(mark && Math.abs(Y-centerY)<markHeight/2+1+aa && Math.abs(X)<mark.w*scale/2+1+aa){
+      const mx=X,my=Y-centerY;
+      const step=Math.max(.115,aa*.6);
+      const top=coverage(mx-step,my-step),bottom=coverage(mx+step,my+step);
+      const area=(top+bottom+coverage(mx+step,my-step)+coverage(mx-step,my+step))*.25;
+      h+=brand*area*.026;
+      shade+=brand*((bottom-top)*44-area*7);
+      rough-=brand*area*.07;
+    }else if(!mark && brand && Math.abs(Y-centerY)<markHeight){
+      const factor=Math.min(1,markHeight/3);
+      const mx=X/factor-1.445,my=(Y-centerY)/factor;
       const stroke=rect(Math.abs(mx+my*.55)-1.45,my,.69,1.5,.31);
       const logo=Math.min(stroke,rect(mx+my*.55-4.34,my,.69,1.5,.31));
       const emboss=brand*sat(.55-logo/(.42+aa));
