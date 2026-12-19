@@ -147,11 +147,14 @@ function makeBoardSampler(g,W,base,accent,gap,p) {
       }
     }
   }
-  function matrix(x,y,d,color) {
-    const unit=d/12;
-    for(let i=0;i<12;i++) for(let j=0;j<12;j++)
-      if(!i || j===11 || (i===11 ? j%2 : !j ? i%2 : hash2(i,j,g.seed+Math.floor(x))>.52))
-        stamp(x+i*unit,y+j*unit,unit,unit,color,0,-1);
+  const products=["https://luci0n.github.io/crowtex/","https://luci0n.github.io/crowpsx/"];
+  let codeIndex=0;
+  function matrix(x,y,d) {
+    const link=p[19]===4 ? g.qrLink : products[p[19] ? p[19]-1 : codeIndex++%2];
+    if(!link || link.length>256) return;
+    const scale=d/Math.max(g.cols,g.rows);
+    const label=stamp(x,y,scale*g.cols,scale*g.rows,silk,0,-1);
+    label.qr=boardQrModules(link);
   }
   function screw(x,y,d) {
     disk(x,y,d*1.14,gap,.117,.5);
@@ -370,7 +373,7 @@ function makeBoardSampler(g,W,base,accent,gap,p) {
     print("Q"+Math.floor(rand()*899+100)+" "+lot,x-w*.296,y-h*.18+k*8,k*.76,tone(ink,.82));
     if (d>67) {
       print("TW "+Math.floor(rand()*89999+10000),x-w*.296,y+h*.16,k*.65,steel);
-      matrix(x+w*.163,y+h*.11,d*.155,tone(ink,.76));
+      matrix(x+w*.195,y+h*.176,d*.29);
       for(const sx of [-1,1]) for(const sy of [-1,1]) {
         if(sx+sy===-2) continue;
         disk(x+sx*w*.39,y+sy*h*.39,d*.078,tone(c,.84),z-.002,.03);
@@ -593,7 +596,7 @@ function makeBoardSampler(g,W,base,accent,gap,p) {
         print("CROW "+Math.floor(1000+rand()*8000),x-d*.155,y-d*.121,u,ink);
         print("C"+Math.floor(10000+rand()*80000)+" 3.6GHZ",x-d*.155,y-d*.05,u*.73,ink);
         print("REV A  "+Math.floor(10000+rand()*80000),x-d*.155,y+d*.005,u*.63,ink);
-        matrix(x+d*.182,y+d*.183,d*.105,ink);
+        matrix(x+d*.161,y+d*.17,d*.25);
         print("A1",x-d*.27,y+d*.23,u*.55,ink);
       } else {
         stamp(x,y,d*.78,d*.7,gold,.124,.7);
@@ -762,7 +765,7 @@ function makeBoardSampler(g,W,base,accent,gap,p) {
         }
         const id=Math.min(w,h)*.013;
         print("RF 250",x-11*id,y-3*id,id,steel);
-        matrix(x+2*id,y+6*id,id*6,steel);
+        matrix(x,y+13*id,id*18);
       }
     }
     if(["ports","ribbon","header","fingers"].includes(type)) {
@@ -879,6 +882,16 @@ function makeBoardSampler(g,W,base,accent,gap,p) {
         continue;
       }
       const t=smoothstep(-aa,aa,d);
+      if(s.qr) {
+        // Preserve four blank modules on each side at every QR version.
+        const half=(s.qr.length+8)/2;
+        const col=Math.floor((dx/s.a+1)*half)-4,row=Math.floor((dy/s.b+1)*half)-4;
+        const dark=s.qr[row]?.[col];
+        const ink=dark?19:229;
+        red=mix(red,ink,t);green=mix(green,ink,t);blue=mix(blue,ink,t);
+        rough=mix(rough,.59,t);
+        continue;
+      }
       if(s.turns) {
         // Cross-section of a ferrite ring. The wire advances around the
         // circumference as it curves over the crown, with a narrow lead gap.

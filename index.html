@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="crowtex-version" content="0.14.0-beta.5" />
+    <meta name="crowtex-version" content="0.14.0-beta.6" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>CrowTex | PSX Texture Generator &amp; Material Editor</title>
     <meta
@@ -23,12 +23,12 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20color%3D%22%23f0f0ee%22%20role%3D%22img%22%20aria-label%3D%22CrowTex%20mark%22%3E%3Cg%20fill%3D%22currentColor%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M4%2018%2029%204%2045%2012%2050%2012%2062%2025%2043%2023%2034%2037%204%2022ZM39%2014%2044%2016%2038%2019Z%22%2F%3E%3Cpath%20d%3D%22M4%2027%2034%2042%2043%2029%2043%2036%2034%2049%204%2033Z%22%2F%3E%3Cpath%20d%3D%22M4%2038%2034%2053%2043%2040%2043%2047%2034%2060%204%2044Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
     />
-    <link rel="stylesheet" href="styles/editor.css?v=0.14.0-beta.5" />
-    <link rel="stylesheet" href="workspace.css?v=0.14.0-beta.5" />
-    <link rel="stylesheet" href="styles/studio.css?v=0.14.0-beta.5" />
-    <link rel="stylesheet" href="styles/appearance.css?v=0.14.0-beta.5" />
-    <link rel="stylesheet" href="styles/interactions.css?v=0.14.0-beta.5" />
-    <link rel="stylesheet" href="styles/studio-tools.css?v=0.14.0-beta.5" />
+    <link rel="stylesheet" href="styles/editor.css?v=0.14.0-beta.6" />
+    <link rel="stylesheet" href="workspace.css?v=0.14.0-beta.6" />
+    <link rel="stylesheet" href="styles/studio.css?v=0.14.0-beta.6" />
+    <link rel="stylesheet" href="styles/appearance.css?v=0.14.0-beta.6" />
+    <link rel="stylesheet" href="styles/interactions.css?v=0.14.0-beta.6" />
+    <link rel="stylesheet" href="styles/studio-tools.css?v=0.14.0-beta.6" />
   </head>
   <body data-concept="industrial" data-glass="smoke" data-refine="hybrid">
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -159,7 +159,7 @@
             <use href="#crowtexLetters" />
           </svg>
         </h1>
-        <span class="version">0.14.0-beta.5</span>
+        <span class="version">0.14.0-beta.6</span>
       </div>
       <div class="header-right">
         <details class="menu" id="options">
@@ -213,7 +213,7 @@
               <input type="file" id="projectFile" accept=".crowtex" hidden />
               <p id="sessionStatus" role="status" aria-live="polite" data-state="loading">Preparing autosave…</p>
               <button id="newSession" type="button">Start a new session</button>
-              <p id="appVersion">CrowTex 0.14.0-beta.5</p>
+              <p id="appVersion">CrowTex 0.14.0-beta.6</p>
               <button id="checkUpdates" type="button">Check for updates</button
               ><button id="applyUpdate" type="button" hidden>Reload to update</button>
             </div>
@@ -3742,69 +3742,70 @@
       </div>
     </dialog>
     <!-- Ordered classic scripts keep local file previews and static hosting build-free. -->
-    <script defer src="marker-font.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/math.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/processing.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/definitions.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/architecture.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/doors.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/roads.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/plants.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/glass.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/fabric.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/circuit.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/mechanical.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/electrical.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/surfaces.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/windows.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/decals.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/layers.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/connections.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/generate.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/maps.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/engine/validate.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/state.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/palette.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/motion.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/render/compute.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/render/interaction.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/render/workers.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/render/pipeline.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/navigation.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/export/image.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/setting-help.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/controls.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/design.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/panel.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/connections.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/generator.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/maps.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/export/gifenc.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/export/animation-codecs.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/export/map-preview.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/export/maps.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/export/substance.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/effects.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/preview/geometry.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/preview/lighting.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/preview/camera.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/preview/webgl.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/preview/motion.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/preview/controls.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/preview/software.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/history.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/library/presets.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/library/thumbnails.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/library/browser.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/layout.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/startup.js?v=0.14.0-beta.5"></script>
-    <script defer src="session.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/project.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/tutorial.js?v=0.14.0-beta.5"></script>
-    <script defer src="workspace.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/studio.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/appearance.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/interactions.js?v=0.14.0-beta.5"></script>
-    <script defer src="src/editor/studio-tools.js?v=0.14.0-beta.5"></script>
+    <script defer src="marker-font.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/math.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/processing.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/definitions.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/architecture.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/doors.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/roads.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/plants.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/glass.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/fabric.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/qr.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/circuit.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/mechanical.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/electrical.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/surfaces.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/windows.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/decals.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/layers.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/connections.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/generate.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/maps.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/engine/validate.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/state.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/palette.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/motion.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/render/compute.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/render/interaction.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/render/workers.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/render/pipeline.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/navigation.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/export/image.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/setting-help.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/controls.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/design.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/panel.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/connections.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/generator.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/maps.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/export/gifenc.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/export/animation-codecs.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/export/map-preview.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/export/maps.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/export/substance.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/effects.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/preview/geometry.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/preview/lighting.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/preview/camera.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/preview/webgl.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/preview/motion.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/preview/controls.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/preview/software.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/history.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/library/presets.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/library/thumbnails.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/library/browser.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/layout.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/startup.js?v=0.14.0-beta.6"></script>
+    <script defer src="session.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/project.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/tutorial.js?v=0.14.0-beta.6"></script>
+    <script defer src="workspace.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/studio.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/appearance.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/interactions.js?v=0.14.0-beta.6"></script>
+    <script defer src="src/editor/studio-tools.js?v=0.14.0-beta.6"></script>
   </body>
 </html>

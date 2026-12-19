@@ -113,6 +113,7 @@ function generatorSource() {
     dialLabels,
     makeDialPrint,
     boardCount,
+    boardQrModules,
     makeBoardSampler,
     makeMechanicalSampler,
     componentParams,

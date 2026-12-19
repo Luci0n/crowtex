@@ -78,6 +78,7 @@ Use the directory in the link to distinguish the three files named `maps.js` and
 | 8 | [src/engine/plants.js](../src/engine/plants.js) | Rasterizes terrain blades, fallen leaves and upright foliage | generate |
 | 9 | [src/engine/glass.js](../src/engine/glass.js) | Builds baked highlights and crack networks | generate, surfaces |
 | 10 | [src/engine/fabric.js](../src/engine/fabric.js) | Evaluates cloth motifs, lace, curtains and rug deformation | surfaces |
+| 10a | [src/engine/qr.js](../src/engine/qr.js) | Encodes PCB links locally with the uqr encoder | circuit, workers |
 | 11 | [src/engine/circuit.js](../src/engine/circuit.js) | Draws board traces, packages, silkscreen and solder pads | mechanical, workers, editor/panel |
 | 12 | [src/engine/mechanical.js](../src/engine/mechanical.js) | Samples mechanical parts, openings, relief and surface finishes | generate, workers |
 | 13 | [src/engine/electrical.js](../src/engine/electrical.js) | Generates sockets, switches and mounting hardware | engine/generate |

@@ -2154,6 +2154,7 @@ Object.assign(materialDetails, {
     ["Dial label", 0, 0, 11],
     ["Board shape", 0, 0, 6],
     ["Edge size", 50],
+    ["QR link", 0, 0, 4],
   ],
   sand: [
     ["Ripple frequency", 58],
